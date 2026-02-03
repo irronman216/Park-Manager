@@ -20,6 +20,8 @@ const FloorMap = () => {
         FLOORS.forEach(f => {
             data[f.id] = {
                 evZone: generateZone(f.short, 'EV', 20, 1, 'EV'),
+                evBikeZone: generateZone(f.short, 'EV-B', 20, 1, 'EV'), // EV Bike Left
+                evBikeZoneRight: generateZone(f.short, 'EV-BR', 20, 1, 'EV'), // EV Bike Right (NEW)
                 zoneA: generateZone(f.short, 'A', 24, 1),
                 zoneB: generateZone(f.short, 'B', 24, 1),
                 zoneC: generateZone(f.short, 'C', 24, 1),
@@ -276,8 +278,8 @@ const FloorMap = () => {
                 {/* CONTENT WRAPPER */}
                 <div style={{ display: 'flex', gap: '50px', minWidth: 'fit-content' }}>
 
-                    {/* LEFT COLUMN: EV ONLY */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
+                    {/* LEFT COLUMN: EV & EV BIKES (LEFT) */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '60px' }}>
                         {/* EV TOWER */}
                         <div style={{
                             border: '2px solid #00aaaa',
@@ -310,11 +312,42 @@ const FloorMap = () => {
                                 </div>
                             </div>
                         </div>
+
+                        {/* EV BIKE ZONE (LEFT) */}
+                        <div style={{
+                            border: '2px dashed #00aaaa',
+                            borderRadius: '12px',
+                            background: 'rgba(0, 255, 255, 0.02)',
+                            padding: '20px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            minWidth: '220px',
+                            height: 'fit-content'
+                        }}>
+                            <div style={{ color: '#00aaaa', fontWeight: 'bold', marginBottom: '20px', fontSize: '1.2rem', textAlign: 'center' }}>
+                                ⚡🏍️<br />EV BIKES
+                            </div>
+                            <div style={{ display: 'flex', gap: '15px' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                    {floorData[activeFloor].evBikeZone.slice(0, 10).map(slot => (
+                                        <Slot key={slot.id} slot={slot} rotation={90} />
+                                    ))}
+                                </div>
+                                <div style={{ width: '2px', background: 'dashed #00aaaa', opacity: 0.3 }}></div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                    {floorData[activeFloor].evBikeZone.slice(10, 20).map(slot => (
+                                        <Slot key={slot.id} slot={slot} rotation={-90} />
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
 
                     {/* CENTER: VERTICAL STACK (CARS + BIKES) */}
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '30px', minWidth: '800px' }}>
+                    {/* Increased gap from 30px to 60px for spacing */}
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '60px', minWidth: '800px' }}>
 
                         {/* --- CAR SECTION --- */}
 
@@ -385,7 +418,7 @@ const FloorMap = () => {
                             <Driveway label="BIKE LANE 1" direction="➔" />
 
                             {/* BIKE BLOCK A */}
-                            <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800', marginBottom: '20px' }}>
+                            <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800', marginBottom: '30px' }}>
                                 <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK A</div>
                                 <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
                                     {floorData[activeFloor].bikeBlockA.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
@@ -403,7 +436,7 @@ const FloorMap = () => {
                             <Driveway label="BIKE LANE 2" direction="🠔" />
 
                             {/* BIKE BLOCK C */}
-                            <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800', marginBottom: '20px' }}>
+                            <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800', marginBottom: '30px' }}>
                                 <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK C</div>
                                 <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
                                     {floorData[activeFloor].bikeBlockC.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
@@ -421,8 +454,8 @@ const FloorMap = () => {
                     </div>
 
 
-                    {/* RIGHT: WASH & VIP ONLY */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: '160px' }}>
+                    {/* RIGHT: WASH & VIP & EV BIKES (RIGHT) */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '60px', minWidth: '160px' }}>
                         <div style={{
                             height: '300px',
                             border: '2px dashed #448aff',
@@ -454,6 +487,37 @@ const FloorMap = () => {
                                 ))}
                             </div>
                         </div>
+
+                        {/* EV BIKE ZONE (RIGHT) */}
+                        <div style={{
+                            border: '2px dashed #00aaaa',
+                            borderRadius: '12px',
+                            background: 'rgba(0, 255, 255, 0.02)',
+                            padding: '20px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            minWidth: '220px',
+                            height: 'fit-content'
+                        }}>
+                            <div style={{ color: '#00aaaa', fontWeight: 'bold', marginBottom: '20px', fontSize: '1.2rem', textAlign: 'center' }}>
+                                ⚡🏍️<br />EV BIKES
+                            </div>
+                            <div style={{ display: 'flex', gap: '15px' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                    {floorData[activeFloor].evBikeZoneRight.slice(0, 10).map(slot => (
+                                        <Slot key={slot.id} slot={slot} rotation={90} />
+                                    ))}
+                                </div>
+                                <div style={{ width: '2px', background: 'dashed #00aaaa', opacity: 0.3 }}></div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                    {floorData[activeFloor].evBikeZoneRight.slice(10, 20).map(slot => (
+                                        <Slot key={slot.id} slot={slot} rotation={-90} />
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
 
                 </div>
