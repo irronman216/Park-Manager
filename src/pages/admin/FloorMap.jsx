@@ -30,10 +30,10 @@ const FloorMap = () => {
                 zoneF: generateZone(f.short, 'F', 50, 1),
                 vipZone: generateZone(f.short, 'VIP', 6, 1, 'Standard'),
                 // Main Bike Section (200 Slots)
-                bikeBlockA: generateZone(f.short, 'BK-A', 50, 1, 'Bike'),
-                bikeBlockB: generateZone(f.short, 'BK-B', 50, 1, 'Bike'),
-                bikeBlockC: generateZone(f.short, 'BK-C', 50, 1, 'Bike'),
-                bikeBlockD: generateZone(f.short, 'BK-D', 50, 1, 'Bike'),
+                bikeBlockA: generateZone(f.short, 'BK-A', 60, 1, 'Bike'),
+                bikeBlockB: generateZone(f.short, 'BK-B', 60, 1, 'Bike'),
+                bikeBlockC: generateZone(f.short, 'BK-C', 60, 1, 'Bike'),
+                bikeBlockD: generateZone(f.short, 'BK-D', 60, 1, 'Bike'),
             };
         });
         return data;
@@ -113,7 +113,8 @@ const FloorMap = () => {
             justifyContent: 'center',
             margin: '20px 0',
             background: 'rgba(0,0,0,0.2)',
-            position: 'relative'
+            position: 'relative',
+            zIndex: 5
         }}>
             {isEntry && (
                 <div style={{
@@ -148,6 +149,35 @@ const FloorMap = () => {
                     EXIT
                 </div>
             )}
+        </div>
+    );
+
+    const VerticalRoad = () => (
+        <div style={{
+            width: '60px',
+            background: 'rgba(0,0,0,0.2)',
+            borderLeft: '2px dashed #444',
+            borderRight: '2px dashed #444',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: 'auto',
+            alignSelf: 'stretch',
+            position: 'relative'
+        }}>
+            <div style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%) rotate(90deg)',
+                color: '#333',
+                fontSize: '1.5rem',
+                fontWeight: 'bold',
+                letterSpacing: '10px',
+                whiteSpace: 'nowrap'
+            }}>
+                ➔ ➔ ➔
+            </div>
         </div>
     );
 
@@ -345,112 +375,121 @@ const FloorMap = () => {
                     </div>
 
 
-                    {/* CENTER: VERTICAL STACK (CARS + BIKES) */}
-                    {/* Increased gap from 30px to 60px for spacing */}
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '60px', minWidth: '800px' }}>
+                    {/* CENTER: WRAPPER FOR VERTICAL ROADS + BLOCKS */}
+                    <div style={{ display: 'flex', flex: 1, minWidth: '800px', gap: '10px' }}>
+                        {/* LEFT VERTICAL ROAD */}
+                        <VerticalRoad />
 
-                        {/* --- CAR SECTION --- */}
+                        {/* MIDDLE: STACK OF BLOCKS & LANES */}
+                        {/* Increased gap from 30px to 60px for spacing */}
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '60px' }}>
 
-                        {/* BLOCK A */}
-                        <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
-                            <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK A</div>
-                            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                {floorData[activeFloor].zoneA.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
-                            </div>
-                        </div>
+                            {/* --- CAR SECTION --- */}
 
-                        {/* ENTRY LANE */}
-                        <Driveway label="MAIN LANE 1" direction="➔" isEntry={true} />
-
-                        {/* BLOCK B */}
-                        <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
-                            <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK B</div>
-                            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                {floorData[activeFloor].zoneB.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
-                            </div>
-                        </div>
-
-                        {/* BLOCK C */}
-                        <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
-                            <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK C</div>
-                            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                {floorData[activeFloor].zoneC.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
-                            </div>
-                        </div>
-
-                        {/* EXIT LANE */}
-                        <Driveway label="MAIN LANE 2" direction="🠔" isExit={true} />
-
-                        {/* BLOCK D */}
-                        <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
-                            <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK D</div>
-                            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                {floorData[activeFloor].zoneD.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
-                            </div>
-                        </div>
-
-                        {/* BLOCK E */}
-                        <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
-                            <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK E</div>
-                            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                {floorData[activeFloor].zoneE.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
-                            </div>
-                        </div>
-
-                        {/* LANE 3 */}
-                        <Driveway label="MAIN LANE 3" direction="➔" />
-
-                        {/* BLOCK F */}
-                        <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
-                            <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK F</div>
-                            <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                {floorData[activeFloor].zoneF.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
-                            </div>
-                        </div>
-
-
-                        {/* --- MAIN BIKE SECTION --- */}
-                        <div style={{ marginTop: '40px', paddingTop: '40px', borderTop: '2px dashed #333' }}>
-                            <h2 style={{ color: '#ff9800', textAlign: 'center', marginBottom: '30px', letterSpacing: '2px' }}>
-                                🏍️ TWO WHEELER PARKING ZONE
-                            </h2>
-
-                            <Driveway label="BIKE LANE 1" direction="➔" />
-
-                            {/* BIKE BLOCK A */}
-                            <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800', marginBottom: '30px' }}>
-                                <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK A</div>
+                            {/* BLOCK A */}
+                            <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
+                                <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK A</div>
                                 <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                    {floorData[activeFloor].bikeBlockA.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
+                                    {floorData[activeFloor].zoneA.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
                                 </div>
                             </div>
 
-                            {/* BIKE BLOCK B */}
-                            <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800' }}>
-                                <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK B</div>
+                            {/* ENTRY LANE */}
+                            <Driveway label="MAIN LANE 1" direction="➔" isEntry={true} />
+
+                            {/* BLOCK B */}
+                            <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
+                                <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK B</div>
                                 <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                    {floorData[activeFloor].bikeBlockB.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
+                                    {floorData[activeFloor].zoneB.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
                                 </div>
                             </div>
 
-                            <Driveway label="BIKE LANE 2" direction="🠔" />
-
-                            {/* BIKE BLOCK C */}
-                            <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800', marginBottom: '30px' }}>
-                                <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK C</div>
+                            {/* BLOCK C */}
+                            <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
+                                <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK C</div>
                                 <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                    {floorData[activeFloor].bikeBlockC.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
+                                    {floorData[activeFloor].zoneC.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
                                 </div>
                             </div>
 
-                            {/* BIKE BLOCK D */}
-                            <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800' }}>
-                                <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK D</div>
+                            {/* EXIT LANE */}
+                            <Driveway label="MAIN LANE 2" direction="🠔" isExit={true} />
+
+                            {/* BLOCK D */}
+                            <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
+                                <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK D</div>
                                 <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
-                                    {floorData[activeFloor].bikeBlockD.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
+                                    {floorData[activeFloor].zoneD.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
+                                </div>
+                            </div>
+
+                            {/* BLOCK E */}
+                            <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
+                                <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK E</div>
+                                <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
+                                    {floorData[activeFloor].zoneE.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
+                                </div>
+                            </div>
+
+                            {/* LANE 3 */}
+                            <Driveway label="MAIN LANE 3" direction="➔" />
+
+                            {/* BLOCK F */}
+                            <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
+                                <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK F</div>
+                                <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
+                                    {floorData[activeFloor].zoneF.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
+                                </div>
+                            </div>
+
+
+                            {/* --- MAIN BIKE SECTION --- */}
+                            <div style={{ marginTop: '40px', paddingTop: '40px', borderTop: '2px dashed #333' }}>
+                                <h2 style={{ color: '#ff9800', textAlign: 'center', marginBottom: '30px', letterSpacing: '2px' }}>
+                                    🏍️ TWO WHEELER PARKING ZONE
+                                </h2>
+
+                                <Driveway label="BIKE LANE 1" direction="➔" />
+
+                                {/* BIKE BLOCK A */}
+                                <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800', marginBottom: '30px' }}>
+                                    <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK A</div>
+                                    <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
+                                        {floorData[activeFloor].bikeBlockA.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
+                                    </div>
+                                </div>
+
+                                {/* BIKE BLOCK B */}
+                                <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800' }}>
+                                    <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK B</div>
+                                    <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
+                                        {floorData[activeFloor].bikeBlockB.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
+                                    </div>
+                                </div>
+
+                                <Driveway label="BIKE LANE 2" direction="🠔" />
+
+                                {/* BIKE BLOCK C */}
+                                <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800', marginBottom: '30px' }}>
+                                    <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK C</div>
+                                    <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
+                                        {floorData[activeFloor].bikeBlockC.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
+                                    </div>
+                                </div>
+
+                                {/* BIKE BLOCK D */}
+                                <div style={{ width: '100%', background: 'rgba(255, 152, 0, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid #ff9800' }}>
+                                    <div style={{ color: '#ff9800', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BIKE BLOCK D</div>
+                                    <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '4px', overflowX: 'auto', paddingBottom: '10px' }}>
+                                        {floorData[activeFloor].bikeBlockD.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
+                        {/* RIGHT VERTICAL ROAD */}
+                        <VerticalRoad />
                     </div>
 
 
