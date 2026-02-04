@@ -22,12 +22,12 @@ const FloorMap = () => {
                 evZone: generateZone(f.short, 'EV', 20, 1, 'EV'),
                 evBikeZone: generateZone(f.short, 'EV-B', 20, 1, 'EV'), // EV Bike Left
                 evBikeZoneRight: generateZone(f.short, 'EV-BR', 20, 1, 'EV'), // EV Bike Right (NEW)
-                zoneA: generateZone(f.short, 'A', 24, 1),
-                zoneB: generateZone(f.short, 'B', 24, 1),
-                zoneC: generateZone(f.short, 'C', 24, 1),
-                zoneD: generateZone(f.short, 'D', 24, 1),
-                zoneE: generateZone(f.short, 'E', 24, 1),
-                zoneF: generateZone(f.short, 'F', 24, 1),
+                zoneA: generateZone(f.short, 'A', 50, 1),
+                zoneB: generateZone(f.short, 'B', 50, 1),
+                zoneC: generateZone(f.short, 'C', 50, 1),
+                zoneD: generateZone(f.short, 'D', 50, 1),
+                zoneE: generateZone(f.short, 'E', 50, 1),
+                zoneF: generateZone(f.short, 'F', 50, 1),
                 vipZone: generateZone(f.short, 'VIP', 6, 1, 'Standard'),
                 // Main Bike Section (200 Slots)
                 bikeBlockA: generateZone(f.short, 'BK-A', 50, 1, 'Bike'),
@@ -95,7 +95,7 @@ const FloorMap = () => {
                 onMouseLeave={(e) => { e.currentTarget.style.transform = `rotate(${rotation}deg) scale(1)`; e.currentTarget.style.zIndex = 1; }}
             >
                 <span style={{ fontSize: '0.6rem', color: '#ccc', position: 'absolute', top: '2px' }}>
-                    {slot.id.split('-')[1]}
+                    {slot.id.substring(slot.id.indexOf('-') + 1)}
                 </span>
                 {style.icon && <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }}>{style.icon}</span>}
             </div>
