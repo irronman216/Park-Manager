@@ -1,98 +1,419 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import {
+    MapPin,
+    Smartphone,
+    Key,
+    CreditCard,
+    LayoutDashboard,
+    Zap,
+    ShieldCheck,
+    ChevronDown,
+    ArrowRight,
+    Search,
+    User,
+    Menu,
+    Activity,
+    Users,
+    DollarSign,
+    Lock,
+    Eye,
+    Server,
+    Wifi,
+    Car,
+    AlertTriangle,
+    IndianRupee,
+    ArrowUpRight
+} from 'lucide-react';
+
+// --- COMPONENTS ---
+
+// 1. Feature Card (Reused for Service Hub)
+const FeatureCard = ({ icon: Icon, title, description, color }) => (
+    <div className="glass-card feature-card" style={{
+        padding: '2rem',
+        borderRadius: '20px',
+        background: 'rgba(255, 255, 255, 0.03)',
+        border: '1px solid rgba(255, 255, 255, 0.05)',
+        backdropFilter: 'blur(10px)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: '1rem',
+        transition: 'all 0.3s ease',
+        cursor: 'default',
+        position: 'relative',
+        overflow: 'hidden'
+    }}
+        onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-10px)';
+            e.currentTarget.style.boxShadow = `0 10px 30px -10px ${color}40`;
+            e.currentTarget.style.borderColor = `${color}40`;
+            const icon = e.currentTarget.querySelector('.feature-icon');
+            if (icon) {
+                icon.style.transform = 'scale(1.1) rotate(5deg)';
+                icon.style.color = color;
+            }
+        }}
+        onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'none';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+            const icon = e.currentTarget.querySelector('.feature-icon');
+            if (icon) {
+                icon.style.transform = 'scale(1) rotate(0deg)';
+                icon.style.color = 'rgba(255, 255, 255, 0.5)';
+            }
+        }}
+    >
+        <div className="feature-icon" style={{
+            padding: '12px',
+            borderRadius: '12px',
+            background: 'rgba(255, 255, 255, 0.05)',
+            color: 'rgba(255, 255, 255, 0.5)',
+            transition: 'all 0.3s ease'
+        }}>
+            <Icon size={32} />
+        </div>
+        <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff' }}>{title}</h3>
+        <p style={{ color: '#888', lineHeight: '1.6' }}>{description}</p>
+
+        {/* Glow Effect */}
+        <div style={{
+            position: 'absolute',
+            top: '-50%',
+            left: '-50%',
+            width: '200%',
+            height: '200%',
+            background: `radial-gradient(circle, ${color}10 0%, transparent 70%)`,
+            opacity: 0,
+            transition: 'opacity 0.3s ease',
+            pointerEvents: 'none'
+        }} className="hover-glow" />
+    </div>
+);
+
+// 2. Mock Admin Card (For Dashboard)
+const AdminCard = ({ title, value, subtext, icon: Icon, color }) => (
+    <div style={{
+        background: 'rgba(255,255,255,0.03)',
+        borderRadius: '12px',
+        padding: '1.2rem',
+        border: '1px solid rgba(255,255,255,0.05)',
+        display: 'flex',
+        flexDirection: 'column',
+    }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '0.8rem' }}>
+            <div style={{ padding: '8px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', color: color }}>
+                <Icon size={18} />
+            </div>
+            <span style={{ fontSize: '0.7rem', color: '#4caf50', display: 'flex', alignItems: 'center', gap: '2px' }}>+12% <ArrowUpRight size={12} /></span>
+        </div>
+        <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '4px' }}>{value}</div>
+        <div style={{ fontSize: '0.8rem', color: '#888' }}>{title}</div>
+        <div style={{ fontSize: '0.75rem', color: '#666', marginTop: 'auto', paddingTop: '8px' }}>{subtext}</div>
+    </div>
+);
+
 
 const Home = () => {
     return (
         <div style={{
-            minHeight: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            textAlign: 'center',
-            paddingTop: '80px', // Offset for navbar
-            background: 'radial-gradient(circle at 50% 50%, #151515 0%, #050505 100%)'
+            background: '#050505',
+            color: '#fff',
+            scrollBehavior: 'smooth',
+            overflowX: 'hidden'
         }}>
-            <div className="container animate-slide-up">
-                {/* Dynamic Background Elements (Abstract) */}
+            {/* --- HERO SECTION --- */}
+            <section style={{
+                height: '100vh',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+                textAlign: 'center',
+                paddingTop: '80px',
+                position: 'relative',
+                overflow: 'hidden',
+                background: 'radial-gradient(circle at 50% 50%, #151515 0%, #050505 100%)'
+            }}>
                 <div style={{
-                    position: 'absolute',
-                    top: '20%',
-                    left: '10%',
-                    width: '300px',
-                    height: '300px',
-                    borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%)',
-                    filter: 'blur(40px)',
-                    zIndex: 0,
-                    animation: 'float 6s ease-in-out infinite'
+                    position: 'absolute', top: '20%', left: '10%', width: '300px', height: '300px', borderRadius: '50%',
+                    background: 'radial-gradient(circle, rgba(68, 138, 255, 0.1) 0%, transparent 70%)', filter: 'blur(60px)',
+                    zIndex: 0, animation: 'float 6s ease-in-out infinite'
+                }}></div>
+                <div style={{
+                    position: 'absolute', bottom: '20%', right: '10%', width: '400px', height: '400px', borderRadius: '50%',
+                    background: 'radial-gradient(circle, rgba(255, 152, 0, 0.05) 0%, transparent 70%)', filter: 'blur(80px)',
+                    zIndex: 0, animation: 'float 8s ease-in-out infinite reverse'
                 }}></div>
 
-                <h1 style={{
-                    fontSize: 'clamp(3rem, 5vw, 5rem)',
-                    fontWeight: '800',
-                    lineHeight: '1.1',
-                    marginBottom: '1.5rem',
-                    position: 'relative',
-                    zIndex: 1
-                }}>
-                    Manage Your Park <br />
-                    <span style={{
-                        background: 'linear-gradient(90deg, #fff 0%, #666 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent'
-                    }}>Like a Pro</span>
-                </h1>
-
-                <p style={{
-                    fontSize: '1.2rem',
-                    color: 'var(--text-secondary)',
-                    maxWidth: '600px',
-                    margin: '0 auto 3rem auto',
-                    position: 'relative',
-                    zIndex: 1
-                }}>
-                    Experience the premium standard in park administration.
-                    Streamlined, efficient, and elegantly designed for modern needs.
-                </p>
-
-                <div style={{ position: 'relative', zIndex: 1 }}>
+                <div className="container animate-slide-up" style={{ position: 'relative', zIndex: 1 }}>
+                    <h1 style={{ fontSize: 'clamp(3rem, 6vw, 6rem)', fontWeight: '800', lineHeight: '1.1', marginBottom: '1.5rem', letterSpacing: '-2px' }}>
+                        Manage Your Park <br />
+                        <span style={{ background: 'linear-gradient(90deg, #fff 0%, #888 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Like a Pro</span>
+                    </h1>
+                    <p style={{ fontSize: '1.2rem', color: '#888', maxWidth: '600px', margin: '0 auto 3rem auto', lineHeight: '1.6' }}>
+                        Experience the premium standard in park administration. Streamlined, efficient, and elegantly designed for modern needs.
+                    </p>
                     <Link to="/login">
-                        <button style={{
-                            padding: '1rem 3rem',
-                            fontSize: '1rem',
-                            fontWeight: '600',
-                            color: '#000',
-                            background: '#fff',
-                            borderRadius: '50px',
-                            transition: 'transform 0.2s, box-shadow 0.2s',
-                            boxShadow: '0 0 20px rgba(255,255,255,0.2)'
-                        }}
-                            onMouseEnter={(e) => {
-                                e.target.style.transform = 'scale(1.05)';
-                                e.target.style.boxShadow = '0 0 30px rgba(255,255,255,0.4)';
-                            }}
-                            onMouseLeave={(e) => {
-                                e.target.style.transform = 'scale(1)';
-                                e.target.style.boxShadow = '0 0 20px rgba(255,255,255,0.2)';
-                            }}
-                        >
-                            Get Started
+                        <button style={{ padding: '1rem 3rem', fontSize: '1rem', fontWeight: '600', color: '#000', background: '#fff', borderRadius: '50px', border: 'none', cursor: 'pointer', transition: 'all 0.3s ease', boxShadow: '0 0 20px rgba(255,255,255,0.2)', display: 'inline-flex', alignItems: 'center', gap: '10px' }}
+                            onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.boxShadow = '0 0 40px rgba(255,255,255,0.4)'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = '0 0 20px rgba(255,255,255,0.2)'; }}>
+                            Get Started <ArrowRight size={20} />
                         </button>
                     </Link>
                 </div>
-            </div>
+                <div style={{ position: 'absolute', bottom: '40px', color: '#444', animation: 'bounce 2s infinite', cursor: 'pointer' }} onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}>
+                    <ChevronDown size={32} />
+                </div>
+            </section>
 
-            {/* Decorative footer line */}
-            <div style={{
-                position: 'absolute',
-                bottom: '0',
-                width: '100%',
-                height: '1px',
-                background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)'
-            }}></div>
+            {/* --- SCROLL 1: COMMAND CENTER (God Mode) --- */}
+            <section style={{ padding: '100px 20px', position: 'relative', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                <div className="container" style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <div style={{ textAlign: 'center', marginBottom: '60px' }}>
+                        <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>
+                            <span style={{
+                                background: 'linear-gradient(90deg, #ff4444, #ff9800)',
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                display: 'inline-block'
+                            }}>God-Mode</span> for Your Parking Lot.
+                        </h2>
+                        <p style={{ color: '#888', fontSize: '1.2rem', maxWidth: '700px', margin: '0 auto' }}>Ditch the paper tickets. Monitor occupancy, revenue, and security in real-time from a single glass pane.</p>
+                    </div>
+
+                    {/* 3D Dashboard Mockup - REFINED */}
+                    <div style={{
+                        width: '100%',
+                        maxWidth: '1000px',
+                        height: '550px',
+                        background: '#0a0a0a', // Darker background for contrast
+                        borderRadius: '16px',
+                        border: '1px solid #333',
+                        boxShadow: '0 50px 100px -20px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05)',
+                        transform: 'perspective(1200px) rotateX(15deg)', // Slightly more tilt
+                        transformOrigin: 'center bottom',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        padding: '24px',
+                        display: 'grid',
+                        gridTemplateColumns: '220px 1fr',
+                        gap: '24px',
+                        opacity: 0.95
+                    }}>
+                        {/* Sidebar (Mock) */}
+                        <div style={{ borderRight: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', gap: '15px', paddingRight: '15px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#fff', fontWeight: 'bold', paddingLeft: '10px', paddingBottom: '20px' }}>
+                                <div style={{ width: '24px', height: '24px', background: 'linear-gradient(135deg, #667eea, #764ba2)', borderRadius: '6px' }}></div>
+                                PARK MGR
+                            </div>
+                            {['Dashboard', 'Live Map', 'Revenue', 'Staff', 'Alerts', 'Settings'].map((item, i) => (
+                                <div key={item} style={{
+                                    padding: '10px 15px',
+                                    borderRadius: '8px',
+                                    background: i === 0 ? 'rgba(33, 150, 243, 0.1)' : 'transparent',
+                                    color: i === 0 ? '#2196f3' : '#666',
+                                    fontSize: '0.9rem',
+                                    fontWeight: i === 0 ? '600' : '400',
+                                    display: 'flex', alignItems: 'center', gap: '10px'
+                                }}>
+                                    {i === 0 && <LayoutDashboard size={14} />}
+                                    {item}
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Main Content Area (Synced with AdminDashboard) */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                            {/* Header */}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Dashboard Overview</h3>
+                                <div style={{ fontSize: '0.8rem', color: '#666' }}>Updated Live</div>
+                            </div>
+
+                            {/* Stats Row */}
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
+                                <AdminCard title="Occupancy" value="87%" subtext="435/500 Slots" icon={Car} color="#fff" />
+                                <AdminCard title="Daily Revenue" value="₹1,24,500" subtext="v/s ₹1.1L yest." icon={IndianRupee} color="#4caf50" />
+                                <AdminCard title="Pending Alerts" value="3" subtext="Requires Attention" icon={AlertTriangle} color="#ff9800" />
+                            </div>
+
+                            {/* Bottom Row: Chart (Mock SVG) & Alerts */}
+                            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '15px', flex: 1 }}>
+                                {/* Chart Mock */}
+                                <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', padding: '1.5rem', position: 'relative', overflow: 'hidden' }}>
+                                    <div style={{ fontSize: '0.9rem', color: '#888', marginBottom: '10px' }}>Occupancy Trend</div>
+                                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%', background: 'linear-gradient(0deg, rgba(33, 150, 243, 0.2) 0%, transparent 100%)' }}></div>
+                                    <svg viewBox="0 0 100 50" style={{ width: '100%', height: '100%', position: 'absolute', bottom: '0', left: 0 }} preserveAspectRatio="none">
+                                        <path d="M0,50 L0,30 C10,25 20,35 30,20 C40,10 50,40 60,30 C70,20 80,10 90,25 L100,20 L100,50 Z" fill="rgba(33, 150, 243, 0.1)" stroke="#2196f3" strokeWidth="0.5" />
+                                    </svg>
+                                </div>
+                                {/* Alerts Mock */}
+                                <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', padding: '1.2rem' }}>
+                                    <div style={{ fontSize: '0.9rem', color: '#888', marginBottom: '10px' }}>Recent Alerts</div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                        {[
+                                            { t: 'Unauthorized Entry', c: '#ff4444' },
+                                            { t: 'Gate 2 Malfunction', c: '#ffbb33' },
+                                            { t: 'VIP Slot Booking', c: '#00C851' }
+                                        ].map((a, i) => (
+                                            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', paddingBottom: '8px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                                <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: a.c }}></div>
+                                                <span style={{ color: '#ccc' }}>{a.t}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SCROLL 2: DRIVER EXPERIENCE (Phone Mockup) --- */}
+            <section style={{ padding: '100px 20px', background: '#0a0a0a', position: 'relative' }}>
+                <div className="container" style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap-reverse', gap: '60px' }}>
+
+                    {/* Text Side */}
+                    <div style={{ flex: 1, minWidth: '300px' }}>
+                        <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>Zero Friction. <br /><span style={{ color: '#00E676' }}>Zero Tickets.</span></h2>
+                        <p style={{ color: '#888', fontSize: '1.2rem', marginBottom: '2rem', lineHeight: '1.6' }}>
+                            Your customers pre-book, drive in via FASTag, and leave without rolling down their window.
+                        </p>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                            {['Pre-Booking: Reserve a spot before leaving home.', 'Find My Car: Never get lost in the basement again.', 'Digital Wallet: Auto-deduction via UPI or FASTag.'].map((feat, i) => (
+                                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(0, 230, 118, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00E676' }}><CheckCircleIcon /></div>
+                                    <span style={{ fontSize: '1.1rem', color: '#ccc' }}>{feat}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Phone Mockup Side */}
+                    <div style={{ flex: 1, minWidth: '300px', display: 'flex', justifyContent: 'center' }}>
+                        <div style={{
+                            width: '300px',
+                            height: '600px',
+                            background: '#000',
+                            borderRadius: '40px',
+                            border: '8px solid #333',
+                            position: 'relative',
+                            boxShadow: '0 0 50px rgba(0, 230, 118, 0.2)',
+                            overflow: 'hidden'
+                        }}>
+                            {/* Notch */}
+                            <div style={{ position: 'absolute', top: '0', left: '50%', transform: 'translateX(-50%)', width: '150px', height: '25px', background: '#333', borderBottomLeftRadius: '20px', borderBottomRightRadius: '20px', zIndex: 10 }}></div>
+
+                            {/* Fake App UI */}
+                            <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: '20px', paddingTop: '50px', background: 'linear-gradient(180deg, #111, #000)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '30px' }}>
+                                    <div style={{ color: '#fff' }}>Hello, <b>Krish</b></div>
+                                    <div style={{ width: '30px', height: '30px', background: '#333', borderRadius: '50%' }}></div>
+                                </div>
+                                <div style={{ background: 'linear-gradient(45deg, #00E676, #00C853)', padding: '20px', borderRadius: '20px', color: '#000', marginBottom: '20px' }}>
+                                    <div style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>ACTIVE SESSION</div>
+                                    <div style={{ fontSize: '2rem', fontWeight: 'bold', margin: '10px 0' }}>01:12:45</div>
+                                    <div style={{ fontSize: '0.9rem' }}>Slot A-12 • Floor L1</div>
+                                </div>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                    <div style={{ height: '100px', background: '#222', borderRadius: '15px' }}></div>
+                                    <div style={{ height: '100px', background: '#222', borderRadius: '15px' }}></div>
+                                    <div style={{ height: '100px', background: '#222', borderRadius: '15px' }}></div>
+                                    <div style={{ height: '100px', background: '#222', borderRadius: '15px' }}></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SCROLL 3: HARDWARE ECOSYSTEM --- */}
+            <section style={{ padding: '100px 20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                <div className="container" style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center' }}>
+                    <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>We Speak <span style={{ color: '#448aff' }}>Hardware.</span></h2>
+                    <p style={{ color: '#888', marginBottom: '60px' }}>Compatible with 99% of existing barrier gates, sensors, and cameras.</p>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', flexWrap: 'wrap', gap: '40px', position: 'relative' }}>
+                        {/* Connecting Line */}
+                        <div style={{ position: 'absolute', top: '50%', left: '10%', right: '10%', height: '2px', background: 'dashed rgba(255,255,255,0.1) 2px', zIndex: 0, display: window.innerWidth < 768 ? 'none' : 'block' }}></div>
+
+                        {[{ icon: Eye, label: 'ANPR Cameras' }, { icon: Wifi, label: 'IoT Sensors' }, { icon: Server, label: 'Cloud Server' }, { icon: LayoutDashboard, label: 'Barrier Gates' }].map((item, i) => (
+                            <div key={i} style={{ position: 'relative', zIndex: 1, background: '#111', padding: '20px', borderRadius: '50%', border: '2px solid #333', width: '120px', height: '120px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 20px rgba(0,0,0,0.5)' }}>
+                                <item.icon size={32} color={i === 2 ? '#00E676' : '#fff'} />
+                                <span style={{ fontSize: '0.8rem', marginTop: '10px', color: '#888' }}>{item.label}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SCROLL 4: SERVICE HUB (Reusing Features) --- */}
+            <section style={{ padding: '100px 20px', background: '#0a0a0a' }}>
+                <div className="container" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+                    <div style={{ textAlign: 'center', marginBottom: '60px' }}>
+                        <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>More Than Just Parking.</h2>
+                        <p style={{ color: '#888', fontSize: '1.2rem' }}>Turn your lot into a service destination. Upsell amenities directly through the app.</p>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '30px' }}>
+                        <FeatureCard icon={Zap} title="EV Charging" description="Manage kWh rates and charger health. Users can start/stop charging from the app." color="#00bcd4" />
+                        <FeatureCard icon={MapPin} title="Wash & Detail" description="Queuing system for on-site car washes. Auto-notify users when ready." color="#448aff" />
+                        <FeatureCard icon={Key} title="Valet Service" description="Digital valet requests with zero wait time. Ticketless handover." color="#ff9800" />
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SCROLL 5: TRUST & SECURITY --- */}
+            <section style={{ padding: '100px 20px', textAlign: 'center' }}>
+                <div className="container" style={{ maxWidth: '800px', margin: '0 auto' }}>
+                    <div style={{ marginBottom: '40px', display: 'inline-block', padding: '20px', background: 'rgba(255,255,255,0.05)', borderRadius: '50%' }}>
+                        <ShieldCheck size={64} color="#00E676" />
+                    </div>
+                    <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '20px', color: '#fff' }}>Bank-Grade Security.</h2>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '30px', marginTop: '40px' }}>
+                        {[
+                            { title: 'Data Privacy', desc: 'GDPR & DPDP Compliant. We wipe user data automatically.' },
+                            { title: 'Fraud Detection', desc: 'AI detects revenue leakage and ticket swapping.' },
+                            { title: '99.9% Uptime', desc: 'Reliable cloud infrastructure guaranteed.' }
+                        ].map((item, i) => (
+                            <div key={i} style={{ padding: '20px', borderLeft: '2px solid #333', textAlign: 'left' }}>
+                                <h3 style={{ color: '#fff', marginBottom: '10px' }}>{item.title}</h3>
+                                <p style={{ color: '#888', fontSize: '0.9rem' }}>{item.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SCROLL 6: FOOTER --- */}
+            <footer style={{ padding: '80px 20px', borderTop: '1px solid rgba(255,255,255,0.1)', background: '#000', textAlign: 'center' }}>
+                <h2 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '30px', color: '#fff' }}>Ready to Upgrade?</h2>
+                <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', marginBottom: '50px', flexWrap: 'wrap' }}>
+                    <button style={{ padding: '15px 30px', borderRadius: '50px', background: '#fff', color: '#000', fontWeight: 'bold', border: 'none', cursor: 'pointer', fontSize: '1.1rem' }}>Request Demo</button>
+                    <button style={{ padding: '15px 30px', borderRadius: '50px', background: 'transparent', color: '#fff', fontWeight: 'bold', border: '1px solid #fff', cursor: 'pointer', fontSize: '1.1rem' }}>Download App</button>
+                </div>
+                <div style={{ borderTop: '1px solid #222', paddingTop: '30px', color: '#444', fontSize: '0.9rem' }}>
+                    <p>&copy; {new Date().getFullYear()} Park Manager. All rights reserved.</p>
+                </div>
+            </footer>
+
+            <style>{`
+                 @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0px); } }
+                 @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
+                 .glass-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); }
+             `}</style>
         </div>
     );
 };
+
+// Helper Icon for Check
+const CheckCircleIcon = () => (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+    </svg>
+);
 
 export default Home;
