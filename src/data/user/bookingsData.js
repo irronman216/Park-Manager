@@ -7,7 +7,20 @@ export const bookingsStore = {
         estCost: 40.00,
         services: [{ name: 'Car Wash', status: 'In Progress', timeLeft: '10m' }],
         geofence: { nearExit: true }, // Mock: User is near exit
-        qrCode: 'PM-8492-SECURE'
+        qrCode: 'PM-8492-SECURE',
+        // New Fields for Cyber Dashboard
+        battery: { current: 72, state: 'charging', power: 22, added: 15 },
+        sentry: {
+            status: 'Active',
+            lastSnapshot: 'https://placehold.co/400x250/111/444?text=Sentry+View',
+            alerts: []
+        },
+        valet: {
+            status: 'parked',
+            keyLocation: 'Key Cabinet B, Hook 4',
+            driverName: 'Rajesh'
+        },
+        security: { trunk: 'closed', doors: 'locked' }
     },
     upcomingBookings: [
         {

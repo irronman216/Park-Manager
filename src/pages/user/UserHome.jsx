@@ -18,7 +18,7 @@ import { useNavigate } from 'react-router-dom';
 
 const UserHome = () => {
     const navigate = useNavigate();
-    const [isParked, setIsParked] = useState(false); // Toggle for demo
+    const [isParked, setIsParked] = useState(true); // Default to Parked for Demo
 
     // Mock Data
     const greeting = "Good Evening, Krish";
@@ -157,19 +157,19 @@ const UserHome = () => {
                     <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
                         <button onClick={() => navigate(isParked ? '/user/live' : '/user/find-parking')} style={{
                             padding: '14px 32px',
-                            background: isParked ? '#ef4444' : 'linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%)',
-                            color: '#fff',
+                            background: isParked ? '#00E676' : 'linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%)',
+                            color: isParked ? '#000' : '#fff',
                             border: 'none',
                             borderRadius: '12px',
-                            fontWeight: '600',
+                            fontWeight: 'bold',
                             fontSize: '1rem',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '10px',
-                            boxShadow: isParked ? '0 4px 15px rgba(239, 68, 68, 0.3)' : '0 4px 15px rgba(37, 99, 235, 0.3)'
+                            boxShadow: isParked ? '0 4px 15px rgba(0, 230, 118, 0.4)' : '0 4px 15px rgba(37, 99, 235, 0.3)'
                         }}>
-                            {isParked ? 'Pay & Exit' : 'Book Parking Now'} <ArrowRight size={18} />
+                            {isParked ? 'Open Cyber Command Center' : 'Book Parking Now'} <ArrowRight size={18} />
                         </button>
 
                         {!isParked && (
