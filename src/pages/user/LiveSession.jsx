@@ -26,12 +26,12 @@ const LiveSession = () => {
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
                         <span style={{ color: '#aaa' }}>Current Rate</span>
-                        <span style={{ color: '#fff', fontWeight: 'bold' }}>₹50 / hr</span>
+                        <span style={{ color: '#fff', fontWeight: 'bold' }}>₹40 / hr (1st Hr Free)</span>
                     </div>
                     <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)', margin: '15px 0' }}></div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ color: '#fff', fontSize: '1.1rem' }}>Total Bill</span>
-                        <span style={{ color: '#60a5fa', fontSize: '1.5rem', fontWeight: 'bold' }}>₹85.00</span>
+                        <span style={{ color: '#60a5fa', fontSize: '1.5rem', fontWeight: 'bold' }}>₹40.00</span>
                     </div>
                 </div>
 

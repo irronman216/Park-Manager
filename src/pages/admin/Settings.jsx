@@ -330,7 +330,7 @@ const Settings = () => {
                                             <span style={{ position: 'absolute', left: '15px', top: '12px', color: 'var(--text-secondary)' }}>₹</span>
                                             <input
                                                 type="number"
-                                                defaultValue="50"
+                                                defaultValue="40"
                                                 style={{ ...getInputStyle(isEditing), paddingLeft: '35px' }}
                                                 disabled={!isEditing}
                                             />

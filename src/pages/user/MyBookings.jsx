@@ -1,81 +1,121 @@
-import React from 'react';
-import { Ticket, Download, Clock, MapPin } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, Filter, Calendar, History, FileText } from 'lucide-react';
+import { bookingsStore } from '../../data/user/bookingsData';
+import ActiveTicketCard from './components/ActiveTicketCard';
+import UpcomingBookingCard from './components/UpcomingBookingCard';
+import PastBookingRow from './components/PastBookingRow';
 
 const MyBookings = () => {
+    const [filter, setFilter] = useState('All');
+    const [searchQuery, setSearchQuery] = useState('');
+
+    // Derived State
+    const filteredUpcoming = bookingsStore.upcomingBookings.filter(b =>
+        (filter === 'All' || filter === 'Upcoming') &&
+        (b.location.toLowerCase().includes(searchQuery.toLowerCase()) || b.vehicle.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+
+    const filteredPast = bookingsStore.pastBookings.filter(b =>
+        (filter === 'All' || filter === 'Past') &&
+        (b.location.toLowerCase().includes(searchQuery.toLowerCase()) || b.id.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+
     return (
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-            <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff', marginBottom: '2rem' }}>My Bookings</h1>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '100px' }}>
+            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+                <div>
+                    <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: '#fff', marginBottom: '0.5rem' }}>My Bookings</h1>
+                    <p style={{ color: '#888' }}>Manage your active sessions and trip history.</p>
+                </div>
+                <div style={{ display: 'flex', gap: '15px' }}>
+                    <button style={{ padding: '10px 20px', background: '#333', color: '#fff', border: 'none', borderRadius: '50px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <History size={16} /> Export History
+                    </button>
+                </div>
+            </header>
 
-            {/* Active Ticket Section */}
-            <div className="glass-card" style={{
-                padding: '0',
-                marginBottom: '3rem',
-                overflow: 'hidden',
-                background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)'
-            }}>
-                <div style={{ padding: '2rem', borderBottom: '1px dashed rgba(255,255,255,0.2)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                        <span style={{ padding: '6px 12px', background: 'rgba(0, 230, 118, 0.1)', color: '#00E676', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.8rem' }}>ACTIVE TICKET</span>
-                        <span style={{ color: '#888', fontFamily: 'monospace' }}>#TKT-8492</span>
-                    </div>
+            {/* --- ACTIVE TICKET SECTION --- */}
+            {bookingsStore.activeSession && (
+                <section>
+                    <ActiveTicketCard session={bookingsStore.activeSession} />
+                </section>
+            )}
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '2rem' }}>
-                        <div>
-                            <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>GJ-01-AB-1234</h2>
-                            <p style={{ color: '#aaa' }}>Tesla Model 3 • Electric</p>
-                        </div>
-                        <div style={{ textAlign: 'center', background: '#fff', padding: '10px', borderRadius: '8px' }}>
-                            {/* Placeholder QR */}
-                            <div style={{ width: '80px', height: '80px', background: '#000' }}></div>
-                        </div>
-                    </div>
+            {/* --- UTILITY BAR --- */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '20px' }}>
+                {/* Search */}
+                <div style={{ position: 'relative', flex: 1, maxWidth: '400px' }}>
+                    <Search style={{ position: 'absolute', left: '15px', top: '50%', transform: 'translateY(-50%)', color: '#666' }} size={20} />
+                    <input
+                        type="text"
+                        placeholder="Search by location, vehicle, or ID..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        style={{
+                            width: '100%',
+                            padding: '12px 12px 12px 45px',
+                            background: 'rgba(255,255,255,0.05)',
+                            border: '1px solid rgba(255,255,255,0.1)',
+                            borderRadius: '12px',
+                            color: '#fff',
+                            fontSize: '1rem',
+                            outline: 'none'
+                        }}
+                    />
                 </div>
 
-                <div style={{ padding: '2rem', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '20px' }}>
-                    <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#888', marginBottom: '5px' }}>
-                            <MapPin size={16} /> Slot
-                        </div>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>B2-A12</div>
-                    </div>
-                    <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#888', marginBottom: '5px' }}>
-                            <Clock size={16} /> Entry Time
-                        </div>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>10:42 AM</div>
-                    </div>
-                    <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#888', marginBottom: '5px' }}>
-                            <Ticket size={16} /> Est. Cost
-                        </div>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#60a5fa' }}>₹85.00</div>
-                    </div>
+                {/* Filter Tabs */}
+                <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', padding: '4px', borderRadius: '12px' }}>
+                    {['All', 'Upcoming', 'Past', 'Business'].map(tab => (
+                        <button
+                            key={tab}
+                            onClick={() => setFilter(tab)}
+                            style={{
+                                padding: '8px 20px',
+                                background: filter === tab ? 'rgba(255,255,255,0.1)' : 'transparent',
+                                color: filter === tab ? '#fff' : '#888',
+                                border: 'none',
+                                borderRadius: '8px',
+                                cursor: 'pointer',
+                                fontWeight: filter === tab ? '600' : '400',
+                                transition: 'all 0.2s'
+                            }}
+                        >
+                            {tab}
+                        </button>
+                    ))}
                 </div>
             </div>
 
-            {/* History Logs */}
-            <h3 style={{ color: '#fff', marginBottom: '1.5rem' }}>Past Bookings</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {[1, 2, 3].map((i) => (
-                    <div key={i} className="glass-card" style={{ padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-                            <div style={{ width: '50px', height: '50px', background: 'rgba(255,255,255,0.05)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <Ticket color="#888" />
-                            </div>
-                            <div>
-                                <div style={{ color: '#fff', fontWeight: 'bold' }}>City Center Plaza</div>
-                                <div style={{ color: '#888', fontSize: '0.9rem' }}>Jan 2{i}, 2026 • 2h 15m</div>
-                            </div>
-                        </div>
-                        <div style={{ textAlign: 'right', display: 'flex', gap: '20px', alignItems: 'center' }}>
-                            <div style={{ fontWeight: 'bold', color: '#fff' }}>₹120.00</div>
-                            <button style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: '#888', padding: '8px', borderRadius: '6px', cursor: 'pointer' }}>
-                                <Download size={18} />
-                            </button>
-                        </div>
-                    </div>
-                ))}
-            </div>
+            {/* --- UPCOMING RESERVATIONS --- */}
+            {(filter === 'All' || filter === 'Upcoming') && filteredUpcoming.length > 0 && (
+                <section style={{ marginBottom: '3rem' }}>
+                    <h3 style={{ color: '#fff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <Calendar size={20} color="#448aff" /> Upcoming Reservations
+                    </h3>
+                    {filteredUpcoming.map(booking => (
+                        <UpcomingBookingCard key={booking.id} booking={booking} />
+                    ))}
+                </section>
+            )}
+
+            {/* --- PAST HISTORY --- */}
+            {(filter === 'All' || filter === 'Past') && filteredPast.length > 0 && (
+                <section>
+                    <h3 style={{ color: '#fff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <FileText size={20} color="#888" /> Past History
+                    </h3>
+                    {filteredPast.map(booking => (
+                        <PastBookingRow key={booking.id} booking={booking} />
+                    ))}
+                </section>
+            )}
+
+            {filteredUpcoming.length === 0 && filteredPast.length === 0 && (
+                <div style={{ textAlign: 'center', padding: '60px', color: '#666' }}>
+                    No bookings found matching "{searchQuery}"
+                </div>
+            )}
 
         </div>
     );

@@ -155,7 +155,7 @@ class LiveAdminStore {
         const types = ['Parking', 'Service', 'Subscription', 'Fine'];
         const methods = ['FASTag', 'UPI', 'Cash', 'Wallet'];
         const type = types[Math.floor(Math.random() * types.length)];
-        const amount = type === 'Parking' ? 150 : type === 'Service' ? 450 : 1000;
+        const amount = type === 'Parking' ? 80 : type === 'Service' ? 450 : 1000;
 
         this.state.revenue.daily += amount;
 
