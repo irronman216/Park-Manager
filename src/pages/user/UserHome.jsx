@@ -155,22 +155,24 @@ const UserHome = () => {
                     </div>
 
                     <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
-                        <button onClick={() => navigate(isParked ? '/user/live' : '/user/find-parking')} style={{
-                            padding: '14px 32px',
-                            background: isParked ? '#00E676' : 'linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%)',
-                            color: isParked ? '#000' : '#fff',
-                            border: 'none',
-                            borderRadius: '12px',
-                            fontWeight: 'bold',
-                            fontSize: '1rem',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                            boxShadow: isParked ? '0 4px 15px rgba(0, 230, 118, 0.4)' : '0 4px 15px rgba(37, 99, 235, 0.3)'
-                        }}>
-                            {isParked ? 'Open Cyber Command Center' : 'Book Parking Now'} <ArrowRight size={18} />
-                        </button>
+                        {!isParked && (
+                            <button onClick={() => navigate('/user/find-parking')} style={{
+                                padding: '14px 32px',
+                                background: 'linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%)',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: '12px',
+                                fontWeight: 'bold',
+                                fontSize: '1rem',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '10px',
+                                boxShadow: '0 4px 15px rgba(37, 99, 235, 0.3)'
+                            }}>
+                                Book Parking Now <ArrowRight size={18} />
+                            </button>
+                        )}
 
                         {!isParked && (
                             <button style={{
@@ -188,7 +190,7 @@ const UserHome = () => {
                         {isParked && (
                             <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
                                 <div style={{ color: '#a0a0a0', fontSize: '0.9rem' }}>Current Bill</div>
-                                <div style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold' }}>₹85.00</div>
+                                <div style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold' }}>₹40.00</div>
                             </div>
                         )}
                     </div>
@@ -330,39 +332,6 @@ const UserHome = () => {
                     </button>
                 </div>
             </section>
-
-            {/* Module 5: Floating Action Button (Mobile Only) */}
-            <div style={{
-                position: 'fixed',
-                bottom: '90px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                zIndex: 50,
-                // Only show on small screens usually, but for now show always as requested
-                display: 'flex',
-                justifyContent: 'center'
-            }} className="md:hidden">
-                {/* Note: md:hidden Tailwind class might depend on setup, using inline style to ensure visibility or media query logic in CSS if strict. 
-                   For now, assuming this is desired. The prompt said "If you are viewing this on a phone screen". 
-                   I will make it responsive if I could, but for this specific "Admin UI" request, I'll place it but usually only mobile layouts show FABs. 
-                   I'll remove the className "md:hidden" so it's visible for the user to see, or add a media query via style. 
-                */}
-                <button style={{
-                    width: '64px',
-                    height: '64px',
-                    borderRadius: '50%',
-                    background: '#2563eb',
-                    color: '#fff',
-                    border: '4px solid rgba(0,0,0,0.5)',
-                    boxShadow: '0 4px 20px rgba(37, 99, 235, 0.5)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer'
-                }}>
-                    <QrCode size={28} />
-                </button>
-            </div>
 
         </div>
     );
