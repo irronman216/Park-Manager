@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import RequestDemoModal from '../components/RequestDemoModal';
+import DownloadOptionsModal from '../components/DownloadOptionsModal';
 import { Link } from 'react-router-dom';
 import {
     MapPin,
@@ -119,6 +120,7 @@ const AdminCard = ({ title, value, subtext, icon: Icon, color }) => (
 
 const Home = () => {
     const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+    const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
 
     return (
         <div style={{
@@ -128,6 +130,7 @@ const Home = () => {
             overflowX: 'hidden'
         }}>
             <RequestDemoModal isOpen={isDemoModalOpen} onClose={() => setIsDemoModalOpen(false)} />
+            <DownloadOptionsModal isOpen={isDownloadModalOpen} onClose={() => setIsDownloadModalOpen(false)} />
             {/* --- HERO SECTION --- */}
             <section style={{
                 height: '100vh',
@@ -396,7 +399,7 @@ const Home = () => {
                 <h2 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '30px', color: '#fff' }}>Ready to Upgrade?</h2>
                 <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', marginBottom: '50px', flexWrap: 'wrap' }}>
                     <button onClick={() => setIsDemoModalOpen(true)} style={{ padding: '15px 30px', borderRadius: '50px', background: '#fff', color: '#000', fontWeight: 'bold', border: 'none', cursor: 'pointer', fontSize: '1.1rem' }}>Request Demo</button>
-                    <button style={{ padding: '15px 30px', borderRadius: '50px', background: 'transparent', color: '#fff', fontWeight: 'bold', border: '1px solid #fff', cursor: 'pointer', fontSize: '1.1rem' }}>Download App</button>
+                    <button onClick={() => setIsDownloadModalOpen(true)} style={{ padding: '15px 30px', borderRadius: '50px', background: 'transparent', color: '#fff', fontWeight: 'bold', border: '1px solid #fff', cursor: 'pointer', fontSize: '1.1rem' }}>Download App</button>
                 </div>
                 <div style={{ borderTop: '1px solid #222', paddingTop: '30px', color: '#444', fontSize: '0.9rem' }}>
                     <p>&copy; {new Date().getFullYear()} Park Manager. All rights reserved.</p>
