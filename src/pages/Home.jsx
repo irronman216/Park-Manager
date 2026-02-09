@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import RequestDemoModal from '../components/RequestDemoModal';
 import { Link } from 'react-router-dom';
 import {
     MapPin,
@@ -117,6 +118,8 @@ const AdminCard = ({ title, value, subtext, icon: Icon, color }) => (
 
 
 const Home = () => {
+    const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+
     return (
         <div style={{
             background: '#050505',
@@ -124,6 +127,7 @@ const Home = () => {
             scrollBehavior: 'smooth',
             overflowX: 'hidden'
         }}>
+            <RequestDemoModal isOpen={isDemoModalOpen} onClose={() => setIsDemoModalOpen(false)} />
             {/* --- HERO SECTION --- */}
             <section style={{
                 height: '100vh',
@@ -391,7 +395,7 @@ const Home = () => {
             <footer style={{ padding: '80px 20px', borderTop: '1px solid rgba(255,255,255,0.1)', background: '#000', textAlign: 'center' }}>
                 <h2 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '30px', color: '#fff' }}>Ready to Upgrade?</h2>
                 <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', marginBottom: '50px', flexWrap: 'wrap' }}>
-                    <button style={{ padding: '15px 30px', borderRadius: '50px', background: '#fff', color: '#000', fontWeight: 'bold', border: 'none', cursor: 'pointer', fontSize: '1.1rem' }}>Request Demo</button>
+                    <button onClick={() => setIsDemoModalOpen(true)} style={{ padding: '15px 30px', borderRadius: '50px', background: '#fff', color: '#000', fontWeight: 'bold', border: 'none', cursor: 'pointer', fontSize: '1.1rem' }}>Request Demo</button>
                     <button style={{ padding: '15px 30px', borderRadius: '50px', background: 'transparent', color: '#fff', fontWeight: 'bold', border: '1px solid #fff', cursor: 'pointer', fontSize: '1.1rem' }}>Download App</button>
                 </div>
                 <div style={{ borderTop: '1px solid #222', paddingTop: '30px', color: '#444', fontSize: '0.9rem' }}>

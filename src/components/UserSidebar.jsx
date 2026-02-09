@@ -30,7 +30,7 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
         <aside style={{
             width: isCollapsed ? '80px' : '260px',
             padding: '2rem 1rem',
-            background: '#0a0a0a', // Deep black for Cyber-Industrial
+            background: '#0a0a0a', 
             borderRight: '1px solid rgba(255,255,255,0.05)',
             display: 'flex',
             flexDirection: 'column',
