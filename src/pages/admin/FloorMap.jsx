@@ -116,6 +116,25 @@ const FloorMap = () => {
             position: 'relative',
             zIndex: 5
         }}>
+            {/* CENTRAL DIVIDER */}
+            <div style={{
+                position: 'absolute',
+                top: '50%',
+                left: 0,
+                right: 0,
+                height: '0px',
+                borderTop: '2px dashed rgba(255, 255, 255, 0.2)',
+                transform: 'translateY(-50%)'
+            }}></div>
+
+            {/* LEFT FLARE (Top & Bottom) */}
+            <div style={{ position: 'absolute', top: '-22px', left: '-22px', width: '22px', height: '22px', borderBottom: '2px dashed #444', borderRight: '2px dashed #444', borderBottomRightRadius: '20px' }}></div>
+            <div style={{ position: 'absolute', bottom: '-22px', left: '-22px', width: '22px', height: '22px', borderTop: '2px dashed #444', borderRight: '2px dashed #444', borderTopRightRadius: '20px' }}></div>
+
+            {/* RIGHT FLARE (Top & Bottom) - For symmetry/connection to right road */}
+            <div style={{ position: 'absolute', top: '-22px', right: '-22px', width: '22px', height: '22px', borderBottom: '2px dashed #444', borderLeft: '2px dashed #444', borderBottomLeftRadius: '20px' }}></div>
+            <div style={{ position: 'absolute', bottom: '-22px', right: '-22px', width: '22px', height: '22px', borderTop: '2px dashed #444', borderLeft: '2px dashed #444', borderTopLeftRadius: '20px' }}></div>
+
             {isEntry && (
                 <div style={{
                     position: 'absolute',
@@ -126,12 +145,13 @@ const FloorMap = () => {
                     borderRadius: '4px',
                     fontSize: '0.8rem',
                     fontWeight: 'bold',
-                    boxShadow: '0 0 10px #4caf50'
+                    boxShadow: '0 0 10px #4caf50',
+                    zIndex: 10
                 }}>
                     ENTRY
                 </div>
             )}
-            <span style={{ color: '#444', fontSize: '1.5rem', fontWeight: 'bold', letterSpacing: '4px' }}>
+            <span style={{ color: '#444', fontSize: '1.5rem', fontWeight: 'bold', letterSpacing: '4px', zIndex: 1, background: '#1a1a1a', padding: '0 10px' }}>
                 {direction} {label} {direction}
             </span>
             {isExit && (
@@ -144,7 +164,8 @@ const FloorMap = () => {
                     borderRadius: '4px',
                     fontSize: '0.8rem',
                     fontWeight: 'bold',
-                    boxShadow: '0 0 10px #ff4444'
+                    boxShadow: '0 0 10px #ff4444',
+                    zIndex: 10
                 }}>
                     EXIT
                 </div>
