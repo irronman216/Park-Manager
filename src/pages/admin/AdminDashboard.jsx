@@ -23,16 +23,16 @@ const AdminDashboard = () => {
 
     const stats = [
         { title: 'Occupancy', value: `${data.occupancy.rate}%`, subtext: `${data.occupancy.count}/${data.occupancy.total} Slots`, icon: <Car />, color: '#fff' },
-        { title: 'Daily Revenue', value: `₹${data.revenue.daily.toLocaleString()}`, subtext: `${data.revenue.trend} vs yesterday`, icon: <IndianRupee />, color: '#4caf50' },
+        { title: 'Daily Revenue', value: `₹${data.revenue.daily.toLocaleString('en-IN')}`, subtext: `${data.revenue.trend} vs yesterday`, icon: <IndianRupee />, color: '#4caf50' },
         { title: 'Active Services', value: `${data.services.active}`, subtext: data.services.details, icon: <Activity />, color: '#2196f3' },
         { title: 'Pending Alerts', value: `${data.alerts.count}`, subtext: 'Requires Attention', icon: <AlertTriangle />, color: '#ff9800' },
     ];
 
-    // Graph Data (Stable from Store)
-    const graphData = data.graphs.trend.map(d => ({
+    // Graph Data State (Initialized from Store)
+    const [trendData, setTrendData] = useState(data.graphs.trend.map(d => ({
         time: d.time,
         occupancy: d.value
-    }));
+    })));
 
     const handleRefresh = () => {
         setIsRefreshing(true);
@@ -40,6 +40,13 @@ const AdminDashboard = () => {
 
         // Simulate a network request and data update
         setTimeout(() => {
+            // Generate Random Trend Data for "Live" feel
+            const newTrendData = trendData.map(item => ({
+                ...item,
+                occupancy: Math.floor(Math.random() * (500 - 200 + 1)) + 200 // Random between 200 and 500
+            }));
+            setTrendData(newTrendData);
+
             setIsRefreshing(false);
             setIsSuccess(true);
             setTimeout(() => setIsSuccess(false), 2000);
@@ -207,7 +214,7 @@ const AdminDashboard = () => {
                     <h3 style={{ marginBottom: '1.5rem' }}>Occupancy Trends</h3>
                     <div style={{ width: '100%', height: '300px' }}>
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={graphData}>
+                            <AreaChart data={trendData}>
                                 <defs>
                                     <linearGradient id="colorOcc" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="5%" stopColor="#fff" stopOpacity={0.3} />
@@ -228,6 +235,8 @@ const AdminDashboard = () => {
                                     tick={{ fill: '#888', fontSize: 12 }}
                                     axisLine={false}
                                     tickLine={false}
+                                    domain={[0, 500]}
+                                    ticks={[0, 100, 200, 300, 400, 500]}
                                 />
                                 <Tooltip
                                     contentStyle={{ background: '#000', border: '1px solid #333', borderRadius: '8px' }}
