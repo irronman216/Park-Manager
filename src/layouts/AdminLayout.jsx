@@ -44,16 +44,20 @@ const AdminLayout = () => {
                 flexDirection: 'column',
                 transition: 'width 0.3s ease',
                 overflow: 'hidden',
-                whiteSpace: 'nowrap'
+                whiteSpace: 'nowrap',
+                height: '100vh',
+                position: 'sticky',
+                top: 0
             }}>
                 {/* Header / Toggle */}
                 <div style={{
-                    padding: isCollapsed ? '0 0.5rem 3rem' : '0 1rem 3rem',
+                    padding: isCollapsed ? '0 0.5rem 2rem' : '0 1rem 2rem',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: isCollapsed ? 'center' : 'space-between',
                     minHeight: '80px',
-                    gap: isCollapsed ? 0 : '10px'
+                    gap: isCollapsed ? 0 : '10px',
+                    flexShrink: 0
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         {/* Logo Icon - Always Visible */}
@@ -88,8 +92,19 @@ const AdminLayout = () => {
                     </button>
                 </div>
 
-                <nav style={{ flex: 1 }}>
-                    <ul style={{ listStyle: 'none' }}>
+                <nav style={{
+                    flex: 1,
+                    overflowY: 'auto',
+                    overflowX: 'hidden',
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
+                    display: 'flex',
+                    flexDirection: 'column'
+                }}>
+                    <style>{`
+                        nav::-webkit-scrollbar { display: none; }
+                    `}</style>
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                         {menuItems.map((item) => {
                             const isActive = location.pathname === item.path;
                             return (
@@ -107,7 +122,8 @@ const AdminLayout = () => {
                                             background: isActive ? '#fff' : 'transparent',
                                             fontWeight: isActive ? '600' : '400',
                                             transition: 'all 0.2s ease',
-                                            position: 'relative'
+                                            position: 'relative',
+                                            whiteSpace: 'nowrap'
                                         }}
                                         title={isCollapsed ? item.name : ''}
                                     >
@@ -140,7 +156,8 @@ const AdminLayout = () => {
                     justifyContent: isCollapsed ? 'center' : 'space-between',
                     marginTop: 'auto',
                     flexDirection: isCollapsed ? 'column' : 'row',
-                    gap: isCollapsed ? '20px' : '0'
+                    gap: isCollapsed ? '20px' : '0',
+                    flexShrink: 0
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         {/* Avatar - Always Visible */}

@@ -44,15 +44,15 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
         }}>
             {/* Header / Toggle */}
             <div style={{
-                padding: isCollapsed ? '0 0.5rem 3rem' : '0 1rem 3rem',
+                padding: isCollapsed ? '0 0.5rem 2rem' : '0 1rem 2rem',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: isCollapsed ? 'center' : 'space-between',
                 minHeight: '80px',
-                gap: isCollapsed ? 0 : '10px'
+                gap: isCollapsed ? 0 : '10px',
+                flexShrink: 0 // Prevent header from shrinking
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    {/* Logo Icon - Always Visible */}
                     {/* Logo Icon - Always Visible */}
                     <Logo size={32} />
 
@@ -87,8 +87,19 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                 </button>
             </div>
 
-            <nav style={{ flex: 1 }}>
-                <ul style={{ listStyle: 'none', padding: 0 }}>
+            <nav style={{
+                flex: 1,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                scrollbarWidth: 'none', // Firefox
+                msOverflowStyle: 'none', // IE/Edge
+                display: 'flex',
+                flexDirection: 'column'
+            }}>
+                <style>{`
+                    nav::-webkit-scrollbar { display: none; } /* Chrome/Safari/Opera */
+                `}</style>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                     {menuItems.map((item) => {
                         const isActive = location.pathname === item.path;
                         return (
@@ -108,7 +119,8 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                                         transition: 'all 0.2s ease',
                                         position: 'relative',
                                         textDecoration: 'none',
-                                        border: isActive ? '1px solid rgba(59, 130, 246, 0.2)' : '1px solid transparent'
+                                        border: isActive ? '1px solid rgba(59, 130, 246, 0.2)' : '1px solid transparent',
+                                        whiteSpace: 'nowrap'
                                     }}
                                     title={isCollapsed ? item.name : ''}
                                 >

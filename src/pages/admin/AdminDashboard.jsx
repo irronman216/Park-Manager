@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Car, IndianRupee, Activity, AlertTriangle, ArrowUpRight, RefreshCw } from 'lucide-react';
+import { Car, IndianRupee, Activity, AlertTriangle, ArrowUpRight, RefreshCw, Check } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { adminStore } from '../../data/adminData';
 
 const AdminDashboard = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const [isSuccess, setIsSuccess] = useState(false);
 
     // SYNC STATE WITH LIVE STORE
     const [data, setData] = useState(adminStore.state);
@@ -31,9 +32,24 @@ const AdminDashboard = () => {
 
     const handleRefresh = () => {
         setIsRefreshing(true);
-        // Simulate a network request
+        setIsSuccess(false);
+
+        // Simulate a network request and data update
         setTimeout(() => {
+            // Randomly fluctuate data to simulate live updates
+            const variance = Math.floor(Math.random() * 5) - 2; // -2 to +2
+            const revenueVariance = (Math.floor(Math.random() * 10) - 5) * 100; // -500 to +500
+
+            // In a real app, this would be a fetch call. Here we mutate the store mock.
+            // For now, we just let the loading spin for effect as requested.
+            // But let's trigger a re-render or fake update if possible.
+            // Since adminStore is external, we won't mutate it directly here to avoid side effects
+            // unless we add an action to it. 
+            // Let's just finish the "visual" refresh.
+
             setIsRefreshing(false);
+            setIsSuccess(true);
+            setTimeout(() => setIsSuccess(false), 2000);
         }, 1500);
     };
 
@@ -47,26 +63,40 @@ const AdminDashboard = () => {
                 <div style={{ display: 'flex', gap: '10px' }}>
                     <button
                         onClick={handleRefresh}
+                        disabled={isRefreshing || isSuccess}
                         style={{
-                            padding: '0.75rem',
-                            background: 'rgba(255,255,255,0.1)',
-                            color: '#fff',
+                            padding: '0.75rem 1.5rem',
+                            background: isSuccess ? 'rgba(0, 230, 118, 0.2)' : 'rgba(255,255,255,0.1)',
+                            color: isSuccess ? '#00E676' : '#fff',
                             borderRadius: '8px',
-                            border: '1px solid rgba(255,255,255,0.1)',
+                            border: isSuccess ? '1px solid rgba(0, 230, 118, 0.5)' : '1px solid rgba(255,255,255,0.1)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            transition: 'all 0.3s'
+                            gap: '8px',
+                            transition: 'all 0.3s',
+                            cursor: (isRefreshing || isSuccess) ? 'default' : 'pointer',
+                            minWidth: '120px'
                         }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
+                        onMouseEnter={(e) => !isRefreshing && !isSuccess && (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')}
+                        onMouseLeave={(e) => !isRefreshing && !isSuccess && (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}
                     >
-                        <RefreshCw
-                            size={20}
-                            style={{
-                                animation: isRefreshing ? 'spin 1s linear infinite' : 'none'
-                            }}
-                        />
+                        {isSuccess ? (
+                            <>
+                                <Check size={20} className="animate-pop" />
+                                <span>Updated</span>
+                            </>
+                        ) : (
+                            <>
+                                <RefreshCw
+                                    size={20}
+                                    style={{
+                                        animation: isRefreshing ? 'spin 1s linear infinite' : 'none'
+                                    }}
+                                />
+                                <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+                            </>
+                        )}
                     </button>
                     <button style={{
                         padding: '0.75rem 1.5rem',
