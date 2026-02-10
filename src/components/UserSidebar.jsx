@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React from 'react';
+import Logo from './Logo';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard,
     MapPin,
@@ -30,7 +31,7 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
         <aside style={{
             width: isCollapsed ? '80px' : '260px',
             padding: '2rem 1rem',
-            background: '#0a0a0a', 
+            background: '#0a0a0a',
             borderRight: '1px solid rgba(255,255,255,0.05)',
             display: 'flex',
             flexDirection: 'column',
@@ -52,13 +53,8 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     {/* Logo Icon - Always Visible */}
-                    <div style={{
-                        minWidth: '30px',
-                        height: '30px',
-                        background: '#3b82f6', // Neon Blue accent
-                        borderRadius: '6px',
-                        boxShadow: '0 0 10px rgba(59, 130, 246, 0.5)'
-                    }}></div>
+                    {/* Logo Icon - Always Visible */}
+                    <Logo size={32} />
 
                     {/* Logo Text - Hides on Collapse */}
                     <div style={{

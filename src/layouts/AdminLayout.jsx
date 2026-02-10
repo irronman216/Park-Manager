@@ -14,6 +14,7 @@ import {
     Users,
     MoreVertical
 } from 'lucide-react';
+import Logo from '../components/Logo';
 
 const AdminLayout = () => {
     const location = useLocation();
@@ -56,7 +57,7 @@ const AdminLayout = () => {
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         {/* Logo Icon - Always Visible */}
-                        <div style={{ minWidth: '30px', height: '30px', background: '#fff', borderRadius: '6px' }}></div>
+                        <Logo size={32} />
 
                         {/* Logo Text - Hides on Collapse */}
                         <div style={{
