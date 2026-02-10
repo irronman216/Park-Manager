@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Car, IndianRupee, Activity, AlertTriangle, ArrowUpRight, RefreshCw, Check } from 'lucide-react';
+import { Car, IndianRupee, Activity, AlertTriangle, ArrowUpRight, RefreshCw, Check, Download, ChevronDown, FileText } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { adminStore } from '../../data/adminData';
 
 const AdminDashboard = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+
+    // Report Dropdown State
+    const [showReportMenu, setShowReportMenu] = useState(false);
+    const [downloadingReport, setDownloadingReport] = useState(null); // '24h', 'week', 'month', 'year' or null
 
     // SYNC STATE WITH LIVE STORE
     const [data, setData] = useState(adminStore.state);
@@ -36,21 +40,22 @@ const AdminDashboard = () => {
 
         // Simulate a network request and data update
         setTimeout(() => {
-            // Randomly fluctuate data to simulate live updates
-            const variance = Math.floor(Math.random() * 5) - 2; // -2 to +2
-            const revenueVariance = (Math.floor(Math.random() * 10) - 5) * 100; // -500 to +500
-
-            // In a real app, this would be a fetch call. Here we mutate the store mock.
-            // For now, we just let the loading spin for effect as requested.
-            // But let's trigger a re-render or fake update if possible.
-            // Since adminStore is external, we won't mutate it directly here to avoid side effects
-            // unless we add an action to it. 
-            // Let's just finish the "visual" refresh.
-
             setIsRefreshing(false);
             setIsSuccess(true);
             setTimeout(() => setIsSuccess(false), 2000);
         }, 1500);
+    };
+
+    const handleDownloadReport = (period) => {
+        setDownloadingReport(period);
+        setShowReportMenu(false);
+
+        // Simulate Report Generation
+        setTimeout(() => {
+            setDownloadingReport(null);
+            // Could add a toast here, but for now we just reset
+            // Maybe set a temporary 'reportReady' state if we want visual feedback
+        }, 2000);
     };
 
     return (
@@ -98,15 +103,82 @@ const AdminDashboard = () => {
                             </>
                         )}
                     </button>
-                    <button style={{
-                        padding: '0.75rem 1.5rem',
-                        background: 'rgba(255,255,255,0.1)',
-                        color: '#fff',
-                        borderRadius: '8px',
-                        border: '1px solid rgba(255,255,255,0.1)'
-                    }}>
-                        Download Report
-                    </button>
+
+                    {/* Report Dropdown */}
+                    <div style={{ position: 'relative' }}>
+                        <button
+                            onClick={() => setShowReportMenu(!showReportMenu)}
+                            disabled={!!downloadingReport}
+                            style={{
+                                padding: '0.75rem 1.5rem',
+                                background: downloadingReport ? 'rgba(33, 150, 243, 0.2)' : 'rgba(255,255,255,0.1)',
+                                color: downloadingReport ? '#2196f3' : '#fff',
+                                borderRadius: '8px',
+                                border: downloadingReport ? '1px solid rgba(33, 150, 243, 0.5)' : '1px solid rgba(255,255,255,0.1)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                cursor: downloadingReport ? 'wait' : 'pointer',
+                                transition: 'all 0.2s',
+                                minWidth: '180px',
+                                justifyContent: 'space-between'
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                {downloadingReport ? (
+                                    <RefreshCw size={18} className="animate-spin" />
+                                ) : (
+                                    <Download size={18} />
+                                )}
+                                <span>{downloadingReport ? 'Generating...' : 'Download Report'}</span>
+                            </div>
+                            {!downloadingReport && <ChevronDown size={16} style={{ transform: showReportMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />}
+                        </button>
+
+                        {/* Dropdown Menu */}
+                        {showReportMenu && (
+                            <div className="animate-scale-in" style={{
+                                position: 'absolute',
+                                top: 'calc(100% + 8px)',
+                                right: 0,
+                                background: '#1a1a1a',
+                                border: '1px solid rgba(255,255,255,0.1)',
+                                borderRadius: '8px',
+                                padding: '8px',
+                                minWidth: '200px',
+                                boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
+                                zIndex: 100,
+                                backdropFilter: 'blur(10px)'
+                            }}>
+                                <div style={{ fontSize: '0.75rem', color: '#888', padding: '8px 12px', textTransform: 'uppercase', letterSpacing: '1px' }}>Select Period</div>
+                                {['24 Hours', 'Last Week', 'Monthly', 'Yearly'].map((period) => (
+                                    <button
+                                        key={period}
+                                        onClick={() => handleDownloadReport(period)}
+                                        style={{
+                                            width: '100%',
+                                            padding: '10px 12px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '10px',
+                                            background: 'transparent',
+                                            border: 'none',
+                                            color: '#fff',
+                                            textAlign: 'left',
+                                            cursor: 'pointer',
+                                            borderRadius: '6px',
+                                            transition: 'background 0.2s'
+                                        }}
+                                        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                                        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                                    >
+                                        <FileText size={16} color="#888" />
+                                        <span>{period} Report</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
             </header>
 
