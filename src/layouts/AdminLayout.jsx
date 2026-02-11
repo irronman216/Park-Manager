@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard,
     Map,
@@ -18,7 +18,13 @@ import Logo from '../components/Logo';
 
 const AdminLayout = () => {
     const location = useLocation();
+    const navigate = useNavigate();
     const [isCollapsed, setIsCollapsed] = useState(false);
+
+    const handleLogout = () => {
+        sessionStorage.removeItem('userRole');
+        navigate('/login');
+    };
 
     const menuItems = [
         { name: 'Dashboard', path: '/admin/dashboard', icon: <LayoutDashboard size={20} /> },
@@ -188,9 +194,20 @@ const AdminLayout = () => {
                         </div>
                     </div>
 
-                    <Link to="/login" style={{ color: 'var(--text-secondary)' }} title="Logout">
+                    <button
+                        onClick={handleLogout}
+                        style={{
+                            color: 'var(--text-secondary)',
+                            background: 'none',
+                            border: 'none',
+                            cursor: 'pointer',
+                            padding: 0,
+                            display: 'flex'
+                        }}
+                        title="Logout"
+                    >
                         <LogOut size={18} />
-                    </Link>
+                    </button>
                 </div>
             </aside>
 

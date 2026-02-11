@@ -14,7 +14,7 @@ const Login = () => {
             navigate('/admin/dashboard');
         } else {
             // Set user role (normally handled by backend/auth context)
-            localStorage.setItem('userRole', 'user');
+            sessionStorage.setItem('userRole', 'user');
             navigate('/user/home');
         }
     };

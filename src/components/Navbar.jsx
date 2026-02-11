@@ -4,12 +4,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 const Navbar = () => {
     const location = useLocation();
 
-    const [userRole, setUserRole] = React.useState(localStorage.getItem('userRole'));
+    const [userRole, setUserRole] = React.useState(sessionStorage.getItem('userRole'));
     const navigate = useNavigate();
 
     React.useEffect(() => {
         // Simple event listener for storage changes (works across tabs, but also good for re-renders on mount)
-        const checkUser = () => setUserRole(localStorage.getItem('userRole'));
+        const checkUser = () => setUserRole(sessionStorage.getItem('userRole'));
         window.addEventListener('storage', checkUser);
 
         // Also check on location change as login happens in same tab
@@ -19,7 +19,7 @@ const Navbar = () => {
     }, [location]);
 
     const handleLogout = () => {
-        localStorage.removeItem('userRole');
+        sessionStorage.removeItem('userRole');
         setUserRole(null);
         navigate('/login');
     };

@@ -16,6 +16,12 @@ import {
 
 const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
     const location = useLocation();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        sessionStorage.removeItem('userRole');
+        navigate('/login');
+    };
 
     const menuItems = [
         { name: 'Home', path: '/user/home', icon: <LayoutDashboard size={20} /> },
@@ -185,9 +191,20 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                     </div>
                 </div>
 
-                <Link to="/login" style={{ color: '#888', display: 'flex' }} title="Logout">
+                <button
+                    onClick={handleLogout}
+                    style={{
+                        color: '#888',
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: 0,
+                        display: 'flex'
+                    }}
+                    title="Logout"
+                >
                     <LogOut size={18} />
-                </Link>
+                </button>
             </div>
         </aside>
     );
