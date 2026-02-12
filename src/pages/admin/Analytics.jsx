@@ -174,7 +174,11 @@ const Analytics = () => {
                                             <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
                                             <XAxis dataKey="time" stroke="#666" axisLine={false} />
                                             <YAxis stroke="#666" axisLine={false} />
-                                            <Tooltip contentStyle={{ backgroundColor: '#111', border: '1px solid #333' }} />
+                                            <Tooltip
+                                                contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff' }}
+                                                itemStyle={{ color: '#fff' }}
+                                                labelStyle={{ color: '#fff' }}
+                                            />
                                             <Legend />
                                             <Bar dataKey="value" name="This Week" fill="#2979FF" radius={[4, 4, 0, 0]} />
                                             <Bar dataKey="expected" name="Last Week" fill="rgba(255,255,255,0.1)" radius={[4, 4, 0, 0]} />
@@ -242,7 +246,10 @@ const Analytics = () => {
                                         <Pie data={occupancyZones} dataKey="occ" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
                                             {occupancyZones.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
                                         </Pie>
-                                        <Tooltip contentStyle={{ backgroundColor: '#111', border: '1px solid #333' }} />
+                                        <Tooltip
+                                            contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff' }}
+                                            itemStyle={{ color: '#fff' }}
+                                        />
                                         <Legend />
                                     </PieChart>
                                 </ResponsiveContainer>
@@ -260,7 +267,11 @@ const Analytics = () => {
                                     <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
                                     <XAxis dataKey="time" stroke="#666" axisLine={false} />
                                     <YAxis stroke="#666" axisLine={false} />
-                                    <Tooltip contentStyle={{ backgroundColor: '#111', border: '1px solid #333' }} />
+                                    <Tooltip
+                                        contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff' }}
+                                        itemStyle={{ color: '#fff' }}
+                                        labelStyle={{ color: '#fff' }}
+                                    />
                                     <Area type="monotone" dataKey="value" stroke="#00E676" fill="rgba(0, 230, 118, 0.1)" />
                                 </AreaChart>
                             </ResponsiveContainer>
@@ -299,7 +310,11 @@ const Analytics = () => {
                                     <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
                                     <XAxis dataKey="time" stroke="#666" axisLine={false} />
                                     <YAxis stroke="#666" axisLine={false} />
-                                    <Tooltip contentStyle={{ backgroundColor: '#111', border: '1px solid #333' }} />
+                                    <Tooltip
+                                        contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff' }}
+                                        itemStyle={{ color: '#fff' }}
+                                        labelStyle={{ color: '#fff' }}
+                                    />
                                     <Line type="monotone" dataKey="value" stroke="#7C4DFF" strokeWidth={3} dot={false} name="Projects" />
                                     <Line type="monotone" dataKey="expected" stroke="#888" strokeDasharray="5 5" name="Hist. Average" />
                                 </LineChart>

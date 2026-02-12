@@ -245,7 +245,10 @@ const Security = () => {
                                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                             ))}
                                         </Pie>
-                                        <Tooltip contentStyle={{ background: '#222', border: 'none', borderRadius: '8px' }} />
+                                        <Tooltip
+                                            contentStyle={{ background: '#222', border: 'none', borderRadius: '8px', color: '#fff' }}
+                                            itemStyle={{ color: '#fff' }}
+                                        />
                                     </PieChart>
                                 </ResponsiveContainer>
                             </div>
