@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Zap, Shield, Navigation, CreditCard, Camera, Key, AlertTriangle, CheckCircle, Smartphone } from 'lucide-react';
-import { formatCurrency } from '../../../utils/formatCurrency';
+import { formatCurrency } from '../../../../utils/formatCurrency';
 
 const LiveFeed = ({ session }) => {
     const [activeTab, setActiveTab] = useState('ev');

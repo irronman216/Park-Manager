@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Shield, Zap, Clock, AlertTriangle, CloudRain, Lock, Unlock, MapPin } from 'lucide-react';
-import { formatCurrency } from '../../../utils/formatCurrency';
+import { formatCurrency } from '../../../../utils/formatCurrency';
 
 const DigitalTwin = ({ session }) => {
     const [elapsed, setElapsed] = useState('00:00:00');
