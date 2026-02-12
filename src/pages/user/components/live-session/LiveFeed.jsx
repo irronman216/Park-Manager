@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { Zap, Shield, Navigation, CreditCard, Camera, Key, AlertTriangle, CheckCircle, Smartphone } from 'lucide-react';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 const LiveFeed = ({ session }) => {
     const [activeTab, setActiveTab] = useState('ev');
@@ -158,7 +159,7 @@ const LiveFeed = ({ session }) => {
                         <div style={{ padding: '20px', background: 'linear-gradient(135deg, rgba(0,230,118,0.1) 0%, rgba(0,0,0,0) 100%)', border: '1px solid rgba(0,230,118,0.3)', borderRadius: '12px', marginBottom: '20px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
                                 <span style={{ color: '#ccc' }}>Total Due Now</span>
-                                <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff' }}>₹{session.estCost}</span>
+                                <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(session.estCost)}</span>
                             </div>
                             <button style={{ width: '100%', padding: '15px', background: '#00E676', border: 'none', borderRadius: '8px', color: '#000', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                                 Pre-Pay & Skip Queue <Zap size={16} fill="#000" />

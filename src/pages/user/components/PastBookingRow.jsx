@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, Clock, Download, Repeat, AlertCircle, Star } from 'lucide-react';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 const PastBookingRow = ({ booking }) => {
     const [showCostDetails, setShowCostDetails] = useState(false);
@@ -46,7 +47,7 @@ const PastBookingRow = ({ booking }) => {
                     onMouseEnter={() => setShowCostDetails(true)}
                     onMouseLeave={() => setShowCostDetails(false)}
                 >
-                    <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', textAlign: 'right' }}>₹{booking.cost.total.toFixed(2)}</div>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', textAlign: 'right' }}>{formatCurrency(booking.cost.total)}</div>
                     <div style={{ fontSize: '0.8rem', color: '#888', textAlign: 'right' }}>Total Paid</div>
 
                     {showCostDetails && (
@@ -60,23 +61,21 @@ const PastBookingRow = ({ booking }) => {
                             borderRadius: '8px',
                             padding: '10px',
                             width: '200px',
-                            zIndex: 10,
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
                         }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#aaa', marginBottom: '4px' }}>
-                                <span>Base Fare</span> <span>₹{booking.cost.base}</span>
+                                <span>Base Fare</span> <span>{formatCurrency(booking.cost.base)}</span>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#aaa', marginBottom: '4px' }}>
-                                <span>Tax (GST)</span> <span>₹{booking.cost.tax}</span>
+                                <span>Tax (GST)</span> <span>{formatCurrency(booking.cost.tax)}</span>
                             </div>
                             {booking.cost.services > 0 && (
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#448aff', marginBottom: '4px' }}>
-                                    <span>Services</span> <span>₹{booking.cost.services}</span>
+                                    <span>Services</span> <span>{formatCurrency(booking.cost.services)}</span>
                                 </div>
                             )}
                             <hr style={{ borderColor: '#333', margin: '6px 0' }} />
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#fff', fontWeight: 'bold' }}>
-                                <span>Total</span> <span>₹{booking.cost.total}</span>
+                                <span>Total</span> <span>{formatCurrency(booking.cost.total)}</span>
                             </div>
                         </div>
                     )}

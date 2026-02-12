@@ -15,6 +15,7 @@ import {
     CheckCircle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 const UserHome = () => {
     const navigate = useNavigate();
@@ -25,7 +26,7 @@ const UserHome = () => {
     const tier = "Park Manager Member • Gold Tier";
 
     // Stats Matrix Data
-    const walletBalance = "450.00";
+    const walletBalance = formatCurrency(450);
     const vehicle = "GJ-01-AB-1234";
 
     return (
@@ -190,7 +191,7 @@ const UserHome = () => {
                         {isParked && (
                             <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
                                 <div style={{ color: '#a0a0a0', fontSize: '0.9rem' }}>Current Bill</div>
-                                <div style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold' }}>₹40.00</div>
+                                <div style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold' }}>{formatCurrency(40)}</div>
                             </div>
                         )}
                     </div>
@@ -205,7 +206,7 @@ const UserHome = () => {
                             color: '#fff',
                             fontSize: '0.8rem'
                         }}>
-                            Starts at <span style={{ fontWeight: 'bold' }}>₹40/hr</span>
+                            Starts at <span style={{ fontWeight: 'bold' }}>{formatCurrency(40)}/hr</span>
                         </div>
                     )}
                 </div>
@@ -224,8 +225,9 @@ const UserHome = () => {
                         <div style={{ padding: '10px', background: 'rgba(0, 230, 118, 0.1)', borderRadius: '8px', color: '#00E676' }}>
                             <Car size={24} />
                         </div>
+
                         <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
-                            ₹40/hr
+                            {formatCurrency(40)}/hr
                         </span>
                     </div>
                     <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>45 Free</h3>
@@ -238,37 +240,39 @@ const UserHome = () => {
                         <div style={{ padding: '10px', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '8px', color: '#60a5fa' }}>
                             <Bike size={24} />
                         </div>
+
                         <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
-                            ₹20/hr
+                            {formatCurrency(20)}/hr
                         </span>
                     </div>
                     <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>12 Free</h3>
                     <p style={{ color: '#60a5fa', fontSize: '0.9rem' }}>Available</p>
-                </div>
+                </div >
 
                 {/* EV Slot */}
-                <div className="glass-card" style={{ padding: '1.5rem' }}>
+                < div className="glass-card" style={{ padding: '1.5rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
                         <div style={{ padding: '10px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: '8px', color: '#f59e0b' }}>
                             <Zap size={24} />
                         </div>
+
                         <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
-                            ₹15/kWh
+                            {formatCurrency(15)}/kWh
                         </span>
-                    </div>
+                    </div >
                     <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>02 Free</h3>
                     <p style={{ color: '#f59e0b', fontSize: '0.9rem' }}>Limited</p>
-                </div>
-            </section>
+                </div >
+            </section >
 
             {/* Module 4: The "Quick Stats" Matrix */}
-            <section style={{
+            < section style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
                 gap: '1.5rem'
             }}>
                 {/* Card 1: Wallet */}
-                <div className="glass-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                < div className="glass-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                         <span style={{ color: '#a0a0a0' }}>Wallet Balance</span>
                         <div style={{ cursor: 'pointer', padding: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '50%' }}>
@@ -276,16 +280,16 @@ const UserHome = () => {
                         </div>
                     </div>
                     <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>
-                        ₹ {walletBalance}
+                        {walletBalance}
                     </div>
                     {/* Mini Visual Graph */}
                     <div style={{ height: '4px', width: '100%', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
                         <div style={{ width: '60%', height: '100%', background: '#60a5fa' }}></div>
                     </div>
-                </div>
+                </div >
 
                 {/* Card 2: My Vehicle */}
-                <div className="glass-card" style={{ padding: '1.5rem' }}>
+                < div className="glass-card" style={{ padding: '1.5rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                         <span style={{ color: '#a0a0a0' }}>My Vehicle</span>
                         <Car size={18} color="#a0a0a0" />
@@ -296,10 +300,10 @@ const UserHome = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#00E676', fontSize: '0.9rem' }}>
                         <CheckCircle size={14} /> FASTag Active
                     </div>
-                </div>
+                </div >
 
                 {/* Card 3: Active Service / Offer */}
-                <div className="glass-card" style={{ padding: '1.5rem' }}>
+                < div className="glass-card" style={{ padding: '1.5rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                         <span style={{ color: '#a0a0a0' }}>Service Status</span>
                         <Droplets size={18} color="#60a5fa" />
@@ -308,10 +312,10 @@ const UserHome = () => {
                         Car Wash: Queued
                     </div>
                     <div style={{ color: '#f59e0b', fontSize: '0.9rem' }}>Est. Wait: 25 mins</div>
-                </div>
+                </div >
 
                 {/* Card 4: Recent History */}
-                <div className="glass-card" style={{ padding: '1.5rem' }}>
+                < div className="glass-card" style={{ padding: '1.5rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                         <span style={{ color: '#a0a0a0' }}>Recent</span>
                         <RotateCcw size={18} color="#a0a0a0" />
@@ -330,10 +334,10 @@ const UserHome = () => {
                     }}>
                         Re-book <ArrowRight size={14} />
                     </button>
-                </div>
-            </section>
+                </div >
+            </section >
 
-        </div>
+        </div >
     );
 };
 

@@ -1,12 +1,13 @@
 import React from 'react';
 import { Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Zap } from 'lucide-react';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 const Wallet = () => {
     const transactions = [
-        { id: 1, type: 'Parking', desc: 'City Center Plaza', date: 'Today, 2:30 PM', amount: '-₹85.00', color: '#fff' },
-        { id: 2, type: 'Topup', desc: 'UPI Add Money', date: 'Jan 24, 2026', amount: '+₹500.00', color: '#00E676' },
-        { id: 3, type: 'EV', desc: 'Fast Charging', date: 'Jan 22, 2026', amount: '-₹120.00', color: '#fff' },
-        { id: 4, type: 'Parking', desc: 'Mall Parking', date: 'Jan 20, 2026', amount: '-₹40.00', color: '#fff' },
+        { id: 1, type: 'Parking', desc: 'City Center Plaza', date: 'Today, 2:30 PM', amount: formatCurrency(-85), color: '#fff' },
+        { id: 2, type: 'Topup', desc: 'UPI Add Money', date: 'Jan 24, 2026', amount: `+${formatCurrency(500)}`, color: '#00E676' },
+        { id: 3, type: 'EV', desc: 'Fast Charging', date: 'Jan 22, 2026', amount: formatCurrency(-120), color: '#fff' },
+        { id: 4, type: 'Parking', desc: 'Mall Parking', date: 'Jan 20, 2026', amount: formatCurrency(-40), color: '#fff' },
     ];
 
     return (
@@ -23,7 +24,7 @@ const Wallet = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
                     <div>
                         <p style={{ color: '#bfdbfe', marginBottom: '5px' }}>Available Balance</p>
-                        <h2 style={{ fontSize: '3rem', fontWeight: 'bold', color: '#fff' }}>₹450.00</h2>
+                        <h2 style={{ fontSize: '3rem', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(450)}</h2>
                     </div>
                     <div style={{ background: 'rgba(255,255,255,0.1)', padding: '10px', borderRadius: '50%' }}>
                         <WalletIcon color="#fff" size={28} />

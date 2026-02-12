@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Car, IndianRupee, Activity, AlertTriangle, ArrowUpRight, RefreshCw, Check, Download, ChevronDown, FileText } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { adminStore } from '../../data/adminData';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 const AdminDashboard = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -23,7 +24,7 @@ const AdminDashboard = () => {
 
     const stats = [
         { title: 'Occupancy', value: `${data.occupancy.rate}%`, subtext: `${data.occupancy.count}/${data.occupancy.total} Slots`, icon: <Car />, color: '#fff' },
-        { title: 'Daily Revenue', value: `₹${data.revenue.daily.toLocaleString('en-IN')}`, subtext: `${data.revenue.trend} vs yesterday`, icon: <IndianRupee />, color: '#4caf50' },
+        { title: 'Daily Revenue', value: formatCurrency(data.revenue.daily), subtext: `${data.revenue.trend} vs yesterday`, icon: <IndianRupee />, color: '#4caf50' },
         { title: 'Active Services', value: `${data.services.active}`, subtext: data.services.details, icon: <Activity />, color: '#2196f3' },
         { title: 'Pending Alerts', value: `${data.alerts.count}`, subtext: 'Requires Attention', icon: <AlertTriangle />, color: '#ff9800' },
     ];

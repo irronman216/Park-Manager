@@ -76,11 +76,11 @@ const ServiceHub = () => {
                                 gap: '8px',
                                 padding: '10px 20px',
                                 borderRadius: '8px',
-                                background: activeTab === tab.id ? '#fff' : 'rgba(255,255,255,0.05)',
-                                color: activeTab === tab.id ? '#000' : '#888',
+                                background: activeTab === tab.id ? 'var(--bg-secondary)' : 'var(--glass-bg)',
+                                color: activeTab === tab.id ? 'var(--text-primary)' : 'var(--text-secondary)',
                                 fontWeight: '600',
                                 transition: 'all 0.3s',
-                                border: activeTab === tab.id ? 'none' : '1px solid rgba(255,255,255,0.05)'
+                                border: activeTab === tab.id ? 'none' : '1px solid var(--glass-border)'
                             }}
                         >
                             {tab.icon}
@@ -158,7 +158,7 @@ const ServiceHub = () => {
                                             </div>
 
                                             {/* Location Info (Mocked if missing in store, or handled) */}
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#888' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                                                 <span>Floor {Math.floor(parseInt(charger.id.split('-')[1] || 0) / 20)}</span> {/* Helper logic if needed */}
                                                 <span>Zone A</span>
                                             </div>
@@ -171,7 +171,7 @@ const ServiceHub = () => {
 
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
                                                 <Clock size={14} color="#888" />
-                                                <span style={{ fontSize: '0.85rem', color: '#888' }}>{charger.time}</span>
+                                                <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{charger.time}</span>
                                                 {charger.status === 'idle' && (
                                                     <span style={{ marginLeft: 'auto', color: '#FFC107', fontSize: '1.2rem' }}>⚠️</span>
                                                 )}
@@ -194,7 +194,7 @@ const ServiceHub = () => {
                                     <div key={q.id} style={{
                                         padding: '12px',
                                         borderRadius: '8px',
-                                        background: 'rgba(255,255,255,0.03)',
+                                        background: 'var(--sidebar-active-bg)',
                                         borderLeft: '3px solid #777'
                                     }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
@@ -212,15 +212,16 @@ const ServiceHub = () => {
                                 marginTop: '20px',
                                 width: '100%',
                                 padding: '12px',
-                                background: 'rgba(255,255,255,0.1)',
-                                border: '1px solid rgba(255,255,255,0.1)',
+                                background: '#2979FF',
+                                border: 'none',
                                 borderRadius: '8px',
                                 color: '#fff',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 gap: '8px',
-                                cursor: 'pointer'
+                                cursor: 'pointer',
+                                fontWeight: 'bold'
                             }}
                                 onClick={() => setQueue([...queue, { id: Date.now(), name: 'Guest User', car: 'Unknown EV', waitTime: 'Just now' }])}
                             >
@@ -280,7 +281,7 @@ const ServiceHub = () => {
 
                                             {/* Car + Location Info */}
                                             <div style={{ marginBottom: '10px' }}>
-                                                <p style={{ color: '#fff', fontSize: '0.9rem', fontWeight: '500' }}>{item.model}</p>
+                                                <p style={{ color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: '500' }}>{item.model}</p>
                                                 <p style={{ color: '#4fc3f7', fontSize: '0.8rem', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                                     <Wrench size={12} /> {item.location}
                                                 </p>
@@ -289,7 +290,7 @@ const ServiceHub = () => {
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '15px', fontSize: '0.85rem' }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                     <Clock size={14} color="#f44336" />
-                                                    <span style={{ color: '#fff' }}>Exit: {item.exitTime}</span>
+                                                    <span style={{ color: 'var(--text-secondary)' }}>Exit: {item.exitTime}</span>
                                                 </div>
                                                 {item.staff ? (
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -306,7 +307,7 @@ const ServiceHub = () => {
                                             {/* Actions */}
                                             <div style={{ marginTop: '15px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.1)', display: 'flex', gap: '10px' }}>
                                                 {item.img && (
-                                                    <button style={{ flex: 1, padding: '6px', background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '4px', color: '#fff', fontSize: '0.8rem', cursor: 'pointer' }}>
+                                                    <button style={{ flex: 1, padding: '6px', background: 'var(--sidebar-active-bg)', border: 'none', borderRadius: '4px', color: 'var(--text-primary)', fontSize: '0.8rem', cursor: 'pointer' }}>
                                                         📷 Validated
                                                     </button>
                                                 )}

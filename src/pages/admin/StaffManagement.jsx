@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Users, Search, Filter, Plus, Mail, Phone, Shield, DollarSign, Clock, TrendingUp, Briefcase, FileText, CheckCircle, Download, Award, AlertCircle } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, PieChart, Pie } from 'recharts';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 // --- MOCK DATA GENERATOR ---
 const generateMockStaff = () => {
@@ -217,22 +218,22 @@ const StaffManagement = () => {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '15px' }}>
                             <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div style={{ color: '#888', display: 'flex', alignItems: 'center', gap: '8px' }}><DollarSign size={16} /> Total Monthly Payroll</div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold' }}>₹{(financialMetrics.totalPayroll / 100000).toFixed(2)}L</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold' }}>{formatCurrency(financialMetrics.totalPayroll / 100000)}L</div>
                                 <div style={{ fontSize: '0.8rem', color: '#888' }}>Base Salaries</div>
                             </div>
                             <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div style={{ color: '#888', display: 'flex', alignItems: 'center', gap: '8px' }}><Clock size={16} /> Overtime Payout</div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#FFC107' }}>₹{financialMetrics.totalOT.toLocaleString()}</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#FFC107' }}>{formatCurrency(financialMetrics.totalOT)}</div>
                                 <div style={{ fontSize: '0.8rem', color: '#888' }}>This Month</div>
                             </div>
                             <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div style={{ color: '#888', display: 'flex', alignItems: 'center', gap: '8px' }}><TrendingUp size={16} /> Avg Salary</div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#00E676' }}>₹{Math.floor(financialMetrics.totalPayroll / staff.length).toLocaleString()}</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#00E676' }}>{formatCurrency(Math.floor(financialMetrics.totalPayroll / staff.length))}</div>
                                 <div style={{ fontSize: '0.8rem', color: '#888' }}>Per Employee</div>
                             </div>
                             <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div style={{ color: '#888', display: 'flex', alignItems: 'center', gap: '8px' }}><Briefcase size={16} /> Total Deductions</div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#FF5252' }}>₹{financialMetrics.totalDeductions.toLocaleString()}</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#FF5252' }}>{formatCurrency(financialMetrics.totalDeductions)}</div>
                                 <div style={{ fontSize: '0.8rem', color: '#888' }}>PF / Tax</div>
                             </div>
                         </div>
@@ -248,7 +249,7 @@ const StaffManagement = () => {
                                             <YAxis stroke="#555" tickFormatter={(val) => `₹${val / 1000}k`} />
                                             <Tooltip
                                                 contentStyle={{ background: '#1a1a1a', border: '1px solid #333', borderRadius: '8px' }}
-                                                formatter={(val) => [`₹${val.toLocaleString()}`, 'Cost']}
+                                                formatter={(val) => [formatCurrency(val), 'Cost']}
                                             />
                                             <Bar dataKey="value" fill="#00E676" radius={[4, 4, 0, 0]}>
                                                 {financialMetrics.deptChartData.map((entry, index) => (
@@ -288,7 +289,7 @@ const StaffManagement = () => {
                                         </PieChart>
 
                                         <div style={{ position: 'absolute', flexDirection: 'column', display: 'flex', alignItems: 'center' }}>
-                                            <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>₹{((financialMetrics.totalPayroll + financialMetrics.totalOT) / 100000).toFixed(1)}L</span>
+                                            <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{formatCurrency((financialMetrics.totalPayroll + financialMetrics.totalOT) / 100000)}L</span>
                                             <span style={{ fontSize: '0.8rem', color: '#888' }}>Total Spend</span>
                                         </div>
                                     </div>
@@ -322,10 +323,10 @@ const StaffManagement = () => {
                                             <tr key={s.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                                                 <td style={{ padding: '15px', color: '#666', fontSize: '0.8rem' }}>#{s.id}</td>
                                                 <td style={{ padding: '15px', fontWeight: '500' }}>{s.name} <div style={{ fontSize: '0.7rem', color: '#888' }}>{s.role}</div></td>
-                                                <td style={{ padding: '15px' }}>₹{s.salary.toLocaleString()}</td>
-                                                <td style={{ padding: '15px', color: '#FFC107' }}>{s.ot > 0 ? `+₹${s.ot}` : '-'}</td>
-                                                <td style={{ padding: '15px', color: '#00E676' }}>{s.bonus > 0 ? `+₹${s.bonus}` : '-'}</td>
-                                                <td style={{ padding: '15px', fontWeight: 'bold' }}>₹{(s.salary + s.ot + s.bonus - s.deductions).toLocaleString()}</td>
+                                                <td style={{ padding: '15px' }}>{formatCurrency(s.salary)}</td>
+                                                <td style={{ padding: '15px', color: '#FFC107' }}>{s.ot > 0 ? `+${formatCurrency(s.ot)}` : '-'}</td>
+                                                <td style={{ padding: '15px', color: '#00E676' }}>{s.bonus > 0 ? `+${formatCurrency(s.bonus)}` : '-'}</td>
+                                                <td style={{ padding: '15px', fontWeight: 'bold' }}>{formatCurrency(s.salary + s.ot + s.bonus - s.deductions)}</td>
                                                 <td style={{ padding: '15px' }}>
                                                     <button style={{ background: 'none', border: 'none', color: '#2979FF', cursor: 'pointer' }}><Download size={16} /></button>
                                                 </td>

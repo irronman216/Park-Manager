@@ -10,6 +10,7 @@ import {
     PieChart, Pie, Cell, Legend
 } from 'recharts';
 import { adminStore } from '../../data/adminData'; // Using Live Store instance
+import { formatCurrency } from '../../utils/formatCurrency';
 
 const Analytics = () => {
     const [activeTab, setActiveTab] = useState('overview');
@@ -140,7 +141,7 @@ const Analytics = () => {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' }}>
                             <StatCard
                                 label="Rev. Efficiency"
-                                value={`₹${Math.floor(data.revenue.daily / 500)}/slot`}
+                                value={`${formatCurrency(Math.floor(data.revenue.daily / 500))}/slot`}
                                 subtext="Top 10% vs Industry Avg"
                                 icon={<Activity size={24} />} color="#00E676"
                             />

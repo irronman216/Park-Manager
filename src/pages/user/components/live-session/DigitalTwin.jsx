@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Shield, Zap, Clock, AlertTriangle, CloudRain, Lock, Unlock, MapPin } from 'lucide-react';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 const DigitalTwin = ({ session }) => {
     const [elapsed, setElapsed] = useState('00:00:00');
@@ -88,7 +89,7 @@ const DigitalTwin = ({ session }) => {
             <div style={{ position: 'absolute', bottom: '40px', right: '20px', zIndex: 2, textAlign: 'right' }}>
                 <div style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px', letterSpacing: '1px' }}>CURRENT BILL</div>
                 <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff', fontFamily: 'monospace' }}>
-                    ₹{cost.toFixed(2)}
+                    {formatCurrency(cost)}
                 </div>
                 <div style={{ color: '#00E676', fontSize: '0.8rem' }}> Live Updates </div>
             </div>

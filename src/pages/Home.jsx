@@ -27,6 +27,7 @@ import {
     IndianRupee,
     ArrowUpRight
 } from 'lucide-react';
+import { formatCurrency } from '../utils/formatCurrency';
 
 // --- COMPONENTS ---
 
@@ -243,7 +244,7 @@ const Home = () => {
                             {/* Stats Row */}
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
                                 <AdminCard title="Occupancy" value="87%" subtext="435/500 Slots" icon={Car} color="#fff" />
-                                <AdminCard title="Daily Revenue" value="₹1,24,500" subtext="v/s ₹1.1L yest." icon={IndianRupee} color="#4caf50" />
+                                <AdminCard title="Daily Revenue" value={formatCurrency(124500)} subtext={`v/s ${formatCurrency(110000)} yest.`} icon={IndianRupee} color="#4caf50" />
                                 <AdminCard title="Pending Alerts" value="3" subtext="Requires Attention" icon={AlertTriangle} color="#ff9800" />
                             </div>
 

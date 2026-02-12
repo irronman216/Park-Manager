@@ -100,10 +100,10 @@ const ValetHub = () => {
                     background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(3px)',
                     zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center'
                 }} onClick={() => setActiveChatAttendant(null)}>
-                    <div className="glass-card" style={{ width: '400px', height: '500px', display: 'flex', flexDirection: 'column', background: '#111', border: '1px solid #333' }} onClick={e => e.stopPropagation()}>
+                    <div className="glass-card" style={{ width: '400px', height: '500px', display: 'flex', flexDirection: 'column', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)' }} onClick={e => e.stopPropagation()}>
 
                         {/* Chat Header */}
-                        <div style={{ padding: '15px', borderBottom: '1px solid #333', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.05)' }}>
+                        <div style={{ padding: '15px', borderBottom: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--sidebar-active-bg)' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                 <div style={{ width: '35px', height: '35px', borderRadius: '50%', background: '#444', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
                                     {activeChatAttendant.avatar}
@@ -131,8 +131,8 @@ const ValetHub = () => {
                                         borderRadius: '12px',
                                         borderTopRightRadius: msg.sender === 'admin' ? '2px' : '12px',
                                         borderTopLeftRadius: msg.sender === 'admin' ? '12px' : '2px',
-                                        background: msg.sender === 'admin' ? '#2196f3' : 'rgba(255,255,255,0.1)',
-                                        color: msg.sender === 'admin' ? '#fff' : '#ddd',
+                                        background: msg.sender === 'admin' ? '#2196f3' : 'var(--sidebar-active-bg)',
+                                        color: msg.sender === 'admin' ? '#fff' : 'var(--text-primary)',
                                         fontSize: '0.9rem'
                                     }}>
                                         {msg.text}
@@ -150,7 +150,7 @@ const ValetHub = () => {
                                 placeholder="Type a message..."
                                 value={newMessage}
                                 onChange={(e) => setNewMessage(e.target.value)}
-                                style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #444', background: 'rgba(255,255,255,0.05)', color: '#fff', outline: 'none' }}
+                                style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid var(--input-border)', background: 'var(--input-bg)', color: 'var(--text-primary)', outline: 'none' }}
                                 autoFocus
                             />
                             <button type="submit" style={{ padding: '10px', background: '#00E676', border: 'none', borderRadius: '6px', color: '#000', cursor: 'pointer' }}>
@@ -180,7 +180,7 @@ const ValetHub = () => {
                             onClick={() => setSelectedRequest(req)}
                             style={{
                                 padding: '12px',
-                                background: selectedRequest?.id === req.id ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.03)',
+                                background: selectedRequest?.id === req.id ? 'var(--sidebar-active-bg)' : 'transparent',
                                 borderRadius: '8px',
                                 cursor: 'pointer',
                                 borderLeft: `4px solid ${req.type === 'incoming' ? '#00E676' : '#FF9100'}`,
@@ -200,7 +200,7 @@ const ValetHub = () => {
                                     {req.priority}
                                 </span>
                             </div>
-                            <div style={{ fontSize: '0.85rem', color: '#ccc', marginBottom: '5px' }}>{req.car} • {req.user}</div>
+                            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '5px' }}>{req.car} • {req.user}</div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem' }}>
                                 <span style={{ color: '#888', textTransform: 'uppercase' }}>{req.type}</span>
                                 <span style={{ color: getTimerColor(req.time), fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -230,10 +230,10 @@ const ValetHub = () => {
                                     value={currentFloor.id}
                                     onChange={(e) => setCurrentFloor(FLOORS.find(f => f.id === e.target.value))}
                                     style={{
-                                        background: 'rgba(255,255,255,0.1)',
-                                        border: '1px solid rgba(255,255,255,0.2)',
+                                        background: 'var(--input-bg)',
+                                        border: '1px solid var(--input-border)',
                                         borderRadius: '6px',
-                                        color: '#fff',
+                                        color: 'var(--text-primary)',
                                         padding: '4px 8px',
                                         fontSize: '0.8rem',
                                         outline: 'none',
@@ -241,7 +241,7 @@ const ValetHub = () => {
                                     }}
                                 >
                                     {FLOORS.map(f => (
-                                        <option key={f.id} value={f.id} style={{ background: '#222' }}>{f.name}</option>
+                                        <option key={f.id} value={f.id} style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>{f.name}</option>
                                     ))}
                                 </select>
                             </div>
@@ -254,7 +254,7 @@ const ValetHub = () => {
                             {keys.map(k => (
                                 <div key={k.id} style={{
                                     aspectRatio: '1',
-                                    background: k.status === 'occupied' ? 'rgba(33, 150, 243, 0.2)' : 'rgba(255,255,255,0.03)',
+                                    background: k.status === 'occupied' ? 'rgba(33, 150, 243, 0.2)' : 'var(--glass-bg)',
                                     border: `1px solid ${k.status === 'occupied' ? '#2196f3' : '#444'}`,
                                     borderRadius: '6px',
                                     display: 'flex',
@@ -338,7 +338,7 @@ const ValetHub = () => {
                     </h3>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         {attendants.map(att => (
-                            <div key={att.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px', background: 'rgba(255,255,255,0.02)', borderRadius: '6px' }}>
+                            <div key={att.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px', background: 'var(--glass-bg)', borderRadius: '6px' }}>
                                 <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: '#444', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
                                     {att.avatar}
                                 </div>

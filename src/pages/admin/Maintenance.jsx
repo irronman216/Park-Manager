@@ -86,7 +86,7 @@ const Maintenance = () => {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                background: 'linear-gradient(90deg, rgba(0,230,118,0.1) 0%, rgba(255,255,255,0.05) 50%)'
+                background: 'linear-gradient(90deg, rgba(0,230,118,0.1) 0%, var(--glass-bg) 50%)'
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                     <div className="animate-pulse" style={{ padding: '8px', background: '#00E676', borderRadius: '50%', boxShadow: '0 0 10px #00E676' }}>
@@ -128,7 +128,7 @@ const Maintenance = () => {
                             {sensors.map(s => (
                                 <div key={s.id} style={{
                                     padding: '12px',
-                                    background: 'rgba(255,255,255,0.03)',
+                                    background: 'var(--sidebar-active-bg)',
                                     borderRadius: '8px',
                                     display: 'flex',
                                     justifyContent: 'space-between',
@@ -137,10 +137,10 @@ const Maintenance = () => {
                                 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                                         <span style={{ fontWeight: '600' }}>{s.id}</span>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: s.battery < 20 ? '#FF5252' : '#ccc' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: s.battery < 20 ? '#FF5252' : 'var(--text-secondary)' }}>
                                             <Battery size={14} /> {s.battery}%
                                         </div>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: '#ccc' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                                             <Wifi size={14} /> {s.signal}dBm
                                         </div>
                                     </div>
@@ -148,7 +148,7 @@ const Maintenance = () => {
                                         {s.status === 'Offline' && <span className="animate-pulse" style={{ color: '#FF5252', fontWeight: 'bold', fontSize: '0.8rem' }}>OFFLINE</span>}
                                         <button
                                             onClick={() => recalibrateSensor(s.id)}
-                                            style={{ padding: '4px 8px', fontSize: '0.75rem', background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '4px', color: '#fff', cursor: 'pointer' }}
+                                            style={{ padding: '4px 8px', fontSize: '0.75rem', background: 'var(--input-bg)', border: 'none', borderRadius: '4px', color: 'var(--text-primary)', cursor: 'pointer' }}
                                         >
                                             <span id={`cal-${s.id}`}>Calibrate</span>
                                         </button>
@@ -164,14 +164,14 @@ const Maintenance = () => {
                             <Wrench size={20} color="#FF9800" /> Gate Diagnostics
                         </h3>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                            <div style={{ padding: '15px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
+                            <div style={{ padding: '15px', background: 'var(--sidebar-active-bg)', borderRadius: '8px' }}>
                                 <p style={{ color: '#888', fontSize: '0.8rem' }}>Main Entry Barrier</p>
                                 <h4 style={{ fontSize: '1.2rem', fontWeight: 'bold', marginTop: '5px' }}>12,450 <span style={{ fontSize: '0.8rem', fontWeight: 'normal' }}>cycles</span></h4>
                                 <div style={{ marginTop: '8px', padding: '4px', background: 'rgba(255, 82, 82, 0.2)', color: '#FF5252', fontSize: '0.7rem', textAlign: 'center', borderRadius: '4px' }}>
                                     Lubrication Rqd
                                 </div>
                             </div>
-                            <div style={{ padding: '15px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
+                            <div style={{ padding: '15px', background: 'var(--sidebar-active-bg)', borderRadius: '8px' }}>
                                 <p style={{ color: '#888', fontSize: '0.8rem' }}>Exit Barrier B</p>
                                 <h4 style={{ fontSize: '1.2rem', fontWeight: 'bold', marginTop: '5px' }}>8,200 <span style={{ fontSize: '0.8rem', fontWeight: 'normal' }}>cycles</span></h4>
                                 <div style={{ marginTop: '8px', padding: '4px', background: 'rgba(0, 230, 118, 0.1)', color: '#00E676', fontSize: '0.7rem', textAlign: 'center', borderRadius: '4px' }}>
@@ -193,7 +193,7 @@ const Maintenance = () => {
                         </h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                             {infraTasks.map(task => (
-                                <div key={task.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                                <div key={task.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px', borderBottom: '1px solid var(--glass-border)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                         <div style={{
                                             padding: '8px',
@@ -227,9 +227,9 @@ const Maintenance = () => {
                         </h3>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
                             {softwareHealth.map(s => (
-                                <div key={s.id} style={{ padding: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
+                                <div key={s.id} style={{ padding: '12px', background: 'var(--sidebar-active-bg)', borderRadius: '8px' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
-                                        <span style={{ color: '#ccc', fontSize: '0.9rem' }}>{s.name}</span>
+                                        <span style={{ color: 'var(--text-primary)', fontSize: '0.9rem' }}>{s.name}</span>
                                         {s.icon}
                                     </div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -301,7 +301,7 @@ const Maintenance = () => {
                         {/* Ticket List */}
                         <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '180px' }}>
                             {tickets.map(t => (
-                                <div key={t.id} style={{ padding: '10px', background: 'rgba(255,255,255,0.03)', borderRadius: '6px', borderLeft: `3px solid ${t.priority === 'High' ? '#FF5252' : t.priority === 'Medium' ? '#FFC107' : '#2979FF'}` }}>
+                                <div key={t.id} style={{ padding: '10px', background: 'var(--sidebar-active-bg)', borderRadius: '6px', borderLeft: `3px solid ${t.priority === 'High' ? '#FF5252' : t.priority === 'Medium' ? '#FFC107' : '#2979FF'}` }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2px' }}>
                                         <span style={{ fontWeight: '600', fontSize: '0.9rem' }}>{t.id}</span>
                                         <span style={{ fontSize: '0.75rem', color: '#888' }}>{t.status}</span>

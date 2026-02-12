@@ -14,6 +14,7 @@ import {
     Shield
 } from 'lucide-react';
 import { FLOORS } from '../../config/constants';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 const FindParking = () => {
     // State
@@ -219,6 +220,9 @@ const FindParking = () => {
                         <button onClick={() => setVehicleType('Car')} style={{ padding: '8px 16px', borderRadius: '6px', background: vehicleType === 'Car' ? '#2563eb' : 'transparent', color: vehicleType === 'Car' ? '#fff' : '#888', fontWeight: 'bold', display: 'flex', gap: '6px', alignItems: 'center' }}><Car size={16} /> Car</button>
                         <button onClick={() => setVehicleType('Bike')} style={{ padding: '8px 16px', borderRadius: '6px', background: vehicleType === 'Bike' ? '#2563eb' : 'transparent', color: vehicleType === 'Bike' ? '#fff' : '#888', fontWeight: 'bold', display: 'flex', gap: '6px', alignItems: 'center' }}><Bike size={16} /> Bike</button>
                     </div>
+                    <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
+                        {formatCurrency(40)}/hr
+                    </span>
                     <button style={{ padding: '8px 12px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', color: '#fff', display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid rgba(255,255,255,0.1)' }}><Clock size={16} color="#60a5fa" /> Arriving: Now</button>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', overflowX: 'auto' }}>
@@ -443,11 +447,11 @@ const FindParking = () => {
                         <div style={{ display: 'flex', gap: '20px', marginBottom: '30px' }}>
                             <div style={{ flex: 1, padding: '15px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px' }}>
                                 <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '5px' }}>Hourly Rate</div>
-                                <div style={{ color: '#fff', fontSize: '1.2rem', fontWeight: 'bold' }}>₹40/hr</div>
+                                <div style={{ color: '#fff', fontSize: '1.2rem', fontWeight: 'bold' }}>{formatCurrency(40)}/hr</div>
                             </div>
                             <div style={{ flex: 1, padding: '15px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px' }}>
                                 <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '5px' }}>Est. Total (2h)</div>
-                                <div style={{ color: '#60a5fa', fontSize: '1.2rem', fontWeight: 'bold' }}>₹80.00</div>
+                                <div style={{ color: '#60a5fa', fontSize: '1.2rem', fontWeight: 'bold' }}>{formatCurrency(80)}</div>
                             </div>
                         </div>
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IndianRupee, TrendingUp, TrendingDown, PieChart, Activity, Download, FileText, Zap, Users, AlertCircle, CreditCard, Smartphone, Banknote } from 'lucide-react';
 import { adminStore } from '../../data/adminData';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 const Financials = () => {
     // SYNC STATE WITH LIVE STORE
@@ -16,10 +17,10 @@ const Financials = () => {
 
     // 1. REVENUE STREAMS DATA (Dynamic from Live Store)
     const revenueStreams = [
-        { title: 'Parking Fees', amount: `₹${data.revenue.breakdown.parking.toLocaleString()}`, trend: '+12%', color: '#00E676', icon: <IndianRupee size={20} /> },
-        { title: 'Service Add-ons', amount: `₹${data.revenue.breakdown.services.toLocaleString()}`, trend: '+8%', color: '#2979FF', icon: <Zap size={20} /> },
-        { title: 'Subscriptions', amount: `₹${data.revenue.breakdown.subscriptions.toLocaleString()}`, trend: 'Stable', color: '#ba68c8', icon: <Users size={20} /> },
-        { title: 'Fines & Late Fees', amount: `₹${data.revenue.breakdown.fines.toLocaleString()}`, trend: '-2%', color: '#FF5252', icon: <AlertCircle size={20} /> },
+        { title: 'Parking Fees', amount: formatCurrency(data.revenue.breakdown.parking), trend: '+12%', color: '#00E676', icon: <IndianRupee size={20} /> },
+        { title: 'Service Add-ons', amount: formatCurrency(data.revenue.breakdown.services), trend: '+8%', color: '#2979FF', icon: <Zap size={20} /> },
+        { title: 'Subscriptions', amount: formatCurrency(data.revenue.breakdown.subscriptions), trend: 'Stable', color: '#ba68c8', icon: <Users size={20} /> },
+        { title: 'Fines & Late Fees', amount: formatCurrency(data.revenue.breakdown.fines), trend: '-2%', color: '#FF5252', icon: <AlertCircle size={20} /> },
     ];
 
     // 2. PAYMENT METHODS (Static Chart Data for now)
@@ -31,9 +32,9 @@ const Financials = () => {
 
     // 3. COST TRACKING (Static Mock Data)
     const costs = [
-        { label: 'Electricity (EV & Light)', value: '₹18,500', percent: 65 },
-        { label: 'Staffing (Valet & Security)', value: '₹42,000', percent: 80 },
-        { label: 'Maintenance & Repairs', value: '₹8,200', percent: 20 },
+        { label: 'Electricity (EV & Light)', value: formatCurrency(18500), percent: 65 },
+        { label: 'Staffing (Valet & Security)', value: formatCurrency(42000), percent: 80 },
+        { label: 'Maintenance & Repairs', value: formatCurrency(8200), percent: 20 },
     ];
 
     return (
@@ -47,8 +48,8 @@ const Financials = () => {
                 <div style={{ flex: 1, overflow: 'hidden', whiteSpace: 'nowrap', display: 'flex', gap: '30px' }}>
                     {data.recentTransactions.map(tx => (
                         <span key={tx.id} className="animate-fade-in" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.9rem' }}>
-                            <span style={{ fontFamily: 'monospace', color: '#ccc' }}>[{tx.method}] {tx.plate}</span>
-                            <span style={{ fontWeight: 'bold', color: '#fff' }}>₹{tx.amount}</span>
+                            <span style={{ fontFamily: 'monospace', color: 'var(--text-secondary)' }}>[{tx.method}] {tx.plate}</span>
+                            <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>{formatCurrency(tx.amount)}</span>
                             <span style={{ fontSize: '0.8rem', color: '#888' }}>({tx.type})</span>
                             <span style={{ color: '#00E676' }}>✅</span>
                         </span>
@@ -87,7 +88,7 @@ const Financials = () => {
                                 <div key={m.label} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem' }}>
                                     <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: m.color }} />
                                     <span>{m.label}</span>
-                                    <span style={{ fontWeight: 'bold', color: '#ccc' }}>{m.value}%</span>
+                                    <span style={{ fontWeight: 'bold', color: 'var(--text-secondary)' }}>{m.value}%</span>
                                 </div>
                             ))}
                         </div>
@@ -120,16 +121,16 @@ const Financials = () => {
                                     <span>{cost.label}</span>
                                     <span style={{ fontWeight: 'bold' }}>{cost.value}</span>
                                 </div>
-                                <div style={{ height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
+                                <div style={{ height: '6px', background: 'var(--sidebar-active-bg)', borderRadius: '3px', overflow: 'hidden' }}>
                                     <div style={{ width: `${cost.percent}%`, height: '100%', background: cost.percent > 75 ? '#FF5252' : '#2979FF', borderRadius: '3px' }} />
                                 </div>
                             </div>
                         ))}
                     </div>
 
-                    <div style={{ marginTop: '20px', padding: '15px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
+                    <div style={{ marginTop: '20px', padding: '15px', background: 'var(--glass-bg)', borderRadius: '8px' }}>
                         <h4 style={{ fontSize: '0.9rem', marginBottom: '5px', color: '#888' }}>Staffing Efficiency</h4>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>₹42 / car served</div>
+                        <div style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{formatCurrency(42)} / car served</div>
                         <p style={{ fontSize: '0.75rem', color: '#00E676' }}>↓ 5% from last month (Automation ROI)</p>
                     </div>
                 </div>
@@ -142,17 +143,17 @@ const Financials = () => {
                         </h3>
                         <div style={{ marginBottom: '15px' }}>
                             <div style={{ fontSize: '0.9rem', color: '#888' }}>Projected Revenue (Next Weekend)</div>
-                            <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#ba68c8' }}>₹4,50,000</div>
+                            <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#ba68c8' }}>{formatCurrency(450000)}</div>
                             <div style={{ fontSize: '0.75rem', color: '#888' }}>Based on AI trend analysis</div>
                         </div>
                         <div>
                             <div style={{ fontSize: '0.9rem', color: '#888' }}>Surge Pricing Impact</div>
-                            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#00E676' }}>+₹12,400</div>
+                            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#00E676' }}>+{formatCurrency(12400)}</div>
                             <div style={{ fontSize: '0.75rem', color: '#888' }}>Generated during 6PM-9PM peak</div>
                         </div>
                     </div>
 
-                    <button style={{ width: '100%', padding: '12px', background: '#333', border: '1px solid #555', borderRadius: '8px', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', marginTop: 'auto' }}>
+                    <button style={{ width: '100%', padding: '12px', background: 'var(--text-primary)', border: 'none', borderRadius: '8px', color: 'var(--bg-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', marginTop: 'auto' }}>
                         <Download size={16} /> Export Audit Report (PDF)
                     </button>
                 </div>
@@ -180,7 +181,7 @@ const RevenueCard = ({ item }) => {
             </div>
             <div
                 className={animate ? 'animate-pop' : ''}
-                style={{ fontSize: '1.5rem', fontWeight: 'bold', transition: 'color 0.2s', color: animate ? item.color : '#fff' }}
+                style={{ fontSize: '1.5rem', fontWeight: 'bold', transition: 'color 0.2s', color: animate ? item.color : 'var(--text-primary)' }}
             >
                 {item.amount}
             </div>

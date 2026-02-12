@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, FileText, Clock, CheckCircle, AlertCircle, RefreshCw, XCircle, CreditCard, Download } from 'lucide-react';
 import { PRICING } from '../../config/constants';
+import { formatCurrency } from '../../utils/formatCurrency';
 
 const TicketManagement = () => {
     const [activeTab, setActiveTab] = useState('active');
@@ -40,7 +41,7 @@ const TicketManagement = () => {
                 duration: `${hours}h ${Math.floor(Math.random() * 59)}m`,
                 slot: `${['B1', 'B2', 'B3'][Math.floor(Math.random() * 3)]}-${String.fromCharCode(65 + Math.random() * 5)}${Math.floor(Math.random() * 20 + 1)}`,
                 // Active tickets are usually "Running" or just show current accrued
-                fee: `₹${calculateFee(hours, isEV, kwh)}`
+                fee: formatCurrency(calculateFee(hours, isEV, kwh))
             }
         });
 
@@ -68,7 +69,7 @@ const TicketManagement = () => {
     }, []);
 
     // Calculate Total Revenue
-    const totalDailyRevenue = historyLogs.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString('en-IN');
+    const totalDailyRevenue = formatCurrency(historyLogs.reduce((acc, curr) => acc + curr.amount, 0));
 
     const getStatusColor = (status) => {
         switch (status) {
@@ -199,7 +200,7 @@ const TicketManagement = () => {
                                 <p style={{ margin: 0, fontSize: '0.8rem', color: '#888' }}>Aggregated from {historyLogs.length} closed transactions</p>
                             </div>
                             <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>
-                                ₹{totalDailyRevenue}
+                                {totalDailyRevenue}
                             </div>
                         </div>
 
@@ -229,7 +230,7 @@ const TicketManagement = () => {
                                                 <div style={{ fontSize: '0.8rem', color: '#888' }}>{log.exitTime}</div>
                                             </td>
                                             <td style={{ padding: '15px' }}>{log.duration}</td>
-                                            <td style={{ padding: '15px', fontWeight: 'bold', color: '#fff' }}>₹{log.amount}</td>
+                                            <td style={{ padding: '15px', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(log.amount)}</td>
                                             <td style={{ padding: '15px' }}>
                                                 <span style={{ border: '1px solid #444', padding: '2px 6px', borderRadius: '4px', fontSize: '0.8rem' }}>{log.method}</span>
                                             </td>

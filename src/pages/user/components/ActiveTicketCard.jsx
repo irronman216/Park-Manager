@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Clock, ArrowRight, Share2, Navigation, Zap, Shield, Car, Droplets } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 const ActiveTicketCard = ({ session }) => {
     const [elapsed, setElapsed] = useState('00:00:00');
@@ -109,8 +110,8 @@ const ActiveTicketCard = ({ session }) => {
                         </div>
                         <div>
                             <div style={{ color: '#888', fontSize: '0.8rem', marginBottom: '6px' }}>COST SO FAR</div>
-                            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>₹{currentCost.toFixed(2)}</div>
-                            <div style={{ fontSize: '0.8rem', color: '#888' }}>₹40/hr (1st Hr Free)</div>
+                            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(currentCost)}</div>
+                            <div style={{ fontSize: '0.8rem', color: '#888' }}>{formatCurrency(40)}/hr (1st Hr Free)</div>
                         </div>
                         <div>
                             <div style={{ color: '#888', fontSize: '0.8rem', marginBottom: '6px' }}>SERVICES</div>
