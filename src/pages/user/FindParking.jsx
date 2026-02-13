@@ -97,7 +97,7 @@ const FindParking = () => {
         }
     };
 
-    const Slot = ({ slot, rotation = 0 }) => {
+    const Slot = ({ slot, rotation = 0, flipIcon = false }) => {
         const style = getStatusStyle(slot);
         const isBike = slot.type === 'Bike';
         const isClickable = slot.status === 'empty' && style.opacity > 0.2;
@@ -139,7 +139,7 @@ const FindParking = () => {
                 <span style={{ fontSize: '0.6rem', color: '#ccc', position: 'absolute', top: '2px' }}>
                     {slot.id.substring(slot.id.indexOf('-') + 1)}
                 </span>
-                {style.icon && <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))', transform: `rotate(${-rotation}deg)`, display: 'inline-block' }}>{style.icon}</span>}
+                {style.icon && <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))', transform: `rotate(${-rotation}deg) ${flipIcon ? 'scaleX(-1)' : ''}`, display: 'inline-block' }}>{style.icon}</span>}
                 {/* Overlay Flash for suggested slot if needed */}
                 {slot.status === 'empty' && style.opacity === 1 && filter !== 'All' && (
                     <div style={{ position: 'absolute', inset: 0, border: '2px solid #FFD700', borderRadius: '6px', animation: 'pulse 1.5s infinite' }}></div>
@@ -271,7 +271,7 @@ const FindParking = () => {
                         <div style={{ border: '2px solid #00aaaa', borderRadius: '12px', background: 'rgba(0, 255, 255, 0.02)', padding: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '220px', height: 'fit-content', position: 'sticky', top: '20px' }}>
                             <div style={{ color: '#00aaaa', fontWeight: 'bold', marginBottom: '20px', fontSize: '1.2rem', textAlign: 'center' }}>⚡<br />EV ZONE</div>
                             <div style={{ display: 'flex', gap: '15px' }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>{floorData[activeFloor].evZone.slice(0, 10).map(slot => <Slot key={slot.id} slot={slot} rotation={90} />)}</div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>{floorData[activeFloor].evZone.slice(0, 10).map(slot => <Slot key={slot.id} slot={slot} rotation={90} flipIcon={true} />)}</div>
                                 <div style={{ width: '2px', background: 'dashed #00aaaa', opacity: 0.3 }}></div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>{floorData[activeFloor].evZone.slice(10, 20).map(slot => <Slot key={slot.id} slot={slot} rotation={-90} />)}</div>
                             </div>

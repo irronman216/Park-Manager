@@ -61,7 +61,7 @@ const FloorMap = () => {
         }
     };
 
-    const Slot = ({ slot, rotation = 0 }) => {
+    const Slot = ({ slot, rotation = 0, flipIcon = false }) => {
         const style = getStatusStyle(slot);
         const isBike = slot.type === 'Bike';
         return (
@@ -97,7 +97,7 @@ const FloorMap = () => {
                 <span style={{ fontSize: '0.6rem', color: '#ccc', position: 'absolute', top: '2px' }}>
                     {slot.id.substring(slot.id.indexOf('-') + 1)}
                 </span>
-                {style.icon && <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))', transform: `rotate(${-rotation}deg)`, display: 'inline-block' }}>{style.icon}</span>}
+                {style.icon && <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))', transform: `rotate(${-rotation}deg) ${flipIcon ? 'scaleX(-1)' : ''}`, display: 'inline-block' }}>{style.icon}</span>}
             </div>
         );
     };
@@ -352,7 +352,7 @@ const FloorMap = () => {
                             <div style={{ display: 'flex', gap: '15px' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                                     {floorData[activeFloor].evZone.slice(0, 10).map(slot => (
-                                        <Slot key={slot.id} slot={slot} rotation={90} />
+                                        <Slot key={slot.id} slot={slot} rotation={90} flipIcon={true} />
                                     ))}
                                 </div>
                                 <div style={{ width: '2px', background: 'dashed #00aaaa', opacity: 0.3 }}></div>

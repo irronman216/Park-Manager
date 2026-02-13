@@ -183,13 +183,15 @@ const ServiceHub = () => {
                         </div>
 
                         {/* SIDEBAR: SMART QUEUE */}
-                        <div className="glass-card" style={{ flex: 1, maxWidth: '300px', display: 'flex', flexDirection: 'column', padding: '20px' }}>
+                        <div className="glass-card" style={{ flex: 1, maxWidth: '300px', display: 'flex', flexDirection: 'column', padding: '20px', overflow: 'hidden' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                                 <h3 style={{ fontWeight: 'bold' }}>Smart Queue</h3>
                                 <span style={{ background: '#2979FF', padding: '2px 8px', borderRadius: '12px', fontSize: '0.8rem' }}>{queue.length} Waiting</span>
                             </div>
 
-                            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+
+
+                            <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 {queue.map(q => (
                                     <div key={q.id} style={{
                                         padding: '12px',
@@ -206,28 +208,30 @@ const ServiceHub = () => {
                                 ))}
 
                                 {queue.length === 0 && <div style={{ textAlign: 'center', color: '#666', marginTop: '20px' }}>Queue is empty</div>}
-                            </div>
 
-                            <button style={{
-                                marginTop: '20px',
-                                width: '100%',
-                                padding: '12px',
-                                background: '#2979FF',
-                                border: 'none',
-                                borderRadius: '8px',
-                                color: '#fff',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '8px',
-                                cursor: 'pointer',
-                                fontWeight: 'bold'
-                            }}
-                                onClick={() => setQueue([...queue, { id: Date.now(), name: 'Guest User', car: 'Unknown EV', waitTime: 'Just now' }])}
-                            >
-                                <UserPlus size={18} />
-                                Join Queue
-                            </button>
+                                <button style={{
+                                    marginTop: '10px',
+                                    marginBottom: '10px',
+                                    width: '100%',
+                                    padding: '12px',
+                                    background: '#2979FF',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    color: '#fff',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '8px',
+                                    cursor: 'pointer',
+                                    fontWeight: 'bold',
+                                    flexShrink: 0
+                                }}
+                                    onClick={() => setQueue([...queue, { id: Date.now(), name: 'Guest User', car: 'Unknown EV', waitTime: 'Just now' }])}
+                                >
+                                    <UserPlus size={18} />
+                                    Join Queue
+                                </button>
+                            </div>
                         </div>
                     </>
                 )}
@@ -344,7 +348,7 @@ const ServiceHub = () => {
                 )}
 
             </div>
-        </div>
+        </div >
     );
 };
 
