@@ -28,6 +28,22 @@ const ServiceHub = () => {
         { id: 2, name: 'Kavyaa P.', car: 'KIA EV', waitTime: '05m' },
     ]);
 
+    // Queue Input State
+    const [isAdding, setIsAdding] = useState(false);
+    const [newItem, setNewItem] = useState({ name: '', car: '', waitTime: '' });
+
+    const handleAddQueue = () => {
+        if (!newItem.name || !newItem.car) return;
+        setQueue([...queue, {
+            id: Date.now(),
+            name: newItem.name,
+            car: newItem.car,
+            waitTime: newItem.waitTime || 'Just now'
+        }]);
+        setNewItem({ name: '', car: '', waitTime: '' });
+        setIsAdding(false);
+    };
+
     const tabs = [
         { id: 'ev', label: 'EV Command', icon: <Zap size={18} /> },
         { id: 'wash', label: 'Wash & Detail', icon: <Droplets size={18} /> },
@@ -209,28 +225,100 @@ const ServiceHub = () => {
 
                                 {queue.length === 0 && <div style={{ textAlign: 'center', color: '#666', marginTop: '20px' }}>Queue is empty</div>}
 
-                                <button style={{
-                                    marginTop: '10px',
-                                    marginBottom: '10px',
-                                    width: '100%',
-                                    padding: '12px',
-                                    background: '#2979FF',
-                                    border: 'none',
-                                    borderRadius: '8px',
-                                    color: '#fff',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    gap: '8px',
-                                    cursor: 'pointer',
-                                    fontWeight: 'bold',
-                                    flexShrink: 0
-                                }}
-                                    onClick={() => setQueue([...queue, { id: Date.now(), name: 'Guest User', car: 'Unknown EV', waitTime: 'Just now' }])}
-                                >
-                                    <UserPlus size={18} />
-                                    Join Queue
-                                </button>
+                                {isAdding ? (
+                                    <div style={{
+                                        marginTop: '10px',
+                                        marginBottom: '10px',
+                                        padding: '12px',
+                                        background: 'rgba(255,255,255,0.05)',
+                                        borderRadius: '8px',
+                                        border: '1px solid var(--glass-border)',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: '8px'
+                                    }}>
+                                        <input
+                                            type="text"
+                                            placeholder="Guest Name"
+                                            value={newItem.name}
+                                            onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                                            style={{
+                                                background: 'rgba(255,255,255,0.1)',
+                                                border: 'none',
+                                                borderRadius: '4px',
+                                                padding: '8px',
+                                                color: '#fff',
+                                                fontSize: '0.9rem'
+                                            }}
+                                            autoFocus
+                                        />
+                                        <input
+                                            type="text"
+                                            placeholder="Car Model"
+                                            value={newItem.car}
+                                            onChange={(e) => setNewItem({ ...newItem, car: e.target.value })}
+                                            style={{
+                                                background: 'rgba(255,255,255,0.1)',
+                                                border: 'none',
+                                                borderRadius: '4px',
+                                                padding: '8px',
+                                                color: '#fff',
+                                                fontSize: '0.9rem'
+                                            }}
+                                        />
+                                        <input
+                                            type="text"
+                                            placeholder="Wait Time (e.g. 10m)"
+                                            value={newItem.waitTime}
+                                            onChange={(e) => setNewItem({ ...newItem, waitTime: e.target.value })}
+                                            style={{
+                                                background: 'rgba(255,255,255,0.1)',
+                                                border: 'none',
+                                                borderRadius: '4px',
+                                                padding: '8px',
+                                                color: '#fff',
+                                                fontSize: '0.9rem'
+                                            }}
+                                        />
+                                        <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                                            <button
+                                                onClick={handleAddQueue}
+                                                style={{ flex: 1, background: '#00E676', border: 'none', borderRadius: '4px', padding: '6px', color: '#000', fontWeight: 'bold', cursor: 'pointer' }}
+                                            >
+                                                Add
+                                            </button>
+                                            <button
+                                                onClick={() => setIsAdding(false)}
+                                                style={{ flex: 1, background: '#FF5252', border: 'none', borderRadius: '4px', padding: '6px', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <button style={{
+                                        marginTop: '10px',
+                                        marginBottom: '10px',
+                                        width: '100%',
+                                        padding: '12px',
+                                        background: '#2979FF',
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        color: '#fff',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '8px',
+                                        cursor: 'pointer',
+                                        fontWeight: 'bold',
+                                        flexShrink: 0
+                                    }}
+                                        onClick={() => setIsAdding(true)}
+                                    >
+                                        <UserPlus size={18} />
+                                        Join Queue
+                                    </button>
+                                )}
                             </div>
                         </div>
                     </>
