@@ -104,9 +104,7 @@ const Settings = () => {
 
                 {/* LEFT SIDEBAR: OPTIONS LIST */}
                 <div className="glass-card" style={{ width: '300px', padding: '15px', display: 'flex', flexDirection: 'column', gap: '5px', overflowY: 'auto' }}>
-                    <h3 style={{ fontSize: '1rem', color: '#ffb74d', marginBottom: '15px', paddingLeft: '10px' }}>
-                        Setting options for admin:-
-                    </h3>
+
 
                     {options.map(opt => (
                         <button
