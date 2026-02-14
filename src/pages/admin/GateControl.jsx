@@ -125,12 +125,12 @@ const GateControl = () => {
                 <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
 
                     {/* Floor Filter - UPDATED VISIBILITY */}
-                    <div style={{ background: '#333', border: '1px solid #555', borderRadius: '8px', padding: '4px', display: 'flex', gap: '4px' }}>
+                    <div style={{ background: 'var(--input-bg)', border: '1px solid var(--input-border)', borderRadius: '8px', padding: '4px', display: 'flex', gap: '4px' }}>
                         <button
                             onClick={() => setSelectedFloor('ALL')}
                             style={{
                                 padding: '6px 12px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold',
-                                background: selectedFloor === 'ALL' ? '#2979FF' : 'transparent', color: selectedFloor === 'ALL' ? '#fff' : '#ccc'
+                                background: selectedFloor === 'ALL' ? '#2979FF' : 'transparent', color: selectedFloor === 'ALL' ? '#fff' : 'var(--text-secondary)'
                             }}
                         >
                             ALL
@@ -141,7 +141,7 @@ const GateControl = () => {
                                 onClick={() => setSelectedFloor(f.id)}
                                 style={{
                                     padding: '6px 12px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold',
-                                    background: selectedFloor === f.id ? '#2979FF' : 'transparent', color: selectedFloor === f.id ? '#fff' : '#ccc'
+                                    background: selectedFloor === f.id ? '#2979FF' : 'transparent', color: selectedFloor === f.id ? '#fff' : 'var(--text-secondary)'
                                 }}
                             >
                                 {f.short}
@@ -149,7 +149,7 @@ const GateControl = () => {
                         ))}
                     </div>
 
-                    <div style={{ width: '1px', height: '30px', background: '#333' }}></div>
+                    <div style={{ width: '1px', height: '30px', background: 'var(--input-border)' }}></div>
 
                     <div style={{ display: 'flex', gap: '10px' }}>
                         {[{ id: 'live', label: 'Live Ops', icon: <Activity size={18} /> }, { id: 'access', label: 'Access Lists', icon: <FileText size={18} /> }, { id: 'hardware', label: 'Diagnostics', icon: <Settings size={18} /> }].map(tab => (
@@ -174,10 +174,10 @@ const GateControl = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                     {panicMode && <AlertTriangle size={24} color="#FF5252" className="animate-pulse" />}
                     <div>
-                        <h3 style={{ fontWeight: 'bold', color: panicMode ? '#FF5252' : '#fff' }}>
+                        <h3 style={{ fontWeight: 'bold', color: panicMode ? '#FF5252' : 'var(--text-primary)' }}>
                             {panicMode ? 'EMERGENCY MODE ACTIVE - ALL GATES OPEN' : 'System Secure'}
                         </h3>
-                        {!panicMode && <p style={{ fontSize: '0.8rem', color: '#888' }}>All barriers operating normally.</p>}
+                        {!panicMode && <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>All barriers operating normally.</p>}
                     </div>
                 </div>
                 <button
@@ -266,28 +266,28 @@ const GateControl = () => {
                             {/* Live Cam Mockup */}
                             <div className="glass-card" style={{ padding: '0', overflow: 'hidden', position: 'relative', height: '300px' }}>
                                 <div style={{ position: 'absolute', top: '15px', left: '15px', zIndex: 10, display: 'flex', gap: '10px' }}>
-                                    <span style={{ background: 'red', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    <span style={{ background: '#FF5252', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                         <div className="animate-pulse" style={{ width: '6px', height: '6px', background: '#fff', borderRadius: '50%' }}></div> LIVE
                                     </span>
-                                    <span style={{ background: 'rgba(0,0,0,0.5)', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem' }}>
+                                    <span style={{ background: 'var(--glass-card-bg)', color: 'var(--text-primary)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', backdropFilter: 'blur(4px)' }}>
                                         CAM-01 ({selectedFloor === 'ALL' ? 'MAIN ENTRY' : `${selectedFloor} ENTRY`})
                                     </span>
                                 </div>
-                                <div style={{ width: '100%', height: '100%', background: '#050505', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-                                    <Truck size={64} color="#333" />
-                                    <p style={{ color: '#444', marginTop: '10px' }}>Waiting for vehicle stream...</p>
+                                <div style={{ width: '100%', height: '100%', background: 'var(--bg-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+                                    <Truck size={64} color="var(--text-secondary)" />
+                                    <p style={{ color: 'var(--text-secondary)', marginTop: '10px' }}>Waiting for vehicle stream...</p>
                                 </div>
 
                                 {/* Overlay Card */}
-                                <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px', padding: '15px', background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(10px)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px', padding: '15px', background: 'var(--glass-card-bg)', backdropFilter: 'blur(10px)', borderRadius: '12px', border: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: 'var(--glass-shadow)' }}>
                                     <div>
-                                        <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '2px' }}>Recognized Plate</p>
-                                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', letterSpacing: '2px', color: '#fff' }}>{liveFeed.plate}</h2>
+                                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginBottom: '2px' }}>Recognized Plate</p>
+                                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', letterSpacing: '2px', color: 'var(--text-primary)' }}>{liveFeed.plate}</h2>
                                         <p style={{ color: '#00E676', fontSize: '0.9rem', marginTop: '4px' }}>✓ {liveFeed.status} ({liveFeed.confidence}%)</p>
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
-                                        <p style={{ color: '#ccc', fontSize: '1rem', fontWeight: 'bold' }}>{liveFeed.vehicle}</p>
-                                        <button style={{ marginTop: '8px', padding: '6px 12px', background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '4px', color: '#fff', fontSize: '0.8rem', cursor: 'pointer' }}>
+                                        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', fontWeight: 'bold' }}>{liveFeed.vehicle}</p>
+                                        <button style={{ marginTop: '8px', padding: '6px 12px', background: 'var(--input-bg)', border: 'none', borderRadius: '4px', color: 'var(--text-primary)', fontSize: '0.8rem', cursor: 'pointer' }}>
                                             Manual Check
                                         </button>
                                     </div>
@@ -304,8 +304,8 @@ const GateControl = () => {
                                             <XAxis dataKey="hour" stroke="#888" fontSize={10} axisLine={false} tickLine={false} />
                                             <YAxis stroke="#888" fontSize={10} axisLine={false} tickLine={false} />
                                             <Tooltip
-                                                cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                                                contentStyle={{ background: '#222', border: 'none', borderRadius: '8px' }}
+                                                cursor={{ fill: 'var(--input-bg)' }}
+                                                contentStyle={{ background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '8px', color: 'var(--text-primary)' }}
                                             />
                                             <Bar dataKey="entry" fill="#00E676" name="Entries" radius={[4, 4, 0, 0]} />
                                             <Bar dataKey="exit" fill="#FF5252" name="Exits" radius={[4, 4, 0, 0]} />
