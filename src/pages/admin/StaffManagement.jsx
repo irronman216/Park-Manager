@@ -44,8 +44,70 @@ const generateMockStaff = () => {
 
 const StaffManagement = () => {
     const [activeTab, setActiveTab] = useState('overview');
-    const [staff] = useState(generateMockStaff());
+    const [staff, setStaff] = useState(generateMockStaff());
     const [searchTerm, setSearchTerm] = useState('');
+
+    // --- MODAL & FORM STATE ---
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingId, setEditingId] = useState(null);
+    const [staffForm, setStaffForm] = useState({ name: '', role: 'Valet', phone: '', email: '', salary: '' });
+
+    // --- HANDLERS ---
+    const openAddModal = () => {
+        setEditingId(null);
+        setStaffForm({ name: '', role: 'Valet', phone: '', email: '', salary: '' });
+        setIsModalOpen(true);
+    };
+
+    const openEditModal = (staffMember) => {
+        setEditingId(staffMember.id);
+        setStaffForm({
+            name: staffMember.name,
+            role: staffMember.role,
+            phone: staffMember.phone,
+            email: staffMember.email,
+            salary: staffMember.salary
+        });
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setEditingId(null);
+    };
+
+    const handleSaveStaff = () => {
+        if (!staffForm.name || !staffForm.phone || !staffForm.email || !staffForm.salary) return;
+
+        const salary = parseInt(staffForm.salary);
+
+        if (editingId) {
+            // EDIT MODE: Update existing staff member
+            setStaff(staff.map(s => s.id === editingId ? { ...s, ...staffForm, salary } : s));
+        } else {
+            // ADD MODE: Create new staff member
+            const nextId = Math.max(...staff.map(s => s.id)) + 1;
+            const joinDate = new Date().toISOString().split('T')[0];
+            const newMember = {
+                id: nextId,
+                ...staffForm,
+                salary,
+                status: 'Available',
+                ot: 0,
+                deductions: 0,
+                bonus: 0,
+                joinDate: joinDate
+            };
+            setStaff([...staff, newMember]);
+        }
+        closeModal();
+    };
+
+    const handleDeleteStaff = (id) => {
+        if (window.confirm('Are you sure you want to remove this staff member?')) {
+            setStaff(staff.filter(s => s.id !== id));
+        }
+    };
 
     // --- DERIVED METRICS (useMemo) ---
     const financialMetrics = useMemo(() => {
@@ -80,16 +142,61 @@ const StaffManagement = () => {
     }, [staff]);
 
     const attendanceLogs = useMemo(() => {
-        // Generate attendance for top 15 staff for today for the view
-        return staff.slice(0, 15).map(s => ({
-            id: s.id,
-            name: s.name,
-            role: s.role,
-            checkIn: `0${8 + Math.floor(Math.random() * 2)}:${Math.floor(Math.random() * 59).toString().padStart(2, '0')} AM`,
-            checkOut: Math.random() > 0.7 ? `0${5 + Math.floor(Math.random() * 2)}:${Math.floor(Math.random() * 59).toString().padStart(2, '0')} PM` : '--',
-            status: Math.random() > 0.2 ? 'Active' : Math.random() > 0.5 ? 'Completed' : 'Late',
-            hours: (Math.random() * 8 + 1).toFixed(1)
-        }));
+        // Generate attendance for ALL staff (45 employees)
+        return staff.map(s => {
+            // Simulate 90% attendance
+            const isPresent = Math.random() > 0.1;
+
+            if (!isPresent) {
+                return {
+                    id: s.id,
+                    name: s.name,
+                    role: s.role,
+                    checkIn: '--',
+                    checkOut: '--',
+                    status: 'Absent',
+                    hours: '0'
+                };
+            }
+
+            // Generate Check In Time (08:00 AM - 10:00 AM)
+            const checkInHour = 8 + Math.floor(Math.random() * 2);
+            const checkInMin = Math.floor(Math.random() * 60).toString().padStart(2, '0');
+            const checkInTime = `0${checkInHour}:${checkInMin} AM`;
+
+            // Late if checked in after 9:15 AM
+            const isLate = (checkInHour === 9 && parseInt(checkInMin) > 15) || checkInHour > 9;
+
+            // Determine if they have completed their shift (60% chance)
+            const isCompleted = Math.random() > 0.4;
+
+            let checkOutTime = '--';
+            let status = isLate ? 'Late' : 'Active';
+
+            if (isCompleted) {
+                // Generate Check Out Time (05:00 PM - 09:00 PM)
+                const checkOutHour = 5 + Math.floor(Math.random() * 4);
+                const checkOutMin = Math.floor(Math.random() * 60).toString().padStart(2, '0');
+                checkOutTime = `0${checkOutHour}:${checkOutMin} PM`;
+
+                status = isLate ? 'Late' : 'Completed';
+            }
+
+            // Calculate hours worked (approximated)
+            const startHour = checkInHour;
+            const endHour = isCompleted ? (parseInt(checkOutTime.split(':')[0]) + 12) : 17; // Assume 5 PM current time if active
+            const hours = (endHour - startHour).toFixed(1);
+
+            return {
+                id: s.id,
+                name: s.name,
+                role: s.role,
+                checkIn: checkInTime,
+                checkOut: checkOutTime,
+                status: status,
+                hours: hours
+            };
+        });
     }, [staff]);
 
     // --- FILTERS ---
@@ -141,7 +248,10 @@ const StaffManagement = () => {
                                 <button className="glass-btn" style={{ padding: '10px 15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <Filter size={16} /> Filter
                                 </button>
-                                <button style={{ padding: '10px 20px', background: '#00E676', color: '#000', borderRadius: '8px', border: 'none', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                                <button
+                                    onClick={openAddModal}
+                                    style={{ padding: '10px 20px', background: '#00E676', color: '#000', borderRadius: '8px', border: 'none', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
+                                >
                                     <Plus size={18} /> Add New Staff
                                 </button>
                             </div>
@@ -199,8 +309,8 @@ const StaffManagement = () => {
                                                 </span>
                                             </td>
                                             <td style={{ padding: '15px' }}>
-                                                <button style={{ color: '#aaa', background: 'none', border: 'none', cursor: 'pointer', marginRight: '10px' }}>Edit</button>
-                                                <button style={{ color: '#FF5252', background: 'none', border: 'none', cursor: 'pointer' }}> Remove</button>
+                                                <button onClick={() => openEditModal(s)} style={{ color: '#aaa', background: 'none', border: 'none', cursor: 'pointer', marginRight: '10px' }}>Edit</button>
+                                                <button onClick={() => handleDeleteStaff(s.id)} style={{ color: '#FF5252', background: 'none', border: 'none', cursor: 'pointer' }}> Remove</button>
                                             </td>
                                         </tr>
                                     ))}
@@ -381,6 +491,103 @@ const StaffManagement = () => {
                     </div>
                 )}
             </div>
+
+            {/* ADD / EDIT STAFF MODAL */}
+            {isModalOpen && (
+                <div style={{
+                    position: 'fixed',
+                    top: 0, left: 0, right: 0, bottom: 0,
+                    background: 'rgba(0,0,0,0.7)',
+                    backdropFilter: 'blur(5px)',
+                    zIndex: 1000,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                }} onClick={closeModal}>
+                    <div
+                        className="glass-card"
+                        style={{ width: '500px', padding: '30px', border: '1px solid #333' }}
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <h2 style={{ marginBottom: '20px', fontSize: '1.5rem', fontWeight: 'bold' }}>{editingId ? 'Edit Staff Details' : 'Add New Staff Member'}</h2>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                            <div>
+                                <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Full Name</label>
+                                <input
+                                    type="text"
+                                    value={staffForm.name}
+                                    onChange={e => setStaffForm({ ...staffForm, name: e.target.value })}
+                                    style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                    placeholder="Enter full name"
+                                />
+                            </div>
+
+                            <div>
+                                <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Role</label>
+                                <select
+                                    value={staffForm.role}
+                                    onChange={e => setStaffForm({ ...staffForm, role: e.target.value })}
+                                    style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                >
+                                    {['Valet', 'Security', 'Maintenance', 'Cleaning', 'Admin', 'Manager'].map(r => (
+                                        <option key={r} value={r} style={{ background: '#222' }}>{r}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                <div>
+                                    <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Phone</label>
+                                    <input
+                                        type="text"
+                                        value={staffForm.phone}
+                                        onChange={e => setStaffForm({ ...staffForm, phone: e.target.value })}
+                                        style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                        placeholder="+91..."
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Base Salary (₹)</label>
+                                    <input
+                                        type="number"
+                                        value={staffForm.salary}
+                                        onChange={e => setStaffForm({ ...staffForm, salary: e.target.value })}
+                                        style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                        placeholder="0"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Email</label>
+                                <input
+                                    type="email"
+                                    value={staffForm.email}
+                                    onChange={e => setStaffForm({ ...staffForm, email: e.target.value })}
+                                    style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                    placeholder="email@example.com"
+                                />
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                                <button
+                                    onClick={handleSaveStaff}
+                                    style={{ flex: 1, padding: '12px', background: '#00E676', color: '#000', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
+                                >
+                                    {editingId ? 'Save Changes' : 'Add Staff'}
+                                </button>
+                                <button
+                                    onClick={closeModal}
+                                    style={{ flex: 1, padding: '12px', background: 'rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
