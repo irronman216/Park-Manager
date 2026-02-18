@@ -44,6 +44,12 @@ class LiveAdminStore {
                 { id: 2, text: 'Sensor Sync Fail: Zone A', time: '45m ago', level: 'med' },
                 { id: 3, text: 'Overstaying: MH-04-AB-9999', time: '2h ago', level: 'low' }
             ],
+            // Full History for "View All"
+            allAlerts: [
+                { id: 1, text: 'Revenue Leakage: Gate B2', time: '10m ago', level: 'high' },
+                { id: 2, text: 'Sensor Sync Fail: Zone A', time: '45m ago', level: 'med' },
+                { id: 3, text: 'Overstaying: MH-04-AB-9999', time: '2h ago', level: 'low' }
+            ],
             graphs: { trend: [], forecast: [] },
 
             // Expose lists for Components
@@ -135,7 +141,28 @@ class LiveAdminStore {
             this.chargers[randEv].status = this.chargers[randEv].status === 'charging' ? 'idle' : 'charging';
         }
 
+        // 4. Occasional Random Alert
+        if (Math.random() > 0.95) {
+            const problems = ['Gate Sync Error', 'Camera Feed Lost', 'Payment Gateway Latency', 'High CO2 Levels', 'Unathorized Access Attempt'];
+            const locations = ['Zone A', 'Gate 2', 'B1-North', 'Server Room', 'Exit 1'];
+            this.addAlert(`${problems[Math.floor(Math.random() * problems.length)]}: ${locations[Math.floor(Math.random() * locations.length)]}`, Math.random() > 0.7 ? 'high' : 'med');
+        }
+
         this.recalcStats();
+        this.notify();
+    }
+
+    addAlert(text, level = 'low') {
+        const newAlert = {
+            id: Date.now(),
+            text,
+            time: 'Just now',
+            level
+        };
+        this.state.recentAlerts = [newAlert, ...this.state.recentAlerts].slice(0, 5); // Keep last 5 for dashboard
+        this.state.allAlerts = [newAlert, ...this.state.allAlerts].slice(0, 50); // Keep last 50 for history
+        this.state.alerts.count = this.state.recentAlerts.length;
+        this.state.alerts.critical = this.state.recentAlerts.filter(a => a.level === 'high').length;
         this.notify();
     }
 

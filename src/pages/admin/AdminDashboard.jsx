@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Car, IndianRupee, Activity, AlertTriangle, ArrowUpRight, RefreshCw, Check, Download, ChevronDown, FileText } from 'lucide-react';
+import { Car, IndianRupee, Activity, AlertTriangle, ArrowUpRight, RefreshCw, Check, Download, ChevronDown, FileText, X, Plus } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { adminStore } from '../../data/adminData';
 import { formatCurrency } from '../../utils/formatCurrency';
@@ -11,6 +11,13 @@ const AdminDashboard = () => {
     // Report Dropdown State
     const [showReportMenu, setShowReportMenu] = useState(false);
     const [downloadingReport, setDownloadingReport] = useState(null); // '24h', 'week', 'month', 'year' or null
+
+    // Alert State
+    const [showAllAlerts, setShowAllAlerts] = useState(false);
+    const [isAddingAlert, setIsAddingAlert] = useState(false);
+    const [newAlertText, setNewAlertText] = useState('');
+
+
 
     // SYNC STATE WITH LIVE STORE
     const [data, setData] = useState(adminStore.state);
@@ -41,17 +48,13 @@ const AdminDashboard = () => {
 
         // Simulate a network request and data update
         setTimeout(() => {
-            // Generate Random Trend Data for "Live" feel
-            const newTrendData = trendData.map(item => ({
-                ...item,
-                occupancy: Math.floor(Math.random() * (500 - 200 + 1)) + 200 // Random between 200 and 500
-            }));
-            setTrendData(newTrendData);
+            // Trigger Global Simulation Step
+            adminStore.simulationStep();
 
             setIsRefreshing(false);
             setIsSuccess(true);
             setTimeout(() => setIsSuccess(false), 2000);
-        }, 1500);
+        }, 1000);
     };
 
     const handleDownloadReport = (period) => {
@@ -64,6 +67,14 @@ const AdminDashboard = () => {
             // Could add a toast here, but for now we just reset
             // Maybe set a temporary 'reportReady' state if we want visual feedback
         }, 2000);
+    };
+
+    const handleAddAlert = (e) => {
+        e.preventDefault();
+        if (!newAlertText.trim()) return;
+        adminStore.addAlert(newAlertText, 'med');
+        setNewAlertText('');
+        setIsAddingAlert(false);
     };
 
     return (
@@ -260,8 +271,59 @@ const AdminDashboard = () => {
                 <div className="glass-card" style={{ padding: '1.5rem', height: '400px', gridColumn: 'span 1' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                         <h3 style={{ fontWeight: 'bold' }}>Pending Alerts</h3>
-                        <span style={{ fontSize: '0.8rem', padding: '4px 8px', background: 'rgba(255, 152, 0, 0.2)', color: 'orange', borderRadius: '4px' }}>{data.alerts.count} New</span>
+                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                            <span style={{ fontSize: '0.8rem', padding: '4px 8px', background: 'rgba(255, 152, 0, 0.2)', color: 'orange', borderRadius: '4px' }}>{data.alerts.count} Active</span>
+                            <button
+                                onClick={() => setIsAddingAlert(!isAddingAlert)}
+                                style={{
+                                    background: isAddingAlert ? 'rgba(255,255,255,0.1)' : 'transparent',
+                                    border: '1px solid rgba(255,255,255,0.2)',
+                                    borderRadius: '4px',
+                                    cursor: 'pointer',
+                                    color: '#fff',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    width: '24px',
+                                    height: '24px'
+                                }}
+                                title="Add Custom Alert"
+                            >
+                                <Plus size={14} />
+                            </button>
+                        </div>
                     </div>
+
+                    {isAddingAlert && (
+                        <form onSubmit={handleAddAlert} style={{ marginBottom: '1rem', display: 'flex', gap: '8px' }}>
+                            <input
+                                type="text"
+                                value={newAlertText}
+                                onChange={(e) => setNewAlertText(e.target.value)}
+                                placeholder="Type alert message..."
+                                autoFocus
+                                style={{
+                                    flex: 1,
+                                    padding: '8px',
+                                    background: 'rgba(0,0,0,0.3)',
+                                    border: '1px solid rgba(255,255,255,0.1)',
+                                    borderRadius: '4px',
+                                    color: '#fff',
+                                    fontSize: '0.9rem'
+                                }}
+                            />
+                            <button type="submit" style={{
+                                padding: '8px 12px',
+                                background: '#2196f3',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: '4px',
+                                cursor: 'pointer',
+                                fontSize: '0.8rem',
+                                fontWeight: 'bold'
+                            }}>Add</button>
+                        </form>
+                    )}
 
                     <ul style={{ listStyle: 'none' }}>
                         {data.recentAlerts.map((alert) => (
@@ -299,20 +361,71 @@ const AdminDashboard = () => {
                         ))}
                     </ul>
 
-                    <button style={{
-                        width: '100%',
-                        marginTop: '1rem',
-                        padding: '10px',
-                        background: 'rgba(255,255,255,0.05)',
-                        color: 'var(--text-secondary)',
-                        borderRadius: '8px',
-                        fontSize: '0.9rem'
-                    }}>
+                    <button
+                        onClick={() => setShowAllAlerts(true)}
+                        style={{
+                            width: '100%',
+                            marginTop: '1rem',
+                            padding: '10px',
+                            background: 'rgba(255,255,255,0.05)',
+                            color: 'var(--text-secondary)',
+                            borderRadius: '8px',
+                            fontSize: '0.9rem',
+                            cursor: 'pointer',
+                            border: 'none',
+                            transition: 'background 0.2s'
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
+                        onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                    >
                         View All Alerts
                     </button>
                 </div>
 
             </div>
+
+            {/* All Alerts Modal */}
+            {showAllAlerts && (
+                <div style={{
+                    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+                    background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(5px)',
+                    display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000
+                }}>
+                    <div className="glass-card" style={{ width: '600px', maxHeight: '80vh', display: 'flex', flexDirection: 'column', padding: '0' }}>
+                        <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Alert History</h2>
+                            <button onClick={() => setShowAllAlerts(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}><X /></button>
+                        </div>
+                        <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
+                            <ul style={{ listStyle: 'none' }}>
+                                {(data.allAlerts || data.recentAlerts).map((alert) => (
+                                    <li key={alert.id} style={{
+                                        padding: '15px',
+                                        marginBottom: '10px',
+                                        background: 'rgba(255,255,255,0.02)',
+                                        borderRadius: '8px',
+                                        display: 'flex',
+                                        gap: '15px',
+                                        alignItems: 'center',
+                                        borderLeft: `4px solid ${alert.level === 'high' ? '#ff4444' : alert.level === 'med' ? '#ffbb33' : '#00C851'}`
+                                    }}>
+                                        <div style={{ flex: 1 }}>
+                                            <p style={{ fontSize: '1rem', fontWeight: '500', marginBottom: '4px' }}>{alert.text}</p>
+                                            <p style={{ fontSize: '0.8rem', color: '#888' }}>{alert.time} • ID: #{alert.id}</p>
+                                        </div>
+                                        <span style={{
+                                            fontSize: '0.75rem', padding: '4px 8px', borderRadius: '4px',
+                                            background: alert.level === 'high' ? 'rgba(255, 68, 68, 0.1)' : alert.level === 'med' ? 'rgba(255, 187, 51, 0.1)' : 'rgba(0, 200, 81, 0.1)',
+                                            color: alert.level === 'high' ? '#ff4444' : alert.level === 'med' ? '#ffbb33' : '#00C851',
+                                            textTransform: 'uppercase', fontWeight: 'bold'
+                                        }}>{alert.level}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
