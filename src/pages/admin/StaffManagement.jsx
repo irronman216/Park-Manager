@@ -35,7 +35,8 @@ const generateMockStaff = () => {
             ot: Math.random() > 0.5 ? Math.floor(Math.random() * 2000) : 0,
             deductions: Math.floor(Math.random() * 1000),
             bonus: Math.random() > 0.8 ? Math.floor(Math.random() * 3000) : 0,
-            joinDate: `202${3 + Math.floor(Math.random())}-${Math.floor(1 + Math.random() * 12).toString().padStart(2, '0')}-${Math.floor(1 + Math.random() * 28).toString().padStart(2, '0')}`
+            joinDate: `202${3 + Math.floor(Math.random())}-${Math.floor(1 + Math.random() * 12).toString().padStart(2, '0')}-${Math.floor(1 + Math.random() * 28).toString().padStart(2, '0')}`,
+            paymentStatus: Math.random() > 0.7 ? 'Paid' : 'Pending'
         };
     });
 
@@ -106,6 +107,14 @@ const StaffManagement = () => {
     const handleDeleteStaff = (id) => {
         if (window.confirm('Are you sure you want to remove this staff member?')) {
             setStaff(staff.filter(s => s.id !== id));
+        }
+    };
+
+    const handlePaySalary = (id) => {
+        if (window.confirm('Confirm salary payment for this employee?')) {
+            setStaff(staff.map(s => s.id === id ? { ...s, paymentStatus: 'Paid' } : s));
+            // In a real app, this would trigger a payment gateway or API call
+            alert('Salary payment processed successfully!');
         }
     };
 
@@ -425,6 +434,7 @@ const StaffManagement = () => {
                                             <th style={{ padding: '10px', color: '#888' }}>OT</th>
                                             <th style={{ padding: '10px', color: '#888' }}>BONUS</th>
                                             <th style={{ padding: '10px', color: '#888' }}>NET PAY</th>
+                                            <th style={{ padding: '10px', color: '#888' }}>STATUS</th>
                                             <th style={{ padding: '10px', color: '#888' }}>ACTION</th>
                                         </tr>
                                     </thead>
@@ -438,7 +448,27 @@ const StaffManagement = () => {
                                                 <td style={{ padding: '15px', color: '#00E676' }}>{s.bonus > 0 ? `+${formatCurrency(s.bonus)}` : '-'}</td>
                                                 <td style={{ padding: '15px', fontWeight: 'bold' }}>{formatCurrency(s.salary + s.ot + s.bonus - s.deductions)}</td>
                                                 <td style={{ padding: '15px' }}>
-                                                    <button style={{ background: 'none', border: 'none', color: '#2979FF', cursor: 'pointer' }}><Download size={16} /></button>
+                                                    <span style={{
+                                                        padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold',
+                                                        background: s.paymentStatus === 'Paid' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 193, 7, 0.1)',
+                                                        color: s.paymentStatus === 'Paid' ? '#00E676' : '#FFC107'
+                                                    }}>
+                                                        {s.paymentStatus || 'Pending'}
+                                                    </span>
+                                                </td>
+                                                <td style={{ padding: '15px', display: 'flex', gap: '10px' }}>
+                                                    {s.paymentStatus !== 'Paid' && (
+                                                        <button
+                                                            onClick={() => handlePaySalary(s.id)}
+                                                            style={{
+                                                                background: '#00E676', color: '#000', border: 'none', borderRadius: '4px',
+                                                                padding: '6px 12px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer'
+                                                            }}
+                                                        >
+                                                            Pay Salary
+                                                        </button>
+                                                    )}
+                                                    <button style={{ background: 'none', border: 'none', color: '#2979FF', cursor: 'pointer' }} title="Download Slip"><Download size={16} /></button>
                                                 </td>
                                             </tr>
                                         ))}
