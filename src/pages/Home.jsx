@@ -153,45 +153,9 @@ const AdminCard = ({ title, value, subtext, icon: Icon, color }) => (
         <div style={{ fontSize: '0.8rem', color: '#888' }}>{title}</div>
         <div style={{ fontSize: '0.75rem', color: '#666', marginTop: 'auto', paddingTop: '8px' }}>{subtext}</div>
     </div>
-    </div >
 );
 
-const AnimatedFooterButton = ({ children, onClick, variant = 'white' }) => {
-    const [isClicked, setIsClicked] = useState(false);
 
-    const handleClick = () => {
-        setIsClicked(true);
-        setTimeout(() => {
-            onClick();
-            // Reset state after animation duration or when modal closes (simulated here)
-            setTimeout(() => setIsClicked(false), 500);
-        }, 300); // Delay for color swap effect
-    };
-
-    const isWhite = variant === 'white';
-
-    // Base styles
-    const baseStyle = {
-        padding: '15px 30px',
-        borderRadius: '50px',
-        fontWeight: 'bold',
-        fontSize: '1.1rem',
-        cursor: 'pointer',
-        border: '1px solid #fff',
-        transition: 'all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-        // Dynamic styles based on state
-        background: isClicked ? (isWhite ? '#000' : '#fff') : (isWhite ? '#fff' : 'transparent'),
-        color: isClicked ? (isWhite ? '#fff' : '#000') : (isWhite ? '#000' : '#fff'),
-        transform: isClicked ? 'scale(0.95)' : 'scale(1)',
-        boxShadow: isClicked ? '0 0 15px rgba(255,255,255,0.3)' : 'none'
-    };
-
-    return (
-        <button onClick={handleClick} style={baseStyle}>
-            {children}
-        </button>
-    );
-};
 
 
 const Home = () => {
