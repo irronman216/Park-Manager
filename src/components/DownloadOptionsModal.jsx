@@ -30,7 +30,7 @@ const DownloadOptionsModal = ({ isOpen, onClose }) => {
                 @keyframes popUp {
                     0% { transform: scale(0.9) translateY(20px); opacity: 0; }
                     60% { transform: scale(1.02) translateY(-5px); opacity: 1; }
-                    100% { transform: scale(1) translateY(0); }
+                    100% { transform: scale(1) translateY(0); opacity: 1; }
                 }
                 .platform-card {
                     opacity: 0;
