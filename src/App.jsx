@@ -21,6 +21,8 @@ import LiveSession from './pages/user/LiveSession';
 import Wallet from './pages/user/Wallet';
 import MyVehicles from './pages/user/MyVehicles';
 import UserProfile from './pages/user/UserProfile';
+import TermsPolicy from './pages/legal/TermsPolicy';
+import SecurityPage from './pages/legal/SecurityPage';
 
 
 
@@ -36,6 +38,8 @@ function App() {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/terms" element={<TermsPolicy />} />
+              <Route path="/security" element={<SecurityPage />} />
             </Route>
 
             {/* User Routes with Sidebar */}

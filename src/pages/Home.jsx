@@ -402,8 +402,19 @@ const Home = () => {
                     <button onClick={() => setIsDemoModalOpen(true)} style={{ padding: '15px 30px', borderRadius: '50px', background: '#fff', color: '#000', fontWeight: 'bold', border: 'none', cursor: 'pointer', fontSize: '1.1rem' }}>Request Demo</button>
                     <button onClick={() => setIsDownloadModalOpen(true)} style={{ padding: '15px 30px', borderRadius: '50px', background: 'transparent', color: '#fff', fontWeight: 'bold', border: '1px solid #fff', cursor: 'pointer', fontSize: '1.1rem' }}>Download App</button>
                 </div>
-                <div style={{ borderTop: '1px solid #222', paddingTop: '30px', color: '#444', fontSize: '0.9rem' }}>
-                    <p>&copy; {new Date().getFullYear()} Park Manager. All rights reserved.</p>
+                <div style={{
+                    borderTop: '1px solid #222',
+                    paddingTop: '30px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '15px'
+                }}>
+                    <p style={{ color: '#444', fontSize: '0.9rem' }}>&copy; {new Date().getFullYear()} Park Manager. All rights reserved.</p>
+                    <div style={{ display: 'flex', gap: '20px' }}>
+                        <Link to="/terms" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Terms & Policy</Link>
+                        <Link to="/security" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Security</Link>
+                    </div>
                 </div>
             </footer>
 
