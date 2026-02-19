@@ -32,15 +32,16 @@ const RequestDemoModal = ({ isOpen, onClose }) => {
             transition: 'opacity 0.3s ease'
         }}>
             <style>{`
-                @keyframes scaleIn {
-                    0% { transform: scale(0.9) translateY(20px); opacity: 0; }
-                    100% { transform: scale(1) translateY(0); opacity: 1; }
+                @keyframes popIn {
+                    0% { transform: scale(0.8) translateY(20px); opacity: 0; }
+                    60% { transform: scale(1.05) translateY(-5px); opacity: 1; }
+                    100% { transform: scale(1) translateY(0); }
                 }
                 @keyframes slideInRight {
                     0% { transform: translateX(20px); opacity: 0; }
                     100% { transform: translateX(0); opacity: 1; }
                 }
-                .modal-content { animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+                .modal-content { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
                 .success-content { animation: slideInRight 0.4s ease-out forwards; }
             `}</style>
 

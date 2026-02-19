@@ -96,6 +96,43 @@ const FeatureCard = ({ icon: Icon, title, description, color }) => (
     </div>
 );
 
+const AnimatedFooterButton = ({ children, onClick, variant = 'white' }) => {
+    const [isClicked, setIsClicked] = useState(false);
+
+    const handleClick = () => {
+        setIsClicked(true);
+        setTimeout(() => {
+            onClick();
+            // Reset state after animation duration or when modal closes (simulated here)
+            setTimeout(() => setIsClicked(false), 500);
+        }, 300); // Delay for color swap effect
+    };
+
+    const isWhite = variant === 'white';
+
+    // Base styles
+    const baseStyle = {
+        padding: '15px 30px',
+        borderRadius: '50px',
+        fontWeight: 'bold',
+        fontSize: '1.1rem',
+        cursor: 'pointer',
+        border: '1px solid #fff',
+        transition: 'all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+        // Dynamic styles based on state
+        background: isClicked ? (isWhite ? '#000' : '#fff') : (isWhite ? '#fff' : 'transparent'),
+        color: isClicked ? (isWhite ? '#fff' : '#000') : (isWhite ? '#000' : '#fff'),
+        transform: isClicked ? 'scale(0.95)' : 'scale(1)',
+        boxShadow: isClicked ? '0 0 15px rgba(255,255,255,0.3)' : 'none'
+    };
+
+    return (
+        <button onClick={handleClick} style={baseStyle}>
+            {children}
+        </button>
+    );
+};
+
 // 2. Mock Admin Card (For Dashboard)
 const AdminCard = ({ title, value, subtext, icon: Icon, color }) => (
     <div style={{
@@ -116,7 +153,45 @@ const AdminCard = ({ title, value, subtext, icon: Icon, color }) => (
         <div style={{ fontSize: '0.8rem', color: '#888' }}>{title}</div>
         <div style={{ fontSize: '0.75rem', color: '#666', marginTop: 'auto', paddingTop: '8px' }}>{subtext}</div>
     </div>
+    </div >
 );
+
+const AnimatedFooterButton = ({ children, onClick, variant = 'white' }) => {
+    const [isClicked, setIsClicked] = useState(false);
+
+    const handleClick = () => {
+        setIsClicked(true);
+        setTimeout(() => {
+            onClick();
+            // Reset state after animation duration or when modal closes (simulated here)
+            setTimeout(() => setIsClicked(false), 500);
+        }, 300); // Delay for color swap effect
+    };
+
+    const isWhite = variant === 'white';
+
+    // Base styles
+    const baseStyle = {
+        padding: '15px 30px',
+        borderRadius: '50px',
+        fontWeight: 'bold',
+        fontSize: '1.1rem',
+        cursor: 'pointer',
+        border: '1px solid #fff',
+        transition: 'all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+        // Dynamic styles based on state
+        background: isClicked ? (isWhite ? '#000' : '#fff') : (isWhite ? '#fff' : 'transparent'),
+        color: isClicked ? (isWhite ? '#fff' : '#000') : (isWhite ? '#000' : '#fff'),
+        transform: isClicked ? 'scale(0.95)' : 'scale(1)',
+        boxShadow: isClicked ? '0 0 15px rgba(255,255,255,0.3)' : 'none'
+    };
+
+    return (
+        <button onClick={handleClick} style={baseStyle}>
+            {children}
+        </button>
+    );
+};
 
 
 const Home = () => {
@@ -399,8 +474,8 @@ const Home = () => {
             <footer style={{ padding: '80px 20px', borderTop: '1px solid rgba(255,255,255,0.1)', background: '#000', textAlign: 'center' }}>
                 <h2 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '30px', color: '#fff' }}>Ready to Upgrade?</h2>
                 <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', marginBottom: '50px', flexWrap: 'wrap' }}>
-                    <button onClick={() => setIsDemoModalOpen(true)} style={{ padding: '15px 30px', borderRadius: '50px', background: '#fff', color: '#000', fontWeight: 'bold', border: 'none', cursor: 'pointer', fontSize: '1.1rem' }}>Request Demo</button>
-                    <button onClick={() => setIsDownloadModalOpen(true)} style={{ padding: '15px 30px', borderRadius: '50px', background: 'transparent', color: '#fff', fontWeight: 'bold', border: '1px solid #fff', cursor: 'pointer', fontSize: '1.1rem' }}>Download App</button>
+                    <AnimatedFooterButton variant="white" onClick={() => setIsDemoModalOpen(true)}>Request Demo</AnimatedFooterButton>
+                    <AnimatedFooterButton variant="transparent" onClick={() => setIsDownloadModalOpen(true)}>Download App</AnimatedFooterButton>
                 </div>
                 <div style={{
                     borderTop: '1px solid #222',

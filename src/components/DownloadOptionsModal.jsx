@@ -27,13 +27,14 @@ const DownloadOptionsModal = ({ isOpen, onClose }) => {
             transition: 'opacity 0.3s ease'
         }}>
             <style>{`
-                @keyframes slideUpFade {
-                    0% { transform: translateY(20px); opacity: 0; }
-                    100% { transform: translateY(0); opacity: 1; }
+                @keyframes popUp {
+                    0% { transform: scale(0.9) translateY(20px); opacity: 0; }
+                    60% { transform: scale(1.02) translateY(-5px); opacity: 1; }
+                    100% { transform: scale(1) translateY(0); }
                 }
                 .platform-card {
                     opacity: 0;
-                    animation: slideUpFade 0.4s ease-out forwards;
+                    animation: popUp 0.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
                     transition: transform 0.2s, background 0.2s;
                 }
                 .platform-card:hover {
