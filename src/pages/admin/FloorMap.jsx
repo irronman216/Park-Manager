@@ -319,7 +319,9 @@ const FloorMap = () => {
             {/* SINGLE SCROLLABLE CONTAINER */}
             <div className="glass-card" style={{
                 flex: 1,
-                overflow: 'auto',
+                overflowX: 'auto',
+                overflowY: 'auto',
+                maxWidth: '100%',
                 background: '#1a1a1a',
                 border: '4px solid #333',
                 padding: '2rem',
