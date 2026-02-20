@@ -212,7 +212,7 @@ const AdminLayout = () => {
             </aside>
 
             {/* Main Content Area */}
-            <main style={{ flex: 1, overflowY: 'auto', padding: '2rem' }}>
+            <main style={{ flex: 1, padding: '2rem' }}>
                 <Outlet />
             </main>
         </div>
