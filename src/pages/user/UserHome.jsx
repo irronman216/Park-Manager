@@ -12,7 +12,9 @@ import {
     QrCode,
     RotateCcw,
     Droplets,
-    CheckCircle
+    CheckCircle,
+    Settings,
+    LogOut
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../../utils/formatCurrency';
@@ -20,6 +22,12 @@ import { formatCurrency } from '../../utils/formatCurrency';
 const UserHome = () => {
     const navigate = useNavigate();
     const [isParked, setIsParked] = useState(true); // Default to Parked for Demo
+    const [showProfileMenu, setShowProfileMenu] = useState(false);
+
+    const handleLogout = () => {
+        sessionStorage.removeItem('userRole');
+        navigate('/login');
+    };
 
     // Mock Data
     const greeting = "Good Evening, Krish";
@@ -85,14 +93,91 @@ const UserHome = () => {
                             border: '1px solid #000'
                         }}></span>
                     </div>
-                    <div style={{
-                        width: '45px',
-                        height: '45px',
-                        borderRadius: '50%',
-                        border: '2px solid rgba(59, 130, 246, 0.5)', // Blue glow
-                        background: 'url(https://i.pravatar.cc/150?u=krish) center/cover no-repeat', // Placeholder avatar
-                        boxShadow: '0 0 15px rgba(59, 130, 246, 0.2)'
-                    }}></div>
+                    <div style={{ position: 'relative' }}>
+                        <div
+                            onClick={() => setShowProfileMenu(!showProfileMenu)}
+                            style={{
+                                width: '45px',
+                                height: '45px',
+                                borderRadius: '50%',
+                                border: '2px solid rgba(59, 130, 246, 0.5)', // Blue glow
+                                background: 'url(https://i.pravatar.cc/150?u=krish) center/cover no-repeat', // Placeholder avatar
+                                boxShadow: showProfileMenu ? '0 0 20px rgba(59, 130, 246, 0.6)' : '0 0 15px rgba(59, 130, 246, 0.2)',
+                                cursor: 'pointer',
+                                transition: 'all 0.3s ease',
+                                transform: showProfileMenu ? 'scale(1.05)' : 'scale(1)'
+                            }}
+                        ></div>
+
+                        {/* Profile Dropdown Menu */}
+                        {showProfileMenu && (
+                            <>
+                                {/* Invisible overlay to close dropdown when clicking outside */}
+                                <div
+                                    style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 90 }}
+                                    onClick={() => setShowProfileMenu(false)}
+                                ></div>
+
+                                <div className="animate-slide-up" style={{
+                                    position: 'absolute',
+                                    top: '60px',
+                                    right: 0,
+                                    width: '260px',
+                                    padding: '1.5rem',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '12px',
+                                    zIndex: 100,
+                                    background: '#121212', // Solid dark background
+                                    borderRadius: '16px',
+                                    boxShadow: '0 10px 40px rgba(0,0,0,0.8), 0 0 20px rgba(59, 130, 246, 0.1)',
+                                    border: '1px solid rgba(255,255,255,0.15)'
+                                }}>
+                                    {/* User Info Header */}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', paddingBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                        <div style={{ width: '50px', height: '50px', borderRadius: '50%', background: 'url(https://i.pravatar.cc/150?u=krish) center/cover', border: '2px solid #3b82f6' }}></div>
+                                        <div>
+                                            <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff', margin: 0 }}>Krish</h3>
+                                            <p style={{ fontSize: '0.8rem', color: '#60a5fa', margin: 0 }}>Gold Tier Member</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Menu Items */}
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                                        <button
+                                            onClick={() => { navigate('/user/profile'); setShowProfileMenu(false); }}
+                                            style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', background: 'transparent', border: 'none', color: '#fff', width: '100%', textAlign: 'left', borderRadius: '8px', cursor: 'pointer', transition: 'background 0.2s' }}
+                                            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                                        >
+                                            <User size={18} color="#a0a0a0" />
+                                            <span>Manage Profile</span>
+                                        </button>
+
+                                        <button
+                                            onClick={() => { navigate('/user/settings'); setShowProfileMenu(false); }}
+                                            style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', background: 'transparent', border: 'none', color: '#fff', width: '100%', textAlign: 'left', borderRadius: '8px', cursor: 'pointer', transition: 'background 0.2s' }}
+                                            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                                            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                                        >
+                                            <Settings size={18} color="#a0a0a0" />
+                                            <span>Account Settings</span>
+                                        </button>
+
+                                        <button
+                                            onClick={handleLogout}
+                                            style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', background: 'rgba(255, 68, 68, 0.1)', border: '1px solid rgba(255, 68, 68, 0.2)', color: '#ff4444', width: '100%', textAlign: 'left', borderRadius: '8px', cursor: 'pointer', marginTop: '10px', transition: 'all 0.2s' }}
+                                            onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 68, 68, 0.2)'; e.currentTarget.style.borderColor = '#ff4444'; }}
+                                            onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255, 68, 68, 0.1)'; e.currentTarget.style.borderColor = 'rgba(255, 68, 68, 0.2)'; }}
+                                        >
+                                            <LogOut size={18} />
+                                            <span style={{ fontWeight: 'bold' }}>Sign Out</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                    </div>
                 </div>
             </header>
 
