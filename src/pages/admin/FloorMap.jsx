@@ -203,7 +203,7 @@ const FloorMap = () => {
     );
 
     return (
-        <div className="animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+        <div className="animate-fade-in" style={{ position: 'relative' }}>
             {/* Modal Overlay */}
             {selectedSlot && (
                 <div style={{
@@ -318,9 +318,7 @@ const FloorMap = () => {
 
             {/* SINGLE SCROLLABLE CONTAINER */}
             <div className="glass-card" style={{
-                flex: 1,
                 overflowX: 'auto',
-                overflowY: 'auto',
                 maxWidth: '100%',
                 background: '#1a1a1a',
                 border: '4px solid #333',
