@@ -119,16 +119,31 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                                         gap: '12px',
                                         padding: '12px 16px',
                                         borderRadius: '8px',
-                                        color: isActive ? '#60a5fa' : '#888', // Neon Blue text for active
-                                        background: isActive ? 'rgba(59, 130, 246, 0.1)' : 'transparent', // Blue tint bg
+                                        color: isActive ? '#000' : 'var(--text-secondary)',
+                                        background: isActive ? '#fff' : 'transparent',
                                         fontWeight: isActive ? '600' : '400',
-                                        transition: 'all 0.2s ease',
+                                        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                         position: 'relative',
                                         textDecoration: 'none',
-                                        border: isActive ? '1px solid rgba(59, 130, 246, 0.2)' : '1px solid transparent',
-                                        whiteSpace: 'nowrap'
+                                        whiteSpace: 'nowrap',
+                                        transform: isActive ? 'scale(1.02) translateX(4px)' : 'scale(1) translateX(0)',
+                                        boxShadow: isActive ? '0 4px 12px rgba(255, 255, 255, 0.15)' : 'none'
                                     }}
                                     title={isCollapsed ? item.name : ''}
+                                    onMouseEnter={(e) => {
+                                        if (!isActive) {
+                                            e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                                            e.currentTarget.style.color = '#fff';
+                                            e.currentTarget.style.transform = 'translateX(2px)';
+                                        }
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        if (!isActive) {
+                                            e.currentTarget.style.background = 'transparent';
+                                            e.currentTarget.style.color = 'var(--text-secondary)';
+                                            e.currentTarget.style.transform = 'translateX(0)';
+                                        }
+                                    }}
                                 >
                                     <div style={{ minWidth: '20px', display: 'flex', justifyContent: 'center' }}>
                                         {item.icon}
