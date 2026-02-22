@@ -62,16 +62,16 @@ const FindParking = () => {
     const getStatusStyle = (slot) => {
         let opacity = 1;
 
-        // 1. Vehicle Logic (Visuals are now always bright like Admin Map)
-        // if (vehicleType === 'Bike' && slot.type !== 'Bike') opacity = 1;
-        // else if (vehicleType === 'Car' && slot.type === 'Bike') opacity = 1;
+        // 1. Vehicle Logic
+        if (vehicleType === 'Bike' && slot.type !== 'Bike') opacity = 0.2;
+        else if (vehicleType === 'Car' && slot.type === 'Bike') opacity = 0.2;
 
         // 2. Chip Logic
         if (filter !== 'All') {
             const isMatch = (filter === 'EV' && slot.type === 'EV') ||
                 (filter === 'Premium' && slot.isPremium) ||
                 (filter === 'Disabled' && slot.isDisabled);
-            if (!isMatch && opacity > 0.1) opacity = 0.3;
+            if (!isMatch && opacity > 0.1) opacity = 0.2;
         }
 
         // Admin Color Logic
@@ -217,8 +217,44 @@ const FindParking = () => {
             <header className="glass-card" style={{ padding: '1rem', marginBottom: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', padding: '4px' }}>
-                        <button onClick={() => setVehicleType('Car')} style={{ padding: '8px 16px', borderRadius: '6px', background: vehicleType === 'Car' ? '#2563eb' : 'transparent', color: vehicleType === 'Car' ? '#fff' : '#888', fontWeight: 'bold', display: 'flex', gap: '6px', alignItems: 'center' }}><Car size={16} /> Car</button>
-                        <button onClick={() => setVehicleType('Bike')} style={{ padding: '8px 16px', borderRadius: '6px', background: vehicleType === 'Bike' ? '#2563eb' : 'transparent', color: vehicleType === 'Bike' ? '#fff' : '#888', fontWeight: 'bold', display: 'flex', gap: '6px', alignItems: 'center' }}><Bike size={16} /> Bike</button>
+                        <button
+                            onClick={() => setVehicleType('Car')}
+                            onMouseEnter={(e) => { if (vehicleType !== 'Car') e.currentTarget.style.background = 'rgba(255,255,255,0.05)' }}
+                            onMouseLeave={(e) => { if (vehicleType !== 'Car') e.currentTarget.style.background = 'transparent' }}
+                            style={{
+                                padding: '8px 16px', borderRadius: '6px',
+                                background: vehicleType === 'Car' ? 'rgba(59, 130, 246, 0.2)' : 'transparent',
+                                border: vehicleType === 'Car' ? '1px solid #3b82f6' : '1px solid transparent',
+                                boxShadow: vehicleType === 'Car' ? '0 0 15px rgba(59, 130, 246, 0.4)' : 'none',
+                                color: vehicleType === 'Car' ? '#fff' : '#888',
+                                fontWeight: 'bold', display: 'flex', gap: '6px', alignItems: 'center',
+                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                transform: vehicleType === 'Car' ? 'scale(1.05)' : 'scale(1)',
+                                cursor: 'pointer',
+                                zIndex: vehicleType === 'Car' ? 10 : 1
+                            }}
+                        >
+                            <Car size={16} color={vehicleType === 'Car' ? '#60a5fa' : '#888'} /> Car
+                        </button>
+                        <button
+                            onClick={() => setVehicleType('Bike')}
+                            onMouseEnter={(e) => { if (vehicleType !== 'Bike') e.currentTarget.style.background = 'rgba(255,255,255,0.05)' }}
+                            onMouseLeave={(e) => { if (vehicleType !== 'Bike') e.currentTarget.style.background = 'transparent' }}
+                            style={{
+                                padding: '8px 16px', borderRadius: '6px',
+                                background: vehicleType === 'Bike' ? 'rgba(59, 130, 246, 0.2)' : 'transparent',
+                                border: vehicleType === 'Bike' ? '1px solid #3b82f6' : '1px solid transparent',
+                                boxShadow: vehicleType === 'Bike' ? '0 0 15px rgba(59, 130, 246, 0.4)' : 'none',
+                                color: vehicleType === 'Bike' ? '#fff' : '#888',
+                                fontWeight: 'bold', display: 'flex', gap: '6px', alignItems: 'center',
+                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                transform: vehicleType === 'Bike' ? 'scale(1.05)' : 'scale(1)',
+                                cursor: 'pointer',
+                                zIndex: vehicleType === 'Bike' ? 10 : 1
+                            }}
+                        >
+                            <Bike size={16} color={vehicleType === 'Bike' ? '#60a5fa' : '#888'} /> Bike
+                        </button>
                     </div>
                     <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
                         {formatCurrency(40)}/hr
@@ -232,9 +268,44 @@ const FindParking = () => {
                             { id: 'EV', label: '⚡ EV Only', color: '#f59e0b' },
                             { id: 'Disabled', label: '♿ Disabled', color: '#60a5fa' },
                             { id: 'Premium', label: '👑 Premium', color: '#FFD700' }
-                        ].map(chip => (
-                            <button key={chip.id} onClick={() => setFilter(chip.id)} style={{ padding: '6px 12px', borderRadius: '20px', border: `1px solid ${filter === chip.id ? chip.color : 'rgba(255,255,255,0.1)'}`, background: filter === chip.id ? `rgba(${parseInt(chip.color.slice(1, 3), 16)}, ${parseInt(chip.color.slice(3, 5), 16)}, ${parseInt(chip.color.slice(5, 7), 16)}, 0.1)` : 'transparent', color: filter === chip.id ? chip.color : '#888', fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{chip.label}</button>
-                        ))}
+                        ].map(chip => {
+                            // Extract rgb from hex for rgba (assuming #RRGGBB format and #fff)
+                            const hex = chip.color === '#fff' ? '#ffffff' : chip.color;
+                            const r = parseInt(hex.slice(1, 3), 16);
+                            const g = parseInt(hex.slice(3, 5), 16);
+                            const b = parseInt(hex.slice(5, 7), 16);
+
+                            return (
+                                <button
+                                    key={chip.id}
+                                    onClick={() => setFilter(chip.id)}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(-2px) scale(1.05)';
+                                        if (filter !== chip.id) e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.transform = (filter === chip.id) ? 'translateY(-2px) scale(1.05)' : 'translateY(0) scale(1)';
+                                        if (filter !== chip.id) e.currentTarget.style.background = 'transparent';
+                                    }}
+                                    style={{
+                                        padding: '6px 14px',
+                                        borderRadius: '20px',
+                                        border: `1px solid ${filter === chip.id ? chip.color : 'rgba(255,255,255,0.1)'}`,
+                                        background: filter === chip.id ? `rgba(${r}, ${g}, ${b}, 0.15)` : 'transparent',
+                                        color: filter === chip.id ? chip.color : '#888',
+                                        fontSize: '0.85rem',
+                                        fontWeight: filter === chip.id ? 'bold' : 'normal',
+                                        whiteSpace: 'nowrap',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                        transform: filter === chip.id ? 'translateY(-2px) scale(1.05)' : 'translateY(0) scale(1)',
+                                        boxShadow: filter === chip.id ? `0 6px 15px rgba(${r}, ${g}, ${b}, 0.25)` : 'none'
+                                    }}
+                                >
+                                    {chip.label}
+                                </button>
+                            );
+                        })}
                     </div>
                     <div style={{ display: 'flex', gap: '4px', marginLeft: '10px' }}>
                         {FLOORS.map(f => (
