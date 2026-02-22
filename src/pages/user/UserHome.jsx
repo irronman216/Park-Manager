@@ -23,6 +23,16 @@ const UserHome = () => {
     const navigate = useNavigate();
     const [isParked, setIsParked] = useState(true); // Default to Parked for Demo
     const [showProfileMenu, setShowProfileMenu] = useState(false);
+    const [showNotifications, setShowNotifications] = useState(false);
+
+    // Mock Notifications Data
+    const [notifications, setNotifications] = useState([
+        { id: 1, title: 'Session Ending Soon', message: 'Your parking session expires in 15 mins.', time: '2 mins ago', unread: true },
+        { id: 2, title: 'Payment Successful', message: '₹40 deducted from your wallet.', time: '1 hour ago', unread: true },
+        { id: 3, title: 'Welcome to Park Manager', message: 'Manage your parking efficiently!', time: '1 day ago', unread: false }
+    ]);
+
+    const unreadCount = notifications.filter(n => n.unread).length;
 
     const handleLogout = () => {
         sessionStorage.removeItem('userRole');
@@ -75,23 +85,112 @@ const UserHome = () => {
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                    <div className="glass-card" style={{
-                        padding: '10px',
-                        borderRadius: '12px',
-                        position: 'relative',
-                        cursor: 'pointer'
-                    }}>
-                        <Bell size={20} color="#fff" />
-                        <span style={{
-                            position: 'absolute',
-                            top: '8px',
-                            right: '8px',
-                            width: '8px',
-                            height: '8px',
-                            background: '#FF5252',
-                            borderRadius: '50%',
-                            border: '1px solid #000'
-                        }}></span>
+                    <div style={{ position: 'relative' }}>
+                        <div className="glass-card"
+                            onClick={() => setShowNotifications(!showNotifications)}
+                            style={{
+                                padding: '10px',
+                                borderRadius: '12px',
+                                position: 'relative',
+                                cursor: 'pointer',
+                                background: showNotifications ? 'rgba(59, 130, 246, 0.1)' : 'var(--glass-card-bg)', // Active state
+                                border: showNotifications ? '1px solid rgba(59, 130, 246, 0.5)' : '1px solid var(--glass-border)',
+                                transition: 'all 0.3s ease'
+                            }}>
+                            <Bell size={20} color={showNotifications ? '#60a5fa' : '#fff'} />
+
+                            {unreadCount > 0 && (
+                                <span style={{
+                                    position: 'absolute',
+                                    top: '8px',
+                                    right: '8px',
+                                    width: '10px',
+                                    height: '10px',
+                                    background: '#FF5252',
+                                    borderRadius: '50%',
+                                    border: '2px solid #121212',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontSize: '0.6rem',
+                                    fontWeight: 'bold',
+                                    color: '#fff'
+                                }}></span>
+                            )}
+                        </div>
+
+                        {/* Notifications Dropdown Menu */}
+                        {showNotifications && (
+                            <>
+                                {/* Invisible overlay to close dropdown */}
+                                <div
+                                    style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 90 }}
+                                    onClick={() => setShowNotifications(false)}
+                                ></div>
+
+                                <div className="animate-slide-up" style={{
+                                    position: 'absolute',
+                                    top: '60px',
+                                    right: 0,
+                                    width: '320px',
+                                    background: '#121212',
+                                    borderRadius: '16px',
+                                    zIndex: 100,
+                                    boxShadow: '0 10px 40px rgba(0,0,0,0.8), 0 0 20px rgba(59, 130, 246, 0.05)',
+                                    border: '1px solid rgba(255,255,255,0.15)',
+                                    overflow: 'hidden'
+                                }}>
+                                    <div style={{
+                                        padding: '1rem',
+                                        borderBottom: '1px solid rgba(255,255,255,0.05)',
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center'
+                                    }}>
+                                        <h3 style={{ margin: 0, fontSize: '1rem', color: '#fff', fontWeight: 'bold' }}>Notifications</h3>
+                                        {unreadCount > 0 && (
+                                            <button
+                                                onClick={() => setNotifications(notifications.map(n => ({ ...n, unread: false })))}
+                                                style={{ background: 'transparent', border: 'none', color: '#60a5fa', fontSize: '0.8rem', cursor: 'pointer' }}
+                                            >
+                                                Mark all as read
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                                        {notifications.length === 0 ? (
+                                            <div style={{ padding: '2rem', textAlign: 'center', color: '#888' }}>
+                                                No new notifications
+                                            </div>
+                                        ) : (
+                                            notifications.map((notif) => (
+                                                <div key={notif.id} style={{
+                                                    padding: '1rem',
+                                                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                                                    background: notif.unread ? 'rgba(59, 130, 246, 0.05)' : 'transparent',
+                                                    cursor: 'pointer',
+                                                    transition: 'background 0.2s'
+                                                }}
+                                                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.02)' }}
+                                                    onMouseLeave={(e) => { e.currentTarget.style.background = notif.unread ? 'rgba(59, 130, 246, 0.05)' : 'transparent' }}
+                                                >
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                                        <span style={{ color: '#fff', fontWeight: notif.unread ? 'bold' : 'normal', fontSize: '0.9rem' }}>
+                                                            {notif.title}
+                                                        </span>
+                                                        <span style={{ color: '#666', fontSize: '0.75rem' }}>{notif.time}</span>
+                                                    </div>
+                                                    <p style={{ margin: 0, color: '#a0a0a0', fontSize: '0.8rem', lineHeight: '1.4' }}>
+                                                        {notif.message}
+                                                    </p>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </div>
                     <div style={{ position: 'relative' }}>
                         <div
