@@ -205,22 +205,24 @@ const MyVehicles = () => {
                                         </div>
                                     </div>
 
-                                    {selectedVehicle.evDetails.connectedApi ? (
-                                        <div style={{ background: 'rgba(0, 230, 118, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(0, 230, 118, 0.3)' }}>
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                                <span style={{ color: '#fff', fontWeight: 'bold' }}>Live Battery</span>
-                                                <span style={{ color: '#00E676', fontWeight: 'bold' }}>{selectedVehicle.evDetails.battery}%</span>
-                                            </div>
-                                            <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.1)', borderRadius: '4px', overflow: 'hidden' }}>
-                                                <div style={{ width: `${selectedVehicle.evDetails.battery}%`, height: '100%', background: '#00E676', borderRadius: '4px', boxShadow: '0 0 10px #00E676' }}></div>
-                                            </div>
-                                            <p style={{ color: '#00E676', fontSize: '0.75rem', marginTop: '8px', textAlign: 'right' }}>Syncing via Connected Car API</p>
+                                    <div style={{ background: 'rgba(0, 230, 118, 0.05)', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(0, 230, 118, 0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <div>
+                                            <p style={{ color: '#fff', fontWeight: 'bold', marginBottom: '4px' }}>Preferred Charging Network</p>
+                                            <p style={{ color: '#888', fontSize: '0.8rem', margin: 0 }}>Tata Power EZ Charge</p>
                                         </div>
-                                    ) : (
-                                        <button style={{ width: '100%', padding: '12px', background: 'transparent', border: '1px dashed #00E676', color: '#00E676', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>
-                                            + Link Vehicle API
+                                        <button style={{ padding: '6px 12px', background: 'transparent', border: '1px solid #00E676', color: '#00E676', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                                            Change
                                         </button>
-                                    )}
+                                    </div>
+                                    <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <div>
+                                            <p style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.9rem', marginBottom: '2px' }}>Smart EV Routing</p>
+                                            <p style={{ color: '#888', fontSize: '0.75rem', margin: 0 }}>Prioritize spots with active chargers</p>
+                                        </div>
+                                        <div style={{ width: '40px', height: '22px', background: '#00E676', borderRadius: '20px', position: 'relative', cursor: 'pointer' }}>
+                                            <div style={{ position: 'absolute', top: '2px', left: '20px', width: '18px', height: '18px', background: '#000', borderRadius: '50%' }}></div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         )}
