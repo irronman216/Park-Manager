@@ -1,11 +1,36 @@
 import React, { useState } from 'react';
-import { CarFront, Plus, Trash2, Edit2 } from 'lucide-react';
+import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X } from 'lucide-react';
 
 const MyVehicles = () => {
+    const [selectedVehicle, setSelectedVehicle] = useState(null);
+
     // Mock Data
     const [vehicles, setVehicles] = useState([
-        { id: 1, plate: 'GJ-01-AB-1234', model: 'Tesla Model 3', type: 'EV', color: '#ef4444' }, // Red Tesla
-        { id: 2, plate: 'MH-02-CP-9999', model: 'Honda City', type: 'Petrol', color: '#3b82f6' }, // Blue Honda
+        {
+            id: 1,
+            plate: 'GJ-01-AB-1234',
+            model: 'Tesla Model 3',
+            type: 'EV',
+            color: '#ef4444',
+            sizeClass: 'Sedan',
+            isPrimary: true,
+            fastag: { status: 'Active' },
+            anpr: { verified: true },
+            evDetails: { connectedApi: true, battery: 82, connector: 'Type 2', speed: '150kW' },
+            valet: { notes: 'Do not adjust driver seat.', speedLimiter: true }
+        },
+        {
+            id: 2,
+            plate: 'MH-02-CP-9999',
+            model: 'Honda City',
+            type: 'Petrol',
+            color: '#3b82f6',
+            sizeClass: 'Sedan',
+            isPrimary: false,
+            fastag: { status: 'Low Balance' },
+            anpr: { verified: false },
+            valet: { notes: '', speedLimiter: false }
+        },
     ]);
 
     return (
@@ -30,41 +55,66 @@ const MyVehicles = () => {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '2rem' }}>
                 {vehicles.map(v => (
-                    <div key={v.id} className="glass-card" style={{ padding: '2rem', position: 'relative', overflow: 'hidden' }}>
-                        <div style={{ position: 'absolute', top: '-20px', right: '-20px', width: '100px', height: '100px', background: v.color, filter: 'blur(50px)', opacity: 0.3 }}></div>
+                    <div
+                        key={v.id}
+                        className="glass-card"
+                        onClick={() => setSelectedVehicle(v)}
+                        style={{ padding: '2rem', position: 'relative', overflow: 'hidden', cursor: 'pointer', transition: 'transform 0.2s', border: v.isPrimary ? '1px solid rgba(255, 215, 0, 0.3)' : '1px solid rgba(255,255,255,0.05)' }}
+                        onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-5px)'}
+                        onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                    >
+                        {/* Primary Star Indicator */}
+                        {v.isPrimary && (
+                            <div style={{ position: 'absolute', top: '15px', left: '15px', color: '#FFD700', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                                <Star size={16} fill="#FFD700" /> Primary
+                            </div>
+                        )}
 
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem', marginTop: v.isPrimary ? '10px' : '0' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                {/* Small Color Dot Instead of huge blur */}
+                                <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: v.color, border: '2px solid rgba(255,255,255,0.2)', boxShadow: `0 0 10px ${v.color}` }}></div>
+                                <span style={{
+                                    padding: '4px 10px',
+                                    borderRadius: '20px',
+                                    background: v.type === 'EV' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255,255,255,0.1)',
+                                    color: v.type === 'EV' ? '#00E676' : '#888',
+                                    fontSize: '0.8rem',
+                                    fontWeight: 'bold',
+                                }}>
+                                    {v.type} ({v.sizeClass})
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '1rem' }}>
                             <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 <CarFront size={24} color="#fff" />
                             </div>
-                            <span style={{
-                                padding: '4px 10px',
-                                borderRadius: '20px',
-                                background: v.type === 'EV' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255,255,255,0.1)',
-                                color: v.type === 'EV' ? '#00E676' : '#888',
-                                fontSize: '0.8rem',
-                                fontWeight: 'bold',
-                                height: 'fit-content'
-                            }}>
-                                {v.type}
-                            </span>
+                            <div>
+                                <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '4px', fontFamily: 'monospace' }}>{v.plate}</h2>
+                                <p style={{ color: '#888', margin: 0 }}>{v.model}</p>
+                            </div>
                         </div>
 
-                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem', fontFamily: 'monospace' }}>{v.plate}</h2>
-                        <p style={{ color: '#888', marginBottom: '2rem' }}>{v.model}</p>
-
-                        <div style={{ display: 'flex', gap: '10px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1.5rem' }}>
-                            <button style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', cursor: 'pointer', display: 'flex', justifyContent: 'center', gap: '8px' }}>
-                                <Edit2 size={16} /> Edit
-                            </button>
-                            <button style={{ padding: '10px', background: 'rgba(255, 82, 82, 0.1)', border: '1px solid rgba(255, 82, 82, 0.3)', color: '#FF5252', borderRadius: '6px', cursor: 'pointer' }}>
-                                <Trash2 size={18} />
-                            </button>
+                        {/* Integration Badges / Cyber Layer */}
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem' }}>
+                            {v.fastag && (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 8px', borderRadius: '4px', background: v.fastag.status === 'Active' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 152, 0, 0.1)', color: v.fastag.status === 'Active' ? '#00E676' : '#ff9800', fontSize: '0.75rem', fontWeight: 'bold' }}>
+                                    {v.fastag.status === 'Active' ? <CheckCircle size={12} /> : <AlertTriangle size={12} />}
+                                    FASTag: {v.fastag.status}
+                                </div>
+                            )}
+                            {v.anpr && (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 8px', borderRadius: '4px', background: v.anpr.verified ? 'rgba(59, 130, 246, 0.1)' : 'rgba(255,255,255,0.05)', color: v.anpr.verified ? '#60a5fa' : '#888', fontSize: '0.75rem', fontWeight: 'bold' }}>
+                                    <ShieldCheck size={12} />
+                                    ANPR: {v.anpr.verified ? 'Verified' : 'Pending'}
+                                </div>
+                            )}
                         </div>
                     </div>
                 ))}
 
-                {/* Add New Placeholder Card */}
                 <div style={{
                     border: '2px dashed rgba(255,255,255,0.1)',
                     borderRadius: '16px',
@@ -81,6 +131,153 @@ const MyVehicles = () => {
                     <span>Register Another Vehicle</span>
                 </div>
             </div>
+
+            {/* Garage Drawer / Details Modal */}
+            {selectedVehicle && (
+                <>
+                    {/* Dark Overlay */}
+                    <div
+                        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)', zIndex: 100 }}
+                        onClick={() => setSelectedVehicle(null)}
+                    ></div>
+
+                    {/* Right-Side Drawer */}
+                    <div
+                        className="glass-card animate-slide-in-right"
+                        style={{
+                            position: 'fixed', top: 0, right: 0, bottom: 0, width: '100%', maxWidth: '500px',
+                            zIndex: 101, borderLeft: '1px solid rgba(255,255,255,0.1)', padding: '2rem',
+                            overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2rem'
+                        }}
+                    >
+                        {/* Drawer Header */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                            <div>
+                                <h2 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem', fontFamily: 'monospace' }}>{selectedVehicle.plate}</h2>
+                                <p style={{ color: '#888', margin: 0, fontSize: '1.2rem' }}>{selectedVehicle.model}</p>
+                            </div>
+                            <button onClick={() => setSelectedVehicle(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        {/* Top Banner (Pseudo 3D Visual) */}
+                        <div style={{ padding: '3rem 0', display: 'flex', justifyContent: 'center', background: `radial-gradient(circle at center, ${selectedVehicle.color}40 0%, transparent 70%)`, borderRadius: '16px' }}>
+                            <CarFront size={100} color={selectedVehicle.color} style={{ filter: `drop-shadow(0 20px 30px ${selectedVehicle.color}80)` }} />
+                        </div>
+
+                        {/* 1. Smart Matching Layer */}
+                        <div>
+                            <h3 style={{ fontSize: '1.2rem', color: '#fff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Settings size={18} color="#60a5fa" /> Smart Matching Data
+                            </h3>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                                <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                    <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Size Classification</p>
+                                    <p style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.sizeClass}</p>
+                                </div>
+                                <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                    <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Registered Color</p>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <div style={{ width: '16px', height: '16px', borderRadius: '50%', background: selectedVehicle.color }}></div>
+                                        <span style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.color}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 2. EV Specific Arsenal */}
+                        {selectedVehicle.type === 'EV' && selectedVehicle.evDetails && (
+                            <div>
+                                <h3 style={{ fontSize: '1.2rem', color: '#fff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Zap size={18} color="#00E676" /> EV Arsenal
+                                </h3>
+                                <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(0, 230, 118, 0.2)' }}>
+
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+                                        <div>
+                                            <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Connector Type</p>
+                                            <p style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.evDetails.connector}</p>
+                                        </div>
+                                        <div>
+                                            <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Max Charge Speed</p>
+                                            <p style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.evDetails.speed}</p>
+                                        </div>
+                                    </div>
+
+                                    {selectedVehicle.evDetails.connectedApi ? (
+                                        <div style={{ background: 'rgba(0, 230, 118, 0.1)', padding: '1rem', borderRadius: '8px', border: '1px solid rgba(0, 230, 118, 0.3)' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                                <span style={{ color: '#fff', fontWeight: 'bold' }}>Live Battery</span>
+                                                <span style={{ color: '#00E676', fontWeight: 'bold' }}>{selectedVehicle.evDetails.battery}%</span>
+                                            </div>
+                                            <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.1)', borderRadius: '4px', overflow: 'hidden' }}>
+                                                <div style={{ width: `${selectedVehicle.evDetails.battery}%`, height: '100%', background: '#00E676', borderRadius: '4px', boxShadow: '0 0 10px #00E676' }}></div>
+                                            </div>
+                                            <p style={{ color: '#00E676', fontSize: '0.75rem', marginTop: '8px', textAlign: 'right' }}>Syncing via Connected Car API</p>
+                                        </div>
+                                    ) : (
+                                        <button style={{ width: '100%', padding: '12px', background: 'transparent', border: '1px dashed #00E676', color: '#00E676', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>
+                                            + Link Vehicle API
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 3. Valet Preferences */}
+                        <div>
+                            <h3 style={{ fontSize: '1.2rem', color: '#fff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Star size={18} color="#FFD700" /> Valet Preferences
+                            </h3>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                                <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                    <p style={{ color: '#888', fontSize: '0.9rem', marginBottom: '8px' }}>Valet Notes</p>
+                                    <textarea
+                                        defaultValue={selectedVehicle.valet.notes}
+                                        placeholder="Add specific instructions for the valet (e.g. 'Push to start')..."
+                                        style={{ width: '100%', padding: '12px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', minHeight: '80px', resize: 'vertical' }}
+                                    ></textarea>
+                                </div>
+                                <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <div>
+                                        <p style={{ color: '#fff', fontWeight: 'bold', marginBottom: '4px' }}>Speed Limiter / Valet Mode</p>
+                                        <p style={{ color: '#888', fontSize: '0.8rem', margin: 0 }}>Flag if vehicle is locked via manufacturer app</p>
+                                    </div>
+                                    <div style={{ width: '48px', height: '26px', background: selectedVehicle.valet.speedLimiter ? '#3b82f6' : 'rgba(255,255,255,0.2)', borderRadius: '20px', position: 'relative', cursor: 'pointer', transition: 'background 0.3s' }}>
+                                        <div style={{ position: 'absolute', top: '3px', left: selectedVehicle.valet.speedLimiter ? '25px' : '3px', width: '20px', height: '20px', background: '#fff', borderRadius: '50%', transition: 'left 0.3s' }}></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 4. Document Vault */}
+                        <div>
+                            <h3 style={{ fontSize: '1.2rem', color: '#fff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <FileText size={18} color="#a855f7" /> Document Vault
+                            </h3>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                                <div style={{ border: '1px dashed rgba(255,255,255,0.2)', borderRadius: '12px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.02)', cursor: 'pointer', textAlign: 'center' }}>
+                                    <Plus size={24} color="#888" style={{ marginBottom: '8px' }} />
+                                    <p style={{ color: '#ccc', fontWeight: 'bold', fontSize: '0.9rem', margin: '0 0 4px 0' }}>Insurance Policy</p>
+                                    <p style={{ color: '#888', fontSize: '0.75rem', margin: 0 }}>Upload valid document</p>
+                                </div>
+                                <div style={{ border: '1px dashed rgba(255,255,255,0.2)', borderRadius: '12px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.02)', cursor: 'pointer', textAlign: 'center' }}>
+                                    <Plus size={24} color="#888" style={{ marginBottom: '8px' }} />
+                                    <p style={{ color: '#ccc', fontWeight: 'bold', fontSize: '0.9rem', margin: '0 0 4px 0' }}>PUC Certificate</p>
+                                    <p style={{ color: '#888', fontSize: '0.75rem', margin: 0 }}>Pollution Under Control</p>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: '1rem', border: '1px dashed rgba(255,255,255,0.2)', borderRadius: '12px', padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.02)', cursor: 'pointer', textAlign: 'center' }}>
+                                <Plus size={24} color="#888" style={{ marginBottom: '8px' }} />
+                                <p style={{ color: '#ccc', fontWeight: 'bold', fontSize: '0.9rem', margin: '0 0 4px 0' }}>Pre-Registration Damage Log</p>
+                                <p style={{ color: '#888', fontSize: '0.75rem', margin: 0 }}>Upload up to 4 photos for Valet Handover proof</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </>
+            )}
         </div>
     );
 };
