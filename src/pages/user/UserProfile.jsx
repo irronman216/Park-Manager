@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Lock, Bell, LogOut, ShieldAlert, MonitorSmartphone, Key, Smartphone, FileText, Database, Phone, MessageSquare, CreditCard, MapPin, ParkingCircle, CarFront, DownloadCloud, Trash2, HelpCircle } from 'lucide-react';
+import { User, Lock, Bell, LogOut, ShieldAlert, MonitorSmartphone, Key, Smartphone, FileText, Database, Phone, MessageSquare, CreditCard, MapPin, ParkingCircle, CarFront, DownloadCloud, Trash2, HelpCircle, Settings } from 'lucide-react';
 
 const UserProfile = () => {
     // 1. Identity State
