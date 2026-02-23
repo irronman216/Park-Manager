@@ -51,7 +51,7 @@ function App() {
               <Route path="live" element={<LiveSession />} />
               <Route path="wallet" element={<Wallet />} />
               <Route path="vehicles" element={<MyVehicles />} />
-              <Route path="profile" element={<UserProfile />} />
+              <Route path="settings" element={<UserProfile />} />
             </Route>
 
             {/* Admin Routes with Sidebar */}

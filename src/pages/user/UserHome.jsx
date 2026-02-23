@@ -244,7 +244,7 @@ const UserHome = () => {
                                     {/* Menu Items */}
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                                         <button
-                                            onClick={() => { navigate('/user/profile'); setShowProfileMenu(false); }}
+                                            onClick={() => { navigate('/user/settings'); setShowProfileMenu(false); }}
                                             style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', background: 'transparent', border: 'none', color: '#fff', width: '100%', textAlign: 'left', borderRadius: '8px', cursor: 'pointer', transition: 'background 0.2s' }}
                                             onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
                                             onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}

@@ -8,7 +8,7 @@ import {
     Zap,
     Wallet,
     CarFront,
-    UserCog,
+    Settings,
     LogOut,
     User,
     MoreVertical
@@ -30,7 +30,7 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
         { name: 'Live Session', path: '/user/live', icon: <Zap size={20} /> },
         { name: 'Wallet & Pay', path: '/user/wallet', icon: <Wallet size={20} /> },
         { name: 'My Vehicles', path: '/user/vehicles', icon: <CarFront size={20} /> },
-        { name: 'Profile', path: '/user/profile', icon: <UserCog size={20} /> },
+        { name: 'Settings', path: '/user/settings', icon: <Settings size={20} /> },
     ];
 
     return (
