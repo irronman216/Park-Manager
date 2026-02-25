@@ -14,6 +14,7 @@ const Wallet = () => {
     const [balance, setBalance] = useState(1250);
     const [activeTab, setActiveTab] = useState('transactions');
     const [autoDeduct, setAutoDeduct] = useState(true);
+    const [selectedPayment, setSelectedPayment] = useState('UPI');
 
     // Modals & Action State
     const [isAddMoneyOpen, setIsAddMoneyOpen] = useState(false);
@@ -212,23 +213,31 @@ const Wallet = () => {
                     <div className="glass-card" style={{ padding: '20px', flex: 1 }}>
                         <h3 style={{ marginBottom: '15px', fontSize: '1rem', fontWeight: 'bold', color: '#ccc' }}>Payment Methods</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: 'rgba(41, 121, 255, 0.1)', borderRadius: '12px', cursor: 'pointer', border: '1px solid #2979FF', transition: '0.2s' }}>
+                            <div
+                                onClick={() => setSelectedPayment('UPI')}
+                                style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: selectedPayment === 'UPI' ? 'rgba(41, 121, 255, 0.1)' : 'rgba(255,255,255,0.03)', borderRadius: '12px', cursor: 'pointer', border: selectedPayment === 'UPI' ? '1px solid #2979FF' : '1px solid transparent', transition: '0.2s', opacity: selectedPayment === 'UPI' ? 1 : 0.6 }}
+                            >
                                 <Smartphone size={20} color="#2979FF" />
                                 <div style={{ flex: 1 }}>
                                     <div style={{ fontWeight: '500', color: '#fff' }}>UPI Autopay</div>
-                                    <div style={{ fontSize: '0.75rem', color: '#2979FF' }}>Next: ₹500 on Low Bal</div>
+                                    <div style={{ fontSize: '0.75rem', color: selectedPayment === 'UPI' ? '#2979FF' : '#666' }}>Next: ₹500 on Low Bal</div>
                                 </div>
-                                <div style={{ background: '#2979FF', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <div style={{ width: '8px', height: '8px', background: '#fff', borderRadius: '50%' }}></div>
+                                <div style={{ background: selectedPayment === 'UPI' ? '#2979FF' : 'transparent', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: selectedPayment === 'UPI' ? 'none' : '2px solid #666' }}>
+                                    {selectedPayment === 'UPI' && <div style={{ width: '8px', height: '8px', background: '#fff', borderRadius: '50%' }}></div>}
                                 </div>
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', cursor: 'pointer', border: '1px solid transparent', transition: '0.2s', opacity: 0.6 }}>
+                            <div
+                                onClick={() => setSelectedPayment('HDFC')}
+                                style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: selectedPayment === 'HDFC' ? 'rgba(41, 121, 255, 0.1)' : 'rgba(255,255,255,0.03)', borderRadius: '12px', cursor: 'pointer', border: selectedPayment === 'HDFC' ? '1px solid #2979FF' : '1px solid transparent', transition: '0.2s', opacity: selectedPayment === 'HDFC' ? 1 : 0.6 }}
+                            >
                                 <CreditCard size={20} color="#FF9100" />
                                 <div style={{ flex: 1 }}>
                                     <div style={{ fontWeight: '500', color: '#fff' }}>HDFC Regalia</div>
-                                    <div style={{ fontSize: '0.75rem', color: '#666' }}>•••• 4582</div>
+                                    <div style={{ fontSize: '0.75rem', color: selectedPayment === 'HDFC' ? '#2979FF' : '#666' }}>•••• 4582</div>
                                 </div>
-                                <div style={{ width: '20px', height: '20px', borderRadius: '50%', border: '2px solid #666' }}></div>
+                                <div style={{ background: selectedPayment === 'HDFC' ? '#2979FF' : 'transparent', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: selectedPayment === 'HDFC' ? 'none' : '2px solid #666' }}>
+                                    {selectedPayment === 'HDFC' && <div style={{ width: '8px', height: '8px', background: '#fff', borderRadius: '50%' }}></div>}
+                                </div>
                             </div>
                         </div>
                     </div>
