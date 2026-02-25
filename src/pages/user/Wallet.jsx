@@ -199,12 +199,12 @@ const Wallet = () => {
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '10px 15px', borderRadius: '12px' }}>
                             <span style={{ fontSize: '0.9rem', color: '#ccc' }}>Auto-Deduct at Gates</span>
-                            <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '36px', height: '20px' }}>
-                                <input type="checkbox" checked={autoDeduct} onChange={() => setAutoDeduct(!autoDeduct)} />
-                                <span className="slider round" style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#2979FF', borderRadius: '34px', transition: '.4s' }}>
-                                    <span style={{ position: 'absolute', content: '""', height: '14px', width: '14px', left: autoDeduct ? '18px' : '4px', bottom: '3px', backgroundColor: 'white', borderRadius: '50%', transition: '.4s' }}></span>
-                                </span>
-                            </label>
+                            <div
+                                onClick={() => setAutoDeduct(!autoDeduct)}
+                                style={{ width: '40px', height: '24px', background: autoDeduct ? '#2979FF' : 'rgba(255,255,255,0.1)', borderRadius: '20px', position: 'relative', cursor: 'pointer', transition: 'background 0.3s' }}
+                            >
+                                <div style={{ position: 'absolute', top: '2px', left: autoDeduct ? '18px' : '2px', width: '20px', height: '20px', background: '#fff', borderRadius: '50%', transition: 'all 0.3s' }}></div>
+                            </div>
                         </div>
                     </div>
 
@@ -212,20 +212,23 @@ const Wallet = () => {
                     <div className="glass-card" style={{ padding: '20px', flex: 1 }}>
                         <h3 style={{ marginBottom: '15px', fontSize: '1rem', fontWeight: 'bold', color: '#ccc' }}>Payment Methods</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', cursor: 'pointer', border: '1px solid transparent', transition: '0.2s' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: 'rgba(41, 121, 255, 0.1)', borderRadius: '12px', cursor: 'pointer', border: '1px solid #2979FF', transition: '0.2s' }}>
                                 <Smartphone size={20} color="#2979FF" />
                                 <div style={{ flex: 1 }}>
-                                    <div style={{ fontWeight: '500' }}>UPI Autopay</div>
-                                    <div style={{ fontSize: '0.75rem', color: '#666' }}>Next: ₹500 on Low Bal</div>
+                                    <div style={{ fontWeight: '500', color: '#fff' }}>UPI Autopay</div>
+                                    <div style={{ fontSize: '0.75rem', color: '#2979FF' }}>Next: ₹500 on Low Bal</div>
                                 </div>
-                                <ChevronDown size={16} color="#666" />
+                                <div style={{ background: '#2979FF', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <div style={{ width: '8px', height: '8px', background: '#fff', borderRadius: '50%' }}></div>
+                                </div>
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', cursor: 'pointer' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', cursor: 'pointer', border: '1px solid transparent', transition: '0.2s', opacity: 0.6 }}>
                                 <CreditCard size={20} color="#FF9100" />
                                 <div style={{ flex: 1 }}>
-                                    <div style={{ fontWeight: '500' }}>HDFC Regalia</div>
+                                    <div style={{ fontWeight: '500', color: '#fff' }}>HDFC Regalia</div>
                                     <div style={{ fontSize: '0.75rem', color: '#666' }}>•••• 4582</div>
                                 </div>
+                                <div style={{ width: '20px', height: '20px', borderRadius: '50%', border: '2px solid #666' }}></div>
                             </div>
                         </div>
                     </div>
@@ -468,7 +471,8 @@ const Wallet = () => {
             )}
 
             <style jsx>{`
-                .switch input { opacity: 0; width: 0; height: 0; }
+                .switch input { opacity: 0; width: 100%; height: 100%; position: absolute; z-index: 2; cursor: pointer; top: 0; left: 0; margin: 0; }
+                .slider { z-index: 1; pointer-events: none; }
             `}</style>
         </div>
     );

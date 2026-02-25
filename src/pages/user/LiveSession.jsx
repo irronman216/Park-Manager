@@ -25,8 +25,8 @@ const LiveSession = () => {
 
             {/* Header / Back */}
             <div style={{ position: 'absolute', top: '20px', left: '20px', zIndex: 10 }}>
-                <Link to="/user/dashboard" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#fff', textDecoration: 'none', background: 'rgba(0,0,0,0.5)', padding: '8px 16px', borderRadius: '50px', backdropFilter: 'blur(5px)' }}>
-                    <ArrowLeft size={18} /> Back
+                <Link to="/user/dashboard" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', alignItems: 'center', gap: '8px', color: '#fff', textDecoration: 'none', background: 'rgba(0,0,0,0.5)', padding: '8px 16px', borderRadius: '50px', backdropFilter: 'blur(5px)', userSelect: 'none' }}>
+                    <ArrowLeft size={18} /> <div style={{ minWidth: '35px', textAlign: 'center' }}>Back</div>
                 </Link>
             </div>
 
