@@ -468,7 +468,7 @@ const Wallet = () => {
             )}
 
             <style jsx>{`
-                .switch input { display: none; }
+                .switch input { opacity: 0; width: 0; height: 0; }
             `}</style>
         </div>
     );
