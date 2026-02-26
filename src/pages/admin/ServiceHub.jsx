@@ -30,7 +30,7 @@ const ServiceHub = () => {
 
     // Queue Input State
     const [isAdding, setIsAdding] = useState(false);
-    const [newItem, setNewItem] = useState({ name: '', car: '', waitTime: '' });
+    const [newItem, setNewItem] = useState({ name: '', car: '', waitTime: '', timeUnit: 'min' });
 
     const handleAddQueue = () => {
         if (!newItem.name || !newItem.car) return;
@@ -38,9 +38,9 @@ const ServiceHub = () => {
             id: Date.now(),
             name: newItem.name,
             car: newItem.car,
-            waitTime: newItem.waitTime || 'Just now'
+            waitTime: newItem.waitTime ? `${newItem.waitTime}${newItem.timeUnit}` : 'Just now'
         }]);
-        setNewItem({ name: '', car: '', waitTime: '' });
+        setNewItem({ name: '', car: '', waitTime: '', timeUnit: 'min' });
         setIsAdding(false);
     };
 
@@ -219,7 +219,17 @@ const ServiceHub = () => {
                                             <span style={{ fontWeight: '600' }}>{q.name}</span>
                                             <span style={{ fontSize: '0.8rem', color: '#aaa' }}>{q.waitTime}</span>
                                         </div>
-                                        <div style={{ fontSize: '0.85rem', color: '#888' }}>{q.car}</div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <span style={{ fontSize: '0.85rem', color: '#888' }}>{q.car}</span>
+                                            <button
+                                                onClick={() => setQueue(queue.filter(item => item.id !== q.id))}
+                                                style={{ background: 'transparent', border: '1px solid currentColor', color: '#00E676', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', transition: '0.2s' }}
+                                                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(0, 230, 118, 0.1)'}
+                                                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                                            >
+                                                Complete
+                                            </button>
+                                        </div>
                                     </div>
                                 ))}
 
@@ -266,20 +276,41 @@ const ServiceHub = () => {
                                                 fontSize: '0.9rem'
                                             }}
                                         />
-                                        <input
-                                            type="text"
-                                            placeholder="Wait Time (e.g. 10m)"
-                                            value={newItem.waitTime}
-                                            onChange={(e) => setNewItem({ ...newItem, waitTime: e.target.value })}
-                                            style={{
-                                                background: 'rgba(255,255,255,0.1)',
-                                                border: 'none',
-                                                borderRadius: '4px',
-                                                padding: '8px',
-                                                color: '#fff',
-                                                fontSize: '0.9rem'
-                                            }}
-                                        />
+                                        <div style={{ display: 'flex', gap: '8px' }}>
+                                            <input
+                                                type="number"
+                                                placeholder="Wait Time"
+                                                value={newItem.waitTime}
+                                                onChange={(e) => setNewItem({ ...newItem, waitTime: e.target.value })}
+                                                style={{
+                                                    background: 'rgba(255,255,255,0.1)',
+                                                    border: 'none',
+                                                    borderRadius: '4px',
+                                                    padding: '8px',
+                                                    color: '#fff',
+                                                    fontSize: '0.9rem',
+                                                    flex: 2
+                                                }}
+                                            />
+                                            <select
+                                                value={newItem.timeUnit}
+                                                onChange={(e) => setNewItem({ ...newItem, timeUnit: e.target.value })}
+                                                style={{
+                                                    background: 'rgba(255,255,255,0.1)',
+                                                    border: 'none',
+                                                    borderRadius: '4px',
+                                                    padding: '8px',
+                                                    color: '#fff',
+                                                    fontSize: '0.9rem',
+                                                    flex: 1,
+                                                    outline: 'none',
+                                                    cursor: 'pointer'
+                                                }}
+                                            >
+                                                <option value="min" style={{ color: '#000' }}>min</option>
+                                                <option value="hr" style={{ color: '#000' }}>hr</option>
+                                            </select>
+                                        </div>
                                         <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
                                             <button
                                                 onClick={handleAddQueue}

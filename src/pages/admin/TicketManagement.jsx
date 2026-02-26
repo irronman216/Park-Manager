@@ -138,7 +138,7 @@ const TicketManagement = () => {
                 {activeTab === 'active' && (
                     <div style={{ overflowY: 'auto', flex: 1 }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                            <thead style={{ background: 'rgba(255,255,255,0.02)', position: 'sticky', top: 0 }}>
+                            <thead style={{ background: '#0a0a0a', position: 'sticky', top: 0, zIndex: 10, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                                 <tr>
                                     <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>TICKET ID</th>
                                     <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>NAME / PLATE</th>
