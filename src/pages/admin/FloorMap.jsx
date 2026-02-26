@@ -202,6 +202,30 @@ const FloorMap = () => {
         </div>
     );
 
+    const PedestrianCore = ({ label }) => (
+        <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '20px',
+            margin: '10px 0',
+            background: 'rgba(255, 255, 255, 0.02)',
+            border: '1px solid rgba(255, 255, 255, 0.05)',
+            borderRadius: '12px',
+            padding: '10px'
+        }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '8px', color: '#60a5fa' }}>
+                <span style={{ fontSize: '1.5rem' }}>🛗</span>
+                <span style={{ fontWeight: 'bold', letterSpacing: '1px' }}>LIFT {label}</span>
+            </div>
+            <div style={{ width: '2px', height: '30px', background: 'rgba(255,255,255,0.1)' }}></div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '8px', color: '#34d399' }}>
+                <span style={{ fontSize: '1.5rem' }}>🪜</span>
+                <span style={{ fontWeight: 'bold', letterSpacing: '1px' }}>STAIRS {label}</span>
+            </div>
+        </div>
+    );
+
     return (
         <div className="animate-fade-in" style={{ position: 'relative' }}>
             {/* Modal Overlay */}
@@ -415,6 +439,8 @@ const FloorMap = () => {
                                 </div>
                             </div>
 
+                            <PedestrianCore label="B-C" />
+
                             {/* ENTRY LANE */}
                             <Driveway label="MAIN LANE 1" direction="➔" isEntry={true} />
 
@@ -434,6 +460,8 @@ const FloorMap = () => {
                                 </div>
                             </div>
 
+                            <PedestrianCore label="D-E" />
+
                             {/* EXIT LANE */}
                             <Driveway label="MAIN LANE 2" direction="🠔" isExit={true} />
 
@@ -444,6 +472,8 @@ const FloorMap = () => {
                                     {floorData[activeFloor].zoneD.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
                                 </div>
                             </div>
+
+                            <PedestrianCore />
 
                             {/* BLOCK E */}
                             <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
