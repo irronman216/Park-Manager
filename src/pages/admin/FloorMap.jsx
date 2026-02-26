@@ -205,23 +205,33 @@ const FloorMap = () => {
     const PedestrianCore = ({ label }) => (
         <div style={{
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '20px',
-            margin: '10px 0',
-            background: 'rgba(255, 255, 255, 0.02)',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
+            gap: '8px',
+            margin: '-20px auto', // pulls it into the gap between blocks
+            background: '#1a1a1a',
+            border: '2px solid #555',
             borderRadius: '12px',
-            padding: '10px'
+            padding: '10px 20px',
+            width: 'fit-content',
+            zIndex: 10,
+            position: 'relative',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
         }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '8px', color: '#60a5fa' }}>
-                <span style={{ fontSize: '1.5rem' }}>🛗</span>
-                <span style={{ fontWeight: 'bold', letterSpacing: '1px' }}>LIFT {label}</span>
+            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', letterSpacing: '2px', color: '#888', marginBottom: '2px' }}>
+                ACCESS {label}
             </div>
-            <div style={{ width: '2px', height: '30px', background: 'rgba(255,255,255,0.1)' }}></div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '8px', color: '#34d399' }}>
-                <span style={{ fontSize: '1.5rem' }}>🪜</span>
-                <span style={{ fontWeight: 'bold', letterSpacing: '1px' }}>STAIRS {label}</span>
+            <div style={{ display: 'flex', gap: '15px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#60a5fa' }}>
+                    <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 0 5px rgba(96, 165, 250, 0.4))' }}>🛗</span>
+                    <span style={{ fontSize: '0.6rem', fontWeight: 'bold', marginTop: '4px' }}>LIFT</span>
+                </div>
+                <div style={{ width: '1px', background: '#444' }}></div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#34d399' }}>
+                    <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
+                    <span style={{ fontSize: '0.6rem', fontWeight: 'bold', marginTop: '4px' }}>STAIRS</span>
+                </div>
             </div>
         </div>
     );
