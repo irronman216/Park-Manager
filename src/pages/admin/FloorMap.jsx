@@ -209,28 +209,24 @@ const FloorMap = () => {
             alignItems: 'center',
             justifyContent: 'center',
             gap: '8px',
-            margin: '-20px auto', // pulls it into the gap between blocks
-            background: '#1a1a1a',
-            border: '2px solid #555',
+            background: 'rgba(255, 255, 255, 0.02)',
+            border: '2px solid #444',
             borderRadius: '12px',
-            padding: '10px 20px',
-            width: 'fit-content',
-            zIndex: 10,
-            position: 'relative',
+            padding: '10px',
+            width: '100px',
+            height: '100px',
             boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
         }}>
-            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', letterSpacing: '2px', color: '#888', marginBottom: '2px' }}>
+            <div style={{ fontSize: '0.6rem', fontWeight: 'bold', letterSpacing: '1px', color: '#888', marginBottom: '2px' }}>
                 ACCESS {label}
             </div>
-            <div style={{ display: 'flex', gap: '15px' }}>
+            <div style={{ display: 'flex', gap: '8px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#60a5fa' }}>
-                    <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 0 5px rgba(96, 165, 250, 0.4))' }}>🛗</span>
-                    <span style={{ fontSize: '0.6rem', fontWeight: 'bold', marginTop: '4px' }}>LIFT</span>
+                    <span style={{ fontSize: '1.2rem', filter: 'drop-shadow(0 0 5px rgba(96, 165, 250, 0.4))' }}>🛗</span>
                 </div>
-                <div style={{ width: '1px', background: '#444' }}></div>
+                <div style={{ width: '1px', background: '#555' }}></div>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#34d399' }}>
-                    <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
-                    <span style={{ fontSize: '0.6rem', fontWeight: 'bold', marginTop: '4px' }}>STAIRS</span>
+                    <span style={{ fontSize: '1.2rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
                 </div>
             </div>
         </div>
@@ -432,6 +428,26 @@ const FloorMap = () => {
 
                     {/* CENTER: WRAPPER FOR VERTICAL ROADS + BLOCKS */}
                     <div style={{ display: 'flex', flex: 1, minWidth: '800px', gap: '10px' }}>
+                        {/* PEDESTRIAN ACCESS SIDEBAR (LEFT) */}
+                        <div style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            paddingTop: '30px',
+                            gap: '400px', // Spacing matches the gap between Entry Lane and Center of D/E
+                            marginRight: '10px',
+                            position: 'relative'
+                        }}>
+                            {/* Dashed background rail simulating a stairwell shaft */}
+                            <div style={{ position: 'absolute', top: 0, bottom: 0, width: '40px', borderLeft: '2px dashed #333', borderRight: '2px dashed #333', background: 'rgba(255,255,255,0.01)', zIndex: 0 }}></div>
+                            <div style={{ zIndex: 1, marginTop: '130px' }}>
+                                <PedestrianCore label="B-C" />
+                            </div>
+                            <div style={{ zIndex: 1, marginTop: '-30px' }}>
+                                <PedestrianCore label="D-E" />
+                            </div>
+                        </div>
+
                         {/* LEFT VERTICAL ROAD */}
                         <VerticalRoad />
 
@@ -448,8 +464,6 @@ const FloorMap = () => {
                                     {floorData[activeFloor].zoneA.map(slot => <Slot key={slot.id} slot={slot} rotation={0} />)}
                                 </div>
                             </div>
-
-                            <PedestrianCore label="B-C" />
 
                             {/* ENTRY LANE */}
                             <Driveway label="MAIN LANE 1" direction="➔" isEntry={true} />
@@ -469,8 +483,6 @@ const FloorMap = () => {
                                     {floorData[activeFloor].zoneC.map(slot => <Slot key={slot.id} slot={slot} rotation={180} />)}
                                 </div>
                             </div>
-
-                            <PedestrianCore label="D-E" />
 
                             {/* EXIT LANE */}
                             <Driveway label="MAIN LANE 2" direction="🠔" isExit={true} />
@@ -551,6 +563,26 @@ const FloorMap = () => {
 
                         {/* RIGHT VERTICAL ROAD */}
                         <VerticalRoad />
+
+                        {/* PEDESTRIAN ACCESS SIDEBAR (RIGHT) */}
+                        <div style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            paddingTop: '30px',
+                            gap: '400px', // Spacing matches the gap between Entry Lane and Center of D/E
+                            marginLeft: '10px',
+                            position: 'relative'
+                        }}>
+                            {/* Dashed background rail simulating a stairwell shaft */}
+                            <div style={{ position: 'absolute', top: 0, bottom: 0, width: '40px', borderLeft: '2px dashed #333', borderRight: '2px dashed #333', background: 'rgba(255,255,255,0.01)', zIndex: 0 }}></div>
+                            <div style={{ zIndex: 1, marginTop: '130px' }}>
+                                <PedestrianCore label="B-C" />
+                            </div>
+                            <div style={{ zIndex: 1, marginTop: '-30px' }}>
+                                <PedestrianCore label="D-E" />
+                            </div>
+                        </div>
                     </div>
 
 
