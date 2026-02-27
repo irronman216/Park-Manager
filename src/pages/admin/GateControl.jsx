@@ -192,7 +192,7 @@ const GateControl = () => {
             </div>
 
             {/* CONTENT AREA */}
-            <div style={{ flex: 1, display: 'flex', gap: '20px', overflow: 'hidden' }}>
+            <div style={{ flex: 1, display: 'flex', gap: '20px' }}>
 
                 {/* --- TAB: LIVE OPS --- */}
                 {activeTab === 'live' && (
@@ -205,9 +205,24 @@ const GateControl = () => {
                                 </div>
                             ) : (
                                 filteredGates.map(gate => (
-                                    <div key={gate.id} className="glass-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <div key={gate.id} style={{
+                                        padding: '20px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.05)' : '#1a1a1a',
+                                        border: gate.status === 'Open' ? '1px solid rgba(0, 230, 118, 0.3)' : '1px solid #333',
+                                        borderLeft: gate.status === 'Open' ? '4px solid #00E676' : '4px solid #FF5252',
+                                        borderRadius: '8px',
+                                        boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
+                                    }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                            <div style={{ width: '50px', height: '50px', background: 'rgba(255,255,255,0.1)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            <div style={{
+                                                width: '50px', height: '50px',
+                                                background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 82, 82, 0.1)',
+                                                borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                boxShadow: gate.status === 'Open' ? 'inset 0 0 10px rgba(0, 230, 118, 0.2)' : 'inset 0 0 10px rgba(255, 82, 82, 0.2)'
+                                            }}>
                                                 {gate.status === 'Open' ? <Unlock size={24} color="#00E676" /> : <Lock size={24} color="#FF5252" />}
                                             </div>
                                             <div>
@@ -221,15 +236,30 @@ const GateControl = () => {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div style={{ display: 'flex', gap: '10px' }}>
-                                            <span style={{ padding: '8px 15px', borderRadius: '6px', fontWeight: 'bold', background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 82, 82, 0.1)', color: gate.status === 'Open' ? '#00E676' : '#FF5252' }}>
+                                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                                            <span style={{
+                                                padding: '6px 12px', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.8rem', letterSpacing: '1px',
+                                                background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 82, 82, 0.1)',
+                                                color: gate.status === 'Open' ? '#00E676' : '#FF5252',
+                                                border: gate.status === 'Open' ? '1px solid rgba(0, 230, 118, 0.2)' : '1px solid rgba(255, 82, 82, 0.2)'
+                                            }}>
                                                 {gate.status.toUpperCase()}
                                             </span>
                                             <button
                                                 onClick={() => toggleGate(gate.id)}
-                                                style={{ padding: '8px 15px', background: '#fff', color: '#000', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' }}
+                                                style={{
+                                                    padding: '8px 20px',
+                                                    background: gate.status === 'Open' ? '#FF5252' : '#00E676',
+                                                    color: '#fff',
+                                                    border: 'none',
+                                                    borderRadius: '4px',
+                                                    cursor: 'pointer',
+                                                    fontWeight: 'bold',
+                                                    letterSpacing: '1px',
+                                                    boxShadow: gate.status === 'Open' ? '0 0 10px rgba(255, 82, 82, 0.4)' : '0 0 10px rgba(0, 230, 118, 0.4)'
+                                                }}
                                             >
-                                                {gate.status === 'Open' ? 'CLOSE' : 'OPEN'}
+                                                {gate.status === 'Open' ? 'FORCE CLOSE' : 'OVERRIDE OPEN'}
                                             </button>
                                         </div>
                                     </div>
@@ -264,31 +294,44 @@ const GateControl = () => {
                         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
                             {/* Live Cam Mockup */}
-                            <div className="glass-card" style={{ padding: '0', overflow: 'hidden', position: 'relative', height: '300px' }}>
+                            <div style={{
+                                padding: '0', overflow: 'hidden', position: 'relative', height: '300px',
+                                background: '#111', border: '1px solid #333', borderRadius: '12px',
+                                boxShadow: 'inset 0 0 20px rgba(0,0,0,0.8), 0 4px 20px rgba(0,0,0,0.3)'
+                            }}>
+                                {/* HUD UI Elements */}
+                                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'none' }}>
+                                    <div style={{ position: 'absolute', top: '10%', left: '10%', width: '20px', height: '20px', borderTop: '2px solid #00E676', borderLeft: '2px solid #00E676' }}></div>
+                                    <div style={{ position: 'absolute', top: '10%', right: '10%', width: '20px', height: '20px', borderTop: '2px solid #00E676', borderRight: '2px solid #00E676' }}></div>
+                                    <div style={{ position: 'absolute', bottom: '10%', left: '10%', width: '20px', height: '20px', borderBottom: '2px solid #00E676', borderLeft: '2px solid #00E676' }}></div>
+                                    <div style={{ position: 'absolute', bottom: '10%', right: '10%', width: '20px', height: '20px', borderBottom: '2px solid #00E676', borderRight: '2px solid #00E676' }}></div>
+                                    <div className="animate-pulse" style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '1px', background: 'rgba(0, 230, 118, 0.2)', boxShadow: '0 0 10px rgba(0, 230, 118, 0.5)' }}></div>
+                                </div>
+
                                 <div style={{ position: 'absolute', top: '15px', left: '15px', zIndex: 10, display: 'flex', gap: '10px' }}>
-                                    <span style={{ background: '#FF5252', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <div className="animate-pulse" style={{ width: '6px', height: '6px', background: '#fff', borderRadius: '50%' }}></div> LIVE
+                                    <span style={{ background: '#FF5252', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px', textShadow: '0 0 5px rgba(255,255,255,0.5)' }}>
+                                        <div className="animate-pulse" style={{ width: '6px', height: '6px', background: '#fff', borderRadius: '50%' }}></div> REC REC // LIVE
                                     </span>
-                                    <span style={{ background: 'var(--glass-card-bg)', color: 'var(--text-primary)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', backdropFilter: 'blur(4px)' }}>
-                                        CAM-01 ({selectedFloor === 'ALL' ? 'MAIN ENTRY' : `${selectedFloor} ENTRY`})
+                                    <span style={{ background: 'rgba(0,0,0,0.6)', color: '#00ffff', border: '1px solid rgba(0,255,255,0.3)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontFamily: 'monospace' }}>
+                                        NODE: CAM-01 :: {selectedFloor === 'ALL' ? 'MAIN_ENTRY' : `${selectedFloor}_ENTRY`}
                                     </span>
                                 </div>
-                                <div style={{ width: '100%', height: '100%', background: 'var(--bg-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-                                    <Truck size={64} color="var(--text-secondary)" />
-                                    <p style={{ color: 'var(--text-secondary)', marginTop: '10px' }}>Waiting for vehicle stream...</p>
+                                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+                                    <Eye size={48} color="rgba(0, 230, 118, 0.3)" />
+                                    <p style={{ color: 'rgba(0, 230, 118, 0.5)', marginTop: '10px', fontFamily: 'monospace', letterSpacing: '2px' }}>AWAITING_VISUAL_TELEMETRY...</p>
                                 </div>
 
                                 {/* Overlay Card */}
-                                <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px', padding: '15px', background: 'var(--glass-card-bg)', backdropFilter: 'blur(10px)', borderRadius: '12px', border: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: 'var(--glass-shadow)' }}>
+                                <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px', padding: '15px', background: 'rgba(0,0,0,0.8)', border: '1px solid #333', borderLeft: '4px solid #00E676', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <div>
-                                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginBottom: '2px' }}>Recognized Plate</p>
-                                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', letterSpacing: '2px', color: 'var(--text-primary)' }}>{liveFeed.plate}</h2>
+                                        <p style={{ color: '#888', fontSize: '0.7rem', fontFamily: 'monospace', marginBottom: '4px' }}>// ANPR_MATCH_FOUND // </p>
+                                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', letterSpacing: '2px', color: '#fff', textShadow: '0 0 10px rgba(0, 230, 118, 0.3)' }}>{liveFeed.plate}</h2>
                                         <p style={{ color: '#00E676', fontSize: '0.9rem', marginTop: '4px' }}>✓ {liveFeed.status} ({liveFeed.confidence}%)</p>
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
-                                        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', fontWeight: 'bold' }}>{liveFeed.vehicle}</p>
-                                        <button style={{ marginTop: '8px', padding: '6px 12px', background: 'var(--input-bg)', border: 'none', borderRadius: '4px', color: 'var(--text-primary)', fontSize: '0.8rem', cursor: 'pointer' }}>
-                                            Manual Check
+                                        <p style={{ color: '#ccc', fontSize: '1rem', fontWeight: 'bold' }}>{liveFeed.vehicle}</p>
+                                        <button style={{ marginTop: '8px', padding: '6px 12px', background: 'transparent', border: '1px solid #00E676', borderRadius: '4px', color: '#00E676', fontSize: '0.7rem', cursor: 'pointer', fontFamily: 'monospace' }}>
+                                            [ OVERRIDE_LOG ]
                                         </button>
                                     </div>
                                 </div>
@@ -342,9 +385,11 @@ const GateControl = () => {
                                     <span>{item.name}</span>
                                     <span>
                                         <span style={{
-                                            padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold',
-                                            background: item.type === 'Blacklist' ? 'rgba(255, 82, 82, 0.2)' : item.type === 'VIP' ? 'rgba(255, 193, 7, 0.2)' : 'rgba(41, 121, 255, 0.2)',
-                                            color: item.type === 'Blacklist' ? '#FF5252' : item.type === 'VIP' ? '#FFC107' : '#2979FF'
+                                            padding: '6px 12px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase',
+                                            background: item.type === 'Blacklist' ? 'transparent' : item.type === 'VIP' ? 'transparent' : 'transparent',
+                                            color: item.type === 'Blacklist' ? '#FF5252' : item.type === 'VIP' ? '#FFC107' : '#2979FF',
+                                            border: item.type === 'Blacklist' ? '1px solid #FF5252' : item.type === 'VIP' ? '1px solid #FFC107' : '1px solid #2979FF',
+                                            boxShadow: item.type === 'Blacklist' ? '0 0 10px rgba(255,82,82,0.2)' : item.type === 'VIP' ? '0 0 10px rgba(255,193,7,0.2)' : '0 0 10px rgba(41,121,255,0.2)'
                                         }}>
                                             {item.type}
                                         </span>
@@ -365,15 +410,19 @@ const GateControl = () => {
                             <h3 style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}><Settings size={20} /> System Status</h3>
 
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                                <div style={{ padding: '15px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
-                                    <p style={{ color: '#888', fontSize: '0.9rem' }}>Boom Barrier Cycles</p>
-                                    <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold' }}>{hardwareStats.barrierCycles}</h2>
-                                    <p style={{ color: '#FFC107', fontSize: '0.8rem', marginTop: '5px' }}>Maint Due in 480 cycles</p>
+                                <div style={{ padding: '20px', background: '#111', border: '1px solid #333', borderRadius: '8px', boxShadow: 'inset 0 0 15px rgba(0,0,0,0.5)' }}>
+                                    <p style={{ color: '#888', fontSize: '0.8rem', fontFamily: 'monospace' }}>// BARRIER_CYCLES</p>
+                                    <h2 style={{ fontSize: '2.2rem', fontWeight: 'bold', color: '#fff', textShadow: '0 0 10px rgba(255,255,255,0.2)' }}>{hardwareStats.barrierCycles}</h2>
+                                    <p style={{ color: '#FFC107', fontSize: '0.7rem', marginTop: '5px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <AlertTriangle size={12} /> Maint Due in 480 cycles
+                                    </p>
                                 </div>
-                                <div style={{ padding: '15px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
-                                    <p style={{ color: '#888', fontSize: '0.9rem' }}>Sensor Health</p>
-                                    <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#00E676' }}>{hardwareStats.sensorHealth}%</h2>
-                                    <p style={{ color: '#00E676', fontSize: '0.8rem', marginTop: '5px' }}>Optimal</p>
+                                <div style={{ padding: '20px', background: '#111', border: '1px solid #333', borderBottom: '4px solid #00E676', borderRadius: '8px', boxShadow: 'inset 0 0 15px rgba(0,230,118,0.1)' }}>
+                                    <p style={{ color: '#888', fontSize: '0.8rem', fontFamily: 'monospace' }}>// SENSOR_HEALTH</p>
+                                    <h2 style={{ fontSize: '2.2rem', fontWeight: 'bold', color: '#00E676', textShadow: '0 0 15px rgba(0,230,118,0.4)' }}>{hardwareStats.sensorHealth}%</h2>
+                                    <p style={{ color: '#00E676', fontSize: '0.7rem', marginTop: '5px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <Activity size={12} /> System Optimal
+                                    </p>
                                 </div>
                             </div>
 
@@ -395,11 +444,11 @@ const GateControl = () => {
                             <h3 style={{ fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}><Activity size={20} /> Live Sensor Feed</h3>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                 {['PIR-01 (Entry Detect)', 'PIR-02 (Exit Detect)', 'UltraSonic-01 (Boom A)', 'RFID-Reader-01'].map((sensor, i) => (
-                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
-                                        <span style={{ fontWeight: '500' }}>{sensor}</span>
+                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 15px', background: '#111', border: '1px solid #333', borderRadius: '8px' }}>
+                                        <span style={{ fontWeight: '500', fontFamily: 'monospace', color: '#ccc' }}>{sensor}</span>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                            <div className="animate-pulse" style={{ width: '8px', height: '8px', background: '#00E676', borderRadius: '50%' }}></div>
-                                            <span style={{ color: '#00E676', fontSize: '0.9rem' }}>Active</span>
+                                            <div className="animate-pulse" style={{ width: '8px', height: '8px', background: '#00E676', borderRadius: '50%', boxShadow: '0 0 8px #00E676' }}></div>
+                                            <span style={{ color: '#00E676', fontSize: '0.8rem', fontFamily: 'monospace', letterSpacing: '1px' }}>ACTIVE</span>
                                         </div>
                                     </div>
                                 ))}
