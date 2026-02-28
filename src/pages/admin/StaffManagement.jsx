@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Users, Search, Filter, Plus, Mail, Phone, Shield, DollarSign, Clock, TrendingUp, Briefcase, FileText, CheckCircle, Download, Award, AlertCircle } from 'lucide-react';
+import { Users, Search, Filter, Plus, Mail, Phone, Shield, DollarSign, Clock, TrendingUp, Briefcase, FileText, CheckCircle, Download, Award, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, PieChart, Pie } from 'recharts';
 import { formatCurrency } from '../../utils/formatCurrency';
 
@@ -47,6 +47,24 @@ const StaffManagement = () => {
     const [activeTab, setActiveTab] = useState('overview');
     const [staff, setStaff] = useState(generateMockStaff());
     const [searchTerm, setSearchTerm] = useState('');
+
+    // --- ATTENDANCE STATE ---
+    const [attendanceData, setAttendanceData] = useState(() => {
+        // Generate initial mock state once
+        return generateMockStaff().slice(0, 15).map(s => ({
+            id: s.id,
+            name: s.name,
+            role: s.role,
+            checkIn: '08:00 AM',
+            checkOut: '--',
+            status: 'Active',
+            date: new Date().toLocaleDateString()
+        }));
+    });
+    const [currentLogDate, setCurrentLogDate] = useState(new Date());
+    const [selectedPunchEmp, setSelectedPunchEmp] = useState('');
+    const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
+    const [attendanceForm, setAttendanceForm] = useState({ empId: '', checkIn: '', checkOut: '', status: 'Active', date: '' });
 
     // --- MODAL & FORM STATE ---
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -123,6 +141,141 @@ const StaffManagement = () => {
         }
     };
 
+    // --- ATTENDANCE HANDLERS ---
+    const handlePrevDate = () => {
+        setCurrentLogDate(prev => {
+            const next = new Date(prev);
+            next.setDate(next.getDate() - 1);
+            // Limit to 15 days back
+            const fifteenDaysAgo = new Date();
+            fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
+            if (next < fifteenDaysAgo) return prev;
+            return next;
+        });
+    };
+
+    const handleNextDate = () => {
+        setCurrentLogDate(prev => {
+            const next = new Date(prev);
+            next.setDate(next.getDate() + 1);
+            // Limit to today
+            if (next > new Date()) return prev;
+            return next;
+        });
+    };
+
+    const handlePunch = (type) => {
+        if (!selectedPunchEmp) return alert('Please select an employee to punch.');
+
+        const emp = staff.find(s => s.id === parseInt(selectedPunchEmp));
+        if (!emp) return;
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        setAttendanceData(prev => {
+            const existingLog = prev.find(log => log.id === emp.id && log.date === now.toLocaleDateString());
+
+            if (existingLog) {
+                if (type === 'IN') {
+                    alert('Employee has already punched in today.');
+                    return prev;
+                } else {
+                    // PUNCH OUT
+                    return prev.map(log => log.id === emp.id && log.date === now.toLocaleDateString()
+                        ? { ...log, checkOut: timeStr, status: 'Completed' }
+                        : log
+                    );
+                }
+            } else {
+                if (type === 'OUT') {
+                    alert('Employee must punch in first.');
+                    return prev;
+                } else {
+                    // PUNCH IN
+                    return [{
+                        id: emp.id,
+                        name: emp.name,
+                        role: emp.role,
+                        checkIn: timeStr,
+                        checkOut: '--',
+                        status: 'Active',
+                        hours: '0',
+                        date: now.toLocaleDateString()
+                    }, ...prev];
+                }
+            }
+        });
+        setSelectedPunchEmp('');
+    };
+
+    const openManualAttendance = () => {
+        // Default to a 24h format string for time inputs
+        setAttendanceForm({ empId: '', checkIn: '', checkOut: '', status: 'Active', date: currentLogDate.toLocaleDateString() });
+        setIsAttendanceModalOpen(true);
+    };
+
+    const openEditAttendanceLog = (log) => {
+        // Attempt to parse 'hh:mm AM' into 'HH:MM' for standard <input type="time" />
+        const parseTime = (time12h) => {
+            if (!time12h || time12h === '--') return '';
+            const match = time12h.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            if (!match) return time12h; // fallback
+            let [_, hours, mins, modifier] = match;
+            if (modifier.toUpperCase() === 'PM' && hours !== '12') hours = parseInt(hours, 10) + 12;
+            if (modifier.toUpperCase() === 'AM' && hours === '12') hours = '00';
+            return `${hours.toString().padStart(2, '0')}:${mins}`;
+        };
+
+        setAttendanceForm({
+            empId: log.id,
+            checkIn: parseTime(log.checkIn),
+            checkOut: parseTime(log.checkOut),
+            status: log.status === 'Not Punched In' ? 'Active' : log.status,
+            date: currentLogDate.toLocaleDateString()
+        });
+        setIsAttendanceModalOpen(true);
+    };
+
+    const handleSaveManualLog = () => {
+        if (!attendanceForm.empId || !attendanceForm.checkIn) return;
+
+        const emp = staff.find(s => s.id === parseInt(attendanceForm.empId));
+        if (!emp) return;
+
+        // Convert 24hr string to 12hr localized string
+        const formatTime = (time24h) => {
+            if (!time24h) return '--';
+            const [hours, mins] = time24h.split(':');
+            const d = new Date();
+            d.setHours(hours, mins);
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        };
+
+        const newLog = {
+            id: emp.id,
+            name: emp.name,
+            role: emp.role,
+            checkIn: attendanceForm.checkIn.includes('M') ? attendanceForm.checkIn : formatTime(attendanceForm.checkIn),
+            checkOut: attendanceForm.checkOut.includes('M') ? attendanceForm.checkOut : formatTime(attendanceForm.checkOut),
+            status: attendanceForm.status,
+            date: attendanceForm.date
+        };
+
+        // If log already exists exactly on this date, update it. Otherwise add new.
+        setAttendanceData(prev => {
+            const existingIndex = prev.findIndex(log => log.id === emp.id && log.date === newLog.date);
+            if (existingIndex >= 0) {
+                const updated = [...prev];
+                updated[existingIndex] = newLog;
+                return updated;
+            }
+            return [newLog, ...prev];
+        });
+
+        setIsAttendanceModalOpen(false);
+    };
+
     // --- DERIVED METRICS (useMemo) ---
     const financialMetrics = useMemo(() => {
         const stats = {
@@ -137,81 +290,76 @@ const StaffManagement = () => {
             stats.totalOT += s.ot;
             stats.totalDeductions += s.deductions;
 
-            // Group by Department (Role)
-            const dept = s.role.split(' ')[0]; // 'Valet Lead' -> 'Valet'
+            const dept = s.role.split(' ')[0];
             stats.deptCosts[dept] = (stats.deptCosts[dept] || 0) + s.salary + s.ot + s.bonus;
         });
 
-        // Format for Chart
         const deptChartData = Object.keys(stats.deptCosts).map(key => ({
             name: key,
             value: stats.deptCosts[key],
             color: key === 'Valet' ? '#00E676' :
                 key === 'Security' ? '#2979FF' :
                     key === 'Admin' ? '#ba68c8' :
-                        key === 'Maintenance' ? '#FFC107' : '#FF5722' // Cleaning/Manager
+                        key === 'Maintenance' ? '#FFC107' : '#FF5722'
         }));
 
         return { ...stats, deptChartData };
     }, [staff]);
 
-    const attendanceLogs = useMemo(() => {
-        // Generate attendance for ALL staff (45 employees)
-        return staff.map(s => {
-            // Simulate 90% attendance
-            const isPresent = Math.random() > 0.1;
+    const calculateHours = (checkIn, checkOut) => {
+        if (!checkIn || checkIn === '--') return '-';
 
-            if (!isPresent) {
+        // Parse "10:15 AM" -> Date object snippet
+        const parseTimeStr = (tStr) => {
+            if (!tStr || tStr === '--') return null;
+            const match = tStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            if (!match) return null;
+            let [_, h, m, mod] = match;
+            h = parseInt(h);
+            if (mod.toUpperCase() === 'PM' && h !== 12) h += 12;
+            if (mod.toUpperCase() === 'AM' && h === 12) h = 0;
+            const d = new Date();
+            d.setHours(h, parseInt(m), 0, 0);
+            return d;
+        };
+
+        const inTime = parseTimeStr(checkIn);
+        const outTime = parseTimeStr(checkOut) || new Date(); // If no checkout, use current time for running total
+
+        if (!inTime) return '-';
+
+        let diffMs = outTime - inTime;
+        if (diffMs < 0) diffMs += 24 * 60 * 60 * 1000; // Handle overnight shifts
+
+        const diffHrs = (diffMs / (1000 * 60 * 60)).toFixed(1);
+        return `${diffHrs}h`;
+    };
+
+    const computedAttendanceLogs = useMemo(() => {
+        const targetDateStr = currentLogDate.toLocaleDateString();
+
+        return staff.map(emp => {
+            const existingLog = attendanceData.find(log => log.id === emp.id && log.date === targetDateStr);
+
+            if (existingLog) {
                 return {
-                    id: s.id,
-                    name: s.name,
-                    role: s.role,
+                    ...existingLog,
+                    hours: calculateHours(existingLog.checkIn, existingLog.checkOut)
+                };
+            } else {
+                return {
+                    id: emp.id,
+                    name: emp.name,
+                    role: emp.role,
                     checkIn: '--',
                     checkOut: '--',
-                    status: 'Absent',
-                    hours: '0'
+                    status: 'Not Punched In',
+                    hours: '-',
+                    date: targetDateStr
                 };
             }
-
-            // Generate Check In Time (08:00 AM - 10:00 AM)
-            const checkInHour = 8 + Math.floor(Math.random() * 2);
-            const checkInMin = Math.floor(Math.random() * 60).toString().padStart(2, '0');
-            const checkInTime = `0${checkInHour}:${checkInMin} AM`;
-
-            // Late if checked in after 9:15 AM
-            const isLate = (checkInHour === 9 && parseInt(checkInMin) > 15) || checkInHour > 9;
-
-            // Determine if they have completed their shift (60% chance)
-            const isCompleted = Math.random() > 0.4;
-
-            let checkOutTime = '--';
-            let status = isLate ? 'Late' : 'Active';
-
-            if (isCompleted) {
-                // Generate Check Out Time (05:00 PM - 09:00 PM)
-                const checkOutHour = 5 + Math.floor(Math.random() * 4);
-                const checkOutMin = Math.floor(Math.random() * 60).toString().padStart(2, '0');
-                checkOutTime = `0${checkOutHour}:${checkOutMin} PM`;
-
-                status = isLate ? 'Late' : 'Completed';
-            }
-
-            // Calculate hours worked (approximated)
-            const startHour = checkInHour;
-            const endHour = isCompleted ? (parseInt(checkOutTime.split(':')[0]) + 12) : 17; // Assume 5 PM current time if active
-            const hours = (endHour - startHour).toFixed(1);
-
-            return {
-                id: s.id,
-                name: s.name,
-                role: s.role,
-                checkIn: checkInTime,
-                checkOut: checkOutTime,
-                status: status,
-                hours: hours
-            };
         });
-    }, [staff]);
+    }, [staff, attendanceData, currentLogDate]);
 
     // --- FILTERS ---
     const filteredStaff = staff.filter(s =>
@@ -488,10 +636,58 @@ const StaffManagement = () => {
                 {/* 3. ATTENDANCE LOGS */}
                 {activeTab === 'attendance' && (
                     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        {/* Smart Punch Station */}
+                        <div className="glass-card" style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'linear-gradient(135deg, rgba(41, 121, 255, 0.1) 0%, rgba(0, 0, 0, 0) 100%)', border: '1px solid rgba(41, 121, 255, 0.3)' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                                <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}><Clock color="#2979FF" /> Digital Punch Station</h2>
+                                <p style={{ color: '#888', fontSize: '0.9rem' }}>Fast-track employee check-ins for the active shift.</p>
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                                <select
+                                    value={selectedPunchEmp}
+                                    onChange={(e) => setSelectedPunchEmp(e.target.value)}
+                                    style={{ padding: '12px', borderRadius: '8px', border: '1px solid #333', background: 'rgba(0,0,0,0.5)', color: '#fff', outline: 'none', width: '250px' }}
+                                >
+                                    <option value="">-- Select Employee --</option>
+                                    {staff.map(s => <option key={s.id} value={s.id}>{s.name} ({s.role})</option>)}
+                                </select>
+                                <button
+                                    onClick={() => handlePunch('IN')}
+                                    style={{ padding: '12px 24px', background: '#00E676', color: '#000', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 4px 10px rgba(0,230,118,0.3)' }}
+                                >
+                                    PUNCH IN
+                                </button>
+                                <button
+                                    onClick={() => handlePunch('OUT')}
+                                    style={{ padding: '12px 24px', background: 'transparent', color: '#FF5252', borderRadius: '8px', border: '2px solid #FF5252', fontWeight: 'bold', cursor: 'pointer' }}
+                                >
+                                    PUNCH OUT
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Logs Table */}
                         <div className="glass-card" style={{ padding: '20px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                                <h3 style={{ fontWeight: 'bold' }}>Live Attendance Tracker</h3>
-                                <div style={{ fontSize: '0.9rem', color: '#888' }}>{new Date().toLocaleDateString()}</div>
+                                <div>
+                                    <h3 style={{ fontWeight: 'bold' }}>Attendance Records</h3>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginTop: '5px' }}>
+                                        <button onClick={handlePrevDate} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#fff', padding: '4px', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                                            <ChevronLeft size={16} />
+                                        </button>
+                                        <div style={{ fontSize: '1rem', color: '#00E676', fontWeight: 'bold', width: '120px', textAlign: 'center' }}>
+                                            {currentLogDate.toLocaleDateString() === new Date().toLocaleDateString() ? "Today" : currentLogDate.toLocaleDateString()}
+                                        </div>
+                                        <button onClick={handleNextDate} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#fff', padding: '4px', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                                            <ChevronRight size={16} />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <button onClick={openManualAttendance} style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.05)', color: '#fff', borderRadius: '6px', border: '1px solid #333', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <FileText size={16} /> Manual Entry
+                                </button>
                             </div>
                             <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
                                 <thead>
@@ -500,24 +696,35 @@ const StaffManagement = () => {
                                         <th style={{ padding: '10px', color: '#888' }}>ROLE</th>
                                         <th style={{ padding: '10px', color: '#888' }}>CLOCK IN</th>
                                         <th style={{ padding: '10px', color: '#888' }}>CLOCK OUT</th>
+                                        <th style={{ padding: '10px', color: '#888' }}>HOURS</th>
                                         <th style={{ padding: '10px', color: '#888' }}>STATUS</th>
+                                        <th style={{ padding: '10px', color: '#888' }}>ACTION</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {attendanceLogs.map(log => (
-                                        <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                    {computedAttendanceLogs.map((log, idx) => (
+                                        <tr key={log.id + '-' + idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                                             <td style={{ padding: '15px', fontWeight: '500' }}>{log.name}</td>
                                             <td style={{ padding: '15px', color: '#aaa', fontSize: '0.9rem' }}>{log.role}</td>
-                                            <td style={{ padding: '15px' }}>{log.checkIn}</td>
-                                            <td style={{ padding: '15px' }}>{log.checkOut}</td>
+                                            <td style={{ padding: '15px', fontWeight: 'bold', color: log.checkIn !== '--' ? '#00E676' : '#555' }}>{log.checkIn}</td>
+                                            <td style={{ padding: '15px', fontWeight: 'bold', color: log.checkOut !== '--' ? '#2979FF' : '#555' }}>{log.checkOut}</td>
+                                            <td style={{ padding: '15px', fontWeight: 'bold', color: '#FFC107' }}>{log.hours}</td>
                                             <td style={{ padding: '15px' }}>
                                                 <span style={{
                                                     display: 'flex', alignItems: 'center', gap: '6px',
-                                                    color: log.status === 'Active' ? '#00E676' : log.status === 'Late' ? '#FF5722' : '#888',
-                                                    fontSize: '0.9rem'
+                                                    color: log.status === 'Active' ? '#00E676' : log.status === 'Late' ? '#FFC107' : log.status === 'Completed' ? '#2979FF' : '#888',
+                                                    fontSize: '0.9rem',
+                                                    background: 'rgba(255,255,255,0.05)',
+                                                    padding: '4px 10px',
+                                                    borderRadius: '4px',
+                                                    width: 'fit-content',
+                                                    whiteSpace: 'nowrap'
                                                 }}>
-                                                    {log.status === 'Late' ? <AlertCircle size={14} /> : <CheckCircle size={14} />} {log.status}
+                                                    {log.status === 'Late' ? <AlertCircle size={14} /> : log.status === 'Completed' ? <Briefcase size={14} /> : log.status === 'Not Punched In' ? <AlertCircle size={14} /> : <CheckCircle size={14} />} {log.status}
                                                 </span>
+                                            </td>
+                                            <td style={{ padding: '15px' }}>
+                                                <button onClick={() => openEditAttendanceLog(log)} style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '0.8rem', textDecoration: 'underline' }}>Edit Log</button>
                                             </td>
                                         </tr>
                                     ))}
@@ -641,6 +848,74 @@ const StaffManagement = () => {
                                 >
                                     Cancel
                                 </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* MANUAL ATTENDANCE MODAL */}
+            {isAttendanceModalOpen && (
+                <div style={{
+                    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+                    background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(5px)',
+                    zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center'
+                }} onClick={() => setIsAttendanceModalOpen(false)}>
+                    <div className="glass-card" style={{ width: '450px', padding: '30px', border: '1px solid #333' }} onClick={e => e.stopPropagation()}>
+                        <h2 style={{ marginBottom: '20px', fontSize: '1.5rem', fontWeight: 'bold', borderBottom: '1px solid #333', paddingBottom: '10px' }}>Manual Attendance Entry</h2>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                            <div>
+                                <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Select Employee</label>
+                                <select
+                                    value={attendanceForm.empId}
+                                    onChange={(e) => setAttendanceForm({ ...attendanceForm, empId: e.target.value })}
+                                    style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                >
+                                    <option value="">-- Choose Staff --</option>
+                                    {staff.map(s => <option key={s.id} value={s.id}>{s.name} ({s.role})</option>)}
+                                </select>
+                            </div>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                <div>
+                                    <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Check In Time</label>
+                                    <input
+                                        type="time"
+                                        value={attendanceForm.checkIn}
+                                        onChange={e => setAttendanceForm({ ...attendanceForm, checkIn: e.target.value })}
+                                        style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Check Out Time</label>
+                                    <input
+                                        type="time"
+                                        value={attendanceForm.checkOut}
+                                        onChange={e => setAttendanceForm({ ...attendanceForm, checkOut: e.target.value })}
+                                        style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Shift Status</label>
+                                <select
+                                    value={attendanceForm.status}
+                                    onChange={(e) => setAttendanceForm({ ...attendanceForm, status: e.target.value })}
+                                    style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                >
+                                    <option value="Active">Active</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Late">Late</option>
+                                    <option value="Absent">Absent</option>
+                                    <option value="Not Punched In">Not Punched In (Reset)</option>
+                                </select>
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                                <button onClick={handleSaveManualLog} style={{ flex: 1, padding: '12px', background: '#2979FF', color: '#fff', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}>Save Entry</button>
+                                <button onClick={() => setIsAttendanceModalOpen(false)} style={{ flex: 1, padding: '12px', background: 'rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}>Cancel</button>
                             </div>
                         </div>
                     </div>
