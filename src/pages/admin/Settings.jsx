@@ -20,6 +20,38 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
+const CyberSwitch = ({ disabled, defaultChecked, activeColor = '#00E676' }) => {
+    const [isOn, setIsOn] = useState(defaultChecked || false);
+    return (
+        <label style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px', opacity: disabled ? 0.6 : 1, filter: disabled ? 'grayscale(0.5)' : 'none' }}>
+            <input
+                type="checkbox"
+                checked={isOn}
+                onChange={(e) => {
+                    if (!disabled) setIsOn(e.target.checked);
+                }}
+                style={{ opacity: 0, width: 0, height: 0 }}
+                disabled={disabled}
+            />
+            <span style={{
+                position: 'absolute', cursor: disabled ? 'default' : 'pointer', top: 0, left: 0, right: 0, bottom: 0,
+                backgroundColor: isOn ? `${activeColor}20` : 'rgba(0,0,0,0.5)',
+                transition: '.4s', borderRadius: '34px',
+                border: `1px solid ${isOn ? activeColor : '#333'}`,
+                boxShadow: isOn ? `0 0 10px ${activeColor}40` : 'inset 0 2px 4px rgba(0,0,0,0.3)'
+            }}>
+                <span style={{
+                    position: 'absolute', content: '""', height: '16px', width: '16px',
+                    left: isOn ? '30px' : '4px', bottom: '3px',
+                    backgroundColor: isOn ? activeColor : '#666',
+                    transition: '.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)', borderRadius: '50%',
+                    boxShadow: isOn ? `0 0 8px ${activeColor}` : '0 2px 4px rgba(0,0,0,0.5)'
+                }}></span>
+            </span>
+        </label>
+    );
+};
+
 const Settings = () => {
     const [activeSection, setActiveSection] = useState('general');
     const [isEditing, setIsEditing] = useState(false);
@@ -44,15 +76,17 @@ const Settings = () => {
 
     const getInputStyle = (isEditing) => ({
         width: '100%',
-        padding: '12px',
-        background: isEditing ? 'var(--input-bg)' : 'transparent',
-        border: isEditing ? '1px solid var(--input-border)' : '1px solid transparent', // clean look
+        padding: '12px 16px',
+        background: isEditing ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.02)',
+        border: isEditing ? '1px solid #00E676' : '1px solid rgba(255,255,255,0.05)',
         borderRadius: '8px',
-        color: 'var(--text-primary)',
+        color: '#fff',
         outline: 'none',
-        transition: 'all 0.3s',
-        opacity: isEditing ? 1 : 0.9,
-        cursor: isEditing ? 'text' : 'default'
+        transition: 'all 0.3s ease',
+        boxShadow: isEditing ? '0 0 15px rgba(0,230,118,0.1)' : 'none',
+        opacity: isEditing ? 1 : 0.8,
+        cursor: isEditing ? 'text' : 'not-allowed',
+        fontFamily: "'Space Mono', monospace"
     });
 
     const labelStyle = {
@@ -110,24 +144,37 @@ const Settings = () => {
                         <button
                             key={opt.id}
                             onClick={() => setActiveSection(opt.id)}
+                            onMouseEnter={(e) => {
+                                if (activeSection !== opt.id) {
+                                    e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                                    e.currentTarget.style.transform = 'translateX(5px)';
+                                }
+                            }}
+                            onMouseLeave={(e) => {
+                                if (activeSection !== opt.id) {
+                                    e.currentTarget.style.background = 'transparent';
+                                    e.currentTarget.style.transform = 'translateX(0px)';
+                                }
+                            }}
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '15px',
                                 padding: '12px 15px',
                                 borderRadius: '8px',
-                                background: activeSection === opt.id ? 'var(--sidebar-active-bg)' : 'transparent',
-                                border: 'none',
-                                color: activeSection === opt.id ? 'var(--sidebar-text-active)' : 'var(--sidebar-text-color)',
+                                background: activeSection === opt.id ? 'rgba(0,230,118,0.1)' : 'transparent',
+                                border: activeSection === opt.id ? '1px solid rgba(0,230,118,0.3)' : '1px solid transparent',
+                                color: activeSection === opt.id ? '#00E676' : '#888',
                                 cursor: 'pointer',
-                                transition: 'all 0.2s',
+                                transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
                                 textAlign: 'left',
-                                fontSize: '1rem'
+                                fontSize: '1rem',
+                                boxShadow: activeSection === opt.id ? '0 0 10px rgba(0,230,118,0.05)' : 'none'
                             }}
                         >
-                            <div style={{ color: opt.color, display: 'flex' }}>{opt.icon}</div>
-                            <span style={{ flex: 1, fontWeight: activeSection === opt.id ? '600' : '400' }}>{opt.label}</span>
-                            {activeSection === opt.id && <ChevronRight size={16} color="var(--text-secondary)" />}
+                            <div style={{ color: activeSection === opt.id ? '#00E676' : opt.color, display: 'flex', transition: 'color 0.3s' }}>{opt.icon}</div>
+                            <span style={{ flex: 1, fontWeight: activeSection === opt.id ? '600' : '400', letterSpacing: '0.5px' }}>{opt.label}</span>
+                            {activeSection === opt.id && <ChevronRight size={16} color="#00E676" />}
                         </button>
                     ))}
                 </div>
@@ -241,7 +288,7 @@ const Settings = () => {
                                     <div style={{ position: 'relative' }}>
                                         <input
                                             type="number"
-                                            defaultValue="500"
+                                            defaultValue="1500"
                                             style={getInputStyle(isEditing)}
                                             disabled={!isEditing}
                                         />
@@ -285,12 +332,7 @@ const Settings = () => {
                                         <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Allow Manual Slot Override</div>
                                         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Admins can force-assign occupied slots</div>
                                     </div>
-                                    <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px', opacity: isEditing ? 1 : 0.6 }}>
-                                        <input type="checkbox" style={{ opacity: 0, width: 0, height: 0 }} disabled={!isEditing} />
-                                        <span style={{ position: 'absolute', cursor: isEditing ? 'pointer' : 'default', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'var(--input-border)', transition: '.4s', borderRadius: '34px' }}>
-                                            <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: '4px', bottom: '4px', backgroundColor: 'white', transition: '.4s', borderRadius: '50%' }}></span>
-                                        </span>
-                                    </label>
+                                    <CyberSwitch disabled={!isEditing} defaultChecked={false} activeColor="#4caf50" />
                                 </div>
 
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -298,12 +340,7 @@ const Settings = () => {
                                         <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Allow Re-entry within Grace Time</div>
                                         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Same ticket valid if re-entered quickly</div>
                                     </div>
-                                    <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px', opacity: isEditing ? 1 : 0.6 }}>
-                                        <input type="checkbox" defaultChecked style={{ opacity: 0, width: 0, height: 0 }} disabled={!isEditing} />
-                                        <span style={{ position: 'absolute', cursor: isEditing ? 'pointer' : 'default', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#4caf50', transition: '.4s', borderRadius: '34px' }}>
-                                            <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: '30px', bottom: '4px', backgroundColor: 'white', transition: '.4s', borderRadius: '50%' }}></span>
-                                        </span>
-                                    </label>
+                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#4caf50" />
                                 </div>
 
                                 <RenderActionButtons label="Update Rules" />
@@ -368,12 +405,7 @@ const Settings = () => {
                                         <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Night Surcharge</div>
                                         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Apply 1.5x multiplier from 11 PM - 6 AM</div>
                                     </div>
-                                    <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px', opacity: isEditing ? 1 : 0.6 }}>
-                                        <input type="checkbox" defaultChecked style={{ opacity: 0, width: 0, height: 0 }} disabled={!isEditing} />
-                                        <span style={{ position: 'absolute', cursor: isEditing ? 'pointer' : 'default', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#2196f3', transition: '.4s', borderRadius: '34px' }}>
-                                            <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: '30px', bottom: '4px', backgroundColor: 'white', transition: '.4s', borderRadius: '50%' }}></span>
-                                        </span>
-                                    </label>
+                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#2196f3" />
                                 </div>
 
                                 {/* Lost Ticket Penalty */}
@@ -445,12 +477,7 @@ const Settings = () => {
                                         <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Auto-generate Receipt</div>
                                         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Send digital receipt automatically</div>
                                     </div>
-                                    <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px', opacity: isEditing ? 1 : 0.6 }}>
-                                        <input type="checkbox" defaultChecked style={{ opacity: 0, width: 0, height: 0 }} disabled={!isEditing} />
-                                        <span style={{ position: 'absolute', cursor: isEditing ? 'pointer' : 'default', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#9c27b0', transition: '.4s', borderRadius: '34px' }}>
-                                            <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: '30px', bottom: '4px', backgroundColor: 'white', transition: '.4s', borderRadius: '50%' }}></span>
-                                        </span>
-                                    </label>
+                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#9c27b0" />
                                 </div>
 
                                 <div style={{ height: '1px', background: 'var(--glass-border)', margin: '10px 0' }}></div>
@@ -461,12 +488,7 @@ const Settings = () => {
                                         <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>GST Enabled</div>
                                         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Include tax in billing</div>
                                     </div>
-                                    <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px', opacity: isEditing ? 1 : 0.6 }}>
-                                        <input type="checkbox" defaultChecked style={{ opacity: 0, width: 0, height: 0 }} disabled={!isEditing} />
-                                        <span style={{ position: 'absolute', cursor: isEditing ? 'pointer' : 'default', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#9c27b0', transition: '.4s', borderRadius: '34px' }}>
-                                            <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: '30px', bottom: '4px', backgroundColor: 'white', transition: '.4s', borderRadius: '50%' }}></span>
-                                        </span>
-                                    </label>
+                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#9c27b0" />
                                 </div>
 
                                 {/* GST Percentage */}
@@ -503,7 +525,7 @@ const Settings = () => {
                                     <div style={{ position: 'relative' }}>
                                         <input
                                             type="number"
-                                            defaultValue="60"
+                                            defaultValue="250"
                                             style={getInputStyle(isEditing)}
                                             disabled={!isEditing}
                                         />
@@ -546,12 +568,7 @@ const Settings = () => {
                                         <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Auto-stop Charging</div>
                                         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Stop when battery reaches 100% or time limit</div>
                                     </div>
-                                    <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px', opacity: isEditing ? 1 : 0.6 }}>
-                                        <input type="checkbox" defaultChecked style={{ opacity: 0, width: 0, height: 0 }} disabled={!isEditing} />
-                                        <span style={{ position: 'absolute', cursor: isEditing ? 'pointer' : 'default', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#e91e63', transition: '.4s', borderRadius: '34px' }}>
-                                            <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: '30px', bottom: '4px', backgroundColor: 'white', transition: '.4s', borderRadius: '50%' }}></span>
-                                        </span>
-                                    </label>
+                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#e91e63" />
                                 </div>
 
                                 {/* Charging Price Override */}
@@ -594,12 +611,7 @@ const Settings = () => {
                                             <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>{item.label}</div>
                                             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{item.desc}</div>
                                         </div>
-                                        <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px' }}>
-                                            <input type="checkbox" defaultChecked={idx !== 3} style={{ opacity: 0, width: 0, height: 0 }} disabled={!isEditing} />
-                                            <span style={{ position: 'absolute', cursor: isEditing ? 'pointer' : 'default', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: isEditing ? '#ff5722' : 'var(--input-border)', transition: '.4s', borderRadius: '34px' }}>
-                                                <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: idx !== 3 ? '30px' : '4px', bottom: '4px', backgroundColor: 'white', transition: '.4s', borderRadius: '50%' }}></span>
-                                            </span>
-                                        </label>
+                                        <CyberSwitch disabled={!isEditing} defaultChecked={idx !== 3} activeColor="#ff5722" />
                                     </div>
                                 ))}
 
@@ -678,12 +690,7 @@ const Settings = () => {
                                         <div style={{ color: '#ff9800', fontWeight: 'bold', fontSize: '1.1rem' }}>Maintenance Mode</div>
                                         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Disable user access for updates</div>
                                     </div>
-                                    <label className="switch" style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px' }}>
-                                        <input type="checkbox" style={{ opacity: 0, width: 0, height: 0 }} disabled={!isEditing} />
-                                        <span style={{ position: 'absolute', cursor: isEditing ? 'pointer' : 'default', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: isEditing ? 'var(--input-border)' : 'var(--input-border)', transition: '.4s', borderRadius: '34px' }}>
-                                            <span style={{ position: 'absolute', content: '""', height: '16px', width: '16px', left: '4px', bottom: '4px', backgroundColor: 'white', transition: '.4s', borderRadius: '50%' }}></span>
-                                        </span>
-                                    </label>
+                                    <CyberSwitch disabled={!isEditing} defaultChecked={false} activeColor="#ff9800" />
                                 </div>
 
                                 {/* Backup & Restore */}
@@ -704,7 +711,7 @@ const Settings = () => {
                                 {/* App Info */}
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <span style={{ color: 'var(--text-secondary)' }}>App Version</span>
-                                    <span style={{ color: 'var(--text-primary)', fontFamily: 'monospace', background: 'var(--sidebar-active-bg)', padding: '5px 10px', borderRadius: '4px' }}>v2.4.0-beta</span>
+                                    <span style={{ color: 'var(--text-primary)', fontFamily: 'monospace', background: 'rgba(0,230,118,0.1)', border: '1px solid #00E676', padding: '5px 10px', borderRadius: '4px' }}>v3.0.0-Cyber</span>
                                 </div>
 
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
