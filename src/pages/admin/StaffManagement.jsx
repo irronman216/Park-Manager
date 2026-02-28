@@ -51,12 +51,12 @@ const StaffManagement = () => {
     // --- MODAL & FORM STATE ---
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingId, setEditingId] = useState(null);
-    const [staffForm, setStaffForm] = useState({ name: '', role: 'Valet', phone: '', email: '', salary: '' });
+    const [staffForm, setStaffForm] = useState({ name: '', role: 'Valet', phone: '', email: '', salary: '', ot: '', bonus: '' });
 
     // --- HANDLERS ---
     const openAddModal = () => {
         setEditingId(null);
-        setStaffForm({ name: '', role: 'Valet', phone: '', email: '', salary: '' });
+        setStaffForm({ name: '', role: 'Valet', phone: '', email: '', salary: '', ot: '', bonus: '' });
         setIsModalOpen(true);
     };
 
@@ -67,7 +67,9 @@ const StaffManagement = () => {
             role: staffMember.role,
             phone: staffMember.phone,
             email: staffMember.email,
-            salary: staffMember.salary
+            salary: staffMember.salary,
+            ot: staffMember.ot || 0,
+            bonus: staffMember.bonus || 0
         });
         setIsModalOpen(true);
     };
@@ -80,11 +82,13 @@ const StaffManagement = () => {
     const handleSaveStaff = () => {
         if (!staffForm.name || !staffForm.phone || !staffForm.email || !staffForm.salary) return;
 
-        const salary = parseInt(staffForm.salary);
+        const salary = parseInt(staffForm.salary) || 0;
+        const ot = parseInt(staffForm.ot) || 0;
+        const bonus = parseInt(staffForm.bonus) || 0;
 
         if (editingId) {
             // EDIT MODE: Update existing staff member
-            setStaff(staff.map(s => s.id === editingId ? { ...s, ...staffForm, salary } : s));
+            setStaff(staff.map(s => s.id === editingId ? { ...s, ...staffForm, salary, ot, bonus } : s));
         } else {
             // ADD MODE: Create new staff member
             const nextId = Math.max(...staff.map(s => s.id)) + 1;
@@ -93,11 +97,12 @@ const StaffManagement = () => {
                 id: nextId,
                 ...staffForm,
                 salary,
+                ot,
+                bonus,
                 status: 'Available',
-                ot: 0,
                 deductions: 0,
-                bonus: 0,
-                joinDate: joinDate
+                joinDate: joinDate,
+                paymentStatus: 'Pending'
             };
             setStaff([...staff, newMember]);
         }
@@ -457,6 +462,7 @@ const StaffManagement = () => {
                                                     </span>
                                                 </td>
                                                 <td style={{ padding: '15px', display: 'flex', gap: '10px' }}>
+                                                    <button onClick={() => openEditModal(s)} style={{ color: '#aaa', background: 'none', border: 'none', cursor: 'pointer', marginRight: '5px' }}>Edit</button>
                                                     {s.paymentStatus !== 'Paid' && (
                                                         <button
                                                             onClick={() => handlePaySalary(s.id)}
@@ -566,6 +572,39 @@ const StaffManagement = () => {
                                 </select>
                             </div>
 
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '15px' }}>
+                                <div>
+                                    <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Base Salary (₹)</label>
+                                    <input
+                                        type="number"
+                                        value={staffForm.salary}
+                                        onChange={e => setStaffForm({ ...staffForm, salary: e.target.value })}
+                                        style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                        placeholder="0"
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Overtime (₹)</label>
+                                    <input
+                                        type="number"
+                                        value={staffForm.ot}
+                                        onChange={e => setStaffForm({ ...staffForm, ot: e.target.value })}
+                                        style={{ width: '100%', padding: '12px', background: 'rgba(255,193,7,0.05)', border: '1px solid #FFC107', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                        placeholder="0"
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Bonus (₹)</label>
+                                    <input
+                                        type="number"
+                                        value={staffForm.bonus}
+                                        onChange={e => setStaffForm({ ...staffForm, bonus: e.target.value })}
+                                        style={{ width: '100%', padding: '12px', background: 'rgba(0,230,118,0.05)', border: '1px solid #00E676', borderRadius: '8px', color: '#fff', outline: 'none' }}
+                                        placeholder="0"
+                                    />
+                                </div>
+                            </div>
+
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
                                 <div>
                                     <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Phone</label>
@@ -578,26 +617,15 @@ const StaffManagement = () => {
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Base Salary (₹)</label>
+                                    <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Email</label>
                                     <input
-                                        type="number"
-                                        value={staffForm.salary}
-                                        onChange={e => setStaffForm({ ...staffForm, salary: e.target.value })}
+                                        type="email"
+                                        value={staffForm.email}
+                                        onChange={e => setStaffForm({ ...staffForm, email: e.target.value })}
                                         style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
-                                        placeholder="0"
+                                        placeholder="email@example.com"
                                     />
                                 </div>
-                            </div>
-
-                            <div>
-                                <label style={{ display: 'block', color: '#888', marginBottom: '5px', fontSize: '0.9rem' }}>Email</label>
-                                <input
-                                    type="email"
-                                    value={staffForm.email}
-                                    onChange={e => setStaffForm({ ...staffForm, email: e.target.value })}
-                                    style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
-                                    placeholder="email@example.com"
-                                />
                             </div>
 
                             <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
