@@ -50,16 +50,38 @@ const StaffManagement = () => {
 
     // --- ATTENDANCE STATE ---
     const [attendanceData, setAttendanceData] = useState(() => {
-        // Generate initial mock state once
-        return generateMockStaff().slice(0, 15).map(s => ({
-            id: s.id,
-            name: s.name,
-            role: s.role,
-            checkIn: '08:00 AM',
-            checkOut: '--',
-            status: 'Active',
-            date: new Date().toLocaleDateString()
-        }));
+        // Generate comprehensive mock history for the last 15 days
+        const mockStaffList = generateMockStaff();
+        const mockData = [];
+        const today = new Date();
+
+        for (let i = 0; i <= 15; i++) {
+            const d = new Date(today);
+            d.setDate(d.getDate() - i);
+            const dateStr = d.toLocaleDateString();
+
+            mockStaffList.forEach(s => {
+                const isPresent = Math.random() > 0.15; // 85% attendance rate
+                if (!isPresent && i !== 0) return; // leave past days missing if absent
+
+                let checkIn = '08:00 AM';
+                let checkOut = (i === 0 && Math.random() > 0.5) ? '--' : '05:00 PM';
+                let status = (i === 0 && checkOut === '--') ? 'Active' : 'Completed';
+
+                if (isPresent || i === 0) {
+                    mockData.push({
+                        id: s.id,
+                        name: s.name,
+                        role: s.role,
+                        checkIn: checkIn,
+                        checkOut: checkOut,
+                        status: status,
+                        date: dateStr
+                    });
+                }
+            });
+        }
+        return mockData;
     });
     const [currentLogDate, setCurrentLogDate] = useState(new Date());
     const [selectedPunchEmp, setSelectedPunchEmp] = useState('');
@@ -490,7 +512,7 @@ const StaffManagement = () => {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '15px' }}>
                             <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div style={{ color: '#888', display: 'flex', alignItems: 'center', gap: '8px' }}><DollarSign size={16} /> Total Monthly Payroll</div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold' }}>{formatCurrency(financialMetrics.totalPayroll / 100000)}L</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold' }}>₹{(financialMetrics.totalPayroll / 100000).toFixed(1)}L</div>
                                 <div style={{ fontSize: '0.8rem', color: '#888' }}>Base Salaries</div>
                             </div>
                             <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -557,11 +579,15 @@ const StaffManagement = () => {
                                                     <Cell key={`cell-${index}`} fill={entry.color} />
                                                 ))}
                                             </Pie>
-                                            <Tooltip />
+                                            <Tooltip
+                                                contentStyle={{ background: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#fff' }}
+                                                itemStyle={{ color: '#fff' }}
+                                                formatter={(value) => formatCurrency(value)}
+                                            />
                                         </PieChart>
 
                                         <div style={{ position: 'absolute', flexDirection: 'column', display: 'flex', alignItems: 'center' }}>
-                                            <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{formatCurrency((financialMetrics.totalPayroll + financialMetrics.totalOT) / 100000)}L</span>
+                                            <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>₹{((financialMetrics.totalPayroll + financialMetrics.totalOT) / 100000).toFixed(1)}L</span>
                                             <span style={{ fontSize: '0.8rem', color: '#888' }}>Total Spend</span>
                                         </div>
                                     </div>
@@ -905,11 +931,11 @@ const StaffManagement = () => {
                                     onChange={(e) => setAttendanceForm({ ...attendanceForm, status: e.target.value })}
                                     style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '8px', color: '#fff', outline: 'none' }}
                                 >
-                                    <option value="Active">Active</option>
-                                    <option value="Completed">Completed</option>
-                                    <option value="Late">Late</option>
-                                    <option value="Absent">Absent</option>
-                                    <option value="Not Punched In">Not Punched In (Reset)</option>
+                                    <option value="Active" style={{ background: '#1a1a1a' }}>Active</option>
+                                    <option value="Completed" style={{ background: '#1a1a1a' }}>Completed</option>
+                                    <option value="Late" style={{ background: '#1a1a1a' }}>Late</option>
+                                    <option value="Absent" style={{ background: '#1a1a1a' }}>Absent</option>
+                                    <option value="Not Punched In" style={{ background: '#1a1a1a' }}>Not Punched In (Reset)</option>
                                 </select>
                             </div>
 
