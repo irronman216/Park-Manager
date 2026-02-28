@@ -10,24 +10,27 @@ const generateMockStaff = () => {
 
     // Base list to ensure specific key people exist
     const baseStaff = [
-        { id: 1, name: 'Suresh Das', role: 'Valet Lead', status: 'On-Duty', phone: '+91 98765 00001', email: 'suresh@parkmanager.in', salary: 28000, ot: 1200, deductions: 500, bonus: 2000, joinDate: '2023-01-15' },
-        { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Available', phone: '+91 98765 00002', email: 'ramesh@parkmanager.in', salary: 20000, ot: 800, deductions: 200, bonus: 1500, joinDate: '2023-03-10' },
-        { id: 3, name: 'Vikram Singh', role: 'Security Head', status: 'On-Duty', phone: '+91 98765 00003', email: 'vikram@parkmanager.in', salary: 32000, ot: 2500, deductions: 800, bonus: 1000, joinDate: '2022-11-05' },
-        { id: 4, name: 'Anita Roy', role: 'Admin Manager', status: 'On-Duty', phone: '+91 98765 00004', email: 'anita@parkmanager.in', salary: 45000, ot: 0, deductions: 2000, bonus: 5000, joinDate: '2022-05-20' },
-        { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'Busy', phone: '+91 98765 00005', email: 'rajiv@parkmanager.in', salary: 22000, ot: 1500, deductions: 300, bonus: 500, joinDate: '2023-06-12' },
+        { id: 1, name: 'Suresh Das', role: 'Valet Lead', status: 'On-Duty', shift: 'Shift 1', phone: '+91 98765 00001', email: 'suresh@parkmanager.in', salary: 28000, ot: 1200, deductions: 500, bonus: 2000, joinDate: '2023-01-15' },
+        { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Available', shift: 'Shift 2', phone: '+91 98765 00002', email: 'ramesh@parkmanager.in', salary: 20000, ot: 800, deductions: 200, bonus: 1500, joinDate: '2023-03-10' },
+        { id: 3, name: 'Vikram Singh', role: 'Security Head', status: 'On-Duty', shift: 'Both', phone: '+91 98765 00003', email: 'vikram@parkmanager.in', salary: 32000, ot: 2500, deductions: 800, bonus: 1000, joinDate: '2022-11-05' },
+        { id: 4, name: 'Anita Roy', role: 'Admin Manager', status: 'On-Duty', shift: 'Shift 1', phone: '+91 98765 00004', email: 'anita@parkmanager.in', salary: 45000, ot: 0, deductions: 2000, bonus: 5000, joinDate: '2022-05-20' },
+        { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'Busy', shift: 'Shift 2', phone: '+91 98765 00005', email: 'rajiv@parkmanager.in', salary: 22000, ot: 1500, deductions: 300, bonus: 500, joinDate: '2023-06-12' },
     ];
 
     const firstNames = ['Amit', 'Rahul', 'Priya', 'Sneha', 'Arjun', 'Karan', 'Pooja', 'Neha', 'Vijay', 'Sanjay', 'Deepak', 'Anjali', 'Riya', 'Mohit', 'Sunil', 'Kavya', 'Krish', 'Rohan', 'Ishaan', 'Aditya'];
     const lastNames = ['Sharma', 'Verma', 'Gupta', 'Kumar', 'Singh', 'Yadav', 'Mishra', 'Reddy', 'Nair', 'Iyer', 'Khan', 'Joshi', 'Mehta', 'Malhotra', 'Bhat', 'Rao', 'Desai', 'More', 'Kulkarni', 'Jain'];
+    const shifts = ['Shift 1', 'Shift 2', 'Both'];
 
     const generated = Array.from({ length: 40 }, (_, i) => {
         const role = roles[Math.floor(Math.random() * roles.length)];
         const baseSalary = role === 'Manager' ? 50000 : role === 'Admin' ? 35000 : role === 'Security' ? 18000 : role === 'Valet' ? 20000 : 15000;
+        const shift = shifts[Math.floor(Math.random() * shifts.length)];
 
         return {
             id: baseStaff.length + i + 1,
             name: `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`,
             role: role,
+            shift: shift,
             status: statuses[Math.floor(Math.random() * statuses.length)],
             phone: `+91 98${Math.floor(10000000 + Math.random() * 90000000)}`,
             email: `staff${baseStaff.length + i + 1}@parkmanager.in`,
@@ -47,6 +50,7 @@ const StaffManagement = () => {
     const [activeTab, setActiveTab] = useState('overview');
     const [staff, setStaff] = useState(generateMockStaff());
     const [searchTerm, setSearchTerm] = useState('');
+    const [shiftFilter, setShiftFilter] = useState('All');
 
     // --- ATTENDANCE STATE ---
     const [attendanceData, setAttendanceData] = useState(() => {
@@ -64,8 +68,22 @@ const StaffManagement = () => {
                 const isPresent = Math.random() > 0.15; // 85% attendance rate
                 if (!isPresent && i !== 0) return; // leave past days missing if absent
 
-                let checkIn = '08:00 AM';
-                let checkOut = (i === 0 && Math.random() > 0.5) ? '--' : '05:00 PM';
+                let checkInTime = '08:00 AM';
+                let checkOutTime = '08:00 PM';
+
+                if (s.shift === 'Shift 2') {
+                    checkInTime = '08:00 PM';
+                    checkOutTime = '08:00 AM';
+                } else if (s.shift === 'Both') {
+                    if (Math.random() > 0.5) {
+                        checkInTime = '08:00 AM'; checkOutTime = '08:00 PM';
+                    } else {
+                        checkInTime = '08:00 PM'; checkOutTime = '08:00 AM';
+                    }
+                }
+
+                let checkIn = checkInTime;
+                let checkOut = (i === 0 && Math.random() > 0.5) ? '--' : checkOutTime;
                 let status = (i === 0 && checkOut === '--') ? 'Active' : 'Completed';
 
                 if (isPresent || i === 0) {
@@ -385,8 +403,9 @@ const StaffManagement = () => {
 
     // --- FILTERS ---
     const filteredStaff = staff.filter(s =>
-        s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.role.toLowerCase().includes(searchTerm.toLowerCase())
+        (s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            s.role.toLowerCase().includes(searchTerm.toLowerCase())) &&
+        (shiftFilter === 'All' || s.shift === shiftFilter)
     );
 
     return (
@@ -429,6 +448,16 @@ const StaffManagement = () => {
                                 />
                             </div>
                             <div style={{ display: 'flex', gap: '15px' }}>
+                                <select
+                                    value={shiftFilter}
+                                    onChange={(e) => setShiftFilter(e.target.value)}
+                                    style={{ padding: '10px 15px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid #333', borderRadius: '8px', outline: 'none' }}
+                                >
+                                    <option value="All" style={{ background: '#1a1a1a' }}>All Shifts</option>
+                                    <option value="Shift 1" style={{ background: '#1a1a1a' }}>Shift 1 (8am - 8pm)</option>
+                                    <option value="Shift 2" style={{ background: '#1a1a1a' }}>Shift 2 (8pm - 8am)</option>
+                                    <option value="Both" style={{ background: '#1a1a1a' }}>Both Shifts</option>
+                                </select>
                                 <button className="glass-btn" style={{ padding: '10px 15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                     <Filter size={16} /> Filter
                                 </button>
@@ -447,6 +476,7 @@ const StaffManagement = () => {
                                     <tr>
                                         <th style={{ padding: '15px', color: '#888' }}>NAME</th>
                                         <th style={{ padding: '15px', color: '#888' }}>ROLE</th>
+                                        <th style={{ padding: '15px', color: '#888' }}>SHIFT</th>
                                         <th style={{ padding: '15px', color: '#888' }}>CONTACT</th>
                                         <th style={{ padding: '15px', color: '#888' }}>JOINED</th>
                                         <th style={{ padding: '15px', color: '#888' }}>STATUS</th>
@@ -472,6 +502,9 @@ const StaffManagement = () => {
                                                             s.role.includes('Manager') ? <Award size={14} color="#FFC107" /> : <Users size={14} color="#aaa" />}
                                                     {s.role}
                                                 </div>
+                                            </td>
+                                            <td style={{ padding: '15px', fontSize: '0.85rem', color: s.shift === 'Both' ? '#ba68c8' : '#aaa' }}>
+                                                {s.shift}
                                             </td>
                                             <td style={{ padding: '15px' }}>
                                                 <div style={{ fontSize: '0.9rem' }}>{s.phone}</div>
