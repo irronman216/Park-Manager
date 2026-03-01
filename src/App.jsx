@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import OperatorLogin from './pages/OperatorLogin';
 import AdminLayout from './layouts/AdminLayout';
 import PublicLayout from './layouts/PublicLayout';
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -34,6 +35,9 @@ function App() {
       <Router>
         <div className="app-container">
           <Routes>
+            {/* Secret Admin Route */}
+            <Route path="/operator" element={<OperatorLogin />} />
+
             {/* Public Routes with Navbar */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
