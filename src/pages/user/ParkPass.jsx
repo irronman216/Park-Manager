@@ -65,8 +65,8 @@ const ParkPass = () => {
                 <div className="stagger-1" style={{ display: 'inline-flex', padding: '12px', background: 'rgba(251, 191, 36, 0.1)', borderRadius: '50px', marginBottom: '1.5rem', border: '1px solid rgba(251, 191, 36, 0.3)', animation: 'slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards, floatCard 4s ease-in-out infinite' }}>
                     <Crown size={36} color="#fbbf24" style={{ filter: 'drop-shadow(0 0 10px rgba(251, 191, 36, 0.5))' }} />
                 </div>
-                <h1 className="stagger-2 shimmer-text" style={{ fontSize: '4rem', fontWeight: 'bold', marginBottom: '1rem', letterSpacing: '-1.5px' }}>
-                    Upgrade Your Parking Experience.
+                <h1 className="stagger-2" style={{ fontSize: '4rem', fontWeight: 'bold', marginBottom: '1rem', letterSpacing: '-1.5px' }}>
+                    <span className="shimmer-text">Upgrade Your Parking Experience.</span>
                 </h1>
                 <p className="stagger-3" style={{ color: '#a0a0a0', fontSize: '1.2rem', maxWidth: '600px', margin: '0 auto 2.5rem auto', lineHeight: '1.6' }}>
                     Choose the perfect plan to streamline your visits. Unlock exclusive slots, priority valet, and hyper-fast automated exits.

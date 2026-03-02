@@ -158,15 +158,58 @@ const Wallet = () => {
                     <div style={{ display: 'flex', gap: '15px', marginTop: '30px', position: 'relative', zIndex: 1 }}>
                         <button
                             onClick={() => openAddMoneyModal('')}
-                            className="glass-btn"
-                            style={{ flex: 1, background: '#fff', color: '#000', fontWeight: 'bold', justifyContent: 'center' }}
+                            style={{
+                                flex: 1,
+                                background: 'linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%)',
+                                color: '#000',
+                                fontWeight: 'bold',
+                                justifyContent: 'center',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                padding: '14px',
+                                borderRadius: '12px',
+                                border: 'none',
+                                cursor: 'pointer',
+                                boxShadow: '0 4px 15px rgba(251, 191, 36, 0.3)',
+                                transition: 'all 0.3s ease'
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.transform = 'translateY(-2px)';
+                                e.currentTarget.style.boxShadow = '0 6px 20px rgba(251, 191, 36, 0.5)';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.transform = 'translateY(0)';
+                                e.currentTarget.style.boxShadow = '0 4px 15px rgba(251, 191, 36, 0.3)';
+                            }}
                         >
                             <Plus size={18} /> Add Money
                         </button>
                         <button
                             onClick={() => setIsStatementOpen(true)}
-                            className="glass-btn"
-                            style={{ flex: 1, justifyContent: 'center' }}
+                            style={{
+                                flex: 1,
+                                background: 'rgba(255,255,255,0.05)',
+                                color: '#fbbf24',
+                                fontWeight: 'bold',
+                                justifyContent: 'center',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                padding: '14px',
+                                borderRadius: '12px',
+                                border: '1px solid rgba(251, 191, 36, 0.3)',
+                                cursor: 'pointer',
+                                transition: 'all 0.3s ease'
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.background = 'rgba(251, 191, 36, 0.1)';
+                                e.currentTarget.style.transform = 'translateY(-2px)';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                                e.currentTarget.style.transform = 'translateY(0)';
+                            }}
                         >
                             <Download size={18} /> Statement
                         </button>
