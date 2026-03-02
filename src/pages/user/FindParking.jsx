@@ -11,13 +11,16 @@ import {
     MapPin,
     ArrowUp,
     Info,
-    Shield
+    Shield,
+    Crown
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { FLOORS } from '../../config/constants';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { generateFloorData } from '../../utils/mockData';
 
 const FindParking = () => {
+    const navigate = useNavigate();
     // State
     const [activeFloor, setActiveFloor] = useState(FLOORS[0].id);
     const [vehicleType, setVehicleType] = useState('Car'); // 'Car' | 'Bike'
@@ -505,6 +508,50 @@ const FindParking = () => {
                             <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#a0a0a0', fontSize: '0.9rem' }}>
                                 <Shield size={16} /> CCTV Covered
                             </span>
+                        </div>
+
+                        {/* ParkPass Upsell Banner */}
+                        <div style={{
+                            width: '100%',
+                            background: 'radial-gradient(120% 120% at 50% 0%, rgba(251, 191, 36, 0.1) 0%, rgba(0,0,0,0) 100%)',
+                            border: '1px solid rgba(251, 191, 36, 0.3)',
+                            borderRadius: '12px',
+                            padding: '15px 20px',
+                            marginBottom: '25px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '15px',
+                            boxShadow: '0 0 20px rgba(251, 191, 36, 0.05)'
+                        }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                <div style={{ background: 'rgba(251, 191, 36, 0.2)', padding: '8px', borderRadius: '50%' }}>
+                                    <Crown size={20} color="#fbbf24" />
+                                </div>
+                                <p style={{ color: '#fff', fontSize: '0.95rem', margin: 0, lineHeight: '1.4' }}>
+                                    Wait! ParkPass Black members pay <b>₹0</b> for this session.
+                                </p>
+                            </div>
+                            <button
+                                onClick={() => navigate('/user/parkpass')}
+                                style={{
+                                    background: '#fbbf24',
+                                    color: '#000',
+                                    border: 'none',
+                                    padding: '8px 16px',
+                                    borderRadius: '8px',
+                                    fontWeight: 'bold',
+                                    fontSize: '0.85rem',
+                                    cursor: 'pointer',
+                                    boxShadow: '0 2px 10px rgba(251, 191, 36, 0.3)',
+                                    transition: 'transform 0.2s ease',
+                                    flexShrink: 0
+                                }}
+                                onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                                onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                            >
+                                Upgrade Now
+                            </button>
                         </div>
 
                         <button style={{

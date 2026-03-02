@@ -18,6 +18,7 @@ import UserLayout from './layouts/UserLayout';
 import UserHome from './pages/user/UserHome';
 import FindParking from './pages/user/FindParking';
 import MyBookings from './pages/user/MyBookings';
+import ParkPass from './pages/user/ParkPass';
 import LiveSession from './pages/user/LiveSession';
 import Wallet from './pages/user/Wallet';
 import MyVehicles from './pages/user/MyVehicles';
@@ -52,6 +53,7 @@ function App() {
               <Route path="home" element={<UserHome />} />
               <Route path="find-parking" element={<FindParking />} />
               <Route path="bookings" element={<MyBookings />} />
+              <Route path="parkpass" element={<ParkPass />} />
               <Route path="live" element={<LiveSession />} />
               <Route path="wallet" element={<Wallet />} />
               <Route path="vehicles" element={<MyVehicles />} />
