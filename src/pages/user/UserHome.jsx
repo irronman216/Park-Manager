@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { FLOORS } from '../../config/constants';
+import { generateFloorData, getAvailableSlotsCount } from '../../utils/mockData';
 
 const UserHome = () => {
     const navigate = useNavigate();
@@ -78,6 +80,9 @@ const UserHome = () => {
     // Stats Matrix Data
     const walletBalance = formatCurrency(450);
     const vehicle = "GJ-01-AB-1234";
+
+    // Dynamic Slot Layout Data Sync
+    const availableSlots = getAvailableSlotsCount(generateFloorData(FLOORS));
 
     return (
         <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '80px' }}>
@@ -399,7 +404,7 @@ const UserHome = () => {
                                 e.currentTarget.style.boxShadow = 'none';
                             }}
                         >
-                            {isParked ? 'Stop Demo Session' : 'Start Demo Session'}
+                            {isParked ? 'End Parking Session' : 'Park Now'}
                         </button>
                     </div>
 
@@ -478,7 +483,9 @@ const UserHome = () => {
                             {formatCurrency(40)}/hr
                         </span>
                     </div>
-                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>45 Free</h3>
+                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
+                        {availableSlots.carEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
+                    </h3>
                     <p style={{ color: '#00E676', fontSize: '0.9rem' }}>Available</p>
                 </div>
 
@@ -493,7 +500,9 @@ const UserHome = () => {
                             {formatCurrency(20)}/hr
                         </span>
                     </div>
-                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>12 Free</h3>
+                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
+                        {availableSlots.bikeEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
+                    </h3>
                     <p style={{ color: '#60a5fa', fontSize: '0.9rem' }}>Available</p>
                 </div >
 
@@ -508,7 +517,9 @@ const UserHome = () => {
                             {formatCurrency(15)}/kWh
                         </span>
                     </div >
-                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>02 Free</h3>
+                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
+                        {availableSlots.evEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
+                    </h3>
                     <p style={{ color: '#f59e0b', fontSize: '0.9rem' }}>Limited</p>
                 </div >
             </section >
