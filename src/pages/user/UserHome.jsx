@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     Bell,
     User,
@@ -33,6 +33,38 @@ const UserHome = () => {
     ]);
 
     const unreadCount = notifications.filter(n => n.unread).length;
+
+    // Live Session Timer Logic
+    const [sessionStartTime, setSessionStartTime] = useState(null);
+    const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+    const HOURLY_RATE = 40; // ₹40 / hr
+
+    useEffect(() => {
+        let interval;
+        if (isParked && sessionStartTime) {
+            interval = setInterval(() => {
+                setElapsedSeconds(Math.floor((Date.now() - sessionStartTime) / 1000));
+            }, 1000);
+        } else if (!isParked) {
+            setElapsedSeconds(0);
+            setSessionStartTime(null);
+            if (interval) clearInterval(interval);
+        }
+        return () => { if (interval) clearInterval(interval); };
+    }, [isParked, sessionStartTime]);
+
+    const formatTime = (totalSeconds) => {
+        const hours = Math.floor(totalSeconds / 3600);
+        const mins = Math.floor((totalSeconds % 3600) / 60);
+        const secs = totalSeconds % 60;
+        return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    };
+
+    // Calculate dynamic bill: Base 1 hour + fractional usage if exceeding 1 hour.
+    // For demo visual speed, we could do per-second, but per-minute/hour is realistic. 
+    // We'll show base rate instantly, then add per-second fractions just so user sees it tick up if they wait, or just base rate if simplistic. Let's make it increment playfully for the demo.
+    const dynamicBill = Math.max(HOURLY_RATE, HOURLY_RATE + (HOURLY_RATE * (elapsedSeconds / 3600)));
 
     const handleLogout = () => {
         sessionStorage.removeItem('userRole');
@@ -320,9 +352,10 @@ const UserHome = () => {
                                 fontWeight: 'bold',
                                 color: '#fff',
                                 marginBottom: '0.5rem',
-                                lineHeight: '1.2'
+                                lineHeight: '1.2',
+                                fontFamily: isParked ? "'Space Mono', monospace" : 'inherit'
                             }}>
-                                {isParked ? '01:42:15' : 'Reserve Your Spot'}
+                                {isParked ? formatTime(elapsedSeconds) : 'Reserve Your Spot'}
                             </h2>
 
                             <p style={{ color: '#a0a0a0', fontSize: '1rem', marginBottom: '2rem', maxWidth: '400px' }}>
@@ -334,8 +367,39 @@ const UserHome = () => {
                         </div>
 
                         {/* Interactive Toggle for Demo */}
-                        <button onClick={() => setIsParked(!isParked)} style={{ opacity: 0.3, fontSize: '0.7rem' }}>
-                            [Toggle State]
+                        <button
+                            onClick={() => {
+                                if (!isParked) {
+                                    setIsParked(true);
+                                    setSessionStartTime(Date.now() - (1 * 3600 + 42 * 60 + 15) * 1000); // Start at 01:42:15 for demo effect, or Date.now() for fresh 00:00:00! Let's do a fresh start.
+                                } else {
+                                    setIsParked(false);
+                                }
+                            }}
+                            style={{
+                                padding: '10px 20px',
+                                fontSize: '0.9rem',
+                                fontWeight: 'bold',
+                                borderRadius: '30px',
+                                border: isParked ? '1px solid #FF5252' : '1px solid #00E676',
+                                background: isParked ? 'rgba(255, 82, 82, 0.1)' : 'rgba(0, 230, 118, 0.1)',
+                                color: isParked ? '#FF5252' : '#00E676',
+                                cursor: 'pointer',
+                                transition: 'all 0.3s ease',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px'
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.background = isParked ? 'rgba(255, 82, 82, 0.2)' : 'rgba(0, 230, 118, 0.2)';
+                                e.currentTarget.style.boxShadow = isParked ? '0 0 15px rgba(255, 82, 82, 0.3)' : '0 0 15px rgba(0, 230, 118, 0.3)';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.background = isParked ? 'rgba(255, 82, 82, 0.1)' : 'rgba(0, 230, 118, 0.1)';
+                                e.currentTarget.style.boxShadow = 'none';
+                            }}
+                        >
+                            {isParked ? 'Stop Demo Session' : 'Start Demo Session'}
                         </button>
                     </div>
 
@@ -375,7 +439,7 @@ const UserHome = () => {
                         {isParked && (
                             <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
                                 <div style={{ color: '#a0a0a0', fontSize: '0.9rem' }}>Current Bill</div>
-                                <div style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold' }}>{formatCurrency(40)}</div>
+                                <div style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold', fontFamily: "'Space Mono', monospace" }}>{formatCurrency(dynamicBill)}</div>
                             </div>
                         )}
                     </div>
