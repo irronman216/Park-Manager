@@ -12,22 +12,68 @@ const ParkPass = () => {
     };
 
     return (
-        <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '80px', animation: 'fadeIn 0.5s ease-out' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '80px', overflowX: 'hidden' }}>
+            {/* Custom Animations for ParkPass */}
+            <style>
+                {`
+                @keyframes floatCard {
+                    0% { transform: translateY(0px); }
+                    50% { transform: translateY(-10px); }
+                    100% { transform: translateY(0px); }
+                }
+                @keyframes pulseGlowGold {
+                    0% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); }
+                    50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.3); border-color: rgba(251, 191, 36, 0.7); }
+                    100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); }
+                }
+                @keyframes pulseGlowPurple {
+                    0% { box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(139, 92, 246, 0.2); border-color: rgba(139, 92, 246, 0.4); }
+                    50% { box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 60px rgba(139, 92, 246, 0.5); border-color: rgba(139, 92, 246, 0.9); }
+                    100% { box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(139, 92, 246, 0.2); border-color: rgba(139, 92, 246, 0.4); }
+                }
+                @keyframes slideUpFade {
+                    0% { opacity: 0; transform: translateY(40px); }
+                    100% { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes slideRightFade {
+                    0% { opacity: 0; transform: translateX(-30px); }
+                    100% { opacity: 1; transform: translateX(0); }
+                }
+                @keyframes shimmer {
+                    0% { background-position: -1000px 0; }
+                    100% { background-position: 1000px 0; }
+                }
+                .stagger-1 { animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; opacity: 0; }
+                .stagger-2 { animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
+                .stagger-3 { animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
+                .stagger-4 { animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards; opacity: 0; }
+                .stagger-5 { animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards; opacity: 0; }
+                .stagger-table { animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards; opacity: 0; }
+                
+                .shimmer-text {
+                    background: linear-gradient(90deg, #fff 0%, #a0a0a0 50%, #fff 100%);
+                    background-size: 200% auto;
+                    color: transparent;
+                    -webkit-background-clip: text;
+                    animation: shimmer 3s linear infinite;
+                }
+                `}
+            </style>
 
             {/* Header section */}
             <header style={{ textAlign: 'center', marginBottom: '4rem', marginTop: '2rem' }}>
-                <div style={{ display: 'inline-flex', padding: '10px', background: 'rgba(251, 191, 36, 0.1)', borderRadius: '50px', marginBottom: '1.5rem', border: '1px solid rgba(251, 191, 36, 0.3)' }}>
-                    <Crown size={32} color="#fbbf24" />
+                <div className="stagger-1" style={{ display: 'inline-flex', padding: '12px', background: 'rgba(251, 191, 36, 0.1)', borderRadius: '50px', marginBottom: '1.5rem', border: '1px solid rgba(251, 191, 36, 0.3)', animation: 'slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards, floatCard 4s ease-in-out infinite' }}>
+                    <Crown size={36} color="#fbbf24" style={{ filter: 'drop-shadow(0 0 10px rgba(251, 191, 36, 0.5))' }} />
                 </div>
-                <h1 style={{ fontSize: '3.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '1rem', letterSpacing: '-1px' }}>
+                <h1 className="stagger-2 shimmer-text" style={{ fontSize: '4rem', fontWeight: 'bold', marginBottom: '1rem', letterSpacing: '-1.5px' }}>
                     Upgrade Your Parking Experience.
                 </h1>
-                <p style={{ color: '#a0a0a0', fontSize: '1.2rem', maxWidth: '600px', margin: '0 auto 2.5rem auto' }}>
+                <p className="stagger-3" style={{ color: '#a0a0a0', fontSize: '1.2rem', maxWidth: '600px', margin: '0 auto 2.5rem auto', lineHeight: '1.6' }}>
                     Choose the perfect plan to streamline your visits. Unlock exclusive slots, priority valet, and hyper-fast automated exits.
                 </p>
 
                 {/* Billing Toggle */}
-                <div style={{
+                <div className="stagger-4" style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -88,25 +134,30 @@ const ParkPass = () => {
             {/* 3-Tier Cards Container */}
             <div style={{
                 display: 'flex',
-                gap: '2rem',
-                alignItems: 'flex-start',
+                gap: '2.5rem',
+                alignItems: 'stretch',
                 justifyContent: 'center',
-                marginBottom: '5rem',
-                flexWrap: 'wrap'
+                marginBottom: '6rem',
+                flexWrap: 'wrap',
+                perspective: '1000px'
             }}>
 
                 {/* Tier 1: Basic (Free) */}
-                <div className="glass-card" style={{
+                <div className="glass-card stagger-3" style={{
                     flex: 1,
                     minWidth: '300px',
                     maxWidth: '350px',
-                    padding: '2.5rem',
-                    background: 'rgba(255,255,255,0.03)',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    padding: '3rem 2.5rem',
+                    background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%)',
+                    border: '1px solid rgba(255,255,255,0.08)',
                     display: 'flex',
                     flexDirection: 'column',
-                    marginTop: '2rem' // align lower
-                }}>
+                    marginTop: '3rem', // align lower
+                    transition: 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                }}
+                    onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-10px)'}
+                    onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                >
                     <h3 style={{ color: '#888', fontSize: '1.2rem', marginBottom: '0.5rem', fontWeight: 'normal' }}>Driver</h3>
                     <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>
                         ₹0
@@ -138,19 +189,28 @@ const ParkPass = () => {
                 </div>
 
                 {/* Tier 2: Gold (Value) */}
-                <div className="glass-card" style={{
+                <div className="stagger-4" style={{
                     flex: 1,
                     minWidth: '300px',
                     maxWidth: '350px',
-                    padding: '2.5rem',
-                    background: 'radial-gradient(120% 120% at 50% 0%, rgba(251, 191, 36, 0.1) 0%, rgba(0,0,0,0) 100%)',
-                    border: '1px solid rgba(251, 191, 36, 0.4)',
-                    boxShadow: '0 0 30px rgba(251, 191, 36, 0.05)',
+                    padding: '3rem 2.5rem',
+                    background: 'radial-gradient(120% 120% at 50% 0%, rgba(251, 191, 36, 0.15) 0%, rgba(10,10,10,1) 100%)',
+                    borderRadius: '24px',
+                    border: '1px solid rgba(251, 191, 36, 0.5)',
                     display: 'flex',
                     flexDirection: 'column',
-                    marginTop: '2rem', // align lower
-                    position: 'relative'
-                }}>
+                    marginTop: '3rem', // align lower
+                    position: 'relative',
+                    backdropFilter: 'blur(20px)',
+                    animation: 'slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards, pulseGlowGold 4s infinite alternate',
+                    transition: 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                }}
+                    onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-15px) scale(1.02)'}
+                    onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0) scale(1)'}
+                >
+                    <div style={{ position: 'absolute', top: '-15px', left: '50%', transform: 'translateX(-50%)', background: '#fbbf24', color: '#000', padding: '6px 16px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 'bold', boxShadow: '0 4px 15px rgba(251, 191, 36, 0.3)' }}>
+                        MOST POPULAR
+                    </div>
                     <h3 style={{ color: '#fbbf24', fontSize: '1.2rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>Prime (Gold)</h3>
                     <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>
                         {billingCycle === 'monthly' ? '₹299' : '₹2,870'}
@@ -188,19 +248,23 @@ const ParkPass = () => {
                 </div>
 
                 {/* Tier 3: Onyx (Luxury) */}
-                <div className="glass-card" style={{
+                <div className="stagger-5" style={{
                     flex: 1,
-                    minWidth: '300px',
-                    maxWidth: '350px',
-                    padding: '3rem 2.5rem',
-                    background: '#050505',
-                    border: '1px solid rgba(139, 92, 246, 0.6)', // Neon Purple border
-                    boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 40px rgba(139, 92, 246, 0.15)',
+                    minWidth: '320px',
+                    maxWidth: '380px',
+                    padding: '4rem 2.5rem',
+                    background: 'linear-gradient(180deg, #111 0%, #000 100%)',
+                    borderRadius: '24px',
                     display: 'flex',
                     flexDirection: 'column',
                     position: 'relative',
-                    overflow: 'hidden'
-                }}>
+                    overflow: 'hidden',
+                    animation: 'slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards, pulseGlowPurple 4s infinite alternate',
+                    transition: 'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                }}
+                    onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-20px) scale(1.03)'}
+                    onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0) scale(1)'}
+                >
                     {/* Glowing animated background accent */}
                     <div style={{
                         position: 'absolute',
@@ -272,8 +336,8 @@ const ParkPass = () => {
             </div>
 
             {/* Comparison Matrix Table */}
-            <div style={{ maxWidth: '900px', margin: '0 auto', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)', overflow: 'hidden' }}>
-                <h3 style={{ padding: '2rem', borderBottom: '1px solid rgba(255,255,255,0.05)', textAlign: 'center', fontSize: '1.5rem', fontWeight: 'bold' }}>Compare Features</h3>
+            <div className="stagger-table" style={{ maxWidth: '900px', margin: '0 auto', background: 'rgba(255,255,255,0.02)', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.05)', overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}>
+                <h3 style={{ padding: '2.5rem', borderBottom: '1px solid rgba(255,255,255,0.05)', textAlign: 'center', fontSize: '1.8rem', fontWeight: 'bold', background: 'rgba(255,255,255,0.01)' }}>Feature Breakdown</h3>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                     <thead>
                         <tr style={{ background: 'rgba(0,0,0,0.3)' }}>
@@ -294,8 +358,8 @@ const ParkPass = () => {
                             { name: 'EV Charging Discount', basic: false, gold: false, onyx: '20% Off Rate' },
                             { name: 'Free Auto-Wash', basic: false, gold: '1 / Month', onyx: 'Unlimited / Stay' },
                         ].map((row, idx) => (
-                            <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', transition: 'background 0.2s', cursor: 'default' }} onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.02)'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
-                                <td style={{ padding: '16px 20px', color: '#ccc', fontSize: '0.95rem' }}>{row.name}</td>
+                            <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', cursor: 'default' }} onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; e.currentTarget.style.transform = 'scale(1.01)'; e.currentTarget.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)'; }} onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = 'none'; }}>
+                                <td style={{ padding: '20px', color: '#ccc', fontSize: '1rem', fontWeight: '500' }}>{row.name}</td>
 
                                 {/* Basic Col */}
                                 <td style={{ padding: '16px 20px', textAlign: 'center', color: '#888', fontSize: '0.95rem' }}>

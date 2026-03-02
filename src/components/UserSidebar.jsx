@@ -28,7 +28,7 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
         { name: 'Home', path: '/user/home', icon: <LayoutDashboard size={20} /> },
         { name: 'Find Parking', path: '/user/find-parking', icon: <MapPin size={20} /> },
         { name: 'My Bookings', path: '/user/bookings', icon: <Ticket size={20} /> },
-        { name: 'ParkPass', path: '/user/parkpass', icon: <Crown size={20} color="#fbbf24" /> },
+        { name: 'ParkPass', path: '/user/parkpass', icon: <Crown size={20} /> },
         { name: 'Live Session', path: '/user/live', icon: <Zap size={20} /> },
         { name: 'Wallet & Pay', path: '/user/wallet', icon: <Wallet size={20} /> },
         { name: 'My Vehicles', path: '/user/vehicles', icon: <CarFront size={20} /> },
