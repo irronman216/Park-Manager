@@ -202,31 +202,42 @@ const FloorMap = () => {
         </div>
     );
 
-    const PedestrianCore = ({ label }) => (
+    const BuildingCore = ({ name }) => (
         <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            background: 'rgba(255, 255, 255, 0.02)',
-            border: '2px solid #444',
-            borderRadius: '12px',
-            padding: '10px',
-            width: '100px',
-            height: '100px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
+            width: '100%', background: '#1a1a1a', border: '3px solid #333', borderLeft: '6px solid #4caf50', borderRadius: '12px',
+            display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '25px',
+            position: 'relative', boxShadow: 'inset 0 0 40px rgba(0,0,0,0.8), 0 15px 30px rgba(0,0,0,0.4)',
+            margin: '30px 0', zIndex: 10
         }}>
-            <div style={{ fontSize: '0.6rem', fontWeight: 'bold', letterSpacing: '1px', color: '#888', marginBottom: '2px' }}>
-                ACCESS {label}
-            </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#60a5fa' }}>
-                    <span style={{ fontSize: '1.2rem', filter: 'drop-shadow(0 0 5px rgba(96, 165, 250, 0.4))' }}>🛗</span>
+            {/* Safe Walking Perimeter (green paint) */}
+            <div style={{ position: 'absolute', top: '-10px', left: '-10px', right: '-10px', bottom: '-10px', border: '2px dashed #4caf50', background: 'rgba(76, 175, 80, 0.04)', borderRadius: '16px', zIndex: -1 }}></div>
+
+            <div style={{ display: 'flex', gap: '60px', alignItems: 'center', width: '100%', justifyContent: 'space-between', maxWidth: '800px' }}>
+                {/* Stairs Left */}
+                <div style={{ width: '80px', height: '80px', background: '#111', border: '2px solid #444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', color: '#34d399', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '1.8rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
+                    <span style={{ fontSize: '0.6rem', marginTop: '6px', fontWeight: 'bold', letterSpacing: '1px' }}>EXIT A</span>
                 </div>
-                <div style={{ width: '1px', background: '#555' }}></div>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: '#34d399' }}>
-                    <span style={{ fontSize: '1.2rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
+
+                {/* Main Lift Bank */}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, border: '1px solid #333', background: '#0a0a0a', padding: '15px', borderRadius: '8px' }}>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#aaa', letterSpacing: '6px', textTransform: 'uppercase', marginBottom: '15px', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>{name}</div>
+                    <div style={{ display: 'flex', gap: '20px', justifyContent: 'center' }}>
+                        {[1, 2, 3, 4].map(num => (
+                            <div key={num} style={{ position: 'relative', width: '50px', height: '70px', background: '#111', border: '2px solid #555', borderBottom: '4px solid #60a5fa', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#60a5fa', borderRadius: '4px 4px 0 0', boxShadow: 'inset 0 0 10px rgba(96, 165, 250, 0.1)' }}>
+                                <div style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: '1px', background: '#333' }}></div>
+                                <span style={{ fontSize: '1.2rem', zIndex: 2 }}>🛗</span>
+                            </div>
+                        ))}
+                    </div>
+                    <div style={{ width: '100%', height: '2px', background: 'linear-gradient(90deg, transparent, #444, transparent)', marginTop: '20px' }}></div>
+                    <div style={{ color: '#666', fontSize: '0.7rem', marginTop: '10px', letterSpacing: '3px' }}>ELEVATOR LOBBY</div>
+                </div>
+
+                {/* Stairs Right */}
+                <div style={{ width: '80px', height: '80px', background: '#111', border: '2px solid #444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', color: '#34d399', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '1.8rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
+                    <span style={{ fontSize: '0.6rem', marginTop: '6px', fontWeight: 'bold', letterSpacing: '1px' }}>EXIT B</span>
                 </div>
             </div>
         </div>
@@ -428,25 +439,7 @@ const FloorMap = () => {
 
                     {/* CENTER: WRAPPER FOR VERTICAL ROADS + BLOCKS */}
                     <div style={{ display: 'flex', flex: 1, minWidth: '800px', gap: '10px' }}>
-                        {/* PEDESTRIAN ACCESS SIDEBAR (LEFT) */}
-                        <div style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            paddingTop: '30px',
-                            gap: '400px', // Spacing matches the gap between Entry Lane and Center of D/E
-                            marginRight: '10px',
-                            position: 'relative'
-                        }}>
-                            {/* Dashed background rail simulating a stairwell shaft */}
-                            <div style={{ position: 'absolute', top: 0, bottom: 0, width: '40px', borderLeft: '2px dashed #333', borderRight: '2px dashed #333', background: 'rgba(255,255,255,0.01)', zIndex: 0 }}></div>
-                            <div style={{ zIndex: 1, marginTop: '130px' }}>
-                                <PedestrianCore label="B-C" />
-                            </div>
-                            <div style={{ zIndex: 1, marginTop: '-30px' }}>
-                                <PedestrianCore label="D-E" />
-                            </div>
-                        </div>
+                        {/* Pedestrian core side panel (LEFT) removed - cores are now centrally spaced between parking blocks natively */}
 
                         {/* LEFT VERTICAL ROAD */}
                         <VerticalRoad />
@@ -476,6 +469,8 @@ const FloorMap = () => {
                                 </div>
                             </div>
 
+                            <BuildingCore name="TOWER A - NORTH LIFT LOBBY" />
+
                             {/* BLOCK C */}
                             <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
                                 <div style={{ color: '#888', marginBottom: '10px', fontWeight: 'bold', paddingLeft: '10px' }}>BLOCK C</div>
@@ -495,7 +490,7 @@ const FloorMap = () => {
                                 </div>
                             </div>
 
-                            <PedestrianCore />
+                            <BuildingCore name="TOWER B - CENTRAL LIFT LOBBY" />
 
                             {/* BLOCK E */}
                             <div style={{ width: '100%', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid #444' }}>
@@ -564,25 +559,7 @@ const FloorMap = () => {
                         {/* RIGHT VERTICAL ROAD */}
                         <VerticalRoad />
 
-                        {/* PEDESTRIAN ACCESS SIDEBAR (RIGHT) */}
-                        <div style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            paddingTop: '30px',
-                            gap: '400px', // Spacing matches the gap between Entry Lane and Center of D/E
-                            marginLeft: '10px',
-                            position: 'relative'
-                        }}>
-                            {/* Dashed background rail simulating a stairwell shaft */}
-                            <div style={{ position: 'absolute', top: 0, bottom: 0, width: '40px', borderLeft: '2px dashed #333', borderRight: '2px dashed #333', background: 'rgba(255,255,255,0.01)', zIndex: 0 }}></div>
-                            <div style={{ zIndex: 1, marginTop: '130px' }}>
-                                <PedestrianCore label="B-C" />
-                            </div>
-                            <div style={{ zIndex: 1, marginTop: '-30px' }}>
-                                <PedestrianCore label="D-E" />
-                            </div>
-                        </div>
+                        {/* Pedestrian core side panel (RIGHT) removed - cores are now centrally spaced between parking blocks natively */}
                     </div>
 
 
