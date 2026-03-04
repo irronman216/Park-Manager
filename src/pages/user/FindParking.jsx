@@ -11,8 +11,12 @@ import {
     MapPin,
     ArrowUp,
     Info,
+    ArrowUp,
+    Info,
     Shield,
-    Crown
+    Crown,
+    CreditCard,
+    Smartphone
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { FLOORS } from '../../config/constants';
@@ -26,6 +30,7 @@ const FindParking = () => {
     const [vehicleType, setVehicleType] = useState('Car'); // 'Car' | 'Bike'
     const [filter, setFilter] = useState('All'); // 'All' | 'EV' | 'Disabled' | 'Premium'
     const [selectedSlot, setSelectedSlot] = useState(null);
+    const [bookingState, setBookingState] = useState('idle'); // 'idle' | 'processing' | 'success'
 
     // --- REFS FOR AUTO-SCROLLING ---
     const carZoneRef = useRef(null);
@@ -38,6 +43,18 @@ const FindParking = () => {
         if (ref && ref.current) {
             ref.current.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
         }
+    };
+
+    const handleConfirmBooking = () => {
+        setBookingState('processing');
+        setTimeout(() => {
+            setBookingState('success');
+        }, 2000); // Simulate network request
+    };
+
+    const closeBookingOverlay = () => {
+        setBookingState('idle');
+        setSelectedSlot(null);
     };
 
     // --- DATA GENERATION (Synced with Admin & Dashboard) ---
@@ -566,19 +583,23 @@ const FindParking = () => {
                     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '20px' }}>
                             <div style={{
-                                width: '60px', height: '60px',
-                                background: 'rgba(0, 230, 118, 0.1)',
-                                borderRadius: '12px',
+                                width: '70px', height: '70px',
+                                background: 'linear-gradient(135deg, rgba(0, 230, 118, 0.2), rgba(0, 230, 118, 0.05))',
+                                borderRadius: '16px',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                border: '1px solid #00E676'
+                                border: '2px solid rgba(0, 230, 118, 0.5)',
+                                boxShadow: '0 0 20px rgba(0, 230, 118, 0.2)'
                             }}>
-                                <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#00E676' }}>
+                                <span style={{ fontSize: '1.8rem', fontWeight: '900', color: '#00E676', textShadow: '0 0 10px rgba(0,230,118,0.5)' }}>
                                     {selectedSlot.id.substring(selectedSlot.id.indexOf('-') + 1)}
                                 </span>
                             </div>
                             <div>
-                                <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff' }}>Selected Slot</h3>
-                                <p style={{ color: '#888' }}>{activeFloor === 'FL1' ? 'Floor L1' : activeFloor === 'FL2' ? 'Floor L2' : 'Floor L3'} • Top Zone</p>
+                                <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff', margin: 0, letterSpacing: '1px' }}>Selected Slot</h3>
+                                <p style={{ color: '#aaa', margin: '4px 0 0 0', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <MapPin size={14} color="#60a5fa" />
+                                    {activeFloor === 'FL1' ? 'Floor L1' : activeFloor === 'FL2' ? 'Floor L2' : 'Floor L3'} • {selectedSlot.type} Zone
+                                </p>
                             </div>
                         </div>
 
@@ -594,13 +615,18 @@ const FindParking = () => {
                         </div>
 
                         {/* Amenities */}
-                        <div style={{ display: 'flex', gap: '15px', marginBottom: '30px' }}>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#a0a0a0', fontSize: '0.9rem' }}>
-                                <MapPin size={16} /> Near Elevator
+                        <div style={{ display: 'flex', gap: '20px', marginBottom: '30px', background: 'rgba(0,0,0,0.3)', padding: '15px', borderRadius: '8px', border: '1px solid #222' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ccc', fontSize: '0.95rem' }}>
+                                <MapPin size={18} color="#4caf50" /> Near Elevator
                             </span>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#a0a0a0', fontSize: '0.9rem' }}>
-                                <Shield size={16} /> CCTV Covered
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ccc', fontSize: '0.95rem' }}>
+                                <Shield size={18} color="#60a5fa" /> 24/7 CCTV
                             </span>
+                            {selectedSlot.type === 'EV' && (
+                                <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ccc', fontSize: '0.95rem' }}>
+                                    <Zap size={18} color="#00ffff" /> Fast Charging
+                                </span>
+                            )}
                         </div>
 
                         {/* ParkPass Upsell Banner */}
@@ -647,19 +673,113 @@ const FindParking = () => {
                             </button>
                         </div>
 
-                        <button style={{
-                            width: '100%',
-                            padding: '16px',
-                            background: '#00E676',
-                            color: '#000',
-                            border: 'none',
-                            borderRadius: '12px',
-                            fontWeight: 'bold',
-                            fontSize: '1.1rem',
-                            cursor: 'pointer',
-                            display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px'
+                        <div style={{ display: 'flex', gap: '15px' }}>
+                            <button
+                                onClick={handleConfirmBooking}
+                                disabled={bookingState !== 'idle'}
+                                style={{
+                                    flex: 2,
+                                    padding: '16px',
+                                    background: bookingState === 'processing' ? '#333' : 'linear-gradient(90deg, #00E676, #00C853)',
+                                    color: bookingState === 'processing' ? '#888' : '#000',
+                                    border: 'none',
+                                    borderRadius: '12px',
+                                    fontWeight: '900',
+                                    fontSize: '1.2rem',
+                                    cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px',
+                                    boxShadow: bookingState === 'processing' ? 'none' : '0 10px 20px rgba(0, 230, 118, 0.3)',
+                                    transition: 'all 0.2s',
+                                    textTransform: 'uppercase',
+                                    letterSpacing: '1px'
+                                }}>
+                                {bookingState === 'processing' ? (
+                                    <>Processing...</>
+                                ) : (
+                                    <>Pay via UPI <Smartphone size={20} /></>
+                                )}
+                            </button>
+                            <button
+                                onClick={handleConfirmBooking}
+                                disabled={bookingState !== 'idle'}
+                                style={{
+                                    flex: 1,
+                                    padding: '16px',
+                                    background: '#1a1a1a',
+                                    color: '#fff',
+                                    border: '1px solid #444',
+                                    borderRadius: '12px',
+                                    fontWeight: 'bold',
+                                    fontSize: '1.1rem',
+                                    cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px',
+                                    transition: 'all 0.2s'
+                                }}
+                                onMouseEnter={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = '#2a2a2a' }}
+                                onMouseLeave={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = '#1a1a1a' }}
+                            >
+                                Card <CreditCard size={20} />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Success Overlay Modal */}
+            {bookingState === 'success' && (
+                <div style={{
+                    position: 'fixed', inset: 0, zIndex: 1000,
+                    background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    animation: 'fadeIn 0.3s ease-out'
+                }}>
+                    <div className="glass-card" style={{
+                        background: '#0a0a0a', border: '1px solid #333',
+                        padding: '3rem', borderRadius: '24px', textAlign: 'center',
+                        maxWidth: '450px', width: '90%',
+                        boxShadow: '0 25px 50px -12px rgba(0, 230, 118, 0.25)',
+                        animation: 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)'
+                    }}>
+                        <div style={{
+                            width: '80px', height: '80px', background: 'rgba(0, 230, 118, 0.1)',
+                            borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            margin: '0 auto 20px auto', border: '2px solid #00E676',
+                            boxShadow: '0 0 30px rgba(0, 230, 118, 0.3)'
                         }}>
-                            Confirm & Book Slot <ArrowRight size={20} />
+                            <CheckCircle size={40} color="#00E676" />
+                        </div>
+                        <h2 style={{ color: '#fff', fontSize: '2rem', marginBottom: '10px', fontWeight: 'bold' }}>Booking Confirmed!</h2>
+                        <p style={{ color: '#888', fontSize: '1.1rem', marginBottom: '30px', lineHeight: '1.5' }}>
+                            Your slot <b style={{ color: '#00E676' }}>{selectedSlot.id.substring(selectedSlot.id.indexOf('-') + 1)}</b> is secured. Please arrive within 15 minutes.
+                        </p>
+
+                        <div style={{ background: '#111', padding: '15px', borderRadius: '12px', border: '1px solid #222', marginBottom: '30px', textAlign: 'left' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                                <span style={{ color: '#666' }}>Amount Paid</span>
+                                <span style={{ color: '#fff', fontWeight: 'bold' }}>{formatCurrency(80)}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                                <span style={{ color: '#666' }}>Entry Code</span>
+                                <span style={{ color: '#60a5fa', fontWeight: 'bold', letterSpacing: '2px' }}>A49-XYZ</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <span style={{ color: '#666' }}>Vehicle</span>
+                                <span style={{ color: '#fff' }}>{selectedSlot.type}</span>
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={closeBookingOverlay}
+                            style={{
+                                width: '100%', padding: '16px',
+                                background: '#1a1a1a', color: '#fff', border: '1px solid #444',
+                                borderRadius: '12px', fontWeight: 'bold', fontSize: '1.1rem',
+                                cursor: 'pointer', transition: 'all 0.2s'
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = '#2a2a2a'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = '#1a1a1a'}
+                        >
+                            View Active Ticket
                         </button>
                     </div>
                 </div>
