@@ -5,14 +5,16 @@ import {
     Zap,
     Filter,
     Clock,
+    CheckCircle,
+    X,
+    MapPin,
     Shield,
     Crown,
     CreditCard,
     Smartphone,
     Wallet,
     Banknote,
-    CarFront,
-    Clock
+    CarFront
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { FLOORS } from '../../config/constants';
@@ -49,8 +51,6 @@ const FindParking = () => {
 
         return { hours, cost, displayDuration, totalMins: durationMins };
     };
-
-    const { cost: estTotal, displayDuration } = getDurationAndCost();
 
     // --- REFS FOR AUTO-SCROLLING ---
     const carZoneRef = useRef(null);
@@ -674,8 +674,8 @@ const FindParking = () => {
                                 <div style={{ color: '#fff', fontSize: '1.2rem', fontWeight: 'bold' }}>{formatCurrency(40)}/hr</div>
                             </div>
                             <div style={{ flex: 1, padding: '15px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', border: '1px solid rgba(0, 230, 118, 0.2)' }}>
-                                <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '5px' }}>Est. Total ({displayDuration})</div>
-                                <div style={{ color: '#00E676', fontSize: '1.3rem', fontWeight: '900' }}>{formatCurrency(estTotal)}</div>
+                                <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '5px' }}>Est. Total ({getDurationAndCost().displayDuration})</div>
+                                <div style={{ color: '#00E676', fontSize: '1.3rem', fontWeight: '900' }}>{formatCurrency(getDurationAndCost().cost)}</div>
                             </div>
                         </div>
 
@@ -843,12 +843,12 @@ const FindParking = () => {
                         <div style={{ background: '#111', padding: '15px', borderRadius: '12px', border: '1px solid #222', marginBottom: '30px', textAlign: 'left' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
                                 <span style={{ color: '#666' }}>{paymentMethod === 'Cash' || paymentMethod === 'FASTag' ? 'Amount Due' : 'Amount Paid'}</span>
-                                <span style={{ color: '#fff', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>{formatCurrency(estTotal)} <span style={{ fontSize: '0.8rem', color: '#666', fontWeight: 'normal' }}>via {paymentMethod}</span></span>
+                                <span style={{ color: '#fff', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>{formatCurrency(getDurationAndCost().cost)} <span style={{ fontSize: '0.8rem', color: '#666', fontWeight: 'normal' }}>via {paymentMethod}</span></span>
                             </div>
                             {paymentMethod === 'Wallet' && (
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', background: 'rgba(59, 130, 246, 0.1)', padding: '8px', borderRadius: '8px', border: '1px solid rgba(59, 130, 246, 0.3)' }}>
                                     <span style={{ color: '#60a5fa', fontSize: '0.9rem' }}>Wallet Balance</span>
-                                    <span style={{ color: '#60a5fa', fontWeight: 'bold' }}>{formatCurrency(Math.max(0, 1500 - estTotal))} <span style={{ fontSize: '0.8rem', color: '#888', textDecoration: 'line-through' }}>{formatCurrency(1500)}</span></span>
+                                    <span style={{ color: '#60a5fa', fontWeight: 'bold' }}>{formatCurrency(Math.max(0, 1500 - getDurationAndCost().cost))} <span style={{ fontSize: '0.8rem', color: '#888', textDecoration: 'line-through' }}>{formatCurrency(1500)}</span></span>
                                 </div>
                             )}
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
