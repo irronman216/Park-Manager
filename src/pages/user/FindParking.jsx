@@ -5,14 +5,14 @@ import {
     Zap,
     Filter,
     Clock,
-    CheckCircle,
-    X,
-    MapPin,
     Shield,
     Crown,
     CreditCard,
     Smartphone,
-    Wallet
+    Wallet,
+    Banknote,
+    CarFront,
+    Clock
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { FLOORS } from '../../config/constants';
@@ -28,7 +28,29 @@ const FindParking = () => {
     const [filter, setFilter] = useState('All'); // 'All' | 'EV' | 'Disabled' | 'Premium'
     const [selectedSlot, setSelectedSlot] = useState(null);
     const [bookingState, setBookingState] = useState('idle'); // 'idle' | 'processing' | 'success'
-    const [arrivalTime, setArrivalTime] = useState('15m'); // '15m' | '30m' | '1h'
+    const [arrivalTime, setArrivalTime] = useState('09:00');
+    const [leavingTime, setLeavingTime] = useState('11:00');
+    const [paymentMethod, setPaymentMethod] = useState('');
+
+    const getDurationAndCost = () => {
+        if (!arrivalTime || !leavingTime) return { hours: 0, cost: 0, displayDuration: '0h 0m', totalMins: 0 };
+        const [arrH, arrM] = arrivalTime.split(':').map(Number);
+        const [levH, levM] = leavingTime.split(':').map(Number);
+
+        let durationMins = (levH * 60 + levM) - (arrH * 60 + arrM);
+        if (durationMins <= 0) {
+            durationMins += 24 * 60;
+        }
+
+        const hours = Math.max(1, Math.ceil(durationMins / 60)); // minimum 1 hr
+        const cost = hours * 40;
+
+        const displayDuration = `${Math.floor(durationMins / 60)}h ${durationMins % 60}m`;
+
+        return { hours, cost, displayDuration, totalMins: durationMins };
+    };
+
+    const { cost: estTotal, displayDuration } = getDurationAndCost();
 
     // --- REFS FOR AUTO-SCROLLING ---
     const carZoneRef = useRef(null);
@@ -43,15 +65,17 @@ const FindParking = () => {
         }
     };
 
-    const handleConfirmBooking = (paymentMethod) => {
+    const handleConfirmBooking = (method) => {
+        setPaymentMethod(method);
         setBookingState('processing');
         setTimeout(() => {
+            const { displayDuration } = getDurationAndCost();
             // Mock adding the booking to the store
             const newBooking = {
                 id: `RES-${Math.floor(1000 + Math.random() * 9000)}`,
                 date: new Date(),
-                time: arrivalTime === '15m' ? 'in 15 mins' : arrivalTime === '30m' ? 'in 30 mins' : 'in 1 hour',
-                duration: '2h',
+                time: arrivalTime,
+                duration: displayDuration,
                 location: `Floor ${activeFloor === 'FL1' ? 'L1' : activeFloor === 'FL2' ? 'L2' : 'L3'}`,
                 vehicle: vehicleType,
                 slotType: selectedSlot.type,
@@ -616,25 +640,31 @@ const FindParking = () => {
                             </div>
                         </div>
 
-                        {/* ARRIVAL TIME SELECTOR */}
-                        <div style={{ marginBottom: '20px' }}>
-                            <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '8px', fontWeight: 'bold' }}>Expected Arrival Time</div>
-                            <div style={{ display: 'flex', gap: '10px' }}>
-                                {['15m', '30m', '1h'].map(time => (
-                                    <button
-                                        key={time}
-                                        onClick={() => setArrivalTime(time)}
-                                        style={{
-                                            flex: 1, padding: '10px',
-                                            background: arrivalTime === time ? 'rgba(0, 230, 118, 0.15)' : '#1a1a1a',
-                                            border: `1px solid ${arrivalTime === time ? '#00E676' : '#333'}`,
-                                            borderRadius: '8px', color: arrivalTime === time ? '#00E676' : '#888',
-                                            fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s'
-                                        }}
-                                    >
-                                        In {time}
-                                    </button>
-                                ))}
+                        {/* CUSTOM TIME SELECTOR */}
+                        <div style={{ marginBottom: '25px', display: 'flex', gap: '20px' }}>
+                            <div style={{ flex: 1 }}>
+                                <label style={{ display: 'block', color: '#888', fontSize: '0.9rem', marginBottom: '8px', fontWeight: 'bold' }}>Arrival Time</label>
+                                <div style={{ position: 'relative' }}>
+                                    <Clock size={18} color="#00E676" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+                                    <input
+                                        type="time"
+                                        value={arrivalTime}
+                                        onChange={(e) => setArrivalTime(e.target.value)}
+                                        style={{ width: '100%', padding: '12px 12px 12px 40px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#fff', fontSize: '1rem', outline: 'none', cursor: 'pointer', fontFamily: 'monospace' }}
+                                    />
+                                </div>
+                            </div>
+                            <div style={{ flex: 1 }}>
+                                <label style={{ display: 'block', color: '#888', fontSize: '0.9rem', marginBottom: '8px', fontWeight: 'bold' }}>Leaving Time</label>
+                                <div style={{ position: 'relative' }}>
+                                    <Clock size={18} color="#f44336" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+                                    <input
+                                        type="time"
+                                        value={leavingTime}
+                                        onChange={(e) => setLeavingTime(e.target.value)}
+                                        style={{ width: '100%', padding: '12px 12px 12px 40px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#fff', fontSize: '1rem', outline: 'none', cursor: 'pointer', fontFamily: 'monospace' }}
+                                    />
+                                </div>
                             </div>
                         </div>
 
@@ -643,9 +673,9 @@ const FindParking = () => {
                                 <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '5px' }}>Hourly Rate</div>
                                 <div style={{ color: '#fff', fontSize: '1.2rem', fontWeight: 'bold' }}>{formatCurrency(40)}/hr</div>
                             </div>
-                            <div style={{ flex: 1, padding: '15px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px' }}>
-                                <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '5px' }}>Est. Total (2h)</div>
-                                <div style={{ color: '#60a5fa', fontSize: '1.2rem', fontWeight: 'bold' }}>{formatCurrency(80)}</div>
+                            <div style={{ flex: 1, padding: '15px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', border: '1px solid rgba(0, 230, 118, 0.2)' }}>
+                                <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '5px' }}>Est. Total ({displayDuration})</div>
+                                <div style={{ color: '#00E676', fontSize: '1.3rem', fontWeight: '900' }}>{formatCurrency(estTotal)}</div>
                             </div>
                         </div>
 
@@ -708,73 +738,74 @@ const FindParking = () => {
                             </button>
                         </div>
 
-                        <div style={{ display: 'flex', gap: '10px' }}>
+                        <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '10px', fontWeight: 'bold' }}>Select Payment Method</div>
+                        <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: '1fr 1fr' }}>
+                            {/* UPI Primary */}
                             <button
                                 onClick={() => handleConfirmBooking('UPI')}
                                 disabled={bookingState !== 'idle'}
                                 style={{
-                                    flex: 2,
+                                    gridColumn: '1 / -1',
                                     padding: '16px',
-                                    background: bookingState === 'processing' ? '#333' : 'linear-gradient(90deg, #00E676, #00C853)',
-                                    color: bookingState === 'processing' ? '#888' : '#000',
-                                    border: 'none',
-                                    borderRadius: '12px',
-                                    fontWeight: '900',
-                                    fontSize: '1.2rem',
-                                    cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
+                                    background: bookingState === 'processing' && paymentMethod === 'UPI' ? '#333' : 'linear-gradient(90deg, #00E676, #00C853)',
+                                    color: bookingState === 'processing' && paymentMethod === 'UPI' ? '#888' : '#000',
+                                    border: 'none', borderRadius: '12px', fontWeight: '900', fontSize: '1.2rem', cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
                                     display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px',
-                                    boxShadow: bookingState === 'processing' ? 'none' : '0 10px 20px rgba(0, 230, 118, 0.3)',
-                                    transition: 'all 0.2s',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '1px'
+                                    transition: 'all 0.2s', textTransform: 'uppercase', letterSpacing: '1px'
                                 }}>
-                                {bookingState === 'processing' ? (
-                                    <>Processing...</>
-                                ) : (
-                                    <>Pay via UPI <Smartphone size={20} /></>
-                                )}
+                                {bookingState === 'processing' && paymentMethod === 'UPI' ? <>Processing...</> : <>Pay via UPI <Smartphone size={20} /></>}
                             </button>
+
+                            {/* FASTag */}
                             <button
-                                onClick={() => handleConfirmBooking('Card')}
+                                onClick={() => handleConfirmBooking('FASTag')}
                                 disabled={bookingState !== 'idle'}
                                 style={{
-                                    flex: 1,
-                                    padding: '16px',
-                                    background: '#1a1a1a',
-                                    color: '#fff',
-                                    border: '1px solid #444',
-                                    borderRadius: '12px',
-                                    fontWeight: 'bold',
-                                    fontSize: '1.1rem',
-                                    cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
-                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px',
-                                    transition: 'all 0.2s'
+                                    padding: '14px', background: 'rgba(255, 152, 0, 0.1)', color: '#ff9800', border: '1px solid #ff9800',
+                                    borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', transition: 'all 0.2s'
                                 }}
-                                onMouseEnter={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = '#2a2a2a' }}
-                                onMouseLeave={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = '#1a1a1a' }}
                             >
-                                Card <CreditCard size={18} />
+                                FASTag <CarFront size={18} />
                             </button>
+
+                            {/* Wallet */}
                             <button
                                 onClick={() => handleConfirmBooking('Wallet')}
                                 disabled={bookingState !== 'idle'}
                                 style={{
-                                    flex: 1,
-                                    padding: '16px',
-                                    background: 'rgba(59, 130, 246, 0.1)',
-                                    color: '#60a5fa',
-                                    border: '1px solid #3b82f6',
-                                    borderRadius: '12px',
-                                    fontWeight: 'bold',
-                                    fontSize: '1.1rem',
-                                    cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
-                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px',
-                                    transition: 'all 0.2s'
+                                    padding: '14px', background: 'rgba(59, 130, 246, 0.1)', color: '#60a5fa', border: '1px solid #3b82f6',
+                                    borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', transition: 'all 0.2s'
                                 }}
-                                onMouseEnter={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = 'rgba(59, 130, 246, 0.2)' }}
-                                onMouseLeave={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)' }}
                             >
                                 Wallet <Wallet size={18} />
+                            </button>
+
+                            {/* Card */}
+                            <button
+                                onClick={() => handleConfirmBooking('Card')}
+                                disabled={bookingState !== 'idle'}
+                                style={{
+                                    padding: '14px', background: '#1a1a1a', color: '#fff', border: '1px solid #444',
+                                    borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', transition: 'all 0.2s'
+                                }}
+                            >
+                                Card <CreditCard size={18} />
+                            </button>
+
+                            {/* Cash */}
+                            <button
+                                onClick={() => handleConfirmBooking('Cash')}
+                                disabled={bookingState !== 'idle'}
+                                style={{
+                                    padding: '14px', background: '#1a1a1a', color: '#fff', border: '1px solid #444',
+                                    borderRadius: '12px', fontWeight: 'bold', fontSize: '1rem', cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', transition: 'all 0.2s'
+                                }}
+                            >
+                                Pay at Exit <Banknote size={18} />
                             </button>
                         </div>
                     </div>
@@ -805,18 +836,24 @@ const FindParking = () => {
                             <CheckCircle size={40} color="#00E676" />
                         </div>
                         <h2 style={{ color: '#fff', fontSize: '2rem', marginBottom: '10px', fontWeight: 'bold' }}>Booking Confirmed!</h2>
-                        <p style={{ color: '#888', fontSize: '1.1rem', marginBottom: '30px', lineHeight: '1.5' }}>
-                            Your slot <b style={{ color: '#00E676' }}>{selectedSlot.id.substring(selectedSlot.id.indexOf('-') + 1)}</b> is secured. Please arrive within 15 minutes.
+                        <p style={{ color: '#888', fontSize: '1.1rem', marginBottom: '20px', lineHeight: '1.5' }}>
+                            Your slot <b style={{ color: '#00E676' }}>{selectedSlot.id.substring(selectedSlot.id.indexOf('-') + 1)}</b> is secured. Arrival: <b style={{ color: '#fff' }}>{arrivalTime}</b> to <b style={{ color: '#fff' }}>{leavingTime}</b>.
                         </p>
 
                         <div style={{ background: '#111', padding: '15px', borderRadius: '12px', border: '1px solid #222', marginBottom: '30px', textAlign: 'left' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                                <span style={{ color: '#666' }}>Amount Paid</span>
-                                <span style={{ color: '#fff', fontWeight: 'bold' }}>{formatCurrency(80)}</span>
+                                <span style={{ color: '#666' }}>{paymentMethod === 'Cash' || paymentMethod === 'FASTag' ? 'Amount Due' : 'Amount Paid'}</span>
+                                <span style={{ color: '#fff', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>{formatCurrency(estTotal)} <span style={{ fontSize: '0.8rem', color: '#666', fontWeight: 'normal' }}>via {paymentMethod}</span></span>
                             </div>
+                            {paymentMethod === 'Wallet' && (
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', background: 'rgba(59, 130, 246, 0.1)', padding: '8px', borderRadius: '8px', border: '1px solid rgba(59, 130, 246, 0.3)' }}>
+                                    <span style={{ color: '#60a5fa', fontSize: '0.9rem' }}>Wallet Balance</span>
+                                    <span style={{ color: '#60a5fa', fontWeight: 'bold' }}>{formatCurrency(Math.max(0, 1500 - estTotal))} <span style={{ fontSize: '0.8rem', color: '#888', textDecoration: 'line-through' }}>{formatCurrency(1500)}</span></span>
+                                </div>
+                            )}
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
                                 <span style={{ color: '#666' }}>Entry Code</span>
-                                <span style={{ color: '#60a5fa', fontWeight: 'bold', letterSpacing: '2px' }}>A49-XYZ</span>
+                                <span style={{ color: '#60a5fa', fontWeight: 'bold', letterSpacing: '2px' }}>{Math.floor(100 + Math.random() * 900)}-XYZ</span>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <span style={{ color: '#666' }}>Vehicle</span>
