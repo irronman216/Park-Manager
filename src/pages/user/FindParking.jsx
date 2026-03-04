@@ -8,17 +8,17 @@ import {
     CheckCircle,
     X,
     MapPin,
-    ArrowUp,
-    Info,
     Shield,
     Crown,
     CreditCard,
-    Smartphone
+    Smartphone,
+    Wallet
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { FLOORS } from '../../config/constants';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { generateFloorData } from '../../utils/mockData';
+import { bookingsStore } from '../../data/user/bookingsData';
 
 const FindParking = () => {
     const navigate = useNavigate();
@@ -28,6 +28,7 @@ const FindParking = () => {
     const [filter, setFilter] = useState('All'); // 'All' | 'EV' | 'Disabled' | 'Premium'
     const [selectedSlot, setSelectedSlot] = useState(null);
     const [bookingState, setBookingState] = useState('idle'); // 'idle' | 'processing' | 'success'
+    const [arrivalTime, setArrivalTime] = useState('15m'); // '15m' | '30m' | '1h'
 
     // --- REFS FOR AUTO-SCROLLING ---
     const carZoneRef = useRef(null);
@@ -42,9 +43,24 @@ const FindParking = () => {
         }
     };
 
-    const handleConfirmBooking = () => {
+    const handleConfirmBooking = (paymentMethod) => {
         setBookingState('processing');
         setTimeout(() => {
+            // Mock adding the booking to the store
+            const newBooking = {
+                id: `RES-${Math.floor(1000 + Math.random() * 9000)}`,
+                date: new Date(),
+                time: arrivalTime === '15m' ? 'in 15 mins' : arrivalTime === '30m' ? 'in 30 mins' : 'in 1 hour',
+                duration: '2h',
+                location: `Floor ${activeFloor === 'FL1' ? 'L1' : activeFloor === 'FL2' ? 'L2' : 'L3'}`,
+                vehicle: vehicleType,
+                slotType: selectedSlot.type,
+                status: 'Confirmed'
+            };
+
+            // Push to front of array
+            bookingsStore.upcomingBookings.unshift(newBooking);
+
             setBookingState('success');
         }, 2000); // Simulate network request
     };
@@ -600,6 +616,28 @@ const FindParking = () => {
                             </div>
                         </div>
 
+                        {/* ARRIVAL TIME SELECTOR */}
+                        <div style={{ marginBottom: '20px' }}>
+                            <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '8px', fontWeight: 'bold' }}>Expected Arrival Time</div>
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                                {['15m', '30m', '1h'].map(time => (
+                                    <button
+                                        key={time}
+                                        onClick={() => setArrivalTime(time)}
+                                        style={{
+                                            flex: 1, padding: '10px',
+                                            background: arrivalTime === time ? 'rgba(0, 230, 118, 0.15)' : '#1a1a1a',
+                                            border: `1px solid ${arrivalTime === time ? '#00E676' : '#333'}`,
+                                            borderRadius: '8px', color: arrivalTime === time ? '#00E676' : '#888',
+                                            fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s'
+                                        }}
+                                    >
+                                        In {time}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
                         <div style={{ display: 'flex', gap: '20px', marginBottom: '30px' }}>
                             <div style={{ flex: 1, padding: '15px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px' }}>
                                 <div style={{ color: '#888', fontSize: '0.9rem', marginBottom: '5px' }}>Hourly Rate</div>
@@ -670,9 +708,9 @@ const FindParking = () => {
                             </button>
                         </div>
 
-                        <div style={{ display: 'flex', gap: '15px' }}>
+                        <div style={{ display: 'flex', gap: '10px' }}>
                             <button
-                                onClick={handleConfirmBooking}
+                                onClick={() => handleConfirmBooking('UPI')}
                                 disabled={bookingState !== 'idle'}
                                 style={{
                                     flex: 2,
@@ -684,7 +722,7 @@ const FindParking = () => {
                                     fontWeight: '900',
                                     fontSize: '1.2rem',
                                     cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
-                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px',
                                     boxShadow: bookingState === 'processing' ? 'none' : '0 10px 20px rgba(0, 230, 118, 0.3)',
                                     transition: 'all 0.2s',
                                     textTransform: 'uppercase',
@@ -697,7 +735,7 @@ const FindParking = () => {
                                 )}
                             </button>
                             <button
-                                onClick={handleConfirmBooking}
+                                onClick={() => handleConfirmBooking('Card')}
                                 disabled={bookingState !== 'idle'}
                                 style={{
                                     flex: 1,
@@ -709,13 +747,34 @@ const FindParking = () => {
                                     fontWeight: 'bold',
                                     fontSize: '1.1rem',
                                     cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
-                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px',
                                     transition: 'all 0.2s'
                                 }}
                                 onMouseEnter={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = '#2a2a2a' }}
                                 onMouseLeave={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = '#1a1a1a' }}
                             >
-                                Card <CreditCard size={20} />
+                                Card <CreditCard size={18} />
+                            </button>
+                            <button
+                                onClick={() => handleConfirmBooking('Wallet')}
+                                disabled={bookingState !== 'idle'}
+                                style={{
+                                    flex: 1,
+                                    padding: '16px',
+                                    background: 'rgba(59, 130, 246, 0.1)',
+                                    color: '#60a5fa',
+                                    border: '1px solid #3b82f6',
+                                    borderRadius: '12px',
+                                    fontWeight: 'bold',
+                                    fontSize: '1.1rem',
+                                    cursor: bookingState === 'processing' ? 'not-allowed' : 'pointer',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px',
+                                    transition: 'all 0.2s'
+                                }}
+                                onMouseEnter={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = 'rgba(59, 130, 246, 0.2)' }}
+                                onMouseLeave={(e) => { if (bookingState === 'idle') e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)' }}
+                            >
+                                Wallet <Wallet size={18} />
                             </button>
                         </div>
                     </div>
