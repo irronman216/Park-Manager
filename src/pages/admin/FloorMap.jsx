@@ -205,39 +205,39 @@ const FloorMap = () => {
     const BuildingCore = ({ name }) => (
         <div style={{
             width: '100%', background: '#1a1a1a', border: '3px solid #333', borderLeft: '6px solid #4caf50', borderRadius: '12px',
-            display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '25px',
+            display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '15px',
             position: 'relative', boxShadow: 'inset 0 0 40px rgba(0,0,0,0.8), 0 15px 30px rgba(0,0,0,0.4)',
-            margin: '30px 0', zIndex: 10
+            margin: '15px 0', zIndex: 10
         }}>
             {/* Safe Walking Perimeter (green paint) */}
-            <div style={{ position: 'absolute', top: '-10px', left: '-10px', right: '-10px', bottom: '-10px', border: '2px dashed #4caf50', background: 'rgba(76, 175, 80, 0.04)', borderRadius: '16px', zIndex: -1 }}></div>
+            <div style={{ position: 'absolute', top: '-8px', left: '-8px', right: '-8px', bottom: '-8px', border: '2px dashed #4caf50', background: 'rgba(76, 175, 80, 0.04)', borderRadius: '14px', zIndex: -1 }}></div>
 
-            <div style={{ display: 'flex', gap: '60px', alignItems: 'center', width: '100%', justifyContent: 'space-between', maxWidth: '800px' }}>
+            <div style={{ display: 'flex', gap: '30px', alignItems: 'center', width: '100%', justifyContent: 'space-between', maxWidth: '550px' }}>
                 {/* Stairs Left */}
-                <div style={{ width: '80px', height: '80px', background: '#111', border: '2px solid #444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', color: '#34d399', borderRadius: '6px' }}>
-                    <span style={{ fontSize: '1.8rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
-                    <span style={{ fontSize: '0.6rem', marginTop: '6px', fontWeight: 'bold', letterSpacing: '1px' }}>EXIT A</span>
+                <div style={{ width: '60px', height: '60px', background: '#111', border: '2px solid #444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', color: '#34d399', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '1.4rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
+                    <span style={{ fontSize: '0.5rem', marginTop: '4px', fontWeight: 'bold', letterSpacing: '1px' }}>EXIT A</span>
                 </div>
 
                 {/* Main Lift Bank */}
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, border: '1px solid #333', background: '#0a0a0a', padding: '15px', borderRadius: '8px' }}>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#aaa', letterSpacing: '6px', textTransform: 'uppercase', marginBottom: '15px', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>{name}</div>
-                    <div style={{ display: 'flex', gap: '20px', justifyContent: 'center' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, border: '1px solid #333', background: '#0a0a0a', padding: '10px', borderRadius: '8px' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#aaa', letterSpacing: '4px', textTransform: 'uppercase', marginBottom: '10px', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>{name}</div>
+                    <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
                         {[1, 2, 3, 4].map(num => (
-                            <div key={num} style={{ position: 'relative', width: '50px', height: '70px', background: '#111', border: '2px solid #555', borderBottom: '4px solid #60a5fa', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#60a5fa', borderRadius: '4px 4px 0 0', boxShadow: 'inset 0 0 10px rgba(96, 165, 250, 0.1)' }}>
+                            <div key={num} style={{ position: 'relative', width: '35px', height: '50px', background: '#111', border: '2px solid #555', borderBottom: '4px solid #60a5fa', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#60a5fa', borderRadius: '4px 4px 0 0', boxShadow: 'inset 0 0 10px rgba(96, 165, 250, 0.1)' }}>
                                 <div style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: '1px', background: '#333' }}></div>
-                                <span style={{ fontSize: '1.2rem', zIndex: 2 }}>🛗</span>
+                                <span style={{ fontSize: '1rem', zIndex: 2 }}>🛗</span>
                             </div>
                         ))}
                     </div>
-                    <div style={{ width: '100%', height: '2px', background: 'linear-gradient(90deg, transparent, #444, transparent)', marginTop: '20px' }}></div>
-                    <div style={{ color: '#666', fontSize: '0.7rem', marginTop: '10px', letterSpacing: '3px' }}>ELEVATOR LOBBY</div>
+                    <div style={{ width: '100%', height: '2px', background: 'linear-gradient(90deg, transparent, #444, transparent)', marginTop: '10px' }}></div>
+                    <div style={{ color: '#666', fontSize: '0.6rem', marginTop: '6px', letterSpacing: '3px' }}>ELEVATOR LOBBY</div>
                 </div>
 
                 {/* Stairs Right */}
-                <div style={{ width: '80px', height: '80px', background: '#111', border: '2px solid #444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', color: '#34d399', borderRadius: '6px' }}>
-                    <span style={{ fontSize: '1.8rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
-                    <span style={{ fontSize: '0.6rem', marginTop: '6px', fontWeight: 'bold', letterSpacing: '1px' }}>EXIT B</span>
+                <div style={{ width: '60px', height: '60px', background: '#111', border: '2px solid #444', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', color: '#34d399', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '1.4rem', filter: 'drop-shadow(0 0 5px rgba(52, 211, 153, 0.4))' }}>🪜</span>
+                    <span style={{ fontSize: '0.5rem', marginTop: '4px', fontWeight: 'bold', letterSpacing: '1px' }}>EXIT B</span>
                 </div>
             </div>
         </div>
