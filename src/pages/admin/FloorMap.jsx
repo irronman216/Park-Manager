@@ -45,6 +45,11 @@ const FloorMap = () => {
             return { border: '#00ffff', bg: 'rgba(0, 255, 255, 0.1)', icon: '⚡' };
         }
 
+        if (slot.type === 'Bike') {
+            if (slot.status === 'occupied') return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.2)', icon: '🛵' };
+            return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.05)', icon: '🏍️' };
+        }
+
         switch (slot.status) {
             case 'occupied':
                 return { border: '#e53935', bg: '#ef535033', icon: '🚗' };
@@ -53,10 +58,6 @@ const FloorMap = () => {
             case 'maintenance':
                 return { border: '#8e24aa', bg: '#ab47bc33', icon: '🚧' };
             default:
-                if (slot.type === 'Bike') {
-                    if (slot.status === 'occupied') return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.2)', icon: '🛵' };
-                    return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.05)', icon: '🏍️' };
-                }
                 return { border: '#43a047', bg: '#66bb6a1a', icon: null };
         }
     };
@@ -248,19 +249,19 @@ const FloorMap = () => {
             {/* Modal Overlay */}
             {selectedSlot && (
                 <div style={{
-                    position: 'absolute',
+                    position: 'fixed',
                     top: 0,
                     left: 0,
                     right: 0,
                     bottom: 0,
                     background: 'rgba(0,0,0,0.7)',
-                    zIndex: 100,
+                    zIndex: 9999,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     backdropFilter: 'blur(5px)'
                 }} onClick={() => setSelectedSlot(null)}>
-                    <div className="glass-card" style={{ width: '400px', padding: '25px', position: 'relative', border: '1px solid #444', background: '#222' }} onClick={e => e.stopPropagation()}>
+                    <div className="glass-card" style={{ width: '400px', padding: '25px', position: 'relative', border: '1px solid #444', background: '#222', boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }} onClick={e => e.stopPropagation()}>
                         <button
                             onClick={() => setSelectedSlot(null)}
                             style={{ position: 'absolute', top: '15px', right: '15px', background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '1.2rem' }}

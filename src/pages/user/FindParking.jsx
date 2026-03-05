@@ -121,6 +121,11 @@ const FindParking = () => {
             return { border: '#00ffff', bg: 'rgba(0, 255, 255, 0.1)', icon: '⚡', opacity };
         }
 
+        if (slot.type === 'Bike') {
+            if (slot.status === 'occupied') return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.2)', icon: '🛵', opacity };
+            return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.05)', icon: '🏍️', opacity };
+        }
+
         switch (slot.status) {
             case 'occupied':
                 return { border: '#e53935', bg: '#ef535033', icon: '🚗', opacity, statusColor: '#e53935' };
@@ -129,10 +134,6 @@ const FindParking = () => {
             case 'maintenance':
                 return { border: '#8e24aa', bg: '#ab47bc33', icon: '🚧', opacity, statusColor: '#8e24aa' };
             default:
-                if (slot.type === 'Bike') {
-                    if (slot.status === 'occupied') return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.2)', icon: '🛵', opacity };
-                    return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.05)', icon: '🏍️', opacity };
-                }
                 // Available Car
                 return { border: '#43a047', bg: '#66bb6a1a', icon: null, opacity, statusColor: '#43a047' };
         }
