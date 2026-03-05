@@ -23,7 +23,7 @@ import { generateFloorData, getAvailableSlotsCount } from '../../utils/mockData'
 
 const UserHome = () => {
     const navigate = useNavigate();
-    const [isParked, setIsParked] = useState(true); // Default to Parked for Demo
+    const [isParked, setIsParked] = useState(false); // Default to Not Parked for initial Login view
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
 
