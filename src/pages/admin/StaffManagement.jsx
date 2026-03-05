@@ -321,6 +321,7 @@ const StaffManagement = () => {
         const stats = {
             totalPayroll: 0,
             totalOT: 0,
+            totalBonus: 0,
             totalDeductions: 0,
             deptCosts: {}
         };
@@ -328,10 +329,11 @@ const StaffManagement = () => {
         staff.forEach(s => {
             stats.totalPayroll += s.salary;
             stats.totalOT += s.ot;
+            stats.totalBonus += s.bonus || 0;
             stats.totalDeductions += s.deductions;
 
             const dept = s.role.split(' ')[0];
-            stats.deptCosts[dept] = (stats.deptCosts[dept] || 0) + s.salary + s.ot + s.bonus;
+            stats.deptCosts[dept] = (stats.deptCosts[dept] || 0) + s.salary + s.ot + (s.bonus || 0);
         });
 
         const deptChartData = Object.keys(stats.deptCosts).map(key => ({
@@ -343,7 +345,13 @@ const StaffManagement = () => {
                         key === 'Maintenance' ? '#FFC107' : '#FF5722'
         }));
 
-        return { ...stats, deptChartData };
+        const pieData = [
+            { name: 'Base Salary', value: stats.totalPayroll, color: '#00E676' },
+            { name: 'Overtime', value: stats.totalOT, color: '#FFC107' },
+            { name: 'Bonuses', value: stats.totalBonus, color: '#2979FF' },
+        ];
+
+        return { ...stats, deptChartData, pieData };
     }, [staff]);
 
     const calculateHours = (checkIn, checkOut) => {
@@ -598,17 +606,13 @@ const StaffManagement = () => {
                                     <div style={{ position: 'relative', width: '220px', height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                         <PieChart width={220} height={220}>
                                             <Pie
-                                                data={[
-                                                    { name: 'Base Salary', value: financialMetrics.totalPayroll, color: '#00E676' },
-                                                    { name: 'Overtime', value: financialMetrics.totalOT, color: '#FFC107' },
-                                                    { name: 'Bonuses', value: financialMetrics.totalPayroll * 0.1, color: '#2979FF' }, // Est bonus
-                                                ]}
+                                                data={financialMetrics.pieData}
                                                 innerRadius={60}
                                                 outerRadius={80}
                                                 paddingAngle={5}
                                                 dataKey="value"
                                             >
-                                                {financialMetrics.deptChartData.map((entry, index) => (
+                                                {financialMetrics.pieData.map((entry, index) => (
                                                     <Cell key={`cell-${index}`} fill={entry.color} />
                                                 ))}
                                             </Pie>
@@ -620,7 +624,7 @@ const StaffManagement = () => {
                                         </PieChart>
 
                                         <div style={{ position: 'absolute', flexDirection: 'column', display: 'flex', alignItems: 'center' }}>
-                                            <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>₹{((financialMetrics.totalPayroll + financialMetrics.totalOT) / 100000).toFixed(1)}L</span>
+                                            <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>₹{((financialMetrics.totalPayroll + financialMetrics.totalOT + financialMetrics.totalBonus) / 100000).toFixed(1)}L</span>
                                             <span style={{ fontSize: '0.8rem', color: '#888' }}>Total Spend</span>
                                         </div>
                                     </div>

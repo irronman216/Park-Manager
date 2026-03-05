@@ -55,13 +55,11 @@ const Security = () => {
 
     // Mock Chart Data
     const violationData = [
-        { name: 'Overstay', count: 12 },
-        { name: 'Wrong Park', count: 8 },
-        { name: 'Tailgate', count: 3 },
-        { name: 'Speeding', count: 5 },
+        { name: 'Overstay', count: 12, color: '#FFC107' }, // Amber
+        { name: 'Wrong Park', count: 8, color: '#FF9800' }, // Orange
+        { name: 'Tailgate', count: 3, color: '#FF5252' }, // Red
+        { name: 'Speeding', count: 5, color: '#2979FF' }, // Blue
     ];
-
-    const COLORS = ['#FFBB28', '#FF8042', '#FF5252', '#0088FE'];
 
     // --- LOGIC ---
     useEffect(() => {
@@ -242,7 +240,7 @@ const Security = () => {
                                             dataKey="count"
                                         >
                                             {violationData.map((entry, index) => (
-                                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                                <Cell key={`cell-${index}`} fill={entry.color} />
                                             ))}
                                         </Pie>
                                         <Tooltip
@@ -256,7 +254,7 @@ const Security = () => {
                                 {violationData.map((entry, index) => (
                                     <div key={index} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: COLORS[index % COLORS.length] }}></div>
+                                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: entry.color }}></div>
                                             <span>{entry.name}</span>
                                         </div>
                                         <span style={{ fontWeight: 'bold' }}>{entry.count}</span>
