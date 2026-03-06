@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -31,6 +31,8 @@ import SecurityPage from './pages/legal/SecurityPage';
 import { ThemeProvider } from './context/ThemeContext';
 
 function App() {
+  const [hasVehicle, setHasVehicle] = useState(false); // Toggle to true to test unlocked state
+
   return (
     <ThemeProvider>
       <Router>
@@ -48,15 +50,15 @@ function App() {
             </Route>
 
             {/* User Routes with Sidebar */}
-            <Route path="/user" element={<UserLayout />}>
+            <Route path="/user" element={<UserLayout hasVehicle={hasVehicle} />}>
               <Route index element={<Navigate to="home" replace />} />
               <Route path="home" element={<UserHome />} />
-              <Route path="find-parking" element={<FindParking />} />
-              <Route path="bookings" element={<MyBookings />} />
-              <Route path="parkpass" element={<ParkPass />} />
-              <Route path="live" element={<LiveSession />} />
-              <Route path="wallet" element={<Wallet />} />
-              <Route path="vehicles" element={<MyVehicles />} />
+              <Route path="find-parking" element={hasVehicle ? <FindParking /> : <Navigate to="/user/vehicles" replace />} />
+              <Route path="bookings" element={hasVehicle ? <MyBookings /> : <Navigate to="/user/vehicles" replace />} />
+              <Route path="parkpass" element={hasVehicle ? <ParkPass /> : <Navigate to="/user/vehicles" replace />} />
+              <Route path="live" element={hasVehicle ? <LiveSession /> : <Navigate to="/user/vehicles" replace />} />
+              <Route path="wallet" element={hasVehicle ? <Wallet /> : <Navigate to="/user/vehicles" replace />} />
+              <Route path="vehicles" element={<MyVehicles setHasVehicle={setHasVehicle} />} />
               <Route path="settings" element={<UserProfile />} />
             </Route>
 

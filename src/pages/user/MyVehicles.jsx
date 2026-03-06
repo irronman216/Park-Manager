@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X } from 'lucide-react';
 
-const MyVehicles = () => {
+const MyVehicles = ({ setHasVehicle }) => {
     const [selectedVehicle, setSelectedVehicle] = useState(null);
 
     // Mock Data
@@ -37,18 +37,20 @@ const MyVehicles = () => {
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                 <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff' }}>My Vehicles</h1>
-                <button style={{
-                    padding: '10px 20px',
-                    background: '#00E676',
-                    color: '#000',
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontWeight: 'bold',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                }}>
+                <button
+                    onClick={() => setHasVehicle && setHasVehicle(true)}
+                    style={{
+                        padding: '10px 20px',
+                        background: '#00E676',
+                        color: '#000',
+                        border: 'none',
+                        borderRadius: '8px',
+                        fontWeight: 'bold',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                    }}>
                     <Plus size={18} /> Add New Vehicle
                 </button>
             </div>
@@ -115,18 +117,20 @@ const MyVehicles = () => {
                     </div>
                 ))}
 
-                <div style={{
-                    border: '2px dashed rgba(255,255,255,0.1)',
-                    borderRadius: '16px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    minHeight: '250px',
-                    cursor: 'pointer',
-                    color: '#888',
-                    transition: 'all 0.3s'
-                }} className="hover:bg-white/5">
+                <div
+                    onClick={() => setHasVehicle && setHasVehicle(true)}
+                    style={{
+                        border: '2px dashed rgba(255,255,255,0.1)',
+                        borderRadius: '16px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        minHeight: '250px',
+                        cursor: 'pointer',
+                        color: '#888',
+                        transition: 'all 0.3s'
+                    }} className="hover:bg-white/5">
                     <Plus size={40} style={{ marginBottom: '1rem', opacity: 0.5 }} />
                     <span>Register Another Vehicle</span>
                 </div>

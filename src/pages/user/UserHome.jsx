@@ -16,13 +16,14 @@ import {
     Settings,
     LogOut
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { FLOORS } from '../../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../../utils/mockData';
 
 const UserHome = () => {
     const navigate = useNavigate();
+    const { hasVehicle = false } = useOutletContext() || {};
     const [isParked, setIsParked] = useState(false); // Default to Not Parked for initial Login view
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
@@ -317,286 +318,373 @@ const UserHome = () => {
                 </div>
             </header>
 
-            {/* Module 2: The "State-Switching" Hero */}
-            <section className="glass-card" style={{
-                padding: '2rem',
-                marginBottom: '2rem',
-                border: isParked ? '1px solid #00E676' : '1px solid rgba(255,255,255,0.1)',
-                boxShadow: isParked ? '0 0 20px rgba(0, 230, 118, 0.1)' : 'none',
-                position: 'relative',
-                overflow: 'hidden'
-            }}>
-                {/* Background Effect */}
+            {!hasVehicle ? (
                 <div style={{
-                    position: 'absolute',
-                    top: 0, right: 0, bottom: 0, left: 0,
-                    background: isParked
-                        ? 'radial-gradient(circle at 80% 50%, rgba(0, 230, 118, 0.05) 0%, transparent 60%)'
-                        : 'radial-gradient(circle at 80% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 60%)',
-                    pointerEvents: 'none'
-                }}></div>
-
-                <div style={{ position: 'relative', zIndex: 1 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <div>
-                            <span style={{
-                                padding: '6px 12px',
-                                background: isParked ? 'rgba(0, 230, 118, 0.1)' : 'rgba(59, 130, 246, 0.1)',
-                                color: isParked ? '#00E676' : '#60a5fa',
-                                borderRadius: '20px',
-                                fontSize: '0.8rem',
-                                fontWeight: 'bold',
-                                marginBottom: '1rem',
-                                display: 'inline-block'
-                            }}>
-                                {isParked ? '● LIVE SESSION' : 'READY TO BOOK'}
-                            </span>
-
-                            <h2 style={{
-                                fontSize: '2.5rem',
-                                fontWeight: 'bold',
-                                color: '#fff',
-                                marginBottom: '0.5rem',
-                                lineHeight: '1.2',
-                                fontFamily: isParked ? "'Space Mono', monospace" : 'inherit'
-                            }}>
-                                {isParked ? formatTime(elapsedSeconds) : 'Reserve Your Spot'}
-                            </h2>
-
-                            <p style={{ color: '#a0a0a0', fontSize: '1rem', marginBottom: '2rem', maxWidth: '400px' }}>
-                                {isParked
-                                    ? 'Floor L2 • Slot B-45'
-                                    : 'Secure a premium slot near the elevator. Pre-booking saves 10%.'
-                                }
-                            </p>
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minHeight: '60vh',
+                    textAlign: 'center',
+                    padding: '2rem 1rem'
+                }}>
+                    <div className="glass-card animate-fade-in" style={{
+                        padding: '4rem 3rem',
+                        maxWidth: '600px',
+                        width: '100%',
+                        border: '1px solid rgba(59, 130, 246, 0.3)',
+                        boxShadow: '0 0 40px rgba(59, 130, 246, 0.1)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '1.5rem',
+                        background: 'linear-gradient(180deg, rgba(15,15,15,0.8) 0%, rgba(20,20,20,0.9) 100%)'
+                    }}>
+                        <div style={{
+                            width: '120px',
+                            height: '120px',
+                            borderRadius: '50%',
+                            background: 'rgba(59, 130, 246, 0.05)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            marginBottom: '1rem',
+                            border: '1px dashed rgba(59, 130, 246, 0.4)'
+                        }}>
+                            <Car size={64} color="#60a5fa" style={{ opacity: 0.8 }} />
                         </div>
 
-                        {/* Interactive Toggle for Demo */}
-                        <button
-                            onClick={() => {
-                                if (!isParked) {
-                                    setIsParked(true);
-                                    setSessionStartTime(Date.now() - (1 * 3600 + 42 * 60 + 15) * 1000); // Start at 01:42:15 for demo effect, or Date.now() for fresh 00:00:00! Let's do a fresh start.
-                                } else {
-                                    setIsParked(false);
-                                }
-                            }}
-                            style={{
-                                padding: '10px 20px',
-                                fontSize: '0.9rem',
-                                fontWeight: 'bold',
-                                borderRadius: '30px',
-                                border: isParked ? '1px solid #FF5252' : '1px solid #00E676',
-                                background: isParked ? 'rgba(255, 82, 82, 0.1)' : 'rgba(0, 230, 118, 0.1)',
-                                color: isParked ? '#FF5252' : '#00E676',
-                                cursor: 'pointer',
-                                transition: 'all 0.3s ease',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px'
-                            }}
-                            onMouseEnter={(e) => {
-                                e.currentTarget.style.background = isParked ? 'rgba(255, 82, 82, 0.2)' : 'rgba(0, 230, 118, 0.2)';
-                                e.currentTarget.style.boxShadow = isParked ? '0 0 15px rgba(255, 82, 82, 0.3)' : '0 0 15px rgba(0, 230, 118, 0.3)';
-                            }}
-                            onMouseLeave={(e) => {
-                                e.currentTarget.style.background = isParked ? 'rgba(255, 82, 82, 0.1)' : 'rgba(0, 230, 118, 0.1)';
-                                e.currentTarget.style.boxShadow = 'none';
-                            }}
-                        >
-                            {isParked ? 'End Parking Session' : 'Park Now'}
-                        </button>
-                    </div>
+                        <h2 style={{
+                            fontSize: '2.4rem',
+                            fontWeight: 'bold',
+                            color: '#fff',
+                            margin: 0,
+                            letterSpacing: '-1px'
+                        }}>Let's Get Your Garage Ready.</h2>
 
-                    <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
-                        {!isParked && (
-                            <button onClick={() => navigate('/user/find-parking')} style={{
-                                padding: '14px 32px',
-                                background: 'linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%)',
+                        <p style={{
+                            color: '#a0a0a0',
+                            fontSize: '1.1rem',
+                            lineHeight: '1.6',
+                            margin: 0,
+                            maxWidth: '450px'
+                        }}>
+                            Register your vehicle now. This unlocks automatic automated gate entry, live sensor maps, and faster booking.
+                        </p>
+
+                        <button
+                            onClick={() => navigate('/user/vehicles')}
+                            className="animate-pulse"
+                            style={{
+                                marginTop: '1.5rem',
+                                padding: '16px 36px',
+                                fontSize: '1.1rem',
+                                fontWeight: 'bold',
                                 color: '#fff',
+                                background: 'linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%)',
                                 border: 'none',
                                 borderRadius: '12px',
-                                fontWeight: 'bold',
-                                fontSize: '1rem',
                                 cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '10px',
-                                boxShadow: '0 4px 15px rgba(37, 99, 235, 0.3)'
-                            }}>
-                                Book Parking Now <ArrowRight size={18} />
-                            </button>
-                        )}
+                                boxShadow: '0 0 25px rgba(37, 99, 235, 0.4)',
+                                transition: 'all 0.3s ease'
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.transform = 'scale(1.05)';
+                                e.currentTarget.style.boxShadow = '0 0 35px rgba(37, 99, 235, 0.6)';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.transform = 'scale(1)';
+                                e.currentTarget.style.boxShadow = '0 0 25px rgba(37, 99, 235, 0.4)';
+                            }}
+                        >
+                            + Register First Vehicle
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <>
+                    {/* Module 2: The "State-Switching" Hero */}
+                    <section className="glass-card" style={{
+                        padding: '2rem',
+                        marginBottom: '2rem',
+                        border: isParked ? '1px solid #00E676' : '1px solid rgba(255,255,255,0.1)',
+                        boxShadow: isParked ? '0 0 20px rgba(0, 230, 118, 0.1)' : 'none',
+                        position: 'relative',
+                        overflow: 'hidden'
+                    }}>
+                        {/* Background Effect */}
+                        <div style={{
+                            position: 'absolute',
+                            top: 0, right: 0, bottom: 0, left: 0,
+                            background: isParked
+                                ? 'radial-gradient(circle at 80% 50%, rgba(0, 230, 118, 0.05) 0%, transparent 60%)'
+                                : 'radial-gradient(circle at 80% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 60%)',
+                            pointerEvents: 'none'
+                        }}></div>
 
-                        {!isParked && (
+                        <div style={{ position: 'relative', zIndex: 1 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                <div>
+                                    <span style={{
+                                        padding: '6px 12px',
+                                        background: isParked ? 'rgba(0, 230, 118, 0.1)' : 'rgba(59, 130, 246, 0.1)',
+                                        color: isParked ? '#00E676' : '#60a5fa',
+                                        borderRadius: '20px',
+                                        fontSize: '0.8rem',
+                                        fontWeight: 'bold',
+                                        marginBottom: '1rem',
+                                        display: 'inline-block'
+                                    }}>
+                                        {isParked ? '● LIVE SESSION' : 'READY TO BOOK'}
+                                    </span>
+
+                                    <h2 style={{
+                                        fontSize: '2.5rem',
+                                        fontWeight: 'bold',
+                                        color: '#fff',
+                                        marginBottom: '0.5rem',
+                                        lineHeight: '1.2',
+                                        fontFamily: isParked ? "'Space Mono', monospace" : 'inherit'
+                                    }}>
+                                        {isParked ? formatTime(elapsedSeconds) : 'Reserve Your Spot'}
+                                    </h2>
+
+                                    <p style={{ color: '#a0a0a0', fontSize: '1rem', marginBottom: '2rem', maxWidth: '400px' }}>
+                                        {isParked
+                                            ? 'Floor L2 • Slot B-45'
+                                            : 'Secure a premium slot near the elevator. Pre-booking saves 10%.'
+                                        }
+                                    </p>
+                                </div>
+
+                                {/* Interactive Toggle for Demo */}
+                                <button
+                                    onClick={() => {
+                                        if (!isParked) {
+                                            setIsParked(true);
+                                            setSessionStartTime(Date.now() - (1 * 3600 + 42 * 60 + 15) * 1000); // Start at 01:42:15 for demo effect, or Date.now() for fresh 00:00:00! Let's do a fresh start.
+                                        } else {
+                                            setIsParked(false);
+                                        }
+                                    }}
+                                    style={{
+                                        padding: '10px 20px',
+                                        fontSize: '0.9rem',
+                                        fontWeight: 'bold',
+                                        borderRadius: '30px',
+                                        border: isParked ? '1px solid #FF5252' : '1px solid #00E676',
+                                        background: isParked ? 'rgba(255, 82, 82, 0.1)' : 'rgba(0, 230, 118, 0.1)',
+                                        color: isParked ? '#FF5252' : '#00E676',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.3s ease',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px'
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.background = isParked ? 'rgba(255, 82, 82, 0.2)' : 'rgba(0, 230, 118, 0.2)';
+                                        e.currentTarget.style.boxShadow = isParked ? '0 0 15px rgba(255, 82, 82, 0.3)' : '0 0 15px rgba(0, 230, 118, 0.3)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.background = isParked ? 'rgba(255, 82, 82, 0.1)' : 'rgba(0, 230, 118, 0.1)';
+                                        e.currentTarget.style.boxShadow = 'none';
+                                    }}
+                                >
+                                    {isParked ? 'End Parking Session' : 'Park Now'}
+                                </button>
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                                {!isParked && (
+                                    <button onClick={() => navigate('/user/find-parking')} style={{
+                                        padding: '14px 32px',
+                                        background: 'linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%)',
+                                        color: '#fff',
+                                        border: 'none',
+                                        borderRadius: '12px',
+                                        fontWeight: 'bold',
+                                        fontSize: '1rem',
+                                        cursor: 'pointer',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '10px',
+                                        boxShadow: '0 4px 15px rgba(37, 99, 235, 0.3)'
+                                    }}>
+                                        Book Parking Now <ArrowRight size={18} />
+                                    </button>
+                                )}
+
+                                {!isParked && (
+                                    <button style={{
+                                        background: 'transparent',
+                                        color: '#a0a0a0',
+                                        border: 'none',
+                                        cursor: 'pointer',
+                                        fontSize: '0.9rem',
+                                        textDecoration: 'underline'
+                                    }}>
+                                        Scan QR at Gate
+                                    </button>
+                                )}
+
+                                {isParked && (
+                                    <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
+                                        <div style={{ color: '#a0a0a0', fontSize: '0.9rem' }}>Current Bill</div>
+                                        <div style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold', fontFamily: "'Space Mono', monospace" }}>{formatCurrency(dynamicBill)}</div>
+                                    </div>
+                                )}
+                            </div>
+                            {!isParked && (
+                                <div style={{
+                                    position: 'absolute',
+                                    bottom: '2rem',
+                                    right: '2rem',
+                                    background: 'rgba(255,255,255,0.05)',
+                                    padding: '6px 12px',
+                                    borderRadius: '8px',
+                                    color: '#fff',
+                                    fontSize: '0.8rem'
+                                }}>
+                                    Starts at <span style={{ fontWeight: 'bold' }}>{formatCurrency(40)}/hr</span>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+
+                    {/* Module 3: Availability & Pricing Grid */}
+                    <section style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                        gap: '1.5rem',
+                        marginBottom: '2rem'
+                    }}>
+                        {/* Car Slot */}
+                        <div className="glass-card" style={{ padding: '1.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                                <div style={{ padding: '10px', background: 'rgba(0, 230, 118, 0.1)', borderRadius: '8px', color: '#00E676' }}>
+                                    <Car size={24} />
+                                </div>
+
+                                <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
+                                    {formatCurrency(40)}/hr
+                                </span>
+                            </div>
+                            <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
+                                {availableSlots.carEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
+                            </h3>
+                            <p style={{ color: '#00E676', fontSize: '0.9rem' }}>Available</p>
+                        </div>
+
+                        {/* Bike Slot */}
+                        <div className="glass-card" style={{ padding: '1.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                                <div style={{ padding: '10px', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '8px', color: '#60a5fa' }}>
+                                    <Bike size={24} />
+                                </div>
+
+                                <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
+                                    {formatCurrency(20)}/hr
+                                </span>
+                            </div>
+                            <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
+                                {availableSlots.bikeEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
+                            </h3>
+                            <p style={{ color: '#60a5fa', fontSize: '0.9rem' }}>Available</p>
+                        </div >
+
+                        {/* EV Slot */}
+                        < div className="glass-card" style={{ padding: '1.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                                <div style={{ padding: '10px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: '8px', color: '#f59e0b' }}>
+                                    <Zap size={24} />
+                                </div>
+
+                                <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
+                                    {formatCurrency(15)}/kWh
+                                </span>
+                            </div >
+                            <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
+                                {availableSlots.evEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
+                            </h3>
+                            <p style={{ color: '#f59e0b', fontSize: '0.9rem' }}>Limited</p>
+                        </div >
+                    </section >
+
+                    {/* Module 4: The "Quick Stats" Matrix */}
+                    < section style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                        gap: '1.5rem'
+                    }}>
+                        {/* Card 1: Wallet */}
+                        < div className="glass-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                                <span style={{ color: '#a0a0a0' }}>Wallet Balance</span>
+                                <div style={{ cursor: 'pointer', padding: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '50%' }}>
+                                    <ArrowRight size={14} color="#fff" />
+                                </div>
+                            </div>
+                            <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>
+                                {walletBalance}
+                            </div>
+                            {/* Mini Visual Graph */}
+                            <div style={{ height: '4px', width: '100%', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
+                                <div style={{ width: '60%', height: '100%', background: '#60a5fa' }}></div>
+                            </div>
+                        </div >
+
+                        {/* Card 2: My Vehicle */}
+                        < div className="glass-card" style={{ padding: '1.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                                <span style={{ color: '#a0a0a0' }}>My Vehicle</span>
+                                <Car size={18} color="#a0a0a0" />
+                            </div>
+                            <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#fff', fontFamily: 'monospace', marginBottom: '0.5rem' }}>
+                                {vehicle}
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#00E676', fontSize: '0.9rem' }}>
+                                <CheckCircle size={14} /> FASTag Active
+                            </div>
+                        </div >
+
+                        {/* Card 3: Active Service / Offer */}
+                        < div className="glass-card" style={{ padding: '1.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                                <span style={{ color: '#a0a0a0' }}>Service Status</span>
+                                <Droplets size={18} color="#60a5fa" />
+                            </div>
+                            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>
+                                Car Wash: Queued
+                            </div>
+                            <div style={{ color: '#f59e0b', fontSize: '0.9rem' }}>Est. Wait: 25 mins</div>
+                        </div >
+
+                        {/* Card 4: Recent History */}
+                        < div className="glass-card" style={{ padding: '1.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                                <span style={{ color: '#a0a0a0' }}>Recent</span>
+                                <RotateCcw size={18} color="#a0a0a0" />
+                            </div>
+                            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                City Center Mall
+                            </div>
                             <button style={{
                                 background: 'transparent',
-                                color: '#a0a0a0',
+                                color: '#60a5fa',
                                 border: 'none',
                                 cursor: 'pointer',
                                 fontSize: '0.9rem',
-                                textDecoration: 'underline'
+                                padding: 0,
+                                display: 'flex', alignItems: 'center', gap: '4px'
                             }}>
-                                Scan QR at Gate
+                                Re-book <ArrowRight size={14} />
                             </button>
-                        )}
-
-                        {isParked && (
-                            <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-                                <div style={{ color: '#a0a0a0', fontSize: '0.9rem' }}>Current Bill</div>
-                                <div style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold', fontFamily: "'Space Mono', monospace" }}>{formatCurrency(dynamicBill)}</div>
-                            </div>
-                        )}
-                    </div>
-                    {!isParked && (
-                        <div style={{
-                            position: 'absolute',
-                            bottom: '2rem',
-                            right: '2rem',
-                            background: 'rgba(255,255,255,0.05)',
-                            padding: '6px 12px',
-                            borderRadius: '8px',
-                            color: '#fff',
-                            fontSize: '0.8rem'
-                        }}>
-                            Starts at <span style={{ fontWeight: 'bold' }}>{formatCurrency(40)}/hr</span>
                         </div>
-                    )}
-                </div>
-            </section>
+                    </section>
+                </>
+            )}
 
-            {/* Module 3: Availability & Pricing Grid */}
-            <section style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                gap: '1.5rem',
-                marginBottom: '2rem'
-            }}>
-                {/* Car Slot */}
-                <div className="glass-card" style={{ padding: '1.5rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                        <div style={{ padding: '10px', background: 'rgba(0, 230, 118, 0.1)', borderRadius: '8px', color: '#00E676' }}>
-                            <Car size={24} />
-                        </div>
-
-                        <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
-                            {formatCurrency(40)}/hr
-                        </span>
-                    </div>
-                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
-                        {availableSlots.carEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
-                    </h3>
-                    <p style={{ color: '#00E676', fontSize: '0.9rem' }}>Available</p>
-                </div>
-
-                {/* Bike Slot */}
-                <div className="glass-card" style={{ padding: '1.5rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                        <div style={{ padding: '10px', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '8px', color: '#60a5fa' }}>
-                            <Bike size={24} />
-                        </div>
-
-                        <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
-                            {formatCurrency(20)}/hr
-                        </span>
-                    </div>
-                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
-                        {availableSlots.bikeEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
-                    </h3>
-                    <p style={{ color: '#60a5fa', fontSize: '0.9rem' }}>Available</p>
-                </div >
-
-                {/* EV Slot */}
-                < div className="glass-card" style={{ padding: '1.5rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-                        <div style={{ padding: '10px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: '8px', color: '#f59e0b' }}>
-                            <Zap size={24} />
-                        </div>
-
-                        <span style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', color: '#a0a0a0', fontSize: '0.75rem', height: 'fit-content' }}>
-                            {formatCurrency(15)}/kWh
-                        </span>
-                    </div >
-                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
-                        {availableSlots.evEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
-                    </h3>
-                    <p style={{ color: '#f59e0b', fontSize: '0.9rem' }}>Limited</p>
-                </div >
-            </section >
-
-            {/* Module 4: The "Quick Stats" Matrix */}
-            < section style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                gap: '1.5rem'
-            }}>
-                {/* Card 1: Wallet */}
-                < div className="glass-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                        <span style={{ color: '#a0a0a0' }}>Wallet Balance</span>
-                        <div style={{ cursor: 'pointer', padding: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '50%' }}>
-                            <ArrowRight size={14} color="#fff" />
-                        </div>
-                    </div>
-                    <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>
-                        {walletBalance}
-                    </div>
-                    {/* Mini Visual Graph */}
-                    <div style={{ height: '4px', width: '100%', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
-                        <div style={{ width: '60%', height: '100%', background: '#60a5fa' }}></div>
-                    </div>
-                </div >
-
-                {/* Card 2: My Vehicle */}
-                < div className="glass-card" style={{ padding: '1.5rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                        <span style={{ color: '#a0a0a0' }}>My Vehicle</span>
-                        <Car size={18} color="#a0a0a0" />
-                    </div>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#fff', fontFamily: 'monospace', marginBottom: '0.5rem' }}>
-                        {vehicle}
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#00E676', fontSize: '0.9rem' }}>
-                        <CheckCircle size={14} /> FASTag Active
-                    </div>
-                </div >
-
-                {/* Card 3: Active Service / Offer */}
-                < div className="glass-card" style={{ padding: '1.5rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                        <span style={{ color: '#a0a0a0' }}>Service Status</span>
-                        <Droplets size={18} color="#60a5fa" />
-                    </div>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>
-                        Car Wash: Queued
-                    </div>
-                    <div style={{ color: '#f59e0b', fontSize: '0.9rem' }}>Est. Wait: 25 mins</div>
-                </div >
-
-                {/* Card 4: Recent History */}
-                < div className="glass-card" style={{ padding: '1.5rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                        <span style={{ color: '#a0a0a0' }}>Recent</span>
-                        <RotateCcw size={18} color="#a0a0a0" />
-                    </div>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        City Center Mall
-                    </div>
-                    <button style={{
-                        background: 'transparent',
-                        color: '#60a5fa',
-                        border: 'none',
-                        cursor: 'pointer',
-                        fontSize: '0.9rem',
-                        padding: 0,
-                        display: 'flex', alignItems: 'center', gap: '4px'
-                    }}>
-                        Re-book <ArrowRight size={14} />
-                    </button>
-                </div >
-            </section >
-
-        </div >
+        </div>
     );
 };
 

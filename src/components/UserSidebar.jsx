@@ -12,10 +12,11 @@ import {
     LogOut,
     User,
     MoreVertical,
-    Crown
+    Crown,
+    Lock
 } from 'lucide-react';
 
-const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
+const UserSidebar = ({ isCollapsed, toggleSidebar, hasVehicle }) => {
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -110,10 +111,12 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                     {menuItems.map((item) => {
                         const isActive = location.pathname === item.path;
+                        const isLocked = !hasVehicle && ['Find Parking', 'My Bookings', 'ParkPass', 'Live Session', 'Wallet & Pay'].includes(item.name);
+
                         return (
                             <li key={item.name} style={{ marginBottom: '0.5rem' }}>
                                 <Link
-                                    to={item.path}
+                                    to={isLocked ? '#' : item.path}
                                     style={{
                                         display: 'flex',
                                         alignItems: 'center',
@@ -129,18 +132,20 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                                         textDecoration: 'none',
                                         whiteSpace: 'nowrap',
                                         transform: isActive ? 'scale(1.02) translateX(4px)' : 'scale(1) translateX(0)',
-                                        boxShadow: isActive ? '0 4px 12px rgba(255, 255, 255, 0.15)' : 'none'
+                                        boxShadow: isActive ? '0 4px 12px rgba(255, 255, 255, 0.15)' : 'none',
+                                        opacity: isLocked ? 0.3 : 1,
+                                        pointerEvents: isLocked ? 'none' : 'auto'
                                     }}
-                                    title={isCollapsed ? item.name : ''}
+                                    title={isCollapsed ? (isLocked ? `${item.name} (Locked)` : item.name) : ''}
                                     onMouseEnter={(e) => {
-                                        if (!isActive) {
+                                        if (!isActive && !isLocked) {
                                             e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
                                             e.currentTarget.style.color = '#fff';
                                             e.currentTarget.style.transform = 'translateX(2px)';
                                         }
                                     }}
                                     onMouseLeave={(e) => {
-                                        if (!isActive) {
+                                        if (!isActive && !isLocked) {
                                             e.currentTarget.style.background = 'transparent';
                                             e.currentTarget.style.color = 'var(--text-secondary)';
                                             e.currentTarget.style.transform = 'translateX(0)';
@@ -156,10 +161,19 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                                         transition: 'all 0.2s ease',
                                         maxWidth: isCollapsed ? 0 : '200px',
                                         overflow: 'hidden',
-                                        whiteSpace: 'nowrap'
+                                        whiteSpace: 'nowrap',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px'
                                     }}>
                                         {item.name}
+                                        {isLocked && !isCollapsed && <Lock size={14} color="#FF5252" style={{ filter: 'drop-shadow(0 0 4px rgba(255,82,82,0.8))' }} />}
                                     </span>
+                                    {isLocked && isCollapsed && (
+                                        <div style={{ position: 'absolute', top: '8px', right: '8px' }}>
+                                            <Lock size={10} color="#FF5252" style={{ filter: 'drop-shadow(0 0 4px rgba(255,82,82,0.8))' }} />
+                                        </div>
+                                    )}
                                 </Link>
                             </li>
                         );

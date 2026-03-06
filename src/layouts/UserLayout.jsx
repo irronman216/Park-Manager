@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import UserSidebar from '../components/UserSidebar';
 
-const UserLayout = () => {
+const UserLayout = ({ hasVehicle }) => {
     const [isCollapsed, setIsCollapsed] = useState(false);
 
     const toggleSidebar = () => {
@@ -11,7 +11,7 @@ const UserLayout = () => {
 
     return (
         <div style={{ display: 'flex', minHeight: '100vh', background: '#000' }}>
-            <UserSidebar isCollapsed={isCollapsed} toggleSidebar={toggleSidebar} />
+            <UserSidebar isCollapsed={isCollapsed} toggleSidebar={toggleSidebar} hasVehicle={hasVehicle} />
 
             {/* Main Content Area */}
             <main style={{
@@ -21,7 +21,7 @@ const UserLayout = () => {
                 background: 'radial-gradient(circle at 50% 0%, #1a1a1a 0%, #000 100%)' // Cyber-Industrial background
             }}>
                 <div className="animate-fade-in" style={{ padding: '2rem', height: '100%' }}>
-                    <Outlet />
+                    <Outlet context={{ hasVehicle }} />
                 </div>
             </main>
         </div>
