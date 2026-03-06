@@ -3,6 +3,8 @@ import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, Shield
 
 const MyVehicles = ({ setHasVehicle }) => {
     const [selectedVehicle, setSelectedVehicle] = useState(null);
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [newVehicle, setNewVehicle] = useState({ plate: '', model: '', type: 'Petrol', color: '#ffffff' });
 
     // Mock Data
     const [vehicles, setVehicles] = useState([
@@ -33,12 +35,36 @@ const MyVehicles = ({ setHasVehicle }) => {
         },
     ]);
 
+    const handleAddSubmit = (e) => {
+        e.preventDefault();
+        if (!newVehicle.plate || !newVehicle.model) return;
+
+        const vehicleToAdd = {
+            id: Date.now(),
+            plate: newVehicle.plate.toUpperCase(),
+            model: newVehicle.model,
+            type: newVehicle.type,
+            color: newVehicle.color,
+            sizeClass: newVehicle.type === 'EV' ? 'Crossover' : 'Sedan', // Auto-classify for demo
+            isPrimary: vehicles.length === 0, // Make primary if it's the first one
+            fastag: { status: 'Pending' },
+            anpr: { verified: false },
+            valet: { notes: '', speedLimiter: false },
+            ...(newVehicle.type === 'EV' ? { evDetails: { connectedApi: false, battery: 100, connector: 'Type 2', speed: '50kW' } } : {})
+        };
+
+        setVehicles([...vehicles, vehicleToAdd]);
+        if (setHasVehicle) setHasVehicle(true);
+        setShowAddModal(false);
+        setNewVehicle({ plate: '', model: '', type: 'Petrol', color: '#ffffff' }); // Reset
+    };
+
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                 <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff' }}>My Vehicles</h1>
                 <button
-                    onClick={() => setHasVehicle && setHasVehicle(true)}
+                    onClick={() => setShowAddModal(true)}
                     style={{
                         padding: '10px 20px',
                         background: '#00E676',
@@ -118,7 +144,7 @@ const MyVehicles = ({ setHasVehicle }) => {
                 ))}
 
                 <div
-                    onClick={() => setHasVehicle && setHasVehicle(true)}
+                    onClick={() => setShowAddModal(true)}
                     style={{
                         border: '2px dashed rgba(255,255,255,0.1)',
                         borderRadius: '16px',
@@ -283,6 +309,71 @@ const MyVehicles = ({ setHasVehicle }) => {
 
                     </div>
                 </>
+            )}
+
+            {/* Add Vehicle Modal */}
+            {showAddModal && (
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(5px)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="glass-card animate-slide-up" style={{ width: '100%', maxWidth: '400px', padding: '2rem', borderRadius: '16px', position: 'relative' }}>
+                        <button onClick={() => setShowAddModal(false)} style={{ position: 'absolute', top: '15px', right: '15px', background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
+                            <X size={16} />
+                        </button>
+                        <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <CarFront size={24} color="#00E676" /> Add New Vehicle
+                        </h2>
+                        <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                            <div>
+                                <label style={{ display: 'block', color: '#888', fontSize: '0.85rem', marginBottom: '4px' }}>License Plate</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. MH-01-AB-1234"
+                                    required
+                                    value={newVehicle.plate}
+                                    onChange={(e) => setNewVehicle({ ...newVehicle, plate: e.target.value })}
+                                    style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', fontFamily: 'monospace', textTransform: 'uppercase' }}
+                                />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', color: '#888', fontSize: '0.85rem', marginBottom: '4px' }}>Vehicle Model</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Tata Nexon"
+                                    required
+                                    value={newVehicle.model}
+                                    onChange={(e) => setNewVehicle({ ...newVehicle, model: e.target.value })}
+                                    style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px' }}
+                                />
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                                <div>
+                                    <label style={{ display: 'block', color: '#888', fontSize: '0.85rem', marginBottom: '4px' }}>Type</label>
+                                    <select
+                                        value={newVehicle.type}
+                                        onChange={(e) => setNewVehicle({ ...newVehicle, type: e.target.value })}
+                                        style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', outline: 'none' }}
+                                    >
+                                        <option value="Petrol" style={{ color: '#000' }}>Petrol</option>
+                                        <option value="Diesel" style={{ color: '#000' }}>Diesel</option>
+                                        <option value="EV" style={{ color: '#000' }}>EV</option>
+                                        <option value="Hybrid" style={{ color: '#000' }}>Hybrid</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', color: '#888', fontSize: '0.85rem', marginBottom: '4px' }}>Color</label>
+                                    <input
+                                        type="color"
+                                        value={newVehicle.color}
+                                        onChange={(e) => setNewVehicle({ ...newVehicle, color: e.target.value })}
+                                        style={{ width: '100%', height: '44px', padding: '2px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', cursor: 'pointer' }}
+                                    />
+                                </div>
+                            </div>
+                            <button type="submit" style={{ marginTop: '1rem', padding: '14px', background: '#00E676', color: '#000', border: 'none', borderRadius: '8px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#00c853'} onMouseLeave={(e) => e.currentTarget.style.background = '#00E676'}>
+                                Register Vehicle
+                            </button>
+                        </form>
+                    </div>
+                </div>
             )}
         </div>
     );
