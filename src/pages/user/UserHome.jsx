@@ -463,52 +463,57 @@ const UserHome = () => {
                     <div style={{ width: '100%', maxWidth: '800px' }}>
                         <h3 className="animate-slide-up" style={{ color: '#888', marginBottom: '1.5rem', fontSize: '1.1rem', fontWeight: 'bold' }}>Recommended Near You</h3>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-                            {mockFacilities.map((fac, idx) => (
-                                <div
-                                    key={fac.id}
-                                    onClick={() => setSelectedFacility(fac)}
-                                    className="glass-card animate-slide-up"
-                                    style={{
-                                        padding: '2rem',
-                                        cursor: 'pointer',
-                                        transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)', // Bouncy transition
-                                        border: '1px solid rgba(255,255,255,0.05)',
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: '1rem',
-                                        animationDelay: `${0.1 + (idx * 0.1)}s`
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.transform = 'translateY(-8px) scale(1.02)';
-                                        e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.5)';
-                                        e.currentTarget.style.boxShadow = '0 15px 35px rgba(59, 130, 246, 0.15)';
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.transform = 'translateY(0) scale(1)';
-                                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)';
-                                        e.currentTarget.style.boxShadow = 'none';
-                                    }}
-                                >
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                        <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                            <MapPin size={24} color="#fff" />
+                            {mockFacilities.map((fac, idx) => {
+                                const facBookedSlots = bookedSlots?.[fac.id] || [];
+                                const dynamicSlots = getAvailableSlotsCount(generateFloorData(FLOORS, fac.id, facBookedSlots));
+
+                                return (
+                                    <div
+                                        key={fac.id}
+                                        onClick={() => setSelectedFacility(fac)}
+                                        className="glass-card animate-slide-up"
+                                        style={{
+                                            padding: '2rem',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)', // Bouncy transition
+                                            border: '1px solid rgba(255,255,255,0.05)',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '1rem',
+                                            animationDelay: `${0.1 + (idx * 0.1)}s`
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            e.currentTarget.style.transform = 'translateY(-8px) scale(1.02)';
+                                            e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.5)';
+                                            e.currentTarget.style.boxShadow = '0 15px 35px rgba(59, 130, 246, 0.15)';
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                                            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)';
+                                            e.currentTarget.style.boxShadow = 'none';
+                                        }}
+                                    >
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                            <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                <MapPin size={24} color="#fff" />
+                                            </div>
+                                            <div style={{ background: 'rgba(0, 230, 118, 0.1)', color: '#00E676', padding: '6px 12px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                                                {dynamicSlots.totalEmpty} Slots Free
+                                            </div>
                                         </div>
-                                        <div style={{ background: 'rgba(0, 230, 118, 0.1)', color: '#00E676', padding: '6px 12px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                                            {fac.availableSlots} Slots Free
+                                        <div>
+                                            <h4 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', margin: '0 0 8px 0' }}>{fac.name}</h4>
+                                            <div style={{ display: 'flex', gap: '15px', color: '#888', fontSize: '0.9rem' }}>
+                                                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>📍 {fac.distance}</span>
+                                                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>💳 {fac.rate}</span>
+                                            </div>
+                                        </div>
+                                        <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px dashed rgba(255,255,255,0.1)', color: '#60a5fa', fontSize: '0.9rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            Select Facility <ArrowRight size={16} />
                                         </div>
                                     </div>
-                                    <div>
-                                        <h4 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', margin: '0 0 8px 0' }}>{fac.name}</h4>
-                                        <div style={{ display: 'flex', gap: '15px', color: '#888', fontSize: '0.9rem' }}>
-                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>📍 {fac.distance}</span>
-                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>💳 {fac.rate}</span>
-                                        </div>
-                                    </div>
-                                    <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px dashed rgba(255,255,255,0.1)', color: '#60a5fa', fontSize: '0.9rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        Select Facility <ArrowRight size={16} />
-                                    </div>
-                                </div>
-                            ))}
+                                )
+                            })}
                         </div>
                     </div>
                 </div>

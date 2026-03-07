@@ -3,10 +3,12 @@ import { Outlet } from 'react-router-dom';
 import { MapPin, ChevronDown } from 'lucide-react';
 import UserSidebar from '../components/UserSidebar';
 import { useFacility } from '../context/FacilityContext';
+import { FLOORS } from '../config/constants';
+import { generateFloorData, getAvailableSlotsCount } from '../utils/mockData';
 
 const UserLayout = ({ hasVehicle }) => {
     const [isCollapsed, setIsCollapsed] = useState(false);
-    const { selectedFacility, setSelectedFacility, mockFacilities } = useFacility();
+    const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots } = useFacility();
     const [showFacilityMenu, setShowFacilityMenu] = useState(false);
 
     const toggleSidebar = () => {
@@ -86,46 +88,51 @@ const UserLayout = ({ hasVehicle }) => {
                                     gap: '8px'
                                 }}>
                                     <h3 style={{ fontSize: '0.85rem', color: '#888', margin: '0 0 8px 8px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>Available Facilities</h3>
-                                    {mockFacilities.map(fac => (
-                                        <div
-                                            key={fac.id}
-                                            onClick={() => { setSelectedFacility(fac); setShowFacilityMenu(false); }}
-                                            style={{
-                                                padding: '12px',
-                                                borderRadius: '12px',
-                                                background: selectedFacility?.id === fac.id ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
-                                                border: selectedFacility?.id === fac.id ? '1px solid rgba(59, 130, 246, 0.3)' : '1px solid transparent',
-                                                cursor: 'pointer',
-                                                display: 'flex',
-                                                justifyContent: 'space-between',
-                                                alignItems: 'center',
-                                                transition: 'background 0.2s'
-                                            }}
-                                            onMouseEnter={(e) => {
-                                                if (selectedFacility?.id !== fac.id) e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                if (selectedFacility?.id !== fac.id) e.currentTarget.style.background = 'transparent';
-                                            }}
-                                        >
-                                            <div>
-                                                <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '1rem', marginBottom: '4px' }}>{fac.name}</div>
-                                                <div style={{ color: '#888', fontSize: '0.8rem', display: 'flex', gap: '8px' }}>
-                                                    <span>{fac.distance}</span> • <span>{fac.rate}</span>
+                                    {mockFacilities.map(fac => {
+                                        const facBookedSlots = bookedSlots?.[fac.id] || [];
+                                        const dynamicSlots = getAvailableSlotsCount(generateFloorData(FLOORS, fac.id, facBookedSlots));
+
+                                        return (
+                                            <div
+                                                key={fac.id}
+                                                onClick={() => { setSelectedFacility(fac); setShowFacilityMenu(false); }}
+                                                style={{
+                                                    padding: '12px',
+                                                    borderRadius: '12px',
+                                                    background: selectedFacility?.id === fac.id ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
+                                                    border: selectedFacility?.id === fac.id ? '1px solid rgba(59, 130, 246, 0.3)' : '1px solid transparent',
+                                                    cursor: 'pointer',
+                                                    display: 'flex',
+                                                    justifyContent: 'space-between',
+                                                    alignItems: 'center',
+                                                    transition: 'background 0.2s'
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    if (selectedFacility?.id !== fac.id) e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    if (selectedFacility?.id !== fac.id) e.currentTarget.style.background = 'transparent';
+                                                }}
+                                            >
+                                                <div>
+                                                    <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '1rem', marginBottom: '4px' }}>{fac.name}</div>
+                                                    <div style={{ color: '#888', fontSize: '0.8rem', display: 'flex', gap: '8px' }}>
+                                                        <span>{fac.distance}</span> • <span>{fac.rate}</span>
+                                                    </div>
+                                                </div>
+                                                <div style={{
+                                                    background: 'rgba(0, 230, 118, 0.1)',
+                                                    color: '#00E676',
+                                                    padding: '4px 8px',
+                                                    borderRadius: '6px',
+                                                    fontWeight: 'bold',
+                                                    fontSize: '0.8rem'
+                                                }}>
+                                                    {dynamicSlots.totalEmpty} free
                                                 </div>
                                             </div>
-                                            <div style={{
-                                                background: 'rgba(0, 230, 118, 0.1)',
-                                                color: '#00E676',
-                                                padding: '4px 8px',
-                                                borderRadius: '6px',
-                                                fontWeight: 'bold',
-                                                fontSize: '0.8rem'
-                                            }}>
-                                                {fac.availableSlots} free
-                                            </div>
-                                        </div>
-                                    ))}
+                                        )
+                                    })}
                                 </div>
                             </>
                         )}
