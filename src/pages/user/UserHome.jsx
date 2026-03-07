@@ -25,7 +25,7 @@ import { useFacility } from '../../context/FacilityContext';
 const UserHome = () => {
     const navigate = useNavigate();
     const { hasVehicle = false } = useOutletContext() || {};
-    const { selectedFacility, setSelectedFacility, mockFacilities } = useFacility();
+    const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots } = useFacility();
     const [isParked, setIsParked] = useState(false); // Default to Not Parked for initial Login view
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
@@ -85,7 +85,8 @@ const UserHome = () => {
     const vehicle = "GJ-01-AB-1234";
 
     // Mock Data computation connected to global facility ID
-    const availableSlots = getAvailableSlotsCount(generateFloorData(FLOORS, selectedFacility?.id));
+    const facilityBookedSlots = bookedSlots?.[selectedFacility?.id] || [];
+    const availableSlots = getAvailableSlotsCount(generateFloorData(FLOORS, selectedFacility?.id, facilityBookedSlots));
 
     return (
         <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '80px' }}>

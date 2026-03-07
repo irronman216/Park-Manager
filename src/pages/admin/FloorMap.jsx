@@ -4,13 +4,14 @@ import { generateFloorData } from '../../utils/mockData';
 import { useFacility } from '../../context/FacilityContext';
 
 const FloorMap = () => {
-    const { selectedFacility } = useFacility();
+    const { selectedFacility, bookedSlots } = useFacility();
     const [activeFloor, setActiveFloor] = useState(FLOORS[0].id);
     const [selectedSlot, setSelectedSlot] = useState(null);
 
     const floorData = useMemo(() => {
-        return generateFloorData(FLOORS, selectedFacility?.id);
-    }, [selectedFacility]);
+        const facilityBookedSlots = bookedSlots?.[selectedFacility?.id] || [];
+        return generateFloorData(FLOORS, selectedFacility?.id, facilityBookedSlots);
+    }, [selectedFacility, bookedSlots]);
 
     const getStatusStyle = (slot) => {
         if (slot.type === 'EV') {

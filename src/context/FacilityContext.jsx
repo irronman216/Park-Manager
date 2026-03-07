@@ -9,9 +9,18 @@ export const mockFacilities = [
 
 export const FacilityProvider = ({ children }) => {
     const [selectedFacility, setSelectedFacility] = useState(null);
+    const [bookedSlots, setBookedSlots] = useState({}); // { 'f1': ['FL1-A1'] }
+
+    const bookSlot = (facilityId, slotId) => {
+        if (!facilityId || !slotId) return;
+        setBookedSlots(prev => ({
+            ...prev,
+            [facilityId]: [...(prev[facilityId] || []), slotId]
+        }));
+    };
 
     return (
-        <FacilityContext.Provider value={{ selectedFacility, setSelectedFacility, mockFacilities }}>
+        <FacilityContext.Provider value={{ selectedFacility, setSelectedFacility, mockFacilities, bookedSlots, bookSlot }}>
             {children}
         </FacilityContext.Provider>
     );

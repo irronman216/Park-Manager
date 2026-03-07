@@ -26,7 +26,7 @@ import { useFacility } from '../../context/FacilityContext';
 
 const FindParking = () => {
     const navigate = useNavigate();
-    const { selectedFacility, setSelectedFacility, mockFacilities } = useFacility();
+    const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots, bookSlot } = useFacility();
     const [showFacilityMenu, setShowFacilityMenu] = useState(false);
     // State
     const [activeFloor, setActiveFloor] = useState(FLOORS[0].id);
@@ -89,6 +89,11 @@ const FindParking = () => {
             // Push to front of array
             bookingsStore.upcomingBookings.unshift(newBooking);
 
+            // Register slot as visually occupied in FacilityContext
+            if (selectedFacility?.id && selectedSlot?.id) {
+                bookSlot(selectedFacility.id, selectedSlot.id);
+            }
+
             setBookingState('success');
         }, 2000); // Simulate network request
     };
@@ -99,9 +104,10 @@ const FindParking = () => {
     };
 
     // --- DATA GENERATION (Synced with Admin & Dashboard) ---
+    const facilityBookedSlots = bookedSlots[selectedFacility?.id] || [];
     const floorData = useMemo(() => {
-        return generateFloorData(FLOORS, selectedFacility?.id);
-    }, [selectedFacility]);
+        return generateFloorData(FLOORS, selectedFacility?.id, facilityBookedSlots);
+    }, [selectedFacility, facilityBookedSlots]);
 
     // --- VISUAL STYLES (Admin + User Logic) ---
     const getStatusStyle = (slot) => {

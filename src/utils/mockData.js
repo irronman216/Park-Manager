@@ -13,7 +13,7 @@ export const generateZone = (floor, zonePrefix, count, startId = 1, type = 'Stan
     });
 };
 
-export const generateFloorData = (floorsList = FLOORS, facilityId = null) => {
+export const generateFloorData = (floorsList = FLOORS, facilityId = null, bookedSlots = []) => {
     // Generate a simple numeric seed from the facility string
     const seed = facilityId ? facilityId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) : 0;
 
@@ -22,7 +22,7 @@ export const generateFloorData = (floorsList = FLOORS, facilityId = null) => {
         // Floor specific seed offset
         const floorSeed = seed + (floorIndex * 100);
 
-        data[f.id] = {
+        const floorZones = {
             evZone: generateZone(f.short, 'EV', 20, 1, 'EV', floorSeed),
             evBikeZone: generateZone(f.short, 'EV-B', 20, 1, 'EV', floorSeed + 10), // Left
             evBikeZoneRight: generateZone(f.short, 'EV-BR', 20, 1, 'EV', floorSeed + 20), // Right
@@ -39,6 +39,19 @@ export const generateFloorData = (floorsList = FLOORS, facilityId = null) => {
             bikeBlockC: generateZone(f.short, 'BK-C', 60, 1, 'Bike', floorSeed + 120),
             bikeBlockD: generateZone(f.short, 'BK-D', 60, 1, 'Bike', floorSeed + 130),
         };
+
+        // Apply dynamically booked slots from this user session
+        if (bookedSlots && bookedSlots.length > 0) {
+            Object.values(floorZones).forEach(zoneArray => {
+                zoneArray.forEach(slot => {
+                    if (bookedSlots.includes(slot.id)) {
+                        slot.status = 'occupied'; // Treat dynamically booked slots as occupied
+                    }
+                });
+            });
+        }
+
+        data[f.id] = floorZones;
     });
     return data;
 };
