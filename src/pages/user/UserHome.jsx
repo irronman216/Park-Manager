@@ -20,10 +20,12 @@ import { useNavigate, useOutletContext } from 'react-router-dom';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { FLOORS } from '../../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../../utils/mockData';
+import { useFacility } from '../../context/FacilityContext';
 
 const UserHome = () => {
     const navigate = useNavigate();
     const { hasVehicle = false } = useOutletContext() || {};
+    const { selectedFacility, setSelectedFacility, mockFacilities } = useFacility();
     const [isParked, setIsParked] = useState(false); // Default to Not Parked for initial Login view
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
@@ -102,7 +104,7 @@ const UserHome = () => {
                         color: '#fff',
                         marginBottom: '4px'
                     }}>
-                        {greeting}
+                        {selectedFacility ? greeting : "Select a Location"}
                     </h1>
                     <p style={{
                         color: '#a0a0a0',
@@ -399,6 +401,113 @@ const UserHome = () => {
                         >
                             + Register First Vehicle
                         </button>
+                    </div>
+                </div>
+            ) : !selectedFacility ? (
+                /* Module: FacilitySearchHero (Interstitial) */
+                <div className="animate-fade-in" style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    marginTop: '2rem'
+                }}>
+                    {/* Search Bar Area */}
+                    <div className="glass-card" style={{
+                        width: '100%',
+                        maxWidth: '800px',
+                        padding: '3rem 2rem',
+                        textAlign: 'center',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '1.5rem',
+                        background: 'linear-gradient(145deg, rgba(20,20,20,0.9) 0%, rgba(10,10,10,0.95) 100%)',
+                        border: '1px solid rgba(255,255,255,0.05)',
+                        marginBottom: '3rem'
+                    }}>
+                        <div style={{
+                            width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(59, 130, 246, 0.1)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.5rem',
+                            border: '1px dashed rgba(59, 130, 246, 0.5)'
+                        }}>
+                            <MapPin size={40} color="#60a5fa" />
+                        </div>
+                        <h2 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff', margin: 0, letterSpacing: '-1px' }}>
+                            Where are you parking today?
+                        </h2>
+
+                        <div style={{ display: 'flex', width: '100%', maxWidth: '500px', gap: '10px', marginTop: '1rem' }}>
+                            <input
+                                type="text"
+                                placeholder="Search malls, airports, venues..."
+                                style={{
+                                    flex: 1, padding: '16px 20px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)',
+                                    background: 'rgba(255,255,255,0.03)', color: '#fff', fontSize: '1rem', outline: 'none'
+                                }}
+                            />
+                            <button style={{
+                                padding: '16px 24px', background: 'rgba(59, 130, 246, 0.1)', color: '#60a5fa',
+                                border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '12px', fontWeight: 'bold',
+                                display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s'
+                            }}
+                                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.2)'}
+                                onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'}
+                            >
+                                <span style={{ fontSize: '1.2rem' }}>🎯</span> Locate Nearest
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Quick Select Grid */}
+                    <div style={{ width: '100%', maxWidth: '800px' }}>
+                        <h3 style={{ color: '#888', marginBottom: '1.5rem', fontSize: '1.1rem', fontWeight: 'bold' }}>Recommended Near You</h3>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                            {mockFacilities.map(fac => (
+                                <div
+                                    key={fac.id}
+                                    onClick={() => setSelectedFacility(fac)}
+                                    className="glass-card"
+                                    style={{
+                                        padding: '2rem',
+                                        cursor: 'pointer',
+                                        transition: 'all 0.3s ease',
+                                        border: '1px solid rgba(255,255,255,0.05)',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: '1rem'
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(-5px)';
+                                        e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.5)';
+                                        e.currentTarget.style.boxShadow = '0 10px 30px rgba(59, 130, 246, 0.1)';
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.transform = 'translateY(0)';
+                                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)';
+                                        e.currentTarget.style.boxShadow = 'none';
+                                    }}
+                                >
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                        <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            <MapPin size={24} color="#fff" />
+                                        </div>
+                                        <div style={{ background: 'rgba(0, 230, 118, 0.1)', color: '#00E676', padding: '6px 12px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                                            {fac.availableSlots} Slots Free
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', margin: '0 0 8px 0' }}>{fac.name}</h4>
+                                        <div style={{ display: 'flex', gap: '15px', color: '#888', fontSize: '0.9rem' }}>
+                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>📍 {fac.distance}</span>
+                                            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>💳 {fac.rate}</span>
+                                        </div>
+                                    </div>
+                                    <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px dashed rgba(255,255,255,0.1)', color: '#60a5fa', fontSize: '0.9rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        Select Facility <ArrowRight size={16} />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             ) : (

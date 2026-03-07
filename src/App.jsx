@@ -29,55 +29,58 @@ import SecurityPage from './pages/legal/SecurityPage';
 
 
 import { ThemeProvider } from './context/ThemeContext';
+import { FacilityProvider } from './context/FacilityContext';
 
 function App() {
   const [hasVehicle, setHasVehicle] = useState(false); // Toggle to true to test unlocked state
 
   return (
     <ThemeProvider>
-      <Router>
-        <div className="app-container">
-          <Routes>
-            {/* Secret Admin Route */}
-            <Route path="/operator" element={<OperatorLogin />} />
+      <FacilityProvider>
+        <Router>
+          <div className="app-container">
+            <Routes>
+              {/* Secret Admin Route */}
+              <Route path="/operator" element={<OperatorLogin />} />
 
-            {/* Public Routes with Navbar */}
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/terms" element={<TermsPolicy />} />
-              <Route path="/security" element={<SecurityPage />} />
-            </Route>
+              {/* Public Routes with Navbar */}
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/terms" element={<TermsPolicy />} />
+                <Route path="/security" element={<SecurityPage />} />
+              </Route>
 
-            {/* User Routes with Sidebar */}
-            <Route path="/user" element={<UserLayout hasVehicle={hasVehicle} />}>
-              <Route index element={<Navigate to="home" replace />} />
-              <Route path="home" element={<UserHome />} />
-              <Route path="find-parking" element={hasVehicle ? <FindParking /> : <Navigate to="/user/vehicles" replace />} />
-              <Route path="bookings" element={hasVehicle ? <MyBookings /> : <Navigate to="/user/vehicles" replace />} />
-              <Route path="parkpass" element={hasVehicle ? <ParkPass /> : <Navigate to="/user/vehicles" replace />} />
-              <Route path="live" element={hasVehicle ? <LiveSession /> : <Navigate to="/user/vehicles" replace />} />
-              <Route path="wallet" element={hasVehicle ? <Wallet /> : <Navigate to="/user/vehicles" replace />} />
-              <Route path="vehicles" element={<MyVehicles setHasVehicle={setHasVehicle} />} />
-              <Route path="settings" element={<UserProfile />} />
-            </Route>
+              {/* User Routes with Sidebar */}
+              <Route path="/user" element={<UserLayout hasVehicle={hasVehicle} />}>
+                <Route index element={<Navigate to="home" replace />} />
+                <Route path="home" element={<UserHome />} />
+                <Route path="find-parking" element={hasVehicle ? <FindParking /> : <Navigate to="/user/vehicles" replace />} />
+                <Route path="bookings" element={hasVehicle ? <MyBookings /> : <Navigate to="/user/vehicles" replace />} />
+                <Route path="parkpass" element={hasVehicle ? <ParkPass /> : <Navigate to="/user/vehicles" replace />} />
+                <Route path="live" element={hasVehicle ? <LiveSession /> : <Navigate to="/user/vehicles" replace />} />
+                <Route path="wallet" element={hasVehicle ? <Wallet /> : <Navigate to="/user/vehicles" replace />} />
+                <Route path="vehicles" element={<MyVehicles setHasVehicle={setHasVehicle} />} />
+                <Route path="settings" element={<UserProfile />} />
+              </Route>
 
-            {/* Admin Routes with Sidebar */}
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<AdminDashboard />} />
-              <Route path="tickets" element={<TicketManagement />} />
-              <Route path="floors" element={<FloorMap />} />
-              <Route path="services" element={<ServiceHub />} />
-              <Route path="gates" element={<GateControl />} />
-              <Route path="security" element={<Security />} />
-              <Route path="analytics" element={<Analytics />} />
-              <Route path="staff" element={<StaffManagement />} />
-              <Route path="settings" element={<Settings />} />
-            </Route>
-          </Routes>
-        </div>
-      </Router>
+              {/* Admin Routes with Sidebar */}
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="dashboard" element={<AdminDashboard />} />
+                <Route path="tickets" element={<TicketManagement />} />
+                <Route path="floors" element={<FloorMap />} />
+                <Route path="services" element={<ServiceHub />} />
+                <Route path="gates" element={<GateControl />} />
+                <Route path="security" element={<Security />} />
+                <Route path="analytics" element={<Analytics />} />
+                <Route path="staff" element={<StaffManagement />} />
+                <Route path="settings" element={<Settings />} />
+              </Route>
+            </Routes>
+          </div>
+        </Router>
+      </FacilityProvider>
     </ThemeProvider>
   );
 }
