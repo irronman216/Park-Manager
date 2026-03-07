@@ -1,43 +1,16 @@
 import React, { useState, useMemo } from 'react';
 import { FLOORS } from '../../config/constants';
+import { generateFloorData } from '../../utils/mockData';
+import { useFacility } from '../../context/FacilityContext';
 
 const FloorMap = () => {
+    const { selectedFacility } = useFacility();
     const [activeFloor, setActiveFloor] = useState(FLOORS[0].id);
     const [selectedSlot, setSelectedSlot] = useState(null);
 
-    // Helper to generate a "Zone" of slots
-    const generateZone = (floor, zonePrefix, count, startId = 1, type = 'Standard') => {
-        return Array.from({ length: count }, (_, i) => ({
-            id: `${floor}-${zonePrefix}${startId + i}`,
-            status: Math.random() > 0.6 ? 'occupied' : Math.random() > 0.85 ? 'reserved' : 'empty',
-            type: type
-        }));
-    };
-
     const floorData = useMemo(() => {
-        const data = {};
-
-        FLOORS.forEach(f => {
-            data[f.id] = {
-                evZone: generateZone(f.short, 'EV', 20, 1, 'EV'),
-                evBikeZone: generateZone(f.short, 'EV-B', 20, 1, 'EV'), // EV Bike Left
-                evBikeZoneRight: generateZone(f.short, 'EV-BR', 20, 1, 'EV'), // EV Bike Right (NEW)
-                zoneA: generateZone(f.short, 'A', 50, 1),
-                zoneB: generateZone(f.short, 'B', 50, 1),
-                zoneC: generateZone(f.short, 'C', 50, 1),
-                zoneD: generateZone(f.short, 'D', 50, 1),
-                zoneE: generateZone(f.short, 'E', 50, 1),
-                zoneF: generateZone(f.short, 'F', 50, 1),
-                vipZone: generateZone(f.short, 'VIP', 6, 1, 'Standard'),
-                // Main Bike Section (200 Slots)
-                bikeBlockA: generateZone(f.short, 'BK-A', 60, 1, 'Bike'),
-                bikeBlockB: generateZone(f.short, 'BK-B', 60, 1, 'Bike'),
-                bikeBlockC: generateZone(f.short, 'BK-C', 60, 1, 'Bike'),
-                bikeBlockD: generateZone(f.short, 'BK-D', 60, 1, 'Bike'),
-            };
-        });
-        return data;
-    }, []);
+        return generateFloorData(FLOORS, selectedFacility?.id);
+    }, [selectedFacility]);
 
     const getStatusStyle = (slot) => {
         if (slot.type === 'EV') {

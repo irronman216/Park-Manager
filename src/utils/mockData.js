@@ -1,34 +1,43 @@
 import { FLOORS } from '../config/constants';
 
-export const generateZone = (floor, zonePrefix, count, startId = 1, type = 'Standard') => {
-    return Array.from({ length: count }, (_, i) => ({
-        id: `${floor}-${zonePrefix}${startId + i}`,
-        status: ((i + startId) % 5 === 0) ? 'occupied' : ((i + startId) % 17 === 0) ? 'reserved' : ((i + startId) % 23 === 0) ? 'maintenance' : 'empty',
-        type: type,
-        isPremium: (i % 7 === 0),
-        isDisabled: (i % 13 === 0)
-    }));
+export const generateZone = (floor, zonePrefix, count, startId = 1, type = 'Standard', seed = 0) => {
+    return Array.from({ length: count }, (_, i) => {
+        const offset = i + startId + seed;
+        return {
+            id: `${floor}-${zonePrefix}${startId + i}`,
+            status: (offset % 5 === 0) ? 'occupied' : (offset % 17 === 0) ? 'reserved' : (offset % 23 === 0) ? 'maintenance' : 'empty',
+            type: type,
+            isPremium: ((offset + 2) % 7 === 0),
+            isDisabled: ((offset + 5) % 13 === 0)
+        };
+    });
 };
 
-export const generateFloorData = (floorsList = FLOORS) => {
+export const generateFloorData = (floorsList = FLOORS, facilityId = null) => {
+    // Generate a simple numeric seed from the facility string
+    const seed = facilityId ? facilityId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) : 0;
+
     const data = {};
-    floorsList.forEach(f => {
+    floorsList.forEach((f, floorIndex) => {
+        // Floor specific seed offset
+        const floorSeed = seed + (floorIndex * 100);
+
         data[f.id] = {
-            evZone: generateZone(f.short, 'EV', 20, 1, 'EV'),
-            evBikeZone: generateZone(f.short, 'EV-B', 20, 1, 'EV'), // Left
-            evBikeZoneRight: generateZone(f.short, 'EV-BR', 20, 1, 'EV'), // Right
-            zoneA: generateZone(f.short, 'A', 50, 1),
-            zoneB: generateZone(f.short, 'B', 50, 1),
-            zoneC: generateZone(f.short, 'C', 50, 1),
-            zoneD: generateZone(f.short, 'D', 50, 1),
-            zoneE: generateZone(f.short, 'E', 50, 1),
-            zoneF: generateZone(f.short, 'F', 50, 1), // Block F
-            vipZone: generateZone(f.short, 'VIP', 6, 1, 'Standard'),
+            evZone: generateZone(f.short, 'EV', 20, 1, 'EV', floorSeed),
+            evBikeZone: generateZone(f.short, 'EV-B', 20, 1, 'EV', floorSeed + 10), // Left
+            evBikeZoneRight: generateZone(f.short, 'EV-BR', 20, 1, 'EV', floorSeed + 20), // Right
+            zoneA: generateZone(f.short, 'A', 50, 1, 'Standard', floorSeed + 30),
+            zoneB: generateZone(f.short, 'B', 50, 1, 'Standard', floorSeed + 40),
+            zoneC: generateZone(f.short, 'C', 50, 1, 'Standard', floorSeed + 50),
+            zoneD: generateZone(f.short, 'D', 50, 1, 'Standard', floorSeed + 60),
+            zoneE: generateZone(f.short, 'E', 50, 1, 'Standard', floorSeed + 70),
+            zoneF: generateZone(f.short, 'F', 50, 1, 'Standard', floorSeed + 80), // Block F
+            vipZone: generateZone(f.short, 'VIP', 6, 1, 'Standard', floorSeed + 90),
             // New Main Bike Section (60 Slots per block)
-            bikeBlockA: generateZone(f.short, 'BK-A', 60, 1, 'Bike'),
-            bikeBlockB: generateZone(f.short, 'BK-B', 60, 1, 'Bike'),
-            bikeBlockC: generateZone(f.short, 'BK-C', 60, 1, 'Bike'),
-            bikeBlockD: generateZone(f.short, 'BK-D', 60, 1, 'Bike'),
+            bikeBlockA: generateZone(f.short, 'BK-A', 60, 1, 'Bike', floorSeed + 100),
+            bikeBlockB: generateZone(f.short, 'BK-B', 60, 1, 'Bike', floorSeed + 110),
+            bikeBlockC: generateZone(f.short, 'BK-C', 60, 1, 'Bike', floorSeed + 120),
+            bikeBlockD: generateZone(f.short, 'BK-D', 60, 1, 'Bike', floorSeed + 130),
         };
     });
     return data;

@@ -84,8 +84,8 @@ const UserHome = () => {
     const walletBalance = formatCurrency(450);
     const vehicle = "GJ-01-AB-1234";
 
-    // Dynamic Slot Layout Data Sync
-    const availableSlots = getAvailableSlotsCount(generateFloorData(FLOORS));
+    // Mock Data computation connected to global facility ID
+    const availableSlots = getAvailableSlotsCount(generateFloorData(FLOORS, selectedFacility?.id));
 
     return (
         <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '80px' }}>

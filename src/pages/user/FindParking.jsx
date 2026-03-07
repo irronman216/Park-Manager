@@ -100,8 +100,8 @@ const FindParking = () => {
 
     // --- DATA GENERATION (Synced with Admin & Dashboard) ---
     const floorData = useMemo(() => {
-        return generateFloorData(FLOORS);
-    }, []);
+        return generateFloorData(FLOORS, selectedFacility?.id);
+    }, [selectedFacility]);
 
     // --- VISUAL STYLES (Admin + User Logic) ---
     const getStatusStyle = (slot) => {
