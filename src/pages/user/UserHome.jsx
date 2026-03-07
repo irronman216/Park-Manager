@@ -461,29 +461,30 @@ const UserHome = () => {
 
                     {/* Quick Select Grid */}
                     <div style={{ width: '100%', maxWidth: '800px' }}>
-                        <h3 style={{ color: '#888', marginBottom: '1.5rem', fontSize: '1.1rem', fontWeight: 'bold' }}>Recommended Near You</h3>
+                        <h3 className="animate-slide-up" style={{ color: '#888', marginBottom: '1.5rem', fontSize: '1.1rem', fontWeight: 'bold' }}>Recommended Near You</h3>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-                            {mockFacilities.map(fac => (
+                            {mockFacilities.map((fac, idx) => (
                                 <div
                                     key={fac.id}
                                     onClick={() => setSelectedFacility(fac)}
-                                    className="glass-card"
+                                    className="glass-card animate-slide-up"
                                     style={{
                                         padding: '2rem',
                                         cursor: 'pointer',
-                                        transition: 'all 0.3s ease',
+                                        transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)', // Bouncy transition
                                         border: '1px solid rgba(255,255,255,0.05)',
                                         display: 'flex',
                                         flexDirection: 'column',
-                                        gap: '1rem'
+                                        gap: '1rem',
+                                        animationDelay: `${0.1 + (idx * 0.1)}s`
                                     }}
                                     onMouseEnter={(e) => {
-                                        e.currentTarget.style.transform = 'translateY(-5px)';
+                                        e.currentTarget.style.transform = 'translateY(-8px) scale(1.02)';
                                         e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.5)';
-                                        e.currentTarget.style.boxShadow = '0 10px 30px rgba(59, 130, 246, 0.1)';
+                                        e.currentTarget.style.boxShadow = '0 15px 35px rgba(59, 130, 246, 0.15)';
                                     }}
                                     onMouseLeave={(e) => {
-                                        e.currentTarget.style.transform = 'translateY(0)';
+                                        e.currentTarget.style.transform = 'translateY(0) scale(1)';
                                         e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)';
                                         e.currentTarget.style.boxShadow = 'none';
                                     }}
@@ -514,16 +515,17 @@ const UserHome = () => {
             ) : (
                 <>
                     {/* Module 2: The "State-Switching" Hero */}
-                    <section className="glass-card" style={{
+                    <section className="glass-card animate-slide-up" style={{
                         padding: '2rem',
                         marginBottom: '2rem',
                         border: isParked ? '1px solid #00E676' : '1px solid rgba(255,255,255,0.1)',
                         boxShadow: isParked ? '0 0 20px rgba(0, 230, 118, 0.1)' : 'none',
                         position: 'relative',
-                        overflow: 'hidden'
+                        overflow: 'hidden',
+                        animationDelay: '0.1s'
                     }}>
                         {/* Background Effect */}
-                        <div style={{
+                        <div className={isParked ? 'animate-pulse' : ''} style={{
                             position: 'absolute',
                             top: 0, right: 0, bottom: 0, left: 0,
                             background: isParked
@@ -535,7 +537,7 @@ const UserHome = () => {
                         <div style={{ position: 'relative', zIndex: 1 }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                 <div>
-                                    <span style={{
+                                    <span className="animate-fade-in" style={{
                                         padding: '6px 12px',
                                         background: isParked ? 'rgba(0, 230, 118, 0.1)' : 'rgba(59, 130, 246, 0.1)',
                                         color: isParked ? '#00E676' : '#60a5fa',
@@ -548,18 +550,19 @@ const UserHome = () => {
                                         {isParked ? '● LIVE SESSION' : 'READY TO BOOK'}
                                     </span>
 
-                                    <h2 style={{
+                                    <h2 className="animate-slide-up" style={{
                                         fontSize: '2.5rem',
                                         fontWeight: 'bold',
                                         color: '#fff',
                                         marginBottom: '0.5rem',
                                         lineHeight: '1.2',
-                                        fontFamily: isParked ? "'Space Mono', monospace" : 'inherit'
+                                        fontFamily: isParked ? "'Space Mono', monospace" : 'inherit',
+                                        animationDelay: '0.2s'
                                     }}>
                                         {isParked ? formatTime(elapsedSeconds) : 'Reserve Your Spot'}
                                     </h2>
 
-                                    <p style={{ color: '#a0a0a0', fontSize: '1rem', marginBottom: '2rem', maxWidth: '400px' }}>
+                                    <p className="animate-slide-up" style={{ color: '#a0a0a0', fontSize: '1rem', marginBottom: '2rem', maxWidth: '400px', animationDelay: '0.3s' }}>
                                         {isParked
                                             ? 'Floor L2 • Slot B-45'
                                             : 'Secure a premium slot near the elevator. Pre-booking saves 10%.'
@@ -572,11 +575,12 @@ const UserHome = () => {
                                     onClick={() => {
                                         if (!isParked) {
                                             setIsParked(true);
-                                            setSessionStartTime(Date.now() - (1 * 3600 + 42 * 60 + 15) * 1000); // Start at 01:42:15 for demo effect, or Date.now() for fresh 00:00:00! Let's do a fresh start.
+                                            setSessionStartTime(Date.now()); // Start fresh
                                         } else {
                                             setIsParked(false);
                                         }
                                     }}
+                                    className="animate-pop"
                                     style={{
                                         padding: '10px 20px',
                                         fontSize: '0.9rem',
@@ -589,22 +593,25 @@ const UserHome = () => {
                                         transition: 'all 0.3s ease',
                                         display: 'flex',
                                         alignItems: 'center',
-                                        gap: '8px'
+                                        gap: '8px',
+                                        animationDelay: '0.4s'
                                     }}
                                     onMouseEnter={(e) => {
                                         e.currentTarget.style.background = isParked ? 'rgba(255, 82, 82, 0.2)' : 'rgba(0, 230, 118, 0.2)';
                                         e.currentTarget.style.boxShadow = isParked ? '0 0 15px rgba(255, 82, 82, 0.3)' : '0 0 15px rgba(0, 230, 118, 0.3)';
+                                        e.currentTarget.style.transform = 'scale(1.05)';
                                     }}
                                     onMouseLeave={(e) => {
                                         e.currentTarget.style.background = isParked ? 'rgba(255, 82, 82, 0.1)' : 'rgba(0, 230, 118, 0.1)';
                                         e.currentTarget.style.boxShadow = 'none';
+                                        e.currentTarget.style.transform = 'scale(1)';
                                     }}
                                 >
                                     {isParked ? 'End Parking Session' : 'Park Now'}
                                 </button>
                             </div>
 
-                            <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                            <div className="animate-slide-up" style={{ display: 'flex', gap: '15px', alignItems: 'center', animationDelay: '0.5s' }}>
                                 {!isParked && (
                                     <button onClick={() => navigate('/user/find-parking')} style={{
                                         padding: '14px 32px',
@@ -618,8 +625,12 @@ const UserHome = () => {
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '10px',
-                                        boxShadow: '0 4px 15px rgba(37, 99, 235, 0.3)'
-                                    }}>
+                                        boxShadow: '0 4px 15px rgba(37, 99, 235, 0.3)',
+                                        transition: 'transform 0.2s, box-shadow 0.2s'
+                                    }}
+                                        onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(37, 99, 235, 0.5)'; }}
+                                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 15px rgba(37, 99, 235, 0.3)'; }}
+                                    >
                                         Book Parking Now <ArrowRight size={18} />
                                     </button>
                                 )}
@@ -631,21 +642,25 @@ const UserHome = () => {
                                         border: 'none',
                                         cursor: 'pointer',
                                         fontSize: '0.9rem',
-                                        textDecoration: 'underline'
-                                    }}>
+                                        textDecoration: 'underline',
+                                        transition: 'color 0.2s'
+                                    }}
+                                        onMouseEnter={(e) => e.currentTarget.style.color = '#fff'}
+                                        onMouseLeave={(e) => e.currentTarget.style.color = '#a0a0a0'}
+                                    >
                                         Scan QR at Gate
                                     </button>
                                 )}
 
                                 {isParked && (
-                                    <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
+                                    <div className="animate-fade-in" style={{ marginLeft: 'auto', textAlign: 'right' }}>
                                         <div style={{ color: '#a0a0a0', fontSize: '0.9rem' }}>Current Bill</div>
                                         <div style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold', fontFamily: "'Space Mono', monospace" }}>{formatCurrency(dynamicBill)}</div>
                                     </div>
                                 )}
                             </div>
                             {!isParked && (
-                                <div style={{
+                                <div className="animate-fade-in" style={{
                                     position: 'absolute',
                                     bottom: '2rem',
                                     right: '2rem',
@@ -653,7 +668,8 @@ const UserHome = () => {
                                     padding: '6px 12px',
                                     borderRadius: '8px',
                                     color: '#fff',
-                                    fontSize: '0.8rem'
+                                    fontSize: '0.8rem',
+                                    animationDelay: '0.6s'
                                 }}>
                                     Starts at <span style={{ fontWeight: 'bold' }}>{formatCurrency(40)}/hr</span>
                                 </div>
@@ -662,11 +678,12 @@ const UserHome = () => {
                     </section>
 
                     {/* Module 3: Availability & Pricing Grid */}
-                    <section style={{
+                    <section className="animate-slide-up" style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
                         gap: '1.5rem',
-                        marginBottom: '2rem'
+                        marginBottom: '2rem',
+                        animationDelay: '0.3s'
                     }}>
                         {/* Car Slot */}
                         <div className="glass-card" style={{ padding: '1.5rem' }}>
@@ -721,13 +738,17 @@ const UserHome = () => {
                     </section >
 
                     {/* Module 4: The "Quick Stats" Matrix */}
-                    < section style={{
+                    < section className="animate-slide-up" style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                        gap: '1.5rem'
+                        gap: '1.5rem',
+                        animationDelay: '0.4s'
                     }}>
                         {/* Card 1: Wallet */}
-                        < div className="glass-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        < div className="glass-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transition: 'transform 0.2s', cursor: 'pointer' }}
+                            onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+                            onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                        >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                 <span style={{ color: '#a0a0a0' }}>Wallet Balance</span>
                                 <div style={{ cursor: 'pointer', padding: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '50%' }}>
@@ -744,7 +765,10 @@ const UserHome = () => {
                         </div >
 
                         {/* Card 2: My Vehicle */}
-                        < div className="glass-card" style={{ padding: '1.5rem' }}>
+                        < div className="glass-card" style={{ padding: '1.5rem', transition: 'transform 0.2s', cursor: 'pointer' }}
+                            onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+                            onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                        >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                 <span style={{ color: '#a0a0a0' }}>My Vehicle</span>
                                 <Car size={18} color="#a0a0a0" />
@@ -758,7 +782,10 @@ const UserHome = () => {
                         </div >
 
                         {/* Card 3: Active Service / Offer */}
-                        < div className="glass-card" style={{ padding: '1.5rem' }}>
+                        < div className="glass-card" style={{ padding: '1.5rem', transition: 'transform 0.2s', cursor: 'pointer' }}
+                            onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+                            onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                        >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                 <span style={{ color: '#a0a0a0' }}>Service Status</span>
                                 <Droplets size={18} color="#60a5fa" />
@@ -770,7 +797,10 @@ const UserHome = () => {
                         </div >
 
                         {/* Card 4: Recent History */}
-                        < div className="glass-card" style={{ padding: '1.5rem' }}>
+                        < div className="glass-card" style={{ padding: '1.5rem', transition: 'transform 0.2s', cursor: 'pointer' }}
+                            onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+                            onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                        >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                 <span style={{ color: '#a0a0a0' }}>Recent</span>
                                 <RotateCcw size={18} color="#a0a0a0" />
@@ -785,8 +815,12 @@ const UserHome = () => {
                                 cursor: 'pointer',
                                 fontSize: '0.9rem',
                                 padding: 0,
-                                display: 'flex', alignItems: 'center', gap: '4px'
-                            }}>
+                                display: 'flex', alignItems: 'center', gap: '4px',
+                                transition: 'color 0.2s'
+                            }}
+                                onMouseEnter={(e) => e.currentTarget.style.color = '#fff'}
+                                onMouseLeave={(e) => e.currentTarget.style.color = '#60a5fa'}
+                            >
                                 Re-book <ArrowRight size={14} />
                             </button>
                         </div>
