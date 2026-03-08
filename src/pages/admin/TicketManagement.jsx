@@ -82,6 +82,98 @@ const TicketManagement = () => {
         setHistoryLogs(generatedHistory);
     }, []);
 
+    // Real-Time Dynamic Simulator
+    useEffect(() => {
+        const calculateFee = (decimalHours, isEV = false, kwh = 0) => {
+            if (decimalHours <= PRICING.FREE_HOURS) return 0;
+            const parkingFee = (decimalHours - PRICING.FREE_HOURS) * PRICING.CAR_HOURLY;
+            const evFee = isEV ? (kwh * PRICING.EV_KWH_RATE) : 0;
+            return parkingFee + evFee;
+        };
+
+        const getStatus = (hours) => {
+            if (hours > 5) return 'Overstay';
+            const r = Math.random();
+            if (r > 0.95) return 'Payment Pending';
+            if (r > 0.90) return 'Grace Period';
+            return 'Active';
+        };
+
+        // Run every 5 seconds to simulate an accelerated real-time environment
+        const interval = setInterval(() => {
+            setActiveTickets(prevTickets => {
+                // 1. Update Durations and Running Bills
+                let updatedTickets = prevTickets.map(t => {
+                    const diffMs = Date.now() - new Date(t.entryTime).getTime();
+                    const minutes = Math.floor(diffMs / 60000);
+                    const h = Math.floor(minutes / 60);
+                    const m = minutes % 60;
+
+                    // Add a tiny fraction based on seconds for continuous smooth visual updates on accrued
+                    const decimalHours = diffMs / 3600000;
+
+                    return {
+                        ...t,
+                        durationInfo: `${h}h ${m}m`,
+                        accrued: calculateFee(decimalHours, t.vehicleType === 'EV', t.kwh),
+                        status: t.status === 'Active' ? getStatus(decimalHours) : t.status
+                    };
+                });
+
+                // 2. Simulate Exits (Move from active to history Logs) 
+                // ~5% chance every interval someone leaves
+                const toClose = updatedTickets.filter(t => t.durationInfo !== '0h 0m' && Math.random() < 0.05);
+                if (toClose.length > 0) {
+                    setHistoryLogs(prevLogs => {
+                        const newLogs = toClose.map(t => ({
+                            id: t.id.replace('TKT', 'LOG'),
+                            name: t.name,
+                            plate: t.plate,
+                            date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                            exitTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            duration: t.durationInfo,
+                            amount: t.accrued,
+                            method: ['UPI', 'FASTag', 'Cash', 'Card'][Math.floor(Math.random() * 4)],
+                            status: 'Closed'
+                        }));
+                        return [...newLogs, ...prevLogs];
+                    });
+
+                    // Remove closed tickets from active pool
+                    updatedTickets = updatedTickets.filter(t => !toClose.includes(t));
+                }
+
+                // 3. Simulate Entries (Add new ticket to active pool)
+                // ~15% chance every interval someone arrives
+                if (Math.random() < 0.15) {
+                    const names = ['Rahul K.', 'Priya S.', 'Vikram R.', 'Amit B.', 'Sneha J.', 'Kavyaa P.', 'Rohan D.', 'Anjali M.', 'Suresh T.', 'Deepak L.', 'Meera W.', 'Arjun K.', 'Pooja V.', 'Karan S.'];
+                    const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+                    const vehicleType = rand(['Car', 'Bike', 'EV', 'Car']);
+
+                    const newTicket = {
+                        id: `TKT-${Math.floor(Math.random() * 90000 + 10000)}`,
+                        name: rand(names),
+                        plate: `MH-${Math.floor(Math.random() * 14 + 1).toString().padStart(2, '0')}-${String.fromCharCode(65 + Math.random() * 25)}${String.fromCharCode(65 + Math.random() * 25)}-${Math.floor(Math.random() * 9000 + 1000)}`,
+                        vehicleType,
+                        type: Math.random() > 0.6 ? 'Advance' : 'Walk-In',
+                        status: 'Active',
+                        entryTime: new Date().toISOString(),
+                        durationInfo: `0h 0m`,
+                        slot: `${['B1', 'B2', 'B3'][Math.floor(Math.random() * 3)]}-${String.fromCharCode(65 + Math.random() * 5)}${Math.floor(Math.random() * 20 + 1)}`,
+                        accrued: 0,
+                        kwh: vehicleType === 'EV' ? Math.floor(Math.random() * 30 + 10) : 0
+                    };
+                    updatedTickets = [newTicket, ...updatedTickets];
+                }
+
+                return updatedTickets;
+            });
+
+        }, 5000);
+
+        return () => clearInterval(interval);
+    }, []);
+
     // Filter and Sort active tickets
     const sortedTickets = React.useMemo(() => {
         let sortableData = [...activeTickets];
