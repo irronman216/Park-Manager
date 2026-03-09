@@ -308,7 +308,7 @@ const FindParking = () => {
             {/* NO FACILITY MODAL */}
             {!selectedFacility && (
                 <div style={{
-                    position: 'absolute',
+                    position: 'fixed',
                     top: 0, left: 0, right: 0, bottom: 0,
                     zIndex: 200,
                     display: 'flex',
