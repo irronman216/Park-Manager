@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Key, Search, User, Filter, AlertCircle } from 'lucide-react';
+import { Key, Search, User, Filter, AlertCircle, Plus, MessageCircle, X } from 'lucide-react';
 import { adminStore } from '../../../../data/adminData'; // Import centralized store
 
 const KeyPegboard = () => {
@@ -14,6 +14,23 @@ const KeyPegboard = () => {
 
     const [searchTerm, setSearchTerm] = useState('');
     const [filter, setFilter] = useState('all'); // all, present, out, empty
+
+    // Add Hook Modal State
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [newHookData, setNewHookData] = useState({
+        id: '', zone: 'B1', status: 'empty', plate: '', employee: ''
+    });
+
+    const handleAddHookSubmit = (e) => {
+        e.preventDefault();
+        if (!newHookData.id) return alert('Hook ID is required');
+        adminStore.addKeyHook({
+            ...newHookData,
+            id: Number(newHookData.id)
+        });
+        setShowAddModal(false);
+        setNewHookData({ id: '', zone: 'B1', status: 'empty', plate: '', employee: '' });
+    };
 
     // Filter Logic
     const filteredHooks = hooks.filter(hook => {
@@ -69,27 +86,49 @@ const KeyPegboard = () => {
                     />
                 </div>
 
-                {/* Filters */}
-                <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', padding: '5px', borderRadius: '12px', gap: '5px' }}>
-                    {['all', 'present', 'out', 'empty'].map(f => (
-                        <button
-                            key={f}
-                            onClick={() => setFilter(f)}
-                            style={{
-                                padding: '10px 20px',
-                                background: filter === f ? 'rgba(255,255,255,0.1)' : 'transparent',
-                                color: filter === f ? '#fff' : '#888',
-                                border: 'none',
-                                borderRadius: '8px',
-                                cursor: 'pointer',
-                                fontWeight: filter === f ? 'bold' : 'normal',
-                                textTransform: 'capitalize',
-                                transition: 'all 0.2s'
-                            }}
-                        >
-                            {f}
-                        </button>
-                    ))}
+                {/* Filters & Add Action */}
+                <div style={{ display: 'flex', gap: '15px' }}>
+                    <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', padding: '5px', borderRadius: '12px', gap: '5px' }}>
+                        {['all', 'present', 'out', 'empty'].map(f => (
+                            <button
+                                key={f}
+                                onClick={() => setFilter(f)}
+                                style={{
+                                    padding: '10px 20px',
+                                    background: filter === f ? 'rgba(255,255,255,0.1)' : 'transparent',
+                                    color: filter === f ? '#fff' : '#888',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    cursor: 'pointer',
+                                    fontWeight: filter === f ? 'bold' : 'normal',
+                                    textTransform: 'capitalize',
+                                    transition: 'all 0.2s'
+                                }}
+                            >
+                                {f}
+                            </button>
+                        ))}
+                    </div>
+
+                    <button
+                        onClick={() => setShowAddModal(true)}
+                        className="hover-scale"
+                        style={{
+                            padding: '10px 20px',
+                            background: '#00E676',
+                            color: '#000',
+                            border: 'none',
+                            borderRadius: '12px',
+                            fontWeight: 'bold',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            boxShadow: '0 4px 15px rgba(0, 230, 118, 0.3)'
+                        }}
+                    >
+                        <Plus size={18} /> Add New Hook
+                    </button>
                 </div>
             </div>
 
@@ -167,6 +206,7 @@ const KeyPegboard = () => {
                                         </div>
                                     ) : (
                                         <>
+                                            {/* Plate Banner */}
                                             <div style={{
                                                 fontSize: '0.9rem',
                                                 fontWeight: 'bold',
@@ -177,14 +217,52 @@ const KeyPegboard = () => {
                                                 border: '1px dashed rgba(255,255,255,0.2)',
                                                 display: 'inline-block',
                                                 fontFamily: 'monospace',
-                                                letterSpacing: '1px'
+                                                letterSpacing: '1px',
+                                                marginBottom: '10px'
                                             }}>
                                                 {hook.plate}
                                             </div>
 
-                                            {hook.status === 'out' && (
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '10px', color: '#FFC107', fontSize: '0.8rem' }}>
-                                                    <User size={14} /> {hook.employee}
+                                            {/* Attendant Details & Contact */}
+                                            {(hook.status === 'out' || hook.status === 'present') && hook.employee && (
+                                                <div style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'space-between',
+                                                    marginTop: 'auto',
+                                                    background: 'rgba(255,255,255,0.03)',
+                                                    padding: '8px',
+                                                    borderRadius: '8px',
+                                                    border: '1px solid rgba(255,255,255,0.05)'
+                                                }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: hook.status === 'out' ? '#FFC107' : '#00E676', fontSize: '0.75rem' }}>
+                                                        <User size={14} />
+                                                        <span style={{ fontWeight: '600', color: '#ccc' }}>{hook.employee}</span>
+                                                    </div>
+
+                                                    {/* Contact Button */}
+                                                    <button
+                                                        className="hover-scale"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            alert(`Pinging ${hook.employee}...`);
+                                                        }}
+                                                        style={{
+                                                            background: 'rgba(33, 150, 243, 0.1)',
+                                                            border: '1px solid #2196f3',
+                                                            borderRadius: '50%',
+                                                            width: '24px',
+                                                            height: '24px',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center',
+                                                            color: '#2196f3',
+                                                            cursor: 'pointer'
+                                                        }}
+                                                        title={`Contact ${hook.employee}`}
+                                                    >
+                                                        <MessageCircle size={12} />
+                                                    </button>
                                                 </div>
                                             )}
                                         </>
@@ -195,6 +273,87 @@ const KeyPegboard = () => {
                     })
                 )}
             </div>
+
+            {/* ADD FULL SCREEN MODAL */}
+            {showAddModal && (
+                <div style={{
+                    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+                    background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)',
+                    zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center'
+                }}>
+                    <div className="glass-card animate-fade-in" style={{ width: '400px', background: 'var(--bg-secondary)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px' }}>
+                        <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Register New Hook</h3>
+                            <button onClick={() => setShowAddModal(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}>
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleAddHookSubmit} style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                                <div style={{ flex: 1 }}>
+                                    <label style={{ fontSize: '0.8rem', color: '#888', marginBottom: '5px', display: 'block' }}>Hook ID (Number)</label>
+                                    <input
+                                        type="number" required
+                                        value={newHookData.id} onChange={e => setNewHookData({ ...newHookData, id: e.target.value })}
+                                        style={{ width: '100%', padding: '10px', background: 'var(--input-bg)', border: '1px solid var(--input-border)', color: '#fff', borderRadius: '8px' }}
+                                    />
+                                </div>
+                                <div style={{ flex: 1 }}>
+                                    <label style={{ fontSize: '0.8rem', color: '#888', marginBottom: '5px', display: 'block' }}>Zone / Level</label>
+                                    <select
+                                        value={newHookData.zone} onChange={e => setNewHookData({ ...newHookData, zone: e.target.value })}
+                                        style={{ width: '100%', padding: '10px', background: 'var(--input-bg)', border: '1px solid var(--input-border)', color: '#fff', borderRadius: '8px' }}
+                                    >
+                                        <option value="B1">Level B1</option>
+                                        <option value="B2">Level B2</option>
+                                        <option value="B3">Level B3</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style={{ fontSize: '0.8rem', color: '#888', marginBottom: '5px', display: 'block' }}>Current Status</label>
+                                <select
+                                    value={newHookData.status} onChange={e => setNewHookData({ ...newHookData, status: e.target.value })}
+                                    style={{ width: '100%', padding: '10px', background: 'var(--input-bg)', border: '1px solid var(--input-border)', color: '#fff', borderRadius: '8px' }}
+                                >
+                                    <option value="empty">Empty</option>
+                                    <option value="present">Present (Key In)</option>
+                                    <option value="out">Out (With Valet)</option>
+                                </select>
+                            </div>
+
+                            {newHookData.status !== 'empty' && (
+                                <>
+                                    <div>
+                                        <label style={{ fontSize: '0.8rem', color: '#888', marginBottom: '5px', display: 'block' }}>Vehicle License Plate</label>
+                                        <input
+                                            type="text" required={newHookData.status !== 'empty'}
+                                            placeholder="e.g. MH-04-AB-1234"
+                                            value={newHookData.plate} onChange={e => setNewHookData({ ...newHookData, plate: e.target.value.toUpperCase() })}
+                                            style={{ width: '100%', padding: '10px', background: 'var(--input-bg)', border: '1px solid var(--input-border)', color: '#fff', borderRadius: '8px', textTransform: 'uppercase' }}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label style={{ fontSize: '0.8rem', color: '#888', marginBottom: '5px', display: 'block' }}>Attendant/Valet Name</label>
+                                        <input
+                                            type="text" required={newHookData.status !== 'empty'}
+                                            placeholder="Who parked or has this key?"
+                                            value={newHookData.employee} onChange={e => setNewHookData({ ...newHookData, employee: e.target.value })}
+                                            style={{ width: '100%', padding: '10px', background: 'var(--input-bg)', border: '1px solid var(--input-border)', color: '#fff', borderRadius: '8px' }}
+                                        />
+                                    </div>
+                                </>
+                            )}
+
+                            <button type="submit" className="hover-scale hover-glow" style={{ marginTop: '10px', padding: '15px', background: '#00E676', border: 'none', borderRadius: '8px', color: '#000', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer' }}>
+                                Submmit Hook Data
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

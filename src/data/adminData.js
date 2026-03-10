@@ -100,12 +100,12 @@ class LiveAdminStore {
         }));
 
         // Populate initial mock data
-        hooks[0].status = 'present'; hooks[0].plate = 'MH-12-AB-9876';
+        hooks[0].status = 'present'; hooks[0].plate = 'MH-12-AB-9876'; hooks[0].employee = 'Suresh (Valet)';
         hooks[4].status = 'out'; hooks[4].plate = 'MH-04-AB-1234'; hooks[4].employee = 'Karan';
-        hooks[7].status = 'present'; hooks[7].plate = 'DL-8C-AA-5555';
-        hooks[13].status = 'present'; hooks[13].plate = 'GJ-01-AB-1234';
+        hooks[7].status = 'present'; hooks[7].plate = 'DL-8C-AA-5555'; hooks[7].employee = 'Ramesh P.';
+        hooks[13].status = 'present'; hooks[13].plate = 'GJ-01-AB-1234'; hooks[13].employee = 'Vikram S.';
         hooks[18].status = 'out'; hooks[18].plate = 'UP-16-CD-4567'; hooks[18].employee = 'Rahul (Lead)';
-        hooks[25].status = 'present'; hooks[25].plate = 'KA-01-EE-9999';
+        hooks[25].status = 'present'; hooks[25].plate = 'KA-01-EE-9999'; hooks[25].employee = 'Suresh (Valet)';
 
         return hooks;
     }
