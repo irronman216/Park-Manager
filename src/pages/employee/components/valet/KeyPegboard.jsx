@@ -1,25 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Key, Search, User, Filter, AlertCircle } from 'lucide-react';
+import { adminStore } from '../../../../data/adminData'; // Import centralized store
 
 const KeyPegboard = () => {
-    // Generate 30 fake hooks (5 rows of 6)
-    const initialHooks = Array.from({ length: 30 }, (_, i) => ({
-        id: i + 1,
-        status: 'empty', // empty, present, out
-        plate: '',
-        employee: '',
-        zone: i < 10 ? 'B1' : i < 20 ? 'B2' : 'B3'
-    }));
+    const [data, setData] = useState(adminStore.state);
 
-    // Populate mock data
-    initialHooks[0].status = 'present'; initialHooks[0].plate = 'MH-12-AB-9876';
-    initialHooks[4].status = 'out'; initialHooks[4].plate = 'MH-04-AB-1234'; initialHooks[4].employee = 'Karan';
-    initialHooks[7].status = 'present'; initialHooks[7].plate = 'DL-8C-AA-5555';
-    initialHooks[13].status = 'present'; initialHooks[13].plate = 'GJ-01-AB-1234';
-    initialHooks[18].status = 'out'; initialHooks[18].plate = 'UP-16-CD-4567'; initialHooks[18].employee = 'Rahul (Lead)';
-    initialHooks[25].status = 'present'; initialHooks[25].plate = 'KA-01-EE-9999';
+    useEffect(() => {
+        const unsubscribe = adminStore.subscribe((newState) => setData(newState));
+        return () => unsubscribe();
+    }, []);
 
-    const [hooks, setHooks] = useState(initialHooks);
+    const hooks = data.keyHooks;
+
     const [searchTerm, setSearchTerm] = useState('');
     const [filter, setFilter] = useState('all'); // all, present, out, empty
 

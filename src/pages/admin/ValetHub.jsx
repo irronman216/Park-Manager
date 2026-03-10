@@ -16,20 +16,15 @@ const ValetHub = () => {
 
     const requests = data.valetQueue; // Use global list
 
-    // 2. DIGITAL CUSTODY (Keys - From Global Slots)
+    // 2. DIGITAL CUSTODY (Keys - From Global Store)
     const [currentFloor, setCurrentFloor] = useState(FLOORS[0]);
 
-    // Filter slots for the current floor
+    // Filter hooks for the current floor based on the global keyHooks array
     const keys = useMemo(() => {
-        // Find index of current floor to match adminData floorId (0, 1, 2)
         const floorIndex = FLOORS.findIndex(f => f.id === currentFloor.id);
-
-        return data.slots.filter(s => s.floorId === floorIndex).map(s => ({
-            id: s.id,
-            status: s.status,
-            plate: s.plate
-        }));
-    }, [currentFloor, data.slots]);
+        const zoneMap = { 0: 'B1', 1: 'B2', 2: 'B3' };
+        return data.keyHooks.filter(k => k.zone === zoneMap[floorIndex]);
+    }, [currentFloor, data.keyHooks]);
 
     // 3. WORKFORCE (Local UI state for interaction demo)
     const [attendants, setAttendants] = useState([
@@ -264,9 +259,9 @@ const ValetHub = () => {
                                     position: 'relative',
                                     cursor: 'pointer',
                                     transition: 'all 0.2s'
-                                }} title={k.plate ? `Plate: ${k.plate}` : k.id}>
-                                    <span style={{ fontSize: '0.6rem', color: '#888', marginBottom: '2px' }}>{k.id.split('-')[1]}</span>
-                                    {k.status === 'occupied' ? (
+                                }} title={k.plate ? `Hook ${k.id} - Plate: ${k.plate}` : `Hook ${k.id} - Empty`}>
+                                    <span style={{ fontSize: '0.6rem', color: '#888', marginBottom: '2px' }}>{k.id}</span>
+                                    {k.status === 'present' ? (
                                         <Key size={12} color="#2196f3" />
                                     ) : (
                                         <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#444' }} />

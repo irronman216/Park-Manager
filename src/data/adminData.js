@@ -14,9 +14,12 @@ class LiveAdminStore {
             { id: 103, plate: 'MH-04-QQ-2222', model: 'Creta', tier: 'Basic Exterior', status: 'In Progress', staff: 'Amit', exitTime: '18:00', location: 'Wash Bay 3', img: true }
         ];
         this.valetQueue = [
-            { id: 'REQ-101', type: 'incoming', user: 'Priya Mehta', car: 'Mercedes GLC', plate: 'MH-02-AZ-9999', priority: 'VIP', time: 2, status: 'Waiting' },
-            { id: 'REQ-102', type: 'retrieval', user: 'Arjun Rampal', car: 'BMW X5', plate: 'KA-01-EQ-1212', priority: 'Standard', time: 12, status: 'Retrieving' }
+            { id: 1, type: 'incoming', plate: 'MH-04-AB-1234', model: 'Tesla Model 3', timeWait: '04:12', time: 4, slot: 'B2-A12', hook: '42', isVip: true, user: 'Arjun R.' },
+            { id: 2, type: 'retrieval', plate: 'KA-01-EE-9999', model: 'BMW X5', timeWait: '11:05', time: 11, slot: 'B1-C04', hook: '15', isVip: false, user: 'Priya M.' },
+            { id: 3, type: 'retrieval', plate: 'DL-8C-AA-5555', model: 'Honda City', timeWait: '01:30', time: 1, slot: 'B3-D22', hook: '08', isVip: false, user: 'Rahul K.' }
         ];
+
+        this.keyHooks = this.initKeyHooks();
 
         this.state = {
             revenue: {
@@ -56,6 +59,7 @@ class LiveAdminStore {
             chargers: this.chargers,
             washQueue: this.washQueue,
             valetQueue: this.valetQueue,
+            keyHooks: this.keyHooks,
             slots: this.slots
         };
 
@@ -86,6 +90,26 @@ class LiveAdminStore {
         }));
     }
 
+    initKeyHooks() {
+        const hooks = Array.from({ length: 30 }, (_, i) => ({
+            id: i + 1,
+            status: 'empty', // empty, present, out
+            plate: '',
+            employee: '',
+            zone: i < 10 ? 'B1' : i < 20 ? 'B2' : 'B3'
+        }));
+
+        // Populate initial mock data
+        hooks[0].status = 'present'; hooks[0].plate = 'MH-12-AB-9876';
+        hooks[4].status = 'out'; hooks[4].plate = 'MH-04-AB-1234'; hooks[4].employee = 'Karan';
+        hooks[7].status = 'present'; hooks[7].plate = 'DL-8C-AA-5555';
+        hooks[13].status = 'present'; hooks[13].plate = 'GJ-01-AB-1234';
+        hooks[18].status = 'out'; hooks[18].plate = 'UP-16-CD-4567'; hooks[18].employee = 'Rahul (Lead)';
+        hooks[25].status = 'present'; hooks[25].plate = 'KA-01-EE-9999';
+
+        return hooks;
+    }
+
     // --- CORE LOGIC ---
     recalcStats() {
         // 1. Calculate Occupancy
@@ -109,6 +133,7 @@ class LiveAdminStore {
         this.state.chargers = [...this.chargers];
         this.state.washQueue = [...this.washQueue];
         this.state.valetQueue = [...this.valetQueue];
+        this.state.keyHooks = [...this.keyHooks];
     }
 
     subscribe(listener) {
@@ -147,6 +172,24 @@ class LiveAdminStore {
             const locations = ['Zone A', 'Gate 2', 'B1-North', 'Server Room', 'Exit 1'];
             this.addAlert(`${problems[Math.floor(Math.random() * problems.length)]}: ${locations[Math.floor(Math.random() * locations.length)]}`, Math.random() > 0.7 ? 'high' : 'med');
         }
+
+        // 5. Simulate Valet Queue Time Updates
+        this.valetQueue = this.valetQueue.map(req => {
+            const currentMins = parseInt(req.timeWait.split(':')[0]);
+            let currentSecs = parseInt(req.timeWait.split(':')[1]) + 3; // +3s per tick
+            let nextMins = currentMins;
+            if (currentSecs >= 60) {
+                currentSecs = currentSecs % 60;
+                nextMins += 1;
+            }
+            const paddedMins = String(nextMins).padStart(2, '0');
+            const paddedSecs = String(currentSecs).padStart(2, '0');
+            return {
+                ...req,
+                timeWait: `${paddedMins}:${paddedSecs}`,
+                time: nextMins
+            };
+        });
 
         this.recalcStats();
         this.notify();

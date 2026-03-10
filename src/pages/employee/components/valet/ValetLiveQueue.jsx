@@ -1,20 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Clock, Key, ArrowRight } from 'lucide-react';
 import SlideToAccept from './SlideToAccept';
+import { adminStore } from '../../../../data/adminData'; // Import centralized store
 
 const ValetLiveQueue = () => {
-    // Mock Data for the Queue
-    const [outboundRequests, setOutboundRequests] = useState([
-        { id: 1, plate: 'MH-04-AB-1234', model: 'Tesla Model 3', timeWait: '04:12', slot: 'B2-A12', hook: '42', isVip: true },
-        { id: 2, plate: 'KA-01-EE-9999', model: 'BMW X5', timeWait: '11:05', slot: 'B1-C04', hook: '15', isVip: false },
-        { id: 3, plate: 'DL-8C-AA-5555', model: 'Honda City', timeWait: '01:30', slot: 'B3-D22', hook: '08', isVip: false }
-    ]);
+    const [data, setData] = useState(adminStore.state);
+
+    useEffect(() => {
+        const unsubscribe = adminStore.subscribe((newState) => setData(newState));
+        return () => unsubscribe();
+    }, []);
+
+    // Filter to only show outbound/retrieval ones to match initial UI logic
+    const outboundRequests = data.valetQueue.filter(r => r.type === 'retrieval');
 
     const handleAcceptRetrieval = (id) => {
-        // In reality, this would mark the car as "In Transit" and remove it from the immediate queue
-        setTimeout(() => {
-            setOutboundRequests(prev => prev.filter(req => req.id !== id));
-        }, 1000); // 1 sec delay to show the accepted state on the slider
+        // Find index exactly
+        const requestIndex = adminStore.valetQueue.findIndex(req => req.id === id);
+        if (requestIndex > -1) {
+            // Temporarily flag it internally or simply remove it
+            adminStore.valetQueue.splice(requestIndex, 1);
+            adminStore.recalcStats();
+            adminStore.notify();
+        }
     };
 
     return (
