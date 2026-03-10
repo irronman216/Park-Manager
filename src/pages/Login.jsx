@@ -15,17 +15,30 @@ const Login = () => {
 
         // Simulate Single Door API Logic
         let role = 'DRIVER';
+        let subRole = ''; // Used for specific employee dashboards
+
         if (identifier.includes('admin') || identifier === '0000') {
             role = 'ADMIN';
+        } else if (identifier.includes('valet')) {
+            role = 'STAFF';
+            subRole = 'valet';
+        } else if (identifier.includes('gate') || identifier.includes('security')) {
+            role = 'STAFF';
+            subRole = 'security';
+        } else if (identifier.includes('service') || identifier.includes('clean') || identifier.includes('maint')) {
+            role = 'STAFF';
+            subRole = 'service';
         } else if (identifier.includes('staff') || identifier.includes('employee')) {
             role = 'STAFF';
+            subRole = 'home'; // Generic fallback
         }
 
         if (role === 'ADMIN') {
             navigate('/admin/dashboard');
         } else if (role === 'STAFF') {
             sessionStorage.setItem('userRole', 'staff');
-            navigate('/employee/home');
+            sessionStorage.setItem('staffSubRole', subRole);
+            navigate(`/employee/${subRole}`);
         } else {
             sessionStorage.setItem('userRole', 'user');
             navigate('/user/home');

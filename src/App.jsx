@@ -29,6 +29,9 @@ import SecurityPage from './pages/legal/SecurityPage';
 // Employee Imports
 import EmployeeLayout from './layouts/EmployeeLayout';
 import EmployeeHome from './pages/employee/EmployeeHome';
+import ValetHome from './pages/employee/ValetHome';
+import SecurityHome from './pages/employee/SecurityHome';
+import ServiceHome from './pages/employee/ServiceHome';
 
 import { ThemeProvider } from './context/ThemeContext';
 import { FacilityProvider } from './context/FacilityContext';
@@ -70,6 +73,9 @@ function App() {
               <Route path="/employee" element={<EmployeeLayout />}>
                 <Route index element={<Navigate to="home" replace />} />
                 <Route path="home" element={<EmployeeHome />} />
+                <Route path="valet/*" element={<ValetHome />} />
+                <Route path="security/*" element={<SecurityHome />} />
+                <Route path="service/*" element={<ServiceHome />} />
               </Route>
 
               {/* Admin Routes with Sidebar */}

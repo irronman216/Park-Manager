@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, User, HardHat, MoreVertical } from 'lucide-react';
+import { LogOut, User, HardHat, MoreVertical, Briefcase, Key, Activity, ShieldAlert, MonitorPlay, FileText, Wrench, Navigation, CheckCircle } from 'lucide-react';
 import Logo from '../components/Logo';
 
 const EmployeeLayout = () => {
@@ -10,12 +10,43 @@ const EmployeeLayout = () => {
 
     const handleLogout = () => {
         sessionStorage.removeItem('userRole');
+        sessionStorage.removeItem('staffSubRole');
         navigate('/login');
     };
 
-    const menuItems = [
-        { name: 'My Shift', path: '/employee/home', icon: <HardHat size={20} /> },
-    ];
+    // Determine Role Menu based on Path
+    let menuItems = [{ name: 'Staff Hub', path: '/employee/home', icon: <HardHat size={20} /> }];
+    let roleTitle = 'Staff Member';
+    let roleColor = '#00E676'; // Default Green
+
+    if (location.pathname.includes('/valet')) {
+        roleTitle = 'Valet Operations';
+        roleColor = '#00E676';
+        menuItems = [
+            { name: 'Valet Hub', path: '/employee/valet', icon: <Briefcase size={20} /> },
+            { name: 'Live Queue', path: '/employee/valet/queue', icon: <Activity size={20} /> },
+            { name: 'Key Tracking', path: '/employee/valet/keys', icon: <Key size={20} /> },
+            { name: 'My Shifts', path: '/employee/valet/shifts', icon: <HardHat size={20} /> },
+        ];
+    } else if (location.pathname.includes('/security') || location.pathname.includes('/gate')) {
+        roleTitle = 'Gate Security';
+        roleColor = '#2979FF'; // Security Blue
+        menuItems = [
+            { name: 'Security Desk', path: '/employee/security', icon: <ShieldAlert size={20} /> },
+            { name: 'Live Cameras', path: '/employee/security/cameras', icon: <MonitorPlay size={20} /> },
+            { name: 'Exception Logs', path: '/employee/security/logs', icon: <FileText size={20} /> },
+            { name: 'My Shifts', path: '/employee/security/shifts', icon: <HardHat size={20} /> },
+        ];
+    } else if (location.pathname.includes('/service')) {
+        roleTitle = 'Facility Service';
+        roleColor = '#FFC107'; // Maintenance Yellow
+        menuItems = [
+            { name: 'Service Hub', path: '/employee/service', icon: <Wrench size={20} /> },
+            { name: 'Incident Dispatch', path: '/employee/service/incidents', icon: <Navigation size={20} /> },
+            { name: 'Resolved Tickets', path: '/employee/service/resolved', icon: <CheckCircle size={20} /> },
+            { name: 'My Shifts', path: '/employee/service/shifts', icon: <HardHat size={20} /> },
+        ];
+    }
 
     return (
         <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#0a0a0a', color: '#fff' }}>
@@ -54,7 +85,7 @@ const EmployeeLayout = () => {
                             overflow: 'hidden',
                             whiteSpace: 'nowrap'
                         }}>
-                            <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#00E676' }}>Staff Portal</h2>
+                            <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: roleColor }}>{roleTitle}</h2>
                         </div>
                     </div>
 
@@ -109,7 +140,8 @@ const EmployeeLayout = () => {
                                             opacity: isCollapsed ? 0 : 1,
                                             transition: 'all 0.2s ease',
                                             maxWidth: isCollapsed ? 0 : '200px',
-                                            overflow: 'hidden'
+                                            overflow: 'hidden',
+                                            color: isActive ? '#000' : 'inherit'
                                         }}>
                                             {item.name}
                                         </span>
@@ -133,8 +165,8 @@ const EmployeeLayout = () => {
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div style={{
-                            width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(0, 230, 118, 0.2)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00E676'
+                            width: '36px', height: '36px', borderRadius: '50%', background: `rgba(${roleColor === '#00E676' ? '0,230,118' : roleColor === '#2979FF' ? '41,121,255' : '255,193,7'}, 0.2)`,
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', color: roleColor
                         }}>
                             <User size={18} />
                         </div>
@@ -145,8 +177,8 @@ const EmployeeLayout = () => {
                             overflow: 'hidden',
                             marginLeft: isCollapsed ? 0 : '10px'
                         }}>
-                            <p style={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Staff Member</p>
-                            <p style={{ fontSize: '0.75rem', color: '#00E676' }}>On Duty</p>
+                            <p style={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Employee</p>
+                            <p style={{ fontSize: '0.75rem', color: roleColor }}>Active Shift</p>
                         </div>
                     </div>
                     <button
