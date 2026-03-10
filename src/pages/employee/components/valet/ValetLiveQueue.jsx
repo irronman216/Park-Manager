@@ -32,7 +32,7 @@ const ValetLiveQueue = () => {
                     const isOverdue = parseInt(req.timeWait.split(':')[0]) >= 10;
 
                     return (
-                        <div key={req.id} className="glass-card animate-fade-in" style={{
+                        <div key={req.id} className="glass-card animate-fade-in hover-lift" style={{
                             background: 'rgba(255,255,255,0.03)',
                             border: `1px solid ${isOverdue ? 'rgba(255, 82, 82, 0.5)' : req.isVip ? 'rgba(255, 215, 0, 0.5)' : 'rgba(255,255,255,0.1)'}`,
                             borderRadius: '15px',

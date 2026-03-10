@@ -60,6 +60,7 @@ const ValetIntakeModal = ({ isOpen, onClose, onSubmit }) => {
                                 <button
                                     key={side}
                                     type="button"
+                                    className="hover-scale"
                                     onClick={() => handlePhotoClick(side)}
                                     style={{
                                         padding: '15px',
@@ -84,8 +85,8 @@ const ValetIntakeModal = ({ isOpen, onClose, onSubmit }) => {
                     <input type="number" placeholder="Assign Pegboard Key Hook ID" value={hookId} onChange={e => setHookId(e.target.value)} required style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(144, 202, 249, 0.3)', borderRadius: '8px', color: '#90CAF9', outline: 'none', marginTop: '10px' }} />
 
                     <div style={{ display: 'flex', gap: '15px', marginTop: '15px' }}>
-                        <button type="button" onClick={onClose} style={{ flex: 1, padding: '14px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', cursor: 'pointer' }}>Cancel</button>
-                        <button type="submit" disabled={!allPhotosTaken || !plate || !model || !hookId} style={{ flex: 1, padding: '14px', background: allPhotosTaken ? '#00E676' : '#333', border: 'none', borderRadius: '8px', color: '#000', fontWeight: 'bold', cursor: allPhotosTaken ? 'pointer' : 'not-allowed', transition: 'background 0.3s' }}>
+                        <button type="button" onClick={onClose} className="hover-scale" style={{ flex: 1, padding: '14px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', cursor: 'pointer', transition: 'all 0.3s' }}>Cancel</button>
+                        <button type="submit" disabled={!allPhotosTaken || !plate || !model || !hookId} className={allPhotosTaken ? 'hover-scale hover-glow' : ''} style={{ flex: 1, padding: '14px', background: allPhotosTaken ? '#00E676' : '#333', border: 'none', borderRadius: '8px', color: '#000', fontWeight: 'bold', cursor: allPhotosTaken ? 'pointer' : 'not-allowed', transition: 'all 0.3s' }}>
                             Park Vehicle
                         </button>
                     </div>

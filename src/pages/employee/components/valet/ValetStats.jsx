@@ -7,15 +7,15 @@ const ValetStats = () => {
 
             {/* Quick Stats Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                <div style={{ background: 'rgba(0, 230, 118, 0.1)', padding: '15px', borderRadius: '12px', border: '1px solid rgba(0, 230, 118, 0.3)' }}>
+                <div className="hover-scale" style={{ background: 'rgba(0, 230, 118, 0.1)', padding: '15px', borderRadius: '12px', border: '1px solid rgba(0, 230, 118, 0.3)' }}>
                     <p style={{ color: '#00E676', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '5px' }}>Parked</p>
                     <h3 style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 'bold' }}>42</h3>
                 </div>
-                <div style={{ background: 'rgba(255, 82, 82, 0.1)', padding: '15px', borderRadius: '12px', border: '1px solid rgba(255, 82, 82, 0.3)' }}>
+                <div className="hover-scale" style={{ background: 'rgba(255, 82, 82, 0.1)', padding: '15px', borderRadius: '12px', border: '1px solid rgba(255, 82, 82, 0.3)' }}>
                     <p style={{ color: '#FF5252', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '5px' }}>Returned</p>
                     <h3 style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 'bold' }}>18</h3>
                 </div>
-                <div style={{ background: 'rgba(41, 121, 255, 0.1)', padding: '15px', borderRadius: '12px', border: '1px solid rgba(41, 121, 255, 0.3)', gridColumn: 'span 2' }}>
+                <div className="hover-scale" style={{ background: 'rgba(41, 121, 255, 0.1)', padding: '15px', borderRadius: '12px', border: '1px solid rgba(41, 121, 255, 0.3)', gridColumn: 'span 2' }}>
                     <p style={{ color: '#2979FF', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Activity size={14} /> Avg Return Time
                     </p>
@@ -24,7 +24,7 @@ const ValetStats = () => {
             </div>
 
             {/* VIP Alerts Widget */}
-            <div className="glass-card" style={{ padding: '20px', borderRadius: '15px', marginTop: '10px' }}>
+            <div className="glass-card hover-lift" style={{ padding: '20px', borderRadius: '15px', marginTop: '10px' }}>
                 <h4 style={{ color: '#FFD700', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px', fontWeight: 'bold' }}>
                     <Star size={18} /> VIP Arrivals
                 </h4>
@@ -41,7 +41,7 @@ const ValetStats = () => {
             </div>
 
             {/* Zone Capacity Widget */}
-            <div className="glass-card" style={{ padding: '20px', borderRadius: '15px', marginTop: '10px' }}>
+            <div className="glass-card hover-lift" style={{ padding: '20px', borderRadius: '15px', marginTop: '10px' }}>
                 <h4 style={{ color: '#fff', marginBottom: '15px', fontWeight: 'bold' }}>Zone Capacity</h4>
 
                 <div style={{ marginBottom: '10px' }}>

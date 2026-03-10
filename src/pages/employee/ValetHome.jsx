@@ -42,7 +42,7 @@ const ValetHome = () => {
                     {/* Massive Action Button */}
                     <button
                         onClick={() => setIsIntakeOpen(true)}
-                        className="hover-glow"
+                        className="hover-glow hover-scale"
                         style={{
                             width: '100%',
                             padding: '25px',
