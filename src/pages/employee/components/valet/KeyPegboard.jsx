@@ -15,8 +15,9 @@ const KeyPegboard = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [filter, setFilter] = useState('all'); // all, present, out, empty
 
-    // Add Hook Modal State
+    // Add/Edit Hook Modal State
     const [showAddModal, setShowAddModal] = useState(false);
+    const [isEditing, setIsEditing] = useState(false); // Track if we are editing an existing hook
     const [newHookData, setNewHookData] = useState({
         id: '', zone: 'B1', status: 'empty', plate: '', employee: ''
     });
@@ -30,6 +31,25 @@ const KeyPegboard = () => {
         });
         setShowAddModal(false);
         setNewHookData({ id: '', zone: 'B1', status: 'empty', plate: '', employee: '' });
+        setIsEditing(false);
+    };
+
+    const handleOpenAddModal = () => {
+        setIsEditing(false);
+        setNewHookData({ id: '', zone: 'B1', status: 'empty', plate: '', employee: '' });
+        setShowAddModal(true);
+    };
+
+    const handleEditHook = (hook) => {
+        setIsEditing(true);
+        setNewHookData({
+            id: hook.id,
+            zone: hook.zone,
+            status: hook.status,
+            plate: hook.plate || '',
+            employee: hook.employee || ''
+        });
+        setShowAddModal(true);
     };
 
     // Filter Logic
@@ -111,7 +131,7 @@ const KeyPegboard = () => {
                     </div>
 
                     <button
-                        onClick={() => setShowAddModal(true)}
+                        onClick={handleOpenAddModal}
                         className="hover-scale"
                         style={{
                             padding: '10px 20px',
@@ -164,22 +184,26 @@ const KeyPegboard = () => {
                         }
 
                         return (
-                            <div key={hook.id} className="hover-scale" style={{
-                                minHeight: '130px',
-                                background: 'rgba(255,255,255,0.02)',
-                                border: `1px solid rgba(255,255,255,0.05)`,
-                                borderLeft: `4px solid ${statusColor}`,
-                                borderRadius: '12px',
-                                padding: '15px',
-                                position: 'relative',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: '10px',
-                                cursor: 'pointer',
-                                overflow: 'hidden',
-                                boxShadow: `inset 0 0 20px ${bgGlow}`,
-                                transition: 'all 0.3s'
-                            }}>
+                            <div
+                                key={hook.id}
+                                className="hover-scale"
+                                onClick={() => handleEditHook(hook)}
+                                style={{
+                                    minHeight: '130px',
+                                    background: 'rgba(255,255,255,0.02)',
+                                    border: `1px solid rgba(255,255,255,0.05)`,
+                                    borderLeft: `4px solid ${statusColor}`,
+                                    borderRadius: '12px',
+                                    padding: '15px',
+                                    position: 'relative',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '10px',
+                                    cursor: 'pointer',
+                                    overflow: 'hidden',
+                                    boxShadow: `inset 0 0 20px ${bgGlow}`,
+                                    transition: 'all 0.3s'
+                                }}>
                                 {/* Hook Top Row */}
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -283,7 +307,7 @@ const KeyPegboard = () => {
                 }}>
                     <div className="glass-card animate-fade-in" style={{ width: '400px', background: 'var(--bg-secondary)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px' }}>
                         <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Register New Hook</h3>
+                            <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{isEditing ? `Edit Hook #${String(newHookData.id).padStart(2, '0')}` : 'Register New Hook'}</h3>
                             <button onClick={() => setShowAddModal(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}>
                                 <X size={20} />
                             </button>
@@ -295,8 +319,10 @@ const KeyPegboard = () => {
                                     <label style={{ fontSize: '0.8rem', color: '#888', marginBottom: '5px', display: 'block' }}>Hook ID (Number)</label>
                                     <input
                                         type="number" required
+                                        readOnly={isEditing}
                                         value={newHookData.id} onChange={e => setNewHookData({ ...newHookData, id: e.target.value })}
-                                        style={{ width: '100%', padding: '10px', background: 'var(--input-bg)', border: '1px solid var(--input-border)', color: '#fff', borderRadius: '8px' }}
+                                        style={{ width: '100%', padding: '10px', background: 'var(--input-bg)', border: '1px solid var(--input-border)', color: isEditing ? '#888' : '#fff', borderRadius: '8px', cursor: isEditing ? 'not-allowed' : 'text' }}
+                                        title={isEditing ? "Hook ID cannot be changed during an edit." : ""}
                                     />
                                 </div>
                                 <div style={{ flex: 1 }}>
