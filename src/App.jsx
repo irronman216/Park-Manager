@@ -75,7 +75,9 @@ function App() {
                 <Route index element={<Navigate to="home" replace />} />
                 <Route path="home" element={<EmployeeHome />} />
                 <Route path="valet" element={<ValetHome />} />
+                <Route path="valet/queue" element={<Navigate to="/employee/valet" replace />} />
                 <Route path="valet/keys" element={<KeyPegboard />} />
+                <Route path="valet/shifts" element={<Navigate to="/employee/home" replace />} />
                 <Route path="security/*" element={<SecurityHome />} />
                 <Route path="service/*" element={<ServiceHome />} />
               </Route>
