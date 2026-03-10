@@ -7,7 +7,8 @@ const KeyPegboard = () => {
         id: i + 1,
         status: 'empty', // empty, present, out
         plate: '',
-        employee: ''
+        employee: '',
+        zone: i < 10 ? 'B1' : i < 20 ? 'B2' : 'B3'
     }));
 
     // Populate mock data
@@ -26,6 +27,7 @@ const KeyPegboard = () => {
     const filteredHooks = hooks.filter(hook => {
         const matchesSearch = hook.plate.toLowerCase().includes(searchTerm.toLowerCase()) ||
             hook.employee.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            hook.zone.toLowerCase().includes(searchTerm.toLowerCase()) ||
             hook.id.toString() === searchTerm;
         const matchesFilter = filter === 'all' || hook.status === filter;
         return matchesSearch && matchesFilter;
@@ -132,6 +134,7 @@ const KeyPegboard = () => {
 
                         return (
                             <div key={hook.id} className="hover-scale" style={{
+                                minHeight: '130px',
                                 background: 'rgba(255,255,255,0.02)',
                                 border: `1px solid rgba(255,255,255,0.05)`,
                                 borderLeft: `4px solid ${statusColor}`,
@@ -150,11 +153,16 @@ const KeyPegboard = () => {
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <Key size={18} color={statusColor} style={{ filter: hook.status !== 'empty' ? `drop-shadow(0 0 5px ${statusColor})` : 'none' }} />
-                                        <span style={{ fontSize: '1.2rem', fontWeight: '900', color: 'rgba(255,255,255,0.8)' }}>
-                                            {String(hook.id).padStart(2, '0')}
-                                        </span>
+                                        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+                                            <span style={{ fontSize: '1.1rem', fontWeight: '900', color: 'rgba(255,255,255,0.9)' }}>
+                                                Hook #{String(hook.id).padStart(2, '0')}
+                                            </span>
+                                            <span style={{ fontSize: '0.7rem', color: '#888', fontWeight: 'bold' }}>
+                                                Level {hook.zone}
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: statusColor, fontWeight: 'bold', letterSpacing: '0.5px' }}>
+                                    <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: statusColor, fontWeight: 'bold', letterSpacing: '0.5px', background: `rgba(${statusColor === '#00E676' ? '0,230,118' : statusColor === '#FFC107' ? '255,193,7' : '255,255,255'}, 0.1)`, padding: '3px 6px', borderRadius: '4px' }}>
                                         {hook.status}
                                     </div>
                                 </div>
