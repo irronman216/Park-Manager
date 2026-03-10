@@ -17,10 +17,15 @@ const Login = () => {
         let role = 'DRIVER';
         if (identifier.includes('admin') || identifier === '0000') {
             role = 'ADMIN';
+        } else if (identifier.includes('staff') || identifier.includes('employee')) {
+            role = 'STAFF';
         }
 
         if (role === 'ADMIN') {
             navigate('/admin/dashboard');
+        } else if (role === 'STAFF') {
+            sessionStorage.setItem('userRole', 'staff');
+            navigate('/employee/home');
         } else {
             sessionStorage.setItem('userRole', 'user');
             navigate('/user/home');

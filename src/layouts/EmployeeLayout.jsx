@@ -1,0 +1,170 @@
+import React, { useState } from 'react';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { LogOut, User, HardHat, MoreVertical } from 'lucide-react';
+import Logo from '../components/Logo';
+
+const EmployeeLayout = () => {
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [isCollapsed, setIsCollapsed] = useState(false);
+
+    const handleLogout = () => {
+        sessionStorage.removeItem('userRole');
+        navigate('/login');
+    };
+
+    const menuItems = [
+        { name: 'My Shift', path: '/employee/home', icon: <HardHat size={20} /> },
+    ];
+
+    return (
+        <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#0a0a0a', color: '#fff' }}>
+            {/* Sidebar */}
+            <aside style={{
+                width: isCollapsed ? '80px' : '260px',
+                padding: '2rem 1rem',
+                background: 'rgba(20, 20, 20, 0.8)',
+                backdropFilter: 'blur(10px)',
+                borderRight: '1px solid rgba(255,255,255,0.05)',
+                display: 'flex',
+                flexDirection: 'column',
+                transition: 'width 0.3s ease',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                height: '100vh',
+                position: 'sticky',
+                top: 0
+            }}>
+                {/* Header / Toggle */}
+                <div style={{
+                    padding: isCollapsed ? '0 0.5rem 2rem' : '0 1rem 2rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: isCollapsed ? 'center' : 'space-between',
+                    minHeight: '80px',
+                    gap: isCollapsed ? 0 : '10px',
+                    flexShrink: 0
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <Logo size={32} />
+                        <div style={{
+                            opacity: isCollapsed ? 0 : 1,
+                            transition: 'all 0.3s ease',
+                            maxWidth: isCollapsed ? 0 : '200px',
+                            overflow: 'hidden',
+                            whiteSpace: 'nowrap'
+                        }}>
+                            <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#00E676' }}>Staff Portal</h2>
+                        </div>
+                    </div>
+
+                    <button
+                        onClick={() => setIsCollapsed(!isCollapsed)}
+                        style={{
+                            background: 'transparent',
+                            color: '#888',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '8px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            cursor: 'pointer',
+                            marginLeft: isCollapsed ? 0 : 'auto'
+                        }}
+                    >
+                        <MoreVertical size={20} />
+                    </button>
+                </div>
+
+                <nav style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                        {menuItems.map((item) => {
+                            const isActive = location.pathname === item.path;
+                            return (
+                                <li key={item.name} style={{ marginBottom: '0.5rem' }}>
+                                    <Link
+                                        to={item.path}
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: isCollapsed ? 'center' : 'flex-start',
+                                            gap: '12px',
+                                            padding: '12px 16px',
+                                            borderRadius: '8px',
+                                            color: isActive ? '#000' : '#888',
+                                            background: isActive ? '#00E676' : 'transparent',
+                                            fontWeight: isActive ? 'bold' : 'normal',
+                                            textDecoration: 'none',
+                                            transition: 'all 0.2s',
+                                            transform: isActive ? 'scale(1.02)' : 'scale(1)',
+                                            boxShadow: isActive ? '0 4px 12px rgba(0, 230, 118, 0.2)' : 'none'
+                                        }}
+                                        title={isCollapsed ? item.name : ''}
+                                    >
+                                        <div style={{ minWidth: '20px', display: 'flex', justifyContent: 'center' }}>
+                                            {item.icon}
+                                        </div>
+                                        <span style={{
+                                            opacity: isCollapsed ? 0 : 1,
+                                            transition: 'all 0.2s ease',
+                                            maxWidth: isCollapsed ? 0 : '200px',
+                                            overflow: 'hidden'
+                                        }}>
+                                            {item.name}
+                                        </span>
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </nav>
+
+                {/* Footer / User Profile */}
+                <div style={{
+                    padding: isCollapsed ? '1rem 0' : '1rem',
+                    borderTop: '1px solid rgba(255,255,255,0.05)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: isCollapsed ? 'center' : 'space-between',
+                    marginTop: 'auto',
+                    flexDirection: isCollapsed ? 'column' : 'row',
+                    gap: isCollapsed ? '20px' : '0'
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <div style={{
+                            width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(0, 230, 118, 0.2)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00E676'
+                        }}>
+                            <User size={18} />
+                        </div>
+                        <div style={{
+                            opacity: isCollapsed ? 0 : 1,
+                            transition: 'all 0.2s ease',
+                            maxWidth: isCollapsed ? 0 : '150px',
+                            overflow: 'hidden',
+                            marginLeft: isCollapsed ? 0 : '10px'
+                        }}>
+                            <p style={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Staff Member</p>
+                            <p style={{ fontSize: '0.75rem', color: '#00E676' }}>On Duty</p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={handleLogout}
+                        style={{ color: '#888', background: 'none', border: 'none', cursor: 'pointer', padding: 0, display: 'flex' }}
+                        title="Logout"
+                    >
+                        <LogOut size={18} />
+                    </button>
+                </div>
+            </aside>
+
+            {/* Main Content */}
+            <main style={{ flex: 1, padding: '2rem', overflowY: 'auto', position: 'relative' }}>
+                <Outlet />
+            </main>
+        </div>
+    );
+};
+
+export default EmployeeLayout;

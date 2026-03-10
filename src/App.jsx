@@ -26,7 +26,9 @@ import UserProfile from './pages/user/UserProfile';
 import TermsPolicy from './pages/legal/TermsPolicy';
 import SecurityPage from './pages/legal/SecurityPage';
 
-
+// Employee Imports
+import EmployeeLayout from './layouts/EmployeeLayout';
+import EmployeeHome from './pages/employee/EmployeeHome';
 
 import { ThemeProvider } from './context/ThemeContext';
 import { FacilityProvider } from './context/FacilityContext';
@@ -62,6 +64,12 @@ function App() {
                 <Route path="wallet" element={hasVehicle ? <Wallet /> : <Navigate to="/user/vehicles" replace />} />
                 <Route path="vehicles" element={<MyVehicles setHasVehicle={setHasVehicle} />} />
                 <Route path="settings" element={<UserProfile />} />
+              </Route>
+
+              {/* Employee Routes with Sidebar */}
+              <Route path="/employee" element={<EmployeeLayout />}>
+                <Route index element={<Navigate to="home" replace />} />
+                <Route path="home" element={<EmployeeHome />} />
               </Route>
 
               {/* Admin Routes with Sidebar */}
