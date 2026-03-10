@@ -30,6 +30,7 @@ import SecurityPage from './pages/legal/SecurityPage';
 import EmployeeLayout from './layouts/EmployeeLayout';
 import EmployeeHome from './pages/employee/EmployeeHome';
 import ValetHome from './pages/employee/ValetHome';
+import KeyPegboard from './pages/employee/components/valet/KeyPegboard';
 import SecurityHome from './pages/employee/SecurityHome';
 import ServiceHome from './pages/employee/ServiceHome';
 
@@ -73,7 +74,8 @@ function App() {
               <Route path="/employee" element={<EmployeeLayout />}>
                 <Route index element={<Navigate to="home" replace />} />
                 <Route path="home" element={<EmployeeHome />} />
-                <Route path="valet/*" element={<ValetHome />} />
+                <Route path="valet" element={<ValetHome />} />
+                <Route path="valet/keys" element={<KeyPegboard />} />
                 <Route path="security/*" element={<SecurityHome />} />
                 <Route path="service/*" element={<ServiceHome />} />
               </Route>
