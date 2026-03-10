@@ -23,10 +23,8 @@ const EmployeeLayout = () => {
         roleTitle = 'Valet Operations';
         roleColor = '#00E676';
         menuItems = [
-            { name: 'Valet Hub', path: '/employee/valet', icon: <Briefcase size={20} /> },
-            { name: 'Live Queue', path: '/employee/valet/queue', icon: <Activity size={20} /> },
-            { name: 'Key Tracking', path: '/employee/valet/keys', icon: <Key size={20} /> },
-            { name: 'My Shifts', path: '/employee/valet/shifts', icon: <HardHat size={20} /> },
+            { name: 'Valet Command Center', path: '/employee/valet', icon: <Activity size={20} /> },
+            { name: 'Key Tracking', path: '/employee/valet/keys', icon: <Key size={20} /> }
         ];
     } else if (location.pathname.includes('/security') || location.pathname.includes('/gate')) {
         roleTitle = 'Gate Security';
