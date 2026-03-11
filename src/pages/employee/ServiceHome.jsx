@@ -1,15 +1,239 @@
-import React from 'react';
-import { Wrench } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { adminStore } from '../../data/adminData';
+import { Settings, BatteryWarning, Car, Wrench, Camera, Play, CheckCircle, AlertTriangle, Zap, LogOut, PowerOff } from 'lucide-react';
 
 const ServiceHome = () => {
+    const [storeState, setStoreState] = useState(adminStore.state);
+    const [showPhotoModal, setShowPhotoModal] = useState(false);
+    const [activePhotoWash, setActivePhotoWash] = useState(null);
+
+    useEffect(() => {
+        const unsubscribe = adminStore.subscribe(setStoreState);
+        return () => unsubscribe();
+    }, []);
+
+    const { washQueue, chargers } = storeState;
+
+    // Filter logic
+    const activeWashes = washQueue.filter(w => w.status !== 'Completed');
+    const faultyOrIdleChargers = chargers.filter(c => c.status === 'fault' || (c.status === 'charging' && c.battery === 100));
+
+    const pendingWashes = activeWashes.filter(w => w.status === 'Pending').length;
+    const inProgressWashes = activeWashes.filter(w => w.status === 'In Progress').length;
+    const faultCount = chargers.filter(c => c.status === 'fault').length;
+    const idle100Count = chargers.filter(c => c.status === 'charging' && c.battery === 100).length;
+
+    const handleStartWash = (id) => {
+        adminStore.updateWashStatus(id, 'In Progress');
+    };
+
+    const handleFinishWash = (wash) => {
+        setActivePhotoWash(wash);
+        setShowPhotoModal(true);
+    };
+
+    const submitPhotoProof = () => {
+        if (activePhotoWash) {
+            adminStore.updateWashStatus(activePhotoWash.id, 'Completed');
+        }
+        setShowPhotoModal(false);
+        setActivePhotoWash(null);
+    };
+
+    const handleChargerAction = (id, action) => {
+        adminStore.overrideCharger(id, action);
+    };
+
     return (
-        <div className="animate-fade-in" style={{ height: '100%', padding: '20px' }}>
-            <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff', marginBottom: '10px' }}>Service Hub</h1>
-            <p style={{ color: '#FFC107', marginBottom: '30px' }}>Facility maintenance and incident response.</p>
-            <div className="glass-card" style={{ padding: '40px', textAlign: 'center', border: '1px dashed #FFC107' }}>
-                <Wrench size={40} color="#FFC107" style={{ margin: '0 auto 20px' }} />
-                <h3>Awaiting UI Implementation</h3>
+        <div className="animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            {/* Header summary */}
+            <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                    <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff', marginBottom: '5px' }}>Service Hub</h1>
+                    <p style={{ color: '#FFC107', margin: 0 }}>Active Task Board</p>
+                </div>
+
+                <div style={{ display: 'flex', gap: '15px' }}>
+                    <div className="glass-card" style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(0, 230, 118, 0.1)', border: '1px solid rgba(0, 230, 118, 0.3)' }}>
+                        <Car size={20} color="#00E676" />
+                        <div>
+                            <div style={{ fontSize: '0.8rem', color: '#888' }}>Active Washes</div>
+                            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#00E676' }}>{inProgressWashes} / {inProgressWashes + pendingWashes}</div>
+                        </div>
+                    </div>
+                    <div className="glass-card" style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(255, 61, 87, 0.1)', border: '1px solid rgba(255, 61, 87, 0.3)' }}>
+                        <AlertTriangle size={20} color="#FF3D57" />
+                        <div>
+                            <div style={{ fontSize: '0.8rem', color: '#888' }}>Hardware Faults</div>
+                            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#FF3D57' }}>{faultCount}</div>
+                        </div>
+                    </div>
+                    <div className="glass-card" style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(255, 193, 7, 0.1)', border: '1px solid rgba(255, 193, 7, 0.3)' }}>
+                        <BatteryWarning size={20} color="#FFC107" />
+                        <div>
+                            <div style={{ fontSize: '0.8rem', color: '#888' }}>Idle EVs (100%)</div>
+                            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#FFC107' }}>{idle100Count}</div>
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            <div style={{ display: 'flex', gap: '20px', flex: 1, minHeight: 0 }}>
+                {/* LEFT: Wash Queue (Middle Row from requirements) */}
+                <div style={{ flex: '1.2', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                    <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <Car color="#00E676" />
+                        <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Wash & Detail Queue</h2>
+                    </div>
+                    <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                        {activeWashes.length === 0 ? (
+                            <div style={{ color: '#888', textAlign: 'center', padding: '40px' }}>No active washes.</div>
+                        ) : (
+                            activeWashes.map(wash => (
+                                <div key={wash.id} className="glass-card" style={{ padding: '20px', borderLeft: `4px solid ${wash.status === 'In Progress' ? '#00E676' : '#FFC107'}` }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
+                                        <div>
+                                            <div style={{ fontWeight: 'bold', fontSize: '1.2rem', fontFamily: 'monospace', letterSpacing: '1px', color: '#fff' }}>{wash.plate}</div>
+                                            <div style={{ fontSize: '0.85rem', color: '#888' }}>{wash.model} • {wash.location}</div>
+                                        </div>
+                                        <div style={{ textAlign: 'right' }}>
+                                            <div style={{ color: wash.status === 'In Progress' ? '#00E676' : '#FFC107', fontWeight: 'bold', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px', background: `rgba(${wash.status === 'In Progress' ? '0,230,118' : '255,193,7'}, 0.1)`, padding: '4px 8px', borderRadius: '4px', display: 'inline-block' }}>
+                                                {wash.status}
+                                            </div>
+                                            <div style={{ fontSize: '0.8rem', color: '#888', marginTop: '5px', fontWeight: 'bold' }}>{wash.tier}</div>
+                                        </div>
+                                    </div>
+
+                                    {/* Action Button - Massive for gloved hands */}
+                                    {wash.status === 'Pending' ? (
+                                        <button
+                                            onClick={() => handleStartWash(wash.id)}
+                                            className="hover-scale"
+                                            style={{ width: '100%', padding: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', background: 'rgba(0, 230, 118, 0.1)', border: '1px solid rgba(0, 230, 118, 0.3)', borderRadius: '12px', color: '#00E676', fontWeight: 'bold', fontSize: '1.1rem', cursor: 'pointer' }}
+                                        >
+                                            <Play size={24} /> START WASH
+                                        </button>
+                                    ) : (
+                                        <button
+                                            onClick={() => handleFinishWash(wash)}
+                                            className="hover-scale"
+                                            style={{ width: '100%', padding: '1.2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', background: 'rgba(255, 193, 7, 0.1)', border: '1px solid rgba(255, 193, 7, 0.3)', borderRadius: '12px', color: '#FFC107', fontWeight: 'bold', fontSize: '1.1rem', cursor: 'pointer' }}
+                                        >
+                                            <CheckCircle size={24} /> FINISH WASH & SNAP PHOTO
+                                        </button>
+                                    )}
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
+
+                {/* RIGHT: EV Command Center (Priority Alerts) */}
+                <div style={{ flex: '1', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                    <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <Zap color="#FF3D57" />
+                        <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>EV Priority Alerts</h2>
+                    </div>
+                    <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                        {faultyOrIdleChargers.length === 0 ? (
+                            <div style={{ color: '#888', textAlign: 'center', padding: '40px' }}>No EV alerts requiring attention.</div>
+                        ) : (
+                            faultyOrIdleChargers.map(charger => {
+                                const isIdleWarning = charger.battery === 100;
+                                const isFault = charger.status === 'fault';
+
+                                return (
+                                    <div key={charger.id} className="glass-card" style={{ padding: '20px', borderLeft: `4px solid ${isFault ? '#FF3D57' : '#FFC107'}`, background: isFault ? 'rgba(255, 61, 87, 0.05)' : 'rgba(255, 193, 7, 0.05)' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px', alignItems: 'flex-start' }}>
+                                            <div>
+                                                <div style={{ color: isFault ? '#FF3D57' : '#FFC107', fontWeight: 'bold', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '5px' }}>
+                                                    {isFault ? 'Hardware Fault' : 'Idle Penalty Warning'}
+                                                </div>
+                                                <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#fff' }}>Terminal {charger.id}</div>
+                                            </div>
+                                            <div style={{ textAlign: 'right' }}>
+                                                {isIdleWarning && <div style={{ fontWeight: 'bold', fontSize: '1.5rem', color: '#FFC107' }}>100%</div>}
+                                            </div>
+                                        </div>
+
+                                        <div style={{ color: '#ccc', fontSize: '0.9rem', marginBottom: '20px', lineHeight: 1.4 }}>
+                                            {isFault
+                                                ? `FAULT: Charger ${charger.id} Offline. Manual intervention required.`
+                                                : `MOVE VEHICLE: Slot ${charger.id} is at 100% and blocking others.`}
+                                        </div>
+
+                                        <div style={{ display: 'flex', gap: '10px' }}>
+                                            {isFault ? (
+                                                <>
+                                                    <button onClick={() => handleChargerAction(charger.id, 'reboot')} className="hover-scale" style={{ flex: 1, padding: '12px', background: 'rgba(255, 255, 255, 0.1)', border: 'none', borderRadius: '8px', color: '#fff', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                                        <PowerOff size={18} /> Reboot
+                                                    </button>
+                                                    <button className="hover-scale" style={{ flex: 1, padding: '12px', background: 'rgba(255, 61, 87, 0.2)', border: '1px solid rgba(255, 61, 87, 0.5)', borderRadius: '8px', color: '#FF3D57', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                                        <Wrench size={18} /> Call Tech
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <button className="hover-scale" style={{ flex: 1, padding: '12px', background: 'rgba(255, 193, 7, 0.2)', border: '1px solid rgba(255, 193, 7, 0.5)', borderRadius: '8px', color: '#FFC107', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                                        <Car size={18} /> Dispatch Valet
+                                                    </button>
+                                                    <button onClick={() => handleChargerAction(charger.id, 'unplug')} className="hover-scale" style={{ flex: 1, padding: '12px', background: 'rgba(255, 255, 255, 0.1)', border: 'none', borderRadius: '8px', color: '#fff', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                                        <LogOut size={18} /> Unplug
+                                                    </button>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })
+                        )}
+
+                        {/* Static Override Card just for demonstration purposes below the live ones */}
+                        <div className="glass-card" style={{ padding: '20px', borderLeft: `4px solid #2979FF`, marginTop: 'auto' }}>
+                            <div style={{ color: '#2979FF', fontWeight: 'bold', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '5px' }}>
+                                System Override
+                            </div>
+                            <div style={{ color: '#ccc', fontSize: '0.9rem', marginBottom: '15px' }}>
+                                Network Drop Bypass
+                            </div>
+                            <button className="hover-scale hover-glow" style={{ width: '100%', padding: '12px', background: 'rgba(41, 121, 255, 0.2)', border: '1px solid rgba(41, 121, 255, 0.5)', borderRadius: '8px', color: '#2979FF', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                <Zap size={18} /> Force Start Free Charge
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Photo Proof Modal */}
+            {showPhotoModal && (
+                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(5px)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="glass-card animate-fade-in" style={{ width: '400px', background: 'var(--bg-secondary)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px', padding: '30px', textAlign: 'center' }}>
+                        <Camera size={50} color="#00E676" style={{ margin: '0 auto 20px' }} />
+                        <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '10px' }}>Capture Photo Proof</h2>
+                        <p style={{ color: '#888', marginBottom: '30px' }}>
+                            Snap a picture of {activePhotoWash?.plate}'s completed {activePhotoWash?.tier} wash to send to the owner.
+                        </p>
+
+                        <div style={{ height: '200px', background: 'rgba(0,0,0,0.5)', borderRadius: '12px', border: '2px dashed #00E676', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '30px', color: '#00E676', cursor: 'pointer' }}>
+                            [ Open Camera Viewer ]
+                        </div>
+
+                        <button
+                            onClick={submitPhotoProof}
+                            className="hover-scale hover-glow"
+                            style={{ width: '100%', padding: '15px', background: '#00E676', border: 'none', borderRadius: '8px', color: '#000', fontWeight: 'bold', fontSize: '1.1rem', cursor: 'pointer' }}
+                        >
+                            Upload & Notify User
+                        </button>
+                        <button
+                            onClick={() => setShowPhotoModal(false)}
+                            style={{ width: '100%', padding: '15px', background: 'transparent', border: 'none', color: '#888', marginTop: '10px', cursor: 'pointer' }}
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

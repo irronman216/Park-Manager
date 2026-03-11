@@ -33,6 +33,7 @@ import ValetHome from './pages/employee/ValetHome';
 import KeyPegboard from './pages/employee/components/valet/KeyPegboard';
 import SecurityHome from './pages/employee/SecurityHome';
 import ServiceHome from './pages/employee/ServiceHome';
+import IncidentDispatch from './pages/employee/IncidentDispatch';
 
 import { ThemeProvider } from './context/ThemeContext';
 import { FacilityProvider } from './context/FacilityContext';
@@ -79,7 +80,10 @@ function App() {
                 <Route path="valet/keys" element={<KeyPegboard />} />
                 <Route path="valet/shifts" element={<Navigate to="/employee/home" replace />} />
                 <Route path="security/*" element={<SecurityHome />} />
-                <Route path="service/*" element={<ServiceHome />} />
+                <Route path="service" element={<ServiceHome />} />
+                <Route path="service/incidents" element={<IncidentDispatch />} />
+                <Route path="service/resolved" element={<Navigate to="/employee/service/incidents" replace />} />
+                <Route path="service/shifts" element={<Navigate to="/employee/home" replace />} />
               </Route>
 
               {/* Admin Routes with Sidebar */}

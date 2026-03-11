@@ -20,6 +20,7 @@ class LiveAdminStore {
         ];
 
         this.keyHooks = this.initKeyHooks();
+        this.incidents = this.initIncidents();
 
         this.state = {
             revenue: {
@@ -60,6 +61,7 @@ class LiveAdminStore {
             washQueue: this.washQueue,
             valetQueue: this.valetQueue,
             keyHooks: this.keyHooks,
+            incidents: this.incidents,
             slots: this.slots
         };
 
@@ -110,6 +112,14 @@ class LiveAdminStore {
         return hooks;
     }
 
+    initIncidents() {
+        return [
+            { id: 201, title: 'Spill on B2 Floor', location: 'Level B2, Zone C', status: 'pending', time: '10m ago', reportedBy: 'System' },
+            { id: 202, title: 'Lift 3 Out of Order', location: 'Main Lobby', status: 'in-progress', time: '45m ago', reportedBy: 'Karan (Guard)' },
+            { id: 203, title: 'Boom Barrier B Stuck', location: 'Exit Gate 2', status: 'pending', time: '1h ago', reportedBy: 'Rahul (Security)' }
+        ];
+    }
+
     // --- CORE LOGIC ---
     recalcStats() {
         // 1. Calculate Occupancy
@@ -134,6 +144,63 @@ class LiveAdminStore {
         this.state.washQueue = [...this.washQueue];
         this.state.valetQueue = [...this.valetQueue];
         this.state.keyHooks = [...this.keyHooks];
+        this.state.incidents = [...this.incidents];
+    }
+
+    // --- SERVICE HUB MUTATIONS ---
+
+    updateWashStatus(id, newStatus) {
+        const wash = this.washQueue.find(w => w.id === id);
+        if (wash) {
+            wash.status = newStatus;
+            this.recalcStats();
+            this.notify();
+        }
+    }
+
+    updateIncidentStatus(id, newStatus) {
+        const incident = this.incidents.find(i => i.id === id);
+        if (incident) {
+            incident.status = newStatus;
+            if (newStatus === 'resolved') {
+                // optionally remove from active list or keep in history
+            }
+            this.recalcStats();
+            this.notify();
+        }
+    }
+
+    addIncident(incidentData) {
+        const newIncident = {
+            id: Date.now(),
+            title: incidentData.title,
+            location: incidentData.location,
+            status: 'pending',
+            time: 'Just now',
+            reportedBy: 'Service Staff'
+        };
+        this.incidents.unshift(newIncident);
+        this.recalcStats();
+        this.notify();
+    }
+
+    overrideCharger(id, action) {
+        // action: 'unplug', 'force-start', 'reboot', 'out-of-order'
+        const charger = this.chargers.find(c => c.id === id);
+        if (charger) {
+            if (action === 'unplug') {
+                charger.status = 'idle';
+                charger.battery = 0;
+            } else if (action === 'force-start') {
+                charger.status = 'charging';
+            } else if (action === 'out-of-order' || action === 'fault') {
+                charger.status = 'fault';
+            } else if (action === 'reboot') {
+                charger.status = 'idle';
+            }
+            this.recalcStats();
+            this.notify();
+        }
     }
 
     subscribe(listener) {
