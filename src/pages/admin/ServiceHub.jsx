@@ -21,12 +21,7 @@ const ServiceHub = () => {
 
     const chargers = data.chargers; // Use global list
     const washQueue = data.washQueue; // Use global list
-
-    // Local Smart Queue (can stay local or move to store if needed, keeping local for now as it's UI interactions)
-    const [queue, setQueue] = useState([
-        { id: 1, name: 'Rahul K.', car: 'Mercedes Benz EV', waitTime: '12m' },
-        { id: 2, name: 'Kavyaa P.', car: 'KIA EV', waitTime: '05m' },
-    ]);
+    const queue = data.smartQueue; // Use global smart queue
 
     // Queue Input State
     const [isAdding, setIsAdding] = useState(false);
@@ -34,12 +29,7 @@ const ServiceHub = () => {
 
     const handleAddQueue = () => {
         if (!newItem.name || !newItem.car) return;
-        setQueue([...queue, {
-            id: Date.now(),
-            name: newItem.name,
-            car: newItem.car,
-            waitTime: newItem.waitTime ? `${newItem.waitTime}${newItem.timeUnit}` : 'Just now'
-        }]);
+        adminStore.joinSmartQueue(newItem);
         setNewItem({ name: '', car: '', waitTime: '', timeUnit: 'min' });
         setIsAdding(false);
     };
@@ -222,7 +212,7 @@ const ServiceHub = () => {
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <span style={{ fontSize: '0.85rem', color: '#888' }}>{q.car}</span>
                                             <button
-                                                onClick={() => setQueue(queue.filter(item => item.id !== q.id))}
+                                                onClick={() => adminStore.completeSmartQueue(q.id)}
                                                 style={{ background: 'transparent', border: '1px solid currentColor', color: '#00E676', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', transition: '0.2s' }}
                                                 onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(0, 230, 118, 0.1)'}
                                                 onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}

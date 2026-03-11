@@ -1,18 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { adminStore } from '../../data/adminData';
-import { Settings, BatteryWarning, Car, Wrench, Camera, Play, CheckCircle, AlertTriangle, Zap, LogOut, PowerOff } from 'lucide-react';
+import { Settings, BatteryWarning, Car, Wrench, Camera, Play, CheckCircle, AlertTriangle, Zap, LogOut, PowerOff, Droplets, Clock } from 'lucide-react';
 
 const ServiceHome = () => {
     const [storeState, setStoreState] = useState(adminStore.state);
     const [showPhotoModal, setShowPhotoModal] = useState(false);
     const [activePhotoWash, setActivePhotoWash] = useState(null);
 
+    const [activeTab, setActiveTab] = useState('wash');
+    const [isAddingQueue, setIsAddingQueue] = useState(false);
+    const [newQueueItem, setNewQueueItem] = useState({ name: '', car: '', waitTime: '', timeUnit: 'min' });
+
     useEffect(() => {
         const unsubscribe = adminStore.subscribe(setStoreState);
         return () => unsubscribe();
     }, []);
 
-    const { washQueue, chargers } = storeState;
+    const { washQueue = [], chargers = [], smartQueue = [] } = storeState;
 
     // Filter logic
     const activeWashes = washQueue.filter(w => w.status !== 'Completed');
@@ -42,6 +46,13 @@ const ServiceHome = () => {
 
     const handleChargerAction = (id, action) => {
         adminStore.overrideCharger(id, action);
+    };
+
+    const handleAddQueue = () => {
+        if (!newQueueItem.name || !newQueueItem.car) return;
+        adminStore.joinSmartQueue(newQueueItem);
+        setNewQueueItem({ name: '', car: '', waitTime: '', timeUnit: 'min' });
+        setIsAddingQueue(false);
     };
 
     return (
@@ -81,12 +92,16 @@ const ServiceHome = () => {
             <div style={{ display: 'flex', gap: '20px', flex: 1, minHeight: 0 }}>
                 {/* LEFT: Wash Queue (Middle Row from requirements) */}
                 <div style={{ flex: '1.2', background: 'rgba(255,255,255,0.02)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                    <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <Car color="#00E676" />
-                        <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Wash & Detail Queue</h2>
+                    <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', gap: '20px', alignItems: 'center' }}>
+                        <button onClick={() => setActiveTab('wash')} style={{ background: 'transparent', border: 'none', color: activeTab === 'wash' ? '#00E676' : '#888', fontWeight: 'bold', fontSize: '1.1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: activeTab === 'wash' ? '2px solid #00E676' : '2px solid transparent', paddingBottom: '8px' }}>
+                            <Droplets size={20} /> Wash & Detail ({washQueue.length})
+                        </button>
+                        <button onClick={() => setActiveTab('queue')} style={{ background: 'transparent', border: 'none', color: activeTab === 'queue' ? '#2979FF' : '#888', fontWeight: 'bold', fontSize: '1.1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', borderBottom: activeTab === 'queue' ? '2px solid #2979FF' : '2px solid transparent', paddingBottom: '8px' }}>
+                            <Clock size={20} /> Smart Queue ({smartQueue.length})
+                        </button>
                     </div>
                     <div style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                        {activeWashes.length === 0 ? (
+                        {activeTab === 'wash' && activeWashes.length === 0 ? (
                             <div style={{ color: '#888', textAlign: 'center', padding: '40px' }}>No active washes.</div>
                         ) : (
                             activeWashes.map(wash => (
@@ -125,6 +140,63 @@ const ServiceHome = () => {
                                 </div>
                             ))
                         )}
+
+                        {activeTab === 'queue' && (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
+                                    <h4 style={{ color: '#888', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Active Waitlist</h4>
+                                    <button onClick={() => setIsAddingQueue(!isAddingQueue)} style={{ background: '#2979FF', border: 'none', color: '#fff', padding: '6px 12px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}>
+                                        + Add to Queue
+                                    </button>
+                                </div>
+
+                                {isAddingQueue && (
+                                    <div style={{ background: 'rgba(41, 121, 255, 0.1)', border: '1px solid rgba(41, 121, 255, 0.3)', padding: '15px', borderRadius: '10px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                                            <input type="text" placeholder="Guest Name" value={newQueueItem.name} onChange={e => setNewQueueItem({ ...newQueueItem, name: e.target.value })} style={{ width: '100%', padding: '10px', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: '#fff', outline: 'none' }} />
+                                            <input type="text" placeholder="Car Model" value={newQueueItem.car} onChange={e => setNewQueueItem({ ...newQueueItem, car: e.target.value })} style={{ width: '100%', padding: '10px', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: '#fff', outline: 'none' }} />
+                                        </div>
+                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                                            <input type="number" placeholder="Wait Time" value={newQueueItem.waitTime} onChange={e => setNewQueueItem({ ...newQueueItem, waitTime: e.target.value })} style={{ width: '100%', padding: '10px', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: '#fff', outline: 'none' }} />
+                                            <select value={newQueueItem.timeUnit} onChange={e => setNewQueueItem({ ...newQueueItem, timeUnit: e.target.value })} style={{ width: '100%', padding: '10px', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: '#fff', outline: 'none' }}>
+                                                <option value="min">Minutes</option>
+                                                <option value="hr">Hours</option>
+                                            </select>
+                                        </div>
+                                        <div style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
+                                            <button onClick={() => setIsAddingQueue(false)} style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid #555', color: '#fff', borderRadius: '6px', cursor: 'pointer' }}>Cancel</button>
+                                            <button onClick={handleAddQueue} disabled={!newQueueItem.name || !newQueueItem.car} style={{ flex: 1, padding: '10px', background: '#2979FF', border: 'none', color: '#fff', borderRadius: '6px', fontWeight: 'bold', cursor: (!newQueueItem.name || !newQueueItem.car) ? 'not-allowed' : 'pointer', opacity: (!newQueueItem.name || !newQueueItem.car) ? 0.5 : 1 }}>Save</button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {smartQueue.length === 0 && !isAddingQueue ? (
+                                    <div style={{ padding: '30px', textAlign: 'center', color: '#555', background: 'rgba(0,0,0,0.2)', borderRadius: '10px', border: '1px dashed #333' }}>
+                                        No guests currently in queue.
+                                    </div>
+                                ) : (
+                                    smartQueue.map(q => (
+                                        <div key={q.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px', background: 'var(--sidebar-active-bg)', borderRadius: '8px', borderLeft: '3px solid #2979FF' }}>
+                                            <div>
+                                                <div style={{ fontWeight: 'bold', fontSize: '1.1rem', marginBottom: '4px', color: '#fff' }}>{q.name}</div>
+                                                <div style={{ fontSize: '0.85rem', color: '#888' }}>{q.car}</div>
+                                            </div>
+                                            <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                                                <span style={{ color: '#E040FB', fontSize: '0.8rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}><Clock size={12} /> {q.waitTime}</span>
+                                                <button
+                                                    onClick={() => adminStore.completeSmartQueue(q.id)}
+                                                    style={{ background: 'transparent', border: '1px solid rgba(0,230,118,0.5)', color: '#00E676', padding: '4px 10px', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold' }}
+                                                    onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(0, 230, 118, 0.1)'; e.currentTarget.style.borderColor = '#00E676'; }}
+                                                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'rgba(0,230,118,0.5)'; }}
+                                                >
+                                                    Mark Complete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -138,12 +210,12 @@ const ServiceHome = () => {
                         {faultyOrIdleChargers.length === 0 ? (
                             <div style={{ color: '#888', textAlign: 'center', padding: '40px' }}>No EV alerts requiring attention.</div>
                         ) : (
-                            faultyOrIdleChargers.map(charger => {
+                            faultyOrIdleChargers.map((charger, index) => {
                                 const isIdleWarning = charger.battery === 100;
                                 const isFault = charger.status === 'fault';
 
                                 return (
-                                    <div key={charger.id} className="glass-card" style={{ padding: '20px', borderLeft: `4px solid ${isFault ? '#FF3D57' : '#FFC107'}`, background: isFault ? 'rgba(255, 61, 87, 0.05)' : 'rgba(255, 193, 7, 0.05)' }}>
+                                    <div key={charger.id + '-' + index} className="glass-card" style={{ padding: '20px', borderLeft: `4px solid ${isFault ? '#FF3D57' : '#FFC107'}`, background: isFault ? 'rgba(255, 61, 87, 0.05)' : 'rgba(255, 193, 7, 0.05)' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px', alignItems: 'flex-start' }}>
                                             <div>
                                                 <div style={{ color: isFault ? '#FF3D57' : '#FFC107', fontWeight: 'bold', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '5px' }}>

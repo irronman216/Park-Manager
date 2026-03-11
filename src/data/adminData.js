@@ -21,6 +21,7 @@ class LiveAdminStore {
 
         this.keyHooks = this.initKeyHooks();
         this.incidents = this.initIncidents();
+        this.smartQueue = this.initSmartQueue();
 
         this.state = {
             revenue: {
@@ -56,12 +57,12 @@ class LiveAdminStore {
             ],
             graphs: { trend: [], forecast: [] },
 
-            // Expose lists for Components
             chargers: this.chargers,
             washQueue: this.washQueue,
             valetQueue: this.valetQueue,
             keyHooks: this.keyHooks,
             incidents: this.incidents,
+            smartQueue: this.smartQueue,
             slots: this.slots
         };
 
@@ -120,6 +121,13 @@ class LiveAdminStore {
         ];
     }
 
+    initSmartQueue() {
+        return [
+            { id: 1, name: 'Rahul K.', car: 'Mercedes Benz EV', waitTime: '12m' },
+            { id: 2, name: 'Kavyaa P.', car: 'KIA EV', waitTime: '05m' }
+        ];
+    }
+
     // --- CORE LOGIC ---
     recalcStats() {
         // 1. Calculate Occupancy
@@ -145,6 +153,7 @@ class LiveAdminStore {
         this.state.valetQueue = [...this.valetQueue];
         this.state.keyHooks = [...this.keyHooks];
         this.state.incidents = [...this.incidents];
+        this.state.smartQueue = [...this.smartQueue];
     }
 
     // --- SERVICE HUB MUTATIONS ---
@@ -201,6 +210,24 @@ class LiveAdminStore {
             this.recalcStats();
             this.notify();
         }
+    }
+
+    joinSmartQueue(itemData) {
+        const newItem = {
+            id: Date.now(),
+            name: itemData.name,
+            car: itemData.car,
+            waitTime: itemData.waitTime ? `${itemData.waitTime}${itemData.timeUnit || 'm'}` : 'Just now'
+        };
+        this.smartQueue.push(newItem);
+        this.recalcStats();
+        this.notify();
+    }
+
+    completeSmartQueue(id) {
+        this.smartQueue = this.smartQueue.filter(item => item.id !== id);
+        this.recalcStats();
+        this.notify();
     }
 
     subscribe(listener) {
