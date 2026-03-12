@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { adminStore } from '../../data/adminData';
 import { Settings, BatteryWarning, Car, Wrench, Camera, Play, CheckCircle, AlertTriangle, Zap, LogOut, PowerOff, Droplets, Clock } from 'lucide-react';
 
@@ -7,9 +8,21 @@ const ServiceHome = () => {
     const [showPhotoModal, setShowPhotoModal] = useState(false);
     const [activePhotoWash, setActivePhotoWash] = useState(null);
 
+    const location = useLocation();
+    const smartQueueRef = useRef(null);
     const [activeTab, setActiveTab] = useState('wash');
     const [isAddingQueue, setIsAddingQueue] = useState(false);
     const [newQueueItem, setNewQueueItem] = useState({ name: '', car: '', waitTime: '', timeUnit: 'min' });
+
+    useEffect(() => {
+        const queryParams = new URLSearchParams(location.search);
+        if (queryParams.get('tab') === 'queue') {
+            setActiveTab('queue');
+            setTimeout(() => {
+                smartQueueRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    }, [location.search]);
 
     useEffect(() => {
         const unsubscribe = adminStore.subscribe(setStoreState);
@@ -142,7 +155,7 @@ const ServiceHome = () => {
                         )}
 
                         {activeTab === 'queue' && (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                            <div ref={smartQueueRef} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
                                     <h4 style={{ color: '#888', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Active Waitlist</h4>
                                     <button onClick={() => setIsAddingQueue(!isAddingQueue)} style={{ background: '#2979FF', border: 'none', color: '#fff', padding: '6px 12px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}>

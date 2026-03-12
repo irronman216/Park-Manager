@@ -34,6 +34,7 @@ import KeyPegboard from './pages/employee/components/valet/KeyPegboard';
 import SecurityHome from './pages/employee/SecurityHome';
 import ServiceHome from './pages/employee/ServiceHome';
 import IncidentDispatch from './pages/employee/IncidentDispatch';
+import ResolvedHistory from './pages/employee/ResolvedHistory';
 
 import { ThemeProvider } from './context/ThemeContext';
 import { FacilityProvider } from './context/FacilityContext';
@@ -82,7 +83,7 @@ function App() {
                 <Route path="security/*" element={<SecurityHome />} />
                 <Route path="service" element={<ServiceHome />} />
                 <Route path="service/incidents" element={<IncidentDispatch />} />
-                <Route path="service/resolved" element={<Navigate to="/employee/service/incidents" replace />} />
+                <Route path="service/resolved" element={<ResolvedHistory />} />
                 <Route path="service/shifts" element={<Navigate to="/employee/home" replace />} />
               </Route>
 

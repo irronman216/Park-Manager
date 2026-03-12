@@ -40,6 +40,7 @@ const EmployeeLayout = () => {
         roleColor = '#FFC107'; // Maintenance Yellow
         menuItems = [
             { name: 'Service Hub', path: '/employee/service', icon: <Wrench size={20} /> },
+            { name: 'Smart Queue', path: '/employee/service?tab=queue', icon: <Clock size={20} /> },
             { name: 'Incident Dispatch', path: '/employee/service/incidents', icon: <Navigation size={20} /> },
             { name: 'Resolved Tickets', path: '/employee/service/resolved', icon: <CheckCircle size={20} /> },
             { name: 'My Shifts', path: '/employee/service/shifts', icon: <HardHat size={20} /> },

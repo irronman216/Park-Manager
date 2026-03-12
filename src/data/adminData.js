@@ -172,7 +172,7 @@ class LiveAdminStore {
         if (incident) {
             incident.status = newStatus;
             if (newStatus === 'resolved') {
-                // optionally remove from active list or keep in history
+                incident.resolvedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             }
             this.recalcStats();
             this.notify();
