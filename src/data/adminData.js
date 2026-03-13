@@ -22,6 +22,8 @@ class LiveAdminStore {
         this.keyHooks = this.initKeyHooks();
         this.incidents = this.initIncidents();
         this.smartQueue = this.initSmartQueue();
+        this.anprStream = this.initAnprStream();
+        this.gateStatus = { entry: 'closed', exit: 'closed' };
 
         this.state = {
             revenue: {
@@ -63,6 +65,8 @@ class LiveAdminStore {
             keyHooks: this.keyHooks,
             incidents: this.incidents,
             smartQueue: this.smartQueue,
+            anprStream: this.anprStream,
+            gateStatus: this.gateStatus,
             slots: this.slots
         };
 
@@ -121,6 +125,14 @@ class LiveAdminStore {
         ];
     }
 
+    initAnprStream() {
+        return [
+            { id: 1, plate: 'MH-12-AB-1234', time: '14:20:05', gate: 'Entry', status: 'authorized', type: 'Car' },
+            { id: 2, plate: 'GJ-01-XY-9999', time: '14:22:12', gate: 'Exit', status: 'authorized', type: 'Car' },
+            { id: 3, plate: 'DL-8C-AA-5555', time: '14:25:30', gate: 'Entry', status: 'blacklist', type: 'Car' }
+        ];
+    }
+
     initSmartQueue() {
         return [
             { id: 1, name: 'Rahul K.', car: 'Mercedes Benz EV', waitTime: '12m' },
@@ -154,6 +166,8 @@ class LiveAdminStore {
         this.state.keyHooks = [...this.keyHooks];
         this.state.incidents = [...this.incidents];
         this.state.smartQueue = [...this.smartQueue];
+        this.state.anprStream = [...this.anprStream];
+        this.state.gateStatus = { ...this.gateStatus };
     }
 
     // --- SERVICE HUB MUTATIONS ---
@@ -230,6 +244,35 @@ class LiveAdminStore {
         this.notify();
     }
 
+    // --- SECURITY HUB MUTATIONS ---
+
+    toggleGate(gateId, action) {
+        // action: 'open', 'close'
+        this.gateStatus[gateId] = action === 'open' ? 'open' : 'closed';
+        this.recalcStats();
+        this.notify();
+    }
+
+    triggerPlateScan(gate = 'Entry') {
+        const plates = ['MH-04-BT-1122', 'DL-3C-RR-4455', 'KA-01-MM-8899', 'GJ-05-PP-7766'];
+        const plate = plates[Math.floor(Math.random() * plates.length)];
+        const isBlacklist = Math.random() > 0.8;
+        
+        const newEvent = {
+            id: Date.now(),
+            plate,
+            time: new Date().toLocaleTimeString([], { hour12: false }),
+            gate,
+            status: isBlacklist ? 'blacklist' : 'authorized',
+            type: 'Car'
+        };
+
+        this.anprStream.unshift(newEvent);
+        this.anprStream = this.anprStream.slice(0, 20); // Keep last 20
+        this.recalcStats();
+        this.notify();
+    }
+
     subscribe(listener) {
         this.listeners.push(listener);
         listener(this.state);
@@ -284,6 +327,11 @@ class LiveAdminStore {
                 time: nextMins
             };
         });
+
+        // 6. Security Hub: Occasional Plate Scan
+        if (Math.random() > 0.6) {
+            this.triggerPlateScan(Math.random() > 0.5 ? 'Entry' : 'Exit');
+        }
 
         this.recalcStats();
         this.notify();
