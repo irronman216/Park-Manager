@@ -40,15 +40,15 @@ const SecurityHome = () => {
     return (
         <div style={{ padding: '30px', color: '#fff', minHeight: '100vh', background: '#0a0a0a' }} className="animate-fade-in">
             {/* Header Section */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '40px' }}>
-                <div>
-                    <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', margin: '0 0 10px 0', letterSpacing: '-1px' }}>Security Desk</h1>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                        <div style={{ background: 'rgba(41, 121, 255, 0.2)', color: '#2979FF', padding: '6px 15px', borderRadius: '50px', fontSize: '0.8rem', fontWeight: 'bold', border: '1px solid rgba(41, 121, 255, 0.3)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#2979FF', boxShadow: '0 0 10px #2979FF' }} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                    <h1 style={{ fontSize: '2.2rem', fontWeight: 'bold', margin: 0, letterSpacing: '-1px' }}>Security Desk</h1>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '5px' }}>
+                        <div style={{ background: 'rgba(41, 121, 255, 0.15)', color: '#2979FF', padding: '5px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', border: '1px solid rgba(41, 121, 255, 0.2)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Shield size={14} />
                             LIVE SECTOR B MONITORING
                         </div>
-                        <span style={{ fontSize: '0.85rem', color: '#444', fontWeight: 'bold' }}>• SHIFT: MORNING (06:00 - 14:00)</span>
+                        <span style={{ fontSize: '0.8rem', color: '#444', fontWeight: '500' }}>• SHIFT: MORNING (06:00 - 14:00)</span>
                     </div>
                 </div>
                 <button 
@@ -58,25 +58,22 @@ const SecurityHome = () => {
                         background: '#FF3D57', 
                         color: '#fff', 
                         border: 'none', 
-                        padding: '14px 32px', 
-                        borderRadius: '12px', 
+                        padding: '12px 28px', 
+                        borderRadius: '10px', 
                         fontWeight: 'bold', 
                         display: 'flex', 
                         alignItems: 'center', 
-                        gap: '12px', 
+                        gap: '10px', 
                         cursor: 'pointer',
-                        fontSize: '0.9rem',
-                        letterSpacing: '0.5px',
-                        transition: 'all 0.3s ease',
-                        boxShadow: '0 0 20px rgba(255, 61, 87, 0.3)'
+                        fontSize: '0.85rem'
                     }}
                 >
-                    <Plus size={20} strokeWidth={3} /> REPORT INCIDENT
+                    <Plus size={18} strokeWidth={3} /> REPORT INCIDENT
                 </button>
             </div>
 
             {/* Main Grid Layout */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 320px', gap: '24px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(400px, 1fr) minmax(400px, 1fr) 300px', gap: '20px' }}>
                 
                 {/* COLUMN 1: FEEDS & MAP */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -170,46 +167,26 @@ const SecurityHome = () => {
                                 </div>
                             ))}
                         </div>
-                    </div>
-
                     {/* Sentry Status */}
-                    <div className="glass-card" style={{ padding: '24px', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '24px' }}>
-                        <h3 style={{ fontSize: '0.75rem', color: '#444', letterSpacing: '1px', marginBottom: '20px', textTransform: 'uppercase' }}>Sentry Status</h3>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    <div className="glass-card" style={{ padding: '20px', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '20px', background: 'rgba(255,255,255,0.01)' }}>
+                        <h3 style={{ fontSize: '0.7rem', color: '#444', letterSpacing: '1px', marginBottom: '15px', textTransform: 'uppercase', fontWeight: 'bold' }}>Sentry Status</h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ fontSize: '0.85rem', color: '#666' }}>Sensor Relay</span>
-                                <span style={{ fontSize: '0.85rem', color: '#00E676', fontWeight: 'bold' }}>ACTIVE</span>
+                                <span style={{ fontSize: '0.8rem', color: '#666' }}>Sensor Relay</span>
+                                <span style={{ fontSize: '0.8rem', color: '#00E676', fontWeight: 'bold' }}>ACTIVE</span>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ fontSize: '0.85rem', color: '#666' }}>Local Backup</span>
-                                <span style={{ fontSize: '0.85rem', color: '#00E676', fontWeight: 'bold' }}>100%</span>
+                                <span style={{ fontSize: '0.8rem', color: '#666' }}>Local Backup</span>
+                                <span style={{ fontSize: '0.8rem', color: '#00E676', fontWeight: 'bold' }}>100%</span>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ fontSize: '0.85rem', color: '#666' }}>Last Sync</span>
-                                <span style={{ fontSize: '0.85rem', color: '#444' }}>1s ago</span>
+                                <span style={{ fontSize: '0.8rem', color: '#666' }}>Last Sync</span>
+                                <span style={{ fontSize: '0.8rem', color: '#444' }}>1s ago</span>
                             </div>
-                        </div>
-                    </div>
-
-                    {/* Manual Gate Overrides */}
-                    <div className="glass-card" style={{ padding: '24px', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '24px' }}>
-                        <h3 style={{ fontSize: '0.75rem', color: '#444', letterSpacing: '1px', marginBottom: '20px', textTransform: 'uppercase' }}>Override Panels</h3>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                            <button 
-                                onClick={() => handleGateToggle('entry', gateStatus.entry === 'open' ? 'close' : 'open')}
-                                style={{ width: '100%', padding: '12px', background: gateStatus.entry === 'open' ? 'rgba(255, 61, 87, 0.1)' : 'rgba(0, 230, 118, 0.1)', border: `1px solid ${gateStatus.entry === 'open' ? '#FF3D57' : '#00E676'}`, borderRadius: '12px', color: gateStatus.entry === 'open' ? '#FF3D57' : '#00E676', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem' }}
-                            >
-                                {gateStatus.entry === 'open' ? 'ENTRY: LOCK' : 'ENTRY: UNLOCK'}
-                            </button>
-                            <button 
-                                onClick={() => handleGateToggle('exit', gateStatus.exit === 'open' ? 'close' : 'open')}
-                                style={{ width: '100%', padding: '12px', background: gateStatus.exit === 'open' ? 'rgba(255, 61, 87, 0.1)' : 'rgba(0, 230, 118, 0.1)', border: `1px solid ${gateStatus.exit === 'open' ? '#FF3D57' : '#00E676'}`, borderRadius: '12px', color: gateStatus.exit === 'open' ? '#FF3D57' : '#00E676', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem' }}
-                            >
-                                {gateStatus.exit === 'open' ? 'EXIT: LOCK' : 'EXIT: UNLOCK'}
-                            </button>
                         </div>
                     </div>
                 </div>
+            </div>
 
             </div>
 
