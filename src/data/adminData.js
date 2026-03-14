@@ -147,9 +147,9 @@ class LiveAdminStore {
 
     initCameraDetections() {
         return [
-            { id: 1, type: 'Car', location: 'Entry Gate A', timestamp: 'Just now', icon: 'car' },
-            { id: 2, type: 'Human', location: 'Ramp B2', timestamp: '2s ago', icon: 'user' },
-            { id: 3, type: 'Car', location: 'Exit Gate B', timestamp: '5s ago', icon: 'car' }
+            { id: 1, type: 'Car', location: 'Entry Gate A', timestamp: '16:40:02', icon: 'car', ticketId: 'TKT-8001', camId: 1 },
+            { id: 2, type: 'Human', location: 'Ramp B2', timestamp: '16:40:05', icon: 'user', camId: 4 },
+            { id: 3, type: 'Car', location: 'Exit Gate B', timestamp: '16:40:12', icon: 'car', ticketId: 'TKT-8005', camId: 2 }
         ];
     }
 
@@ -402,13 +402,16 @@ class LiveAdminStore {
             const locations = ['Entry Gate A', 'Ramp B2', 'Exit Gate B', 'Zone Alpha', 'EV Charging'];
             const type = types[Math.floor(Math.random() * types.length)];
             const location = locations[Math.floor(Math.random() * locations.length)];
+            const camMap = { 'Entry Gate A': 1, 'Exit Gate B': 2, 'Ramp B2': 4, 'Zone Alpha': 9, 'EV Charging': 7 };
             
             const newDet = {
                 id: Date.now(),
                 type,
                 location,
-                timestamp: 'Just now',
-                icon: type.toLowerCase()
+                timestamp: new Date().toLocaleTimeString([], { hour12: false }),
+                icon: type.toLowerCase(),
+                ticketId: type === 'Car' ? `TKT-${Math.floor(8000 + Math.random() * 1000)}` : null,
+                camId: camMap[location] || Math.floor(1 + Math.random() * 9)
             };
 
             this.cameraDetections.unshift(newDet);
