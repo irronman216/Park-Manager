@@ -42,10 +42,10 @@ const SecurityHome = () => {
     return (
         <div style={{ padding: '30px', color: '#fff', minHeight: '100vh', background: '#0a0a0a' }} className="animate-fade-in">
             {/* Header Section */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '35px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <h1 style={{ fontSize: '2.2rem', fontWeight: 'bold', margin: 0, letterSpacing: '-1px' }}>Security Desk</h1>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '5px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div style={{ background: 'rgba(41, 121, 255, 0.15)', color: '#2979FF', padding: '5px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', border: '1px solid rgba(41, 121, 255, 0.2)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <Shield size={14} />
                             LIVE SECTOR B MONITORING
