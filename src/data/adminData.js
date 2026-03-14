@@ -24,6 +24,7 @@ class LiveAdminStore {
         this.smartQueue = this.initSmartQueue();
         this.anprStream = this.initAnprStream();
         this.exceptionLogs = this.initExceptionLogs();
+        this.cameraDetections = this.initCameraDetections();
         this.gateStatus = { entry: 'closed', exit: 'closed' };
 
         this.state = {
@@ -68,6 +69,7 @@ class LiveAdminStore {
             smartQueue: this.smartQueue,
             anprStream: this.anprStream,
             exceptionLogs: this.exceptionLogs,
+            cameraDetections: this.cameraDetections,
             gateStatus: this.gateStatus,
             slots: this.slots
         };
@@ -143,6 +145,14 @@ class LiveAdminStore {
         ];
     }
 
+    initCameraDetections() {
+        return [
+            { id: 1, type: 'Car', location: 'Entry Gate A', timestamp: 'Just now', icon: 'car' },
+            { id: 2, type: 'Human', location: 'Ramp B2', timestamp: '2s ago', icon: 'user' },
+            { id: 3, type: 'Car', location: 'Exit Gate B', timestamp: '5s ago', icon: 'car' }
+        ];
+    }
+
     initSmartQueue() {
         return [
             { id: 1, name: 'Rahul K.', car: 'Mercedes Benz EV', waitTime: '12m' },
@@ -178,6 +188,7 @@ class LiveAdminStore {
         this.state.smartQueue = [...this.smartQueue];
         this.state.anprStream = [...this.anprStream];
         this.state.exceptionLogs = [...this.exceptionLogs];
+        this.state.cameraDetections = [...this.cameraDetections];
         this.state.gateStatus = { ...this.gateStatus };
     }
 
@@ -383,6 +394,27 @@ class LiveAdminStore {
                 severity: type === 'Stale Session' ? 'med' : 'high',
                 notes: `Automated detection: ${type} pattern confirmed.`
             });
+        }
+
+        // 8. Camera Detections Simulation
+        if (Math.random() > 0.7) {
+            const types = ['Car', 'Human', 'Bike'];
+            const locations = ['Entry Gate A', 'Ramp B2', 'Exit Gate B', 'Zone Alpha', 'EV Charging'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            const location = locations[Math.floor(Math.random() * locations.length)];
+            
+            const newDet = {
+                id: Date.now(),
+                type,
+                location,
+                timestamp: 'Just now',
+                icon: type.toLowerCase()
+            };
+
+            this.cameraDetections.unshift(newDet);
+            this.cameraDetections = this.cameraDetections.slice(0, 15);
+            this.recalcStats();
+            this.notify();
         }
 
         this.recalcStats();

@@ -7,7 +7,7 @@ import {
     ShieldAlert, MonitorPlay, Zap, Power, AlertTriangle, 
     Navigation, Activity, Phone, MessageSquare,
     Plus, Send, Camera, Shield, User, Clock, CheckCircle, Expand,
-    ChevronRight
+    ChevronRight, Play
 } from 'lucide-react';
 
 const SecurityHome = () => {
@@ -80,15 +80,28 @@ const SecurityHome = () => {
                 {/* COLUMN 1: FEEDS & MAP */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                     
-                    {/* Live Streams Placeholder */}
+                    {/* Live Streams Preview */}
                     <div className="glass-card" style={{ padding: '24px', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '24px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-                            <MonitorPlay size={20} color="#2979FF" />
-                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold', margin: 0 }}>Live ANPR Streams</h2>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <MonitorPlay size={20} color="#2979FF" />
+                                <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold', margin: 0 }}>Live Camera Feeds</h2>
+                            </div>
+                            <Link to="/employee/security/cameras" style={{ fontSize: '0.75rem', color: '#2979FF', textDecoration: 'none', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                VIEW FULL GRID <ChevronRight size={14} />
+                            </Link>
                         </div>
-                        <div style={{ height: '160px', borderRadius: '16px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&q=80&w=800" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.05, borderRadius: '16px' }} />
-                        </div>
+                        <Link to="/employee/security/cameras" style={{ textDecoration: 'none', display: 'block' }}>
+                            <div style={{ height: '160px', borderRadius: '16px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.02)', position: 'relative', overflow: 'hidden' }}>
+                                <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&q=80&w=800" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.1 }} />
+                                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+                                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(41, 121, 255, 0.1)', border: '1px solid rgba(41, 121, 255, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Play size={20} color="#2979FF" />
+                                    </div>
+                                    <span style={{ fontSize: '0.7rem', color: '#444', fontWeight: 'bold', letterSpacing: '1px' }}>INITIALIZING STREAMS...</span>
+                                </div>
+                            </div>
+                        </Link>
                     </div>
 
                     {/* Sentry Floor Overlay */}
