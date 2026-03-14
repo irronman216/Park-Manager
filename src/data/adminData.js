@@ -23,6 +23,7 @@ class LiveAdminStore {
         this.incidents = this.initIncidents();
         this.smartQueue = this.initSmartQueue();
         this.anprStream = this.initAnprStream();
+        this.exceptionLogs = this.initExceptionLogs();
         this.gateStatus = { entry: 'closed', exit: 'closed' };
 
         this.state = {
@@ -66,6 +67,7 @@ class LiveAdminStore {
             incidents: this.incidents,
             smartQueue: this.smartQueue,
             anprStream: this.anprStream,
+            exceptionLogs: this.exceptionLogs,
             gateStatus: this.gateStatus,
             slots: this.slots
         };
@@ -133,6 +135,14 @@ class LiveAdminStore {
         ];
     }
 
+    initExceptionLogs() {
+        return [
+            { id: 1001, timestamp: '16:30:12', category: 'Tailgating', location: 'Gate B2 - Entry', plate: 'MH-04-BT-9911', severity: 'high', status: 'investigating', evidence: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=400', notes: 'Vehicle count mismatch: 2 vehicles detected on single pass.' },
+            { id: 1002, timestamp: '16:15:45', category: 'ANPR Misread', location: 'Gate A1 - Entry', plate: 'Unknown', severity: 'med', status: 'resolved', evidence: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=400', notes: 'Heavy rain obscured plate. Manual override used.' },
+            { id: 1003, timestamp: '15:40:22', category: 'Anti-Passback', location: 'Gate B1 - Entry', plate: 'KA-01-MM-2233', severity: 'high', status: 'investigating', evidence: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=400', notes: 'Attempted re-entry without recorded exit.' }
+        ];
+    }
+
     initSmartQueue() {
         return [
             { id: 1, name: 'Rahul K.', car: 'Mercedes Benz EV', waitTime: '12m' },
@@ -167,6 +177,7 @@ class LiveAdminStore {
         this.state.incidents = [...this.incidents];
         this.state.smartQueue = [...this.smartQueue];
         this.state.anprStream = [...this.anprStream];
+        this.state.exceptionLogs = [...this.exceptionLogs];
         this.state.gateStatus = { ...this.gateStatus };
     }
 
@@ -249,6 +260,34 @@ class LiveAdminStore {
     toggleGate(gateId, action) {
         // action: 'open', 'close'
         this.gateStatus[gateId] = action === 'open' ? 'open' : 'closed';
+        
+        if (action === 'open') {
+            this.addExceptionLog({
+                category: 'Manual Gate Override',
+                location: `Gate ${gateId.toUpperCase()}`,
+                plate: 'None (Manual Force)',
+                severity: 'low',
+                notes: `Gate forced open by staff for priority access.`
+            });
+        }
+
+        this.recalcStats();
+        this.notify();
+    }
+
+    addExceptionLog(data) {
+        const newLog = {
+            id: Date.now(),
+            timestamp: new Date().toLocaleTimeString([], { hour12: false }),
+            category: data.category || 'General Anomaly',
+            location: data.location || 'Unknown Sector',
+            plate: data.plate || 'Scan Failed',
+            severity: data.severity || 'low',
+            status: 'pending',
+            evidence: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=400',
+            notes: data.notes || ''
+        };
+        this.exceptionLogs.unshift(newLog);
         this.recalcStats();
         this.notify();
     }
@@ -331,6 +370,19 @@ class LiveAdminStore {
         // 6. Security Hub: Occasional Plate Scan
         if (Math.random() > 0.6) {
             this.triggerPlateScan(Math.random() > 0.5 ? 'Entry' : 'Exit');
+        }
+
+        // 7. Security Exceptions Simulation
+        if (Math.random() > 0.98) {
+            const types = ['Tailgating', 'Anti-Passback', 'Stale Session'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            this.addExceptionLog({
+                category: type,
+                location: 'Main Entry B1',
+                plate: `MH-04-${Math.floor(1000 + Math.random() * 9000)}`,
+                severity: type === 'Stale Session' ? 'med' : 'high',
+                notes: `Automated detection: ${type} pattern confirmed.`
+            });
         }
 
         this.recalcStats();

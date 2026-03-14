@@ -32,6 +32,7 @@ import EmployeeHome from './pages/employee/EmployeeHome';
 import ValetHome from './pages/employee/ValetHome';
 import KeyPegboard from './pages/employee/components/valet/KeyPegboard';
 import SecurityHome from './pages/employee/SecurityHome';
+import SecurityLogs from './pages/employee/SecurityLogs';
 import ServiceHome from './pages/employee/ServiceHome';
 import IncidentDispatch from './pages/employee/IncidentDispatch';
 import ResolvedHistory from './pages/employee/ResolvedHistory';
@@ -80,7 +81,8 @@ function App() {
                 <Route path="valet/queue" element={<Navigate to="/employee/valet" replace />} />
                 <Route path="valet/keys" element={<KeyPegboard />} />
                 <Route path="valet/shifts" element={<Navigate to="/employee/home" replace />} />
-                <Route path="security/*" element={<SecurityHome />} />
+                <Route path="security" element={<SecurityHome />} />
+                <Route path="security/logs" element={<SecurityLogs />} />
                 <Route path="service" element={<ServiceHome />} />
                 <Route path="service/incidents" element={<IncidentDispatch />} />
                 <Route path="service/resolved" element={<ResolvedHistory />} />

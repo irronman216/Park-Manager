@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { adminStore } from '../../data/adminData';
+import { Link } from 'react-router-dom';
 import SentryFloorMap from './components/security/SentryFloorMap';
 import ANPRFeed from './components/security/ANPRFeed';
 import { 
     ShieldAlert, MonitorPlay, Zap, Power, AlertTriangle, 
-    Navigation, Activity, Phone, MessageSquare, Plus,
-    Send, Camera, Shield, User, Clock, CheckCircle, Expand
+    Navigation, Activity, Phone, MessageSquare,
+    Plus, Send, Camera, Shield, User, Clock, CheckCircle, Expand,
+    ChevronRight
 } from 'lucide-react';
 
 const SecurityHome = () => {
@@ -123,9 +125,14 @@ const SecurityHome = () => {
 
                     {/* Security Exceptions */}
                     <div className="glass-card" style={{ flex: 1, padding: '24px', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '24px', overflowY: 'auto' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-                            <Activity size={20} color="#FF3D57" />
-                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold', margin: 0 }}>Security Exceptions</h2>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <Activity size={20} color="#FF3D57" />
+                                <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold', margin: 0 }}>Security Exceptions</h2>
+                            </div>
+                            <Link to="/employee/security/logs" style={{ fontSize: '0.75rem', color: '#2979FF', textDecoration: 'none', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                VIEW ALL <ChevronRight size={14} />
+                            </Link>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                             {storeState.incidents && storeState.incidents.length > 0 ? (
