@@ -252,6 +252,12 @@ button {
 }
 
 /* Input Styles Helper */
+select,
+option {
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+}
+
 input,
 textarea,
 select {
