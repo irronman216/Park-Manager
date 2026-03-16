@@ -13,44 +13,67 @@ const FloorMap = () => {
         return generateFloorData(FLOORS, selectedFacility?.id, facilityBookedSlots);
     }, [selectedFacility, bookedSlots]);
 
-    const getStatusStyle = (slot) => {
-        if (slot.type === 'EV') {
-            if (slot.status === 'occupied') return { border: '#ff4444', bg: 'rgba(255, 68, 68, 0.2)', icon: '⚡🚗' };
-            return { border: '#00ffff', bg: 'rgba(0, 255, 255, 0.1)', icon: '⚡' };
+    const getStatusStyle = (slot, isRecommended = false) => {
+        const sizeColors = {
+            'Small': { border: '#00ffff', glow: 'rgba(0, 255, 255, 0.3)' },
+            'Sedan': { border: '#00E676', glow: 'rgba(0, 230, 118, 0.3)' },
+            'SUV': { border: '#a855f7', glow: 'rgba(168, 85, 247, 0.3)' },
+            'Bike': { border: '#ff9800', glow: 'rgba(255, 152, 0, 0.3)' }
+        };
+
+        const config = sizeColors[slot.sizeClass] || sizeColors['Sedan'];
+
+        if (slot.status === 'occupied') {
+            return { 
+                border: '#e53935', 
+                bg: 'rgba(229, 57, 53, 0.15)', 
+                icon: slot.type === 'Bike' ? '🛵' : '🚗',
+                light: '#ff1744'
+            };
         }
 
-        if (slot.type === 'Bike') {
-            if (slot.status === 'occupied') return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.2)', icon: '🛵' };
-            return { border: '#ff9800', bg: 'rgba(255, 152, 0, 0.05)', icon: '🏍️' };
+        if (slot.status === 'maintenance') {
+            return { border: '#8e24aa', bg: '#ab47bc33', icon: '🚧', light: '#ab47bc' };
         }
 
-        switch (slot.status) {
-            case 'occupied':
-                return { border: '#e53935', bg: '#ef535033', icon: '🚗' };
-            case 'reserved':
-                return { border: '#fb8c00', bg: '#ffa72633', icon: '👑' };
-            case 'maintenance':
-                return { border: '#8e24aa', bg: '#ab47bc33', icon: '🚧' };
-            default:
-                return { border: '#43a047', bg: '#66bb6a1a', icon: null };
+        if (slot.status === 'reserved') {
+            return { border: '#fb8c00', bg: '#ffa72633', icon: '👑', light: '#ffa726' };
         }
+
+        // Available slot
+        return {
+            border: isRecommended ? config.border : '#444',
+            bg: isRecommended ? config.glow : 'rgba(255,255,255,0.02)',
+            icon: slot.type === 'EV' ? '⚡' : null,
+            light: isRecommended ? config.border : '#333',
+            isRecommended
+        };
     };
 
     const Slot = ({ slot, rotation = 0, flipIcon = false }) => {
-        const style = getStatusStyle(slot);
-        const isBike = slot.type === 'Bike';
+        // Simple recommendation logic for demo: Recommend if it matches "Sedan"
+        const isRecommended = slot.status === 'empty' && slot.sizeClass === 'Sedan';
+        const style = getStatusStyle(slot, isRecommended);
+        
+        const dimensions = {
+            'Small': { w: '45px', h: '70px' },
+            'Sedan': { w: '55px', h: '85px' },
+            'SUV': { w: '65px', h: '100px' },
+            'Bike': { w: '35px', h: '50px' }
+        };
+
+        const dim = dimensions[slot.sizeClass] || dimensions['Sedan'];
+
         return (
             <div
                 onClick={() => {
                     if (slot.status === 'occupied' || (slot.type === 'EV' && slot.status === 'occupied')) {
                         setSelectedSlot(slot);
-                    } else {
-                        // Optional: Handle empty slot click
                     }
                 }}
                 style={{
-                    width: isBike ? '40px' : '50px',
-                    height: isBike ? '50px' : '80px',
+                    width: dim.w,
+                    height: dim.h,
                     border: `2px solid ${style.border}`,
                     borderTop: 'none',
                     borderRadius: '0 0 6px 6px',
@@ -63,16 +86,46 @@ const FloorMap = () => {
                     cursor: 'pointer',
                     position: 'relative',
                     transform: `rotate(${rotation}deg)`,
-                    transition: 'transform 0.2s',
-                    flexShrink: 0
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                    flexShrink: 0,
+                    boxShadow: style.isRecommended ? `0 0 15px ${style.border}` : 'none'
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = `rotate(${rotation}deg) scale(1.15)`; e.currentTarget.style.zIndex = 10; }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = `rotate(${rotation}deg) scale(1.1)`; e.currentTarget.style.zIndex = 10; }}
                 onMouseLeave={(e) => { e.currentTarget.style.transform = `rotate(${rotation}deg) scale(1)`; e.currentTarget.style.zIndex = 1; }}
             >
-                <span style={{ fontSize: '0.6rem', color: '#ccc', position: 'absolute', top: '2px' }}>
+                {/* Status Light */}
+                <div style={{
+                    position: 'absolute',
+                    top: '-4px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    width: '30%',
+                    height: '3px',
+                    background: style.light,
+                    borderRadius: '2px',
+                    boxShadow: `0 0 10px ${style.light}`
+                }} />
+
+                <span style={{ fontSize: '0.55rem', color: '#666', position: 'absolute', top: '4px', fontWeight: 'bold' }}>
                     {slot.id.substring(slot.id.indexOf('-') + 1)}
                 </span>
-                {style.icon && <span style={{ fontSize: '1.5rem', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))', transform: `rotate(${-rotation}deg) ${flipIcon ? 'scaleX(-1)' : ''}`, display: 'inline-block' }}>{style.icon}</span>}
+                
+                {style.icon && (
+                    <span style={{ 
+                        fontSize: slot.sizeClass === 'SUV' ? '1.8rem' : '1.4rem', 
+                        filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))', 
+                        transform: `rotate(${-rotation}deg) ${flipIcon ? 'scaleX(-1)' : ''}`, 
+                        display: 'inline-block' 
+                    }}>
+                        {style.icon}
+                    </span>
+                )}
+
+                {style.isRecommended && (
+                    <div style={{ position: 'absolute', bottom: '2px', fontSize: '0.5rem', color: style.border, fontWeight: 'bold', letterSpacing: '0.5px' }}>
+                        MATCH
+                    </div>
+                )}
             </div>
         );
     };
@@ -308,27 +361,45 @@ const FloorMap = () => {
                 </div>
             </header>
 
-            {/* STATUS LEGEND */}
-            <div style={{ display: 'flex', gap: '20px', marginBottom: '15px', padding: '10px 20px', background: 'rgba(0,0,0,0.3)', borderRadius: '8px', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '12px', height: '12px', background: '#43a047', borderRadius: '50%', border: '1px solid #66bb6a' }}></div>
-                    <span style={{ color: '#ccc', fontSize: '0.9rem' }}>Available</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '12px', height: '12px', background: '#e53935', borderRadius: '50%', border: '1px solid #ef5350' }}></div>
-                    <span style={{ color: '#ccc', fontSize: '0.9rem' }}>Occupied</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '12px', height: '12px', background: '#fb8c00', borderRadius: '50%', border: '1px solid #ffa726' }}></div>
-                    <span style={{ color: '#ccc', fontSize: '0.9rem' }}>Reserved</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '12px', height: '12px', background: '#8e24aa', borderRadius: '50%', border: '1px solid #ab47bc' }}></div>
-                    <span style={{ color: '#ccc', fontSize: '0.9rem' }}>Maintenance</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ width: '12px', height: '12px', background: 'transparent', border: '1px solid #00ffff', borderRadius: '50%', boxShadow: '0 0 5px #00ffff' }}></div>
-                    <span style={{ color: '#ccc', fontSize: '0.9rem' }}>EV Station</span>
+            {/* STATUS LEGEND & VEHICLE TYPES */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginBottom: '20px' }}>
+                <div style={{ display: 'flex', gap: '20px', padding: '15px 25px', background: 'rgba(0,0,0,0.4)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '12px', height: '12px', background: '#43a047', borderRadius: '50%', border: '1px solid #66bb6a' }}></div>
+                        <span style={{ color: '#ccc', fontSize: '0.85rem' }}>Available</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '12px', height: '12px', background: '#e53935', borderRadius: '50%', boxShadow: '0 0 10px #e53935' }}></div>
+                        <span style={{ color: '#ccc', fontSize: '0.85rem', fontWeight: 'bold' }}>Occupied</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '12px', height: '12px', background: '#fb8c00', borderRadius: '50%', boxShadow: '0 0 10px #fb8c00' }}></div>
+                        <span style={{ color: '#ccc', fontSize: '0.85rem' }}>Reserved</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '12px', height: '12px', background: '#8e24aa', borderRadius: '50%', border: '1px solid #ab47bc' }}></div>
+                        <span style={{ color: '#ccc', fontSize: '0.85rem' }}>Maintenance</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '12px', height: '12px', background: 'transparent', border: '1px solid #00ffff', borderRadius: '50%', boxShadow: '0 0 5px #00ffff' }}></div>
+                        <span style={{ color: '#ccc', fontSize: '0.85rem' }}>EV Station</span>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginLeft: '20px', borderLeft: '1px solid #333', paddingLeft: '20px' }}>
+                        <span style={{ fontSize: '0.75rem', color: '#555', fontWeight: 'bold', letterSpacing: '1px' }}>SLOT LIGHTS:</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ width: '20px', height: '3px', background: '#00ffff', borderRadius: '2px', boxShadow: '0 0 8px #00ffff' }}></div>
+                            <span style={{ color: '#666', fontSize: '0.8rem' }}>Small</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ width: '20px', height: '3px', background: '#00E676', borderRadius: '2px', boxShadow: '0 0 8px #00E676' }}></div>
+                            <span style={{ color: '#666', fontSize: '0.8rem' }}>Sedan</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ width: '20px', height: '3px', background: '#a855f7', borderRadius: '2px', boxShadow: '0 0 8px #a855f7' }}></div>
+                            <span style={{ color: '#666', fontSize: '0.8rem' }}>SUV</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 

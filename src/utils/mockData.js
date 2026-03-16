@@ -1,12 +1,14 @@
 import { FLOORS } from '../config/constants';
 
 export const generateZone = (floor, zonePrefix, count, startId = 1, type = 'Standard', seed = 0) => {
+    const sizes = ['Small', 'Sedan', 'SUV'];
     return Array.from({ length: count }, (_, i) => {
         const offset = i + startId + seed;
         return {
             id: `${floor}-${zonePrefix}${startId + i}`,
             status: (offset % 5 === 0) ? 'occupied' : (offset % 17 === 0) ? 'reserved' : (offset % 23 === 0) ? 'maintenance' : 'empty',
             type: type,
+            sizeClass: type === 'Bike' ? 'Bike' : sizes[offset % 3],
             isPremium: ((offset + 2) % 7 === 0),
             isDisabled: ((offset + 5) % 13 === 0)
         };
