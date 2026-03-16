@@ -13,7 +13,7 @@ const FloorMap = () => {
         return generateFloorData(FLOORS, selectedFacility?.id, facilityBookedSlots);
     }, [selectedFacility, bookedSlots]);
 
-    const getStatusStyle = (slot, isRecommended = false) => {
+    const getStatusStyle = (slot) => {
         const sizeColors = {
             'Small': { border: '#00ffff', glow: 'rgba(0, 255, 255, 0.3)' },
             'Sedan': { border: '#00E676', glow: 'rgba(0, 230, 118, 0.3)' },
@@ -42,18 +42,15 @@ const FloorMap = () => {
 
         // Available slot
         return {
-            border: isRecommended ? config.border : '#444',
-            bg: isRecommended ? config.glow : 'rgba(255,255,255,0.02)',
+            border: '#4caf50',
+            bg: 'rgba(76, 175, 80, 0.1)',
             icon: slot.type === 'EV' ? '⚡' : null,
-            light: isRecommended ? config.border : '#333',
-            isRecommended
+            light: '#4caf50'
         };
     };
 
     const Slot = ({ slot, rotation = 0, flipIcon = false }) => {
-        // Simple recommendation logic for demo: Recommend if it matches "Sedan"
-        const isRecommended = slot.status === 'empty' && slot.sizeClass === 'Sedan';
-        const style = getStatusStyle(slot, isRecommended);
+        const style = getStatusStyle(slot);
         
         const dimensions = {
             'Small': { w: '45px', h: '70px' },
@@ -87,8 +84,7 @@ const FloorMap = () => {
                     position: 'relative',
                     transform: `rotate(${rotation}deg)`,
                     transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                    flexShrink: 0,
-                    boxShadow: style.isRecommended ? `0 0 15px ${style.border}` : 'none'
+                    flexShrink: 0
                 }}
                 onMouseEnter={(e) => { e.currentTarget.style.transform = `rotate(${rotation}deg) scale(1.1)`; e.currentTarget.style.zIndex = 10; }}
                 onMouseLeave={(e) => { e.currentTarget.style.transform = `rotate(${rotation}deg) scale(1)`; e.currentTarget.style.zIndex = 1; }}
@@ -119,12 +115,6 @@ const FloorMap = () => {
                     }}>
                         {style.icon}
                     </span>
-                )}
-
-                {style.isRecommended && (
-                    <div style={{ position: 'absolute', bottom: '2px', fontSize: '0.5rem', color: style.border, fontWeight: 'bold', letterSpacing: '0.5px' }}>
-                        MATCH
-                    </div>
                 )}
             </div>
         );
