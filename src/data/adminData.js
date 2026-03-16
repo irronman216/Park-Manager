@@ -125,7 +125,10 @@ class LiveAdminStore {
         return [
             { id: 201, title: 'Spill on B2 Floor', location: 'Level B2, Zone C', status: 'pending', time: '10m ago', reportedBy: 'System' },
             { id: 202, title: 'Lift 3 Out of Order', location: 'Main Lobby', status: 'in-progress', time: '45m ago', reportedBy: 'Karan (Guard)' },
-            { id: 203, title: 'Boom Barrier B Stuck', location: 'Exit Gate 2', status: 'pending', time: '1h ago', reportedBy: 'Rahul (Security)' }
+            { id: 203, title: 'Boom Barrier B Stuck', location: 'Exit Gate 2', status: 'pending', time: '1h ago', reportedBy: 'Rahul (Security)' },
+            { id: 204, title: 'Leakage in Zone A', location: 'Level B1, Zone A', status: 'resolved', time: '2h ago', reportedBy: 'System', resolvedTime: '15:20' },
+            { id: 205, title: 'EV Terminal Offline', location: 'EV Zone B3', status: 'resolved', time: '4h ago', reportedBy: 'Service Staff', resolvedTime: '13:45' },
+            { id: 206, title: 'Guest Complaint: Light Fix', location: 'Level B2, Slot 102', status: 'resolved', time: 'Yesterday', reportedBy: 'Employee 01', resolvedTime: '18:10' }
         ];
     }
 
