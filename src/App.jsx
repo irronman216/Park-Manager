@@ -41,8 +41,10 @@ import ResolvedHistory from './pages/employee/ResolvedHistory';
 import { ThemeProvider } from './context/ThemeContext';
 import { FacilityProvider } from './context/FacilityContext';
 
+import { MOCK_VEHICLES } from './data/user/vehiclesData';
+
 function App() {
-  const [hasVehicle, setHasVehicle] = useState(false); // Toggle to true to test unlocked state
+  const [hasVehicle, setHasVehicle] = useState(MOCK_VEHICLES.length > 0); // Initialize based on existing vehicles
 
   return (
     <ThemeProvider>

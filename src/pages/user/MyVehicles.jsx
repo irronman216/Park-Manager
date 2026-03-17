@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X } from 'lucide-react';
+import { MOCK_VEHICLES } from '../../data/user/vehiclesData';
 
 const MyVehicles = ({ setHasVehicle }) => {
     const [selectedVehicle, setSelectedVehicle] = useState(null);
@@ -7,33 +8,7 @@ const MyVehicles = ({ setHasVehicle }) => {
     const [newVehicle, setNewVehicle] = useState({ plate: '', model: '', type: 'Petrol', color: '#ffffff' });
 
     // Mock Data
-    const [vehicles, setVehicles] = useState([
-        {
-            id: 1,
-            plate: 'GJ-01-AB-1234',
-            model: 'Tesla Model 3',
-            type: 'EV',
-            color: '#ef4444',
-            sizeClass: 'Sedan',
-            isPrimary: true,
-            fastag: { status: 'Active' },
-            anpr: { verified: true },
-            evDetails: { connectedApi: true, battery: 82, connector: 'Type 2', speed: '150kW' },
-            valet: { notes: 'Do not adjust driver seat.', speedLimiter: true }
-        },
-        {
-            id: 2,
-            plate: 'MH-02-CP-9999',
-            model: 'Honda City',
-            type: 'Petrol',
-            color: '#3b82f6',
-            sizeClass: 'Sedan',
-            isPrimary: false,
-            fastag: { status: 'Low Balance' },
-            anpr: { verified: false },
-            valet: { notes: '', speedLimiter: false }
-        },
-    ]);
+    const [vehicles, setVehicles] = useState(MOCK_VEHICLES);
 
     const handleAddSubmit = (e) => {
         e.preventDefault();

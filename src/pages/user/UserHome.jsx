@@ -21,6 +21,7 @@ import { formatCurrency } from '../../utils/formatCurrency';
 import { FLOORS } from '../../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../../utils/mockData';
 import { useFacility } from '../../context/FacilityContext';
+import { MOCK_VEHICLES } from '../../data/user/vehiclesData';
 
 const UserHome = () => {
     const navigate = useNavigate();
@@ -82,7 +83,8 @@ const UserHome = () => {
 
     // Stats Matrix Data
     const walletBalance = formatCurrency(450);
-    const vehicle = "GJ-01-AB-1234";
+    const primaryVehicle = MOCK_VEHICLES.find(v => v.isPrimary) || MOCK_VEHICLES[0];
+    const vehicle = primaryVehicle ? primaryVehicle.plate : "No Vehicle";
 
     // Mock Data computation connected to global facility ID
     const facilityBookedSlots = bookedSlots?.[selectedFacility?.id] || [];
