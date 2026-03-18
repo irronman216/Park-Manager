@@ -110,6 +110,16 @@ class LiveAdminStore {
             escalatedTasks: this.escalatedTasks,
             // Phase 32
             thermalData: this.thermalData,
+            shiftExceptions: this.shiftExceptions,
+            stats: {
+                valetsActive: 12,
+                valetsTotal: 15,
+                securityActive: 4,
+                securityTotal: 4,
+                serviceActive: 2,
+                serviceTotal: 5,
+                totalRevenue: '₹24,500',
+            },
             equipmentHealth: this.equipmentHealth,
             efficiencyStats: this.efficiencyStats,
             levelOccupancy: this.levelOccupancy,
@@ -213,30 +223,49 @@ class LiveAdminStore {
 
         // Base list matches StaffManagement.jsx base
         const baseStaff = [
-            { id: 1, name: 'Suresh Das', role: 'Valet', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'SD' },
-            { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Clocked In', shift: '20:00 - 08:00', avatar: 'RP' },
-            { id: 3, name: 'Vikram Singh', role: 'Security', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'VS' },
-            { id: 4, name: 'Anita Roy', role: 'Admin', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'AR' },
-            { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'On Break', shift: '20:00 - 08:00', avatar: 'RM' },
+            { id: 1, name: 'Suresh Das', role: 'Valet', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'SD', zone: 'VIP Drop-off Zone A', clockInTime: '07:55 AM', fatigueLevel: 6.2 },
+            { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Clocked In', shift: '20:00 - 08:00', avatar: 'RP', zone: 'Level B1 Parking', clockInTime: '19:45 PM', fatigueLevel: 8.5 },
+            { id: 3, name: 'Vikram Singh', role: 'Security', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'VS', zone: 'Entry Gate A', clockInTime: '08:05 AM', fatigueLevel: 6.0 },
+            { id: 4, name: 'Anita Roy', role: 'Admin', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'AR', zone: 'Control Room', clockInTime: '08:00 AM', fatigueLevel: 6.1 },
+            { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'On Break', shift: '20:00 - 08:00', avatar: 'RM', zone: 'Level B2 Services', clockInTime: '20:10 PM', fatigueLevel: 5.5 },
         ];
 
         const firstNames = ['Amit', 'Rahul', 'Priya', 'Sneha', 'Arjun', 'Karan', 'Pooja', 'Neha', 'Vijay', 'Sanjay', 'Deepak', 'Anjali', 'Riya', 'Mohit', 'Sunil', 'Kavya', 'Krish', 'Rohan', 'Ishaan', 'Aditya'];
         const lastNames = ['Sharma', 'Verma', 'Gupta', 'Kumar', 'Singh', 'Yadav', 'Mishra', 'Reddy', 'Nair', 'Iyer', 'Khan', 'Joshi', 'Mehta', 'Malhotra', 'Bhat', 'Rao', 'Desai', 'More', 'Kulkarni', 'Jain'];
         const shifts = ['08:00 - 20:00', '20:00 - 08:00'];
+        const zones = ['Level B1', 'Level B2', 'Level B3', 'Entry Gate', 'Exit Gate', 'VIP Drop-off', 'EV Zone B1', 'Ramp A', 'Main Hub'];
 
         const generated = Array.from({ length: 40 }, (_, i) => {
             const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
             const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
             const role = roles[Math.floor(Math.random() * roles.length)];
             const shift = shifts[Math.floor(Math.random() * shifts.length)];
+            const status = statuses[Math.floor(Math.random() * statuses.length)];
+            
+            // Generate mock fatigue and clock in time based on status
+            let fatigueLevel = 0;
+            let clockInTime = '--:--';
+            
+            if (status !== 'Offline') {
+                fatigueLevel = Number((Math.random() * 9).toFixed(1)); // Up to 9 hours running
+                const [hr] = shift.split(':');
+                let startHr = parseInt(hr, 10);
+                let actualStart = startHr + (Math.random() > 0.8 ? 1 : 0); // Sometimes late
+                const ampm = actualStart >= 12 && actualStart < 24 ? 'PM' : 'AM';
+                let displayHr = actualStart % 12 || 12;
+                clockInTime = `${displayHr.toString().padStart(2, '0')}:${Math.floor(Math.random() * 60).toString().padStart(2, '0')} ${ampm}`;
+            }
 
             return {
                 id: baseStaff.length + i + 1,
                 name: `${firstName} ${lastName}`,
                 role: role === 'Admin' || role === 'Manager' ? 'Service Hub' : role, // Map to Manager Dashboard roles
-                status: statuses[Math.floor(Math.random() * statuses.length)],
+                status: status,
                 shift: shift,
-                avatar: `${firstName.charAt(0)}${lastName.charAt(0)}`
+                avatar: `${firstName.charAt(0)}${lastName.charAt(0)}`,
+                zone: zones[Math.floor(Math.random() * zones.length)],
+                clockInTime: clockInTime,
+                fatigueLevel: fatigueLevel
             };
         });
 
@@ -245,6 +274,14 @@ class LiveAdminStore {
 
     initShiftRoster() {
         return this.generateMockStaff();
+    }
+
+    initShiftExceptions() {
+        return [
+            { id: 401, type: 'call-out', staff: 'Pooja Sharma', role: 'Security', reason: 'Medical Emergency', time: '07:15 AM', status: 'pending' },
+            { id: 402, type: 'break', staff: 'Karan Yadav', role: 'Valet', reason: '15m Standard Break', time: '2m ago', status: 'pending' },
+            { id: 403, type: 'overtime', staff: 'Ramesh Patel', role: 'Valet', reason: 'Shift handoff delay', time: '10m ago', status: 'pending', requestedHrs: 1 }
+        ];
     }
 
     initInventoryRequests() {
@@ -304,6 +341,65 @@ class LiveAdminStore {
         this.state.financialPulse = { ...this.financialPulse };
         this.state.vipArrivals = [...this.vipArrivals];
         this.state.announcements = [...this.announcements];
+    }
+
+    // --- STAFF HUB MUTATIONS ---
+    addStaff(staffData) {
+        const newId = this.shiftRoster.length > 0 ? Math.max(...this.shiftRoster.map(s => s.id)) + 1 : 1;
+        const [firstName, lastName] = (staffData.name || '').split(' ');
+        
+        const newStaff = {
+            id: newId,
+            name: staffData.name || 'Unknown Staff',
+            role: staffData.role,
+            status: staffData.status || 'Offline',
+            shift: staffData.shift || '08:00 - 20:00',
+            phone: staffData.phone || '--',
+            email: staffData.email || '--',
+            salary: staffData.salary || 0,
+            ot: staffData.ot || 0,
+            deductions: staffData.deductions || 0,
+            bonus: staffData.bonus || 0,
+            joinDate: staffData.joinDate || new Date().toISOString().split('T')[0],
+            paymentStatus: staffData.paymentStatus || 'Pending',
+            avatar: `${firstName ? firstName.charAt(0).toUpperCase() : 'U'}${lastName ? lastName.charAt(0).toUpperCase() : ''}`,
+            zone: staffData.role === 'Valet' ? 'Valet Zone Alpha' : staffData.role === 'Security' ? 'Main Entry B1' : 'Level B2',
+            clockInTime: staffData.status === 'Clocked In' || staffData.status === 'On-Duty' ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--',
+            fatigueLevel: staffData.status === 'Clocked In' || staffData.status === 'On-Duty' ? 0.1 : 0
+        };
+
+        this.shiftRoster.unshift(newStaff);
+        this.recalcStats();
+        this.notify();
+    }
+
+    updateStaff(id, updates) {
+        const staffIndex = this.shiftRoster.findIndex(s => s.id === id);
+        if (staffIndex > -1) {
+            this.shiftRoster[staffIndex] = { ...this.shiftRoster[staffIndex], ...updates };
+            // Auto update avatar and sync fields
+            if (updates.name) {
+                const parts = updates.name.split(' ');
+                this.shiftRoster[staffIndex].avatar = `${parts[0] ? parts[0].charAt(0).toUpperCase() : 'U'}${parts[1] ? parts[1].charAt(0).toUpperCase() : ''}`;
+            }
+            if (updates.status === 'Clocked In' || updates.status === 'On-Duty') {
+                if (this.shiftRoster[staffIndex].clockInTime === '--') {
+                    this.shiftRoster[staffIndex].clockInTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    this.shiftRoster[staffIndex].fatigueLevel = 0.1;
+                }
+            } else if (updates.status === 'Offline') {
+                this.shiftRoster[staffIndex].clockInTime = '--';
+                this.shiftRoster[staffIndex].fatigueLevel = 0;
+            }
+            this.recalcStats();
+            this.notify();
+        }
+    }
+
+    deleteStaff(id) {
+        this.shiftRoster = this.shiftRoster.filter(s => s.id !== id);
+        this.recalcStats();
+        this.notify();
     }
 
     // --- SERVICE HUB MUTATIONS ---

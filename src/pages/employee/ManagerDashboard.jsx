@@ -36,7 +36,14 @@ import {
     Shield,
     ZapOff,
     Info,
-    ChevronUp
+    ChevronUp,
+    MessageSquare,
+    Clock4,
+    Coffee,
+    UserCheck,
+    UserMinus,
+    UserPlus,
+    CalendarClock
 } from 'lucide-react';
 
 const ManagerDashboard = () => {
@@ -46,6 +53,8 @@ const ManagerDashboard = () => {
     const [selectedEntity, setSelectedEntity] = useState(null);
     const [isScanning, setIsScanning] = useState(true);
     const [tacticalAlert, setTacticalAlert] = useState(null);
+    const [shiftView, setShiftView] = useState('live'); // 'live' | 'next'
+    const [reassignModal, setReassignModal] = useState(null);
     const [activeIncidents, setActiveIncidents] = useState([
         { id: 'INC-1', type: 'Security', floor: 'B1', x: 75, y: 45, label: 'Unauthorized Ramp Access', level: 'critical' },
         { id: 'INC-2', type: 'Maintenance', floor: 'B3', x: 25, y: 65, label: 'EV Charger Fault', level: 'high' }
@@ -554,7 +563,253 @@ const ManagerDashboard = () => {
         );
     };
     const renderIncidentCommand = () => renderUnderConstruction("Incident Command", <History />, "#FF3D00");
-    const renderShiftRosterPage = () => renderUnderConstruction("Shift Roster Management", <Clock />, "#00E676");
+    const renderShiftRosterPage = () => {
+        // 1. Top Metrics Bar calculations
+        const activeStaff = stats.shiftRoster?.filter(s => s.status === 'Clocked In' && isShiftActive(s.shift)) || [];
+        const valetsActive = activeStaff.filter(s => s.role === 'Valet').length;
+        const securityActive = activeStaff.filter(s => s.role === 'Security').length;
+        const serviceActive = activeStaff.filter(s => s.role === 'Service Hub' || s.role === 'Maintenance' || s.role === 'Cleaning').length;
+    
+        const valetsTotal = 15;
+        const securityTotal = 4;
+        const serviceTotal = 5;
+    
+        const onBreak = stats.shiftRoster?.filter(s => s.status === 'On Break' && isShiftActive(s.shift)).length || 0;
+    
+        const displayStaff = shiftView === 'live' 
+            ? stats.shiftRoster?.filter(s => isShiftActive(s.shift))
+            : stats.shiftRoster?.filter(s => !isShiftActive(s.shift));
+    
+        return (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: '24px', alignItems: 'start' }}>
+                {/* LEFT COLUMN: ROSTER */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                    
+                    {/* 1. THE DEPLOYMENT OVERVIEW BAR */}
+                    <div style={{ display: 'flex', gap: '15px' }}>
+                        <div className="glass-card" style={{ flex: 1, padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px' }}>
+                            <div style={{ color: '#888', fontSize: '0.85rem', fontWeight: 'bold' }}>STAFFING HEALTH</div>
+                            <div style={{ display: 'flex', gap: '20px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Activity size={16} color={valetsActive >= 12 ? "#00E676" : "#FFC107"} />
+                                    <span style={{ color: '#fff' }}>Valets: {valetsActive}/{valetsTotal} <span style={{ color: valetsActive >= 12 ? '#00E676' : '#FFC107', fontSize: '0.8rem' }}>({valetsActive >= 12 ? 'Optimal' : '⚠️ Low'})</span></span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <ShieldAlert size={16} color={securityActive >= securityTotal ? "#2979FF" : "#FF3D00"} />
+                                    <span style={{ color: '#fff' }}>Security: {securityActive}/{securityTotal} <span style={{ color: securityActive >= securityTotal ? '#2979FF' : '#FF3D00', fontSize: '0.8rem' }}>({securityActive >= securityTotal ? 'Max' : '⚠️ Understaffed'})</span></span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Wrench size={16} color={serviceActive >= 3 ? "#FFC107" : "#FF3D00"} />
+                                    <span style={{ color: '#fff' }}>Service: {serviceActive}/{serviceTotal} <span style={{ color: serviceActive >= 3 ? '#FFC107' : '#FF3D00', fontSize: '0.8rem' }}>({serviceActive >= 3 ? 'Ok' : '⚠️ Critical'})</span></span>
+                                </div>
+                            </div>
+                        </div>
+    
+                        <div className="glass-card" style={{ padding: '20px', minWidth: '220px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px' }}>
+                            <div style={{ color: '#888', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '8px' }}>SHIFT COUNTDOWN</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#fff', fontSize: '1.2rem', fontWeight: 'bold' }}>
+                                <Clock4 size={20} color="#E91E63" /> 01h 45m
+                            </div>
+                        </div>
+    
+                        <div className="glass-card" style={{ padding: '20px', minWidth: '180px', background: 'rgba(255,193,7,0.05)', border: '1px solid rgba(255,193,7,0.2)', borderRadius: '16px' }}>
+                            <div style={{ color: '#FFC107', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '8px' }}>ON BREAK</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#fff', fontSize: '1.2rem', fontWeight: 'bold' }}>
+                                <Coffee size={20} color="#FFC107" /> {onBreak} Staff
+                            </div>
+                        </div>
+                    </div>
+    
+                    {/* 2. LIVE ROSTER TABLE */}
+                    <div className="glass-card" style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '24px', overflow: 'hidden' }}>
+                        
+                        {/* TABLE HEADER & TOGGLE */}
+                        <div style={{ padding: '20px 24px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <Users size={20} color="#2979FF" /> Master Deployment Roster
+                            </h2>
+                            <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', padding: '4px' }}>
+                                <button 
+                                    onClick={() => setShiftView('live')}
+                                    style={{ padding: '6px 16px', borderRadius: '6px', fontSize: '0.85rem', fontWeight: 'bold', color: shiftView === 'live' ? '#fff' : '#888', background: shiftView === 'live' ? '#2979FF' : 'transparent', border: 'none', cursor: 'pointer', transition: 'all 0.2s ease' }}
+                                >Live Shift</button>
+                                <button 
+                                    onClick={() => setShiftView('next')}
+                                    style={{ padding: '6px 16px', borderRadius: '6px', fontSize: '0.85rem', fontWeight: 'bold', color: shiftView === 'next' ? '#fff' : '#888', background: shiftView === 'next' ? 'rgba(255,255,255,0.1)' : 'transparent', border: 'none', cursor: 'pointer', transition: 'all 0.2s ease' }}
+                                >Upcoming Handover</button>
+                            </div>
+                        </div>
+    
+                        {/* TABLE UI */}
+                        <div style={{ overflowX: 'auto' }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                                <thead>
+                                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#888', fontSize: '0.8rem', textTransform: 'uppercase' }}>
+                                        <th style={{ padding: '16px 24px', fontWeight: 'bold' }}>ID & Identity</th>
+                                        <th style={{ padding: '16px 24px', fontWeight: 'bold' }}>Role & Zone</th>
+                                        <th style={{ padding: '16px 24px', fontWeight: 'bold' }}>Clock-in & Fatigue</th>
+                                        <th style={{ padding: '16px 24px', fontWeight: 'bold' }}>Status</th>
+                                        <th style={{ padding: '16px 24px', fontWeight: 'bold' }}>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {displayStaff?.slice(0, 15).map(staff => {
+                                        const isFatigued = staff.fatigueLevel >= 8 && staff.status === 'Clocked In';
+                                        const roleColor = staff.role === 'Valet' ? '#00E676' : staff.role === 'Security' ? '#2979FF' : '#FFC107';
+    
+                                        return (
+                                            <tr key={staff.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.02)', transition: 'background 0.2s', ':hover': { background: 'rgba(255,255,255,0.02)' } }}>
+                                                <td style={{ padding: '16px 24px' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                        <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: `rgba(${roleColor === '#00E676'?'0,230,118':roleColor==='#2979FF'?'41,121,255':'255,193,7'}, 0.1)`, color: roleColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1rem', border: `1px solid rgba(${roleColor === '#00E676'?'0,230,118':roleColor==='#2979FF'?'41,121,255':'255,193,7'}, 0.2)` }}>
+                                                            {staff.avatar}
+                                                        </div>
+                                                        <div>
+                                                            <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.95rem' }}>{staff.name}</div>
+                                                            <div style={{ color: '#888', fontSize: '0.8rem' }}>EMP-{400 + staff.id}</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td style={{ padding: '16px 24px' }}>
+                                                    <div style={{ color: roleColor, fontWeight: 'bold', fontSize: '0.9rem', marginBottom: '4px' }}>{staff.role}</div>
+                                                    <div style={{ color: '#aaa', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                        <Map size={14} /> {staff.zone || 'Unassigned'}
+                                                    </div>
+                                                </td>
+                                                <td style={{ padding: '16px 24px' }}>
+                                                    {staff.status === 'Offline' ? (
+                                                        <div style={{ color: '#555', fontStyle: 'italic', fontSize: '0.9rem' }}>Not clocked in</div>
+                                                    ) : (
+                                                        <div>
+                                                            <div style={{ color: '#ddd', fontSize: '0.9rem', marginBottom: '4px' }}>{staff.clockInTime}</div>
+                                                            <div style={{ 
+                                                                color: isFatigued ? '#FF9100' : '#888', 
+                                                                fontSize: '0.8rem',
+                                                                display: 'flex', alignItems: 'center', gap: '6px',
+                                                                animation: isFatigued ? 'pulse-fatigue 2s infinite' : 'none',
+                                                                fontWeight: isFatigued ? 'bold' : 'normal'
+                                                            }}>
+                                                                <Clock size={12} /> (Running: {staff.fatigueLevel}h) 
+                                                                {isFatigued && <span style={{ color: '#FF3D00' }}>⚠️</span>}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td style={{ padding: '16px 24px' }}>
+                                                    {staff.status === 'Clocked In' && <span style={{ padding: '4px 10px', borderRadius: '20px', background: 'rgba(0,230,118,0.1)', color: '#00E676', fontSize: '0.8rem', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '6px' }}><div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00E676' }}></div> Active</span>}
+                                                    {staff.status === 'On Break' && <span style={{ padding: '4px 10px', borderRadius: '20px', background: 'rgba(255,193,7,0.1)', color: '#FFC107', fontSize: '0.8rem', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '6px' }}><div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#FFC107' }}></div> On Break</span>}
+                                                    {staff.status === 'Offline' && <span style={{ padding: '4px 10px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)', color: '#888', fontSize: '0.8rem', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '6px' }}><div style={{ width: '6px', height: '6px', borderRadius: '50%', border: '1px solid #888' }}></div> Off-Duty</span>}
+                                                </td>
+                                                <td style={{ padding: '16px 24px', position: 'relative' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                        <button 
+                                                            onClick={() => setReassignModal(reassignModal === staff.id ? null : staff.id)}
+                                                            style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem', transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', gap: '6px' }}
+                                                        >
+                                                            <Navigation size={14} /> Reassign
+                                                        </button>
+                                                        <button style={{ background: 'transparent', border: 'none', color: '#2979FF', cursor: 'pointer', padding: '6px', borderRadius: '50%', transition: 'background 0.2s ease' }} title="Direct Ping">
+                                                            <MessageSquare size={18} />
+                                                        </button>
+                                                    </div>
+    
+                                                    {/* Reassign Modal */}
+                                                    {reassignModal === staff.id && (
+                                                        <div style={{ position: 'absolute', top: '100%', right: '24px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '12px', padding: '12px', zIndex: 50, width: '200px', boxShadow: '0 10px 30px rgba(0,0,0,0.8)' }}>
+                                                            <div style={{ color: '#888', fontSize: '0.75rem', fontWeight: 'bold', marginBottom: '10px' }}>NEW ASSIGNMENT</div>
+                                                            {['Level B1', 'Level B2', 'Level B3', 'VIP Drop-off'].map(zone => (
+                                                                <button 
+                                                                    key={zone}
+                                                                    onClick={() => {
+                                                                        setReassignModal(null);
+                                                                    }}
+                                                                    style={{ background: 'transparent', border: 'none', width: '100%', textAlign: 'left', padding: '8px 12px', color: '#ccc', borderRadius: '6px', cursor: 'pointer', transition: 'background 0.2s', fontSize: '0.85rem' }}
+                                                                    onMouseOver={(e) => e.target.style.background = 'rgba(255,255,255,0.05)'}
+                                                                    onMouseOut={(e) => e.target.style.background = 'transparent'}
+                                                                >
+                                                                    Move to {zone}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+    
+                {/* RIGHT COLUMN: EXCEPTIONS & APPROVALS */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    <div className="glass-card" style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '24px', overflow: 'hidden' }}>
+                        <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <AlertTriangle size={18} color="#FF9100" /> Exceptions & Approvals
+                            </h3>
+                        </div>
+                        
+                        <div style={{ display: 'flex', flexDirection: 'column', padding: '10px' }}>
+                            {stats.shiftExceptions?.map(exc => (
+                                <div key={exc.id} style={{ padding: '15px', borderBottom: '1px solid rgba(255,255,255,0.03)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                        <div>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                                                {exc.type === 'call-out' && <span style={{ background: 'rgba(255,61,0,0.1)', color: '#FF3D00', padding: '2px 6px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'uppercase' }}>Call-out</span>}
+                                                {exc.type === 'break' && <span style={{ background: 'rgba(255,193,7,0.1)', color: '#FFC107', padding: '2px 6px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'uppercase' }}>Break</span>}
+                                                {exc.type === 'overtime' && <span style={{ background: 'rgba(41,121,255,0.1)', color: '#2979FF', padding: '2px 6px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'uppercase' }}>Overtime</span>}
+                                                <span style={{ color: '#888', fontSize: '0.75rem' }}>{exc.time}</span>
+                                            </div>
+                                            <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.9rem' }}>{exc.staff}</div>
+                                            <div style={{ color: '#aaa', fontSize: '0.8rem' }}>{exc.role} • {exc.reason}</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div style={{ display: 'flex', gap: '10px', marginTop: '5px' }}>
+                                        {exc.type === 'call-out' && (
+                                            <button style={{ flex: 1, background: '#FF3D00', border: 'none', color: '#fff', padding: '8px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                                                <UserPlus size={14} /> Request Cover
+                                            </button>
+                                        )}
+                                        {exc.type === 'break' && (
+                                            <>
+                                                <button style={{ flex: 1, background: 'rgba(0,230,118,0.1)', border: '1px solid rgba(0,230,118,0.2)', color: '#00E676', padding: '8px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                                                    <CheckCircle size={14} /> Approve
+                                                </button>
+                                                <button style={{ flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#ccc', padding: '8px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                                                    <Clock4 size={14} /> Delay 10m
+                                                </button>
+                                            </>
+                                        )}
+                                        {exc.type === 'overtime' && (
+                                            <>
+                                                <button style={{ flex: 1, background: 'rgba(41,121,255,0.1)', border: '1px solid rgba(41,121,255,0.2)', color: '#2979FF', padding: '8px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                                                    <CheckCircle size={14} /> Approve +{exc.requestedHrs}h
+                                                </button>
+                                                <button style={{ background: 'transparent', border: 'none', color: '#ff3d00', cursor: 'pointer', padding: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                    <XCircle size={18} />
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+    
+                <style>{`
+                    @keyframes pulse-fatigue {
+                        0% { opacity: 1; }
+                        50% { opacity: 0.4; }
+                        100% { opacity: 1; }
+                    }
+                `}</style>
+            </div>
+        );
+    };
     const renderInventoryOrders = () => renderUnderConstruction("Inventory & Supply Chain", <Briefcase />, "#FFC107");
     const renderSafetyCompliance = () => renderUnderConstruction("Safety & Compliance", <ShieldAlert />, "#E91E63");
     const renderBroadcastCenter = () => renderUnderConstruction("Broadcast Center", <Megaphone />, "#E91E63");
