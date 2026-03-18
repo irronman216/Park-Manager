@@ -34,7 +34,7 @@ class LiveAdminStore {
         this.gateStatus = { entry: 'closed', exit: 'closed' };
         
         // --- Phase 32: Advanced Metrics ---
-        this.thermalData = { evZoneB3: 34.2, evZoneB1: 31.8, trend: 'stable' };
+        this.thermalData = { evZoneB1: 31.8, evZoneB2: 32.5, evZoneB3: 34.2, trend: 'stable' };
         this.equipmentHealth = { sensors: 98, gates: 96, cameras: 94, evChargers: 88 };
         this.efficiencyStats = { 
             avgValetRetrieval: '4.2m', 

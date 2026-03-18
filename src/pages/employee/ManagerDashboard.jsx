@@ -26,11 +26,30 @@ import {
     Award,
     Map,
     History,
-    Megaphone
+    Megaphone,
+    Target,
+    Compass,
+    Crosshair,
+    Navigation2,
+    Box,
+    Maximize2,
+    Shield,
+    ZapOff,
+    Info,
+    ChevronUp
 } from 'lucide-react';
 
 const ManagerDashboard = () => {
     const [stats, setStats] = useState(adminStore.state);
+    const [activeFloor, setActiveFloor] = useState('B1');
+    const [mapZoom, setMapZoom] = useState(1);
+    const [selectedEntity, setSelectedEntity] = useState(null);
+    const [isScanning, setIsScanning] = useState(true);
+    const [tacticalAlert, setTacticalAlert] = useState(null);
+    const [activeIncidents, setActiveIncidents] = useState([
+        { id: 'INC-1', type: 'Security', floor: 'B1', x: 75, y: 45, label: 'Unauthorized Ramp Access', level: 'critical' },
+        { id: 'INC-2', type: 'Maintenance', floor: 'B3', x: 25, y: 65, label: 'EV Charger Fault', level: 'high' }
+    ]);
 
     const [currentTime, setCurrentTime] = useState(new Date());
 
@@ -117,7 +136,423 @@ const ManagerDashboard = () => {
         </div>
     );
 
-    const renderSentryView = () => renderUnderConstruction("Sentry View", <Map />, "#2979FF");
+    const renderSentryView = () => {
+        const floorData = stats.slots?.filter(s => {
+            const floorIdx = activeFloor === 'B1' ? 0 : activeFloor === 'B2' ? 1 : 2;
+            return s.floorId === floorIdx;
+        }) || [];
+
+        // Simulated staff positions for tactical view
+        const staffOnFloor = stats.shiftRoster?.filter(s => isShiftActive(s.shift)).map((s, i) => ({
+            ...s,
+            // Fixed positions for B1 simulation
+            x: i === 0 ? 25 : i === 1 ? 65 : i === 2 ? 35 : 85, 
+            y: i === 0 ? 35 : i === 1 ? 25 : i === 2 ? 75 : 85
+        })).slice(0, 4) || [];
+
+        const currentFloorIncidents = activeIncidents.filter(inc => inc.floor === activeFloor);
+
+        // Security Pathing Logic
+        const securityGuard = staffOnFloor.find(s => s.role === 'Security');
+        const activeIncident = currentFloorIncidents[0];
+
+        return (
+            <div style={{ 
+                height: 'calc(100vh - 180px)', 
+                position: 'relative', 
+                background: '#050505', 
+                borderRadius: '24px', 
+                border: '1px solid rgba(255,255,255,0.05)',
+                overflow: 'hidden',
+                boxShadow: 'inset 0 0 50px rgba(0,0,0,0.5)'
+            }}>
+                {/* 1. MAP CANVAS (WITH UNIFIED ZOOM) */}
+                <div style={{ 
+                    position: 'absolute', inset: 0, 
+                    transform: `scale(${mapZoom})`,
+                    transformOrigin: 'center center',
+                    transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+                }}>
+                    {/* BACKGROUND GRID */}
+                    <div style={{ 
+                        position: 'absolute', inset: 0, 
+                        backgroundImage: `linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)`,
+                        backgroundSize: '40px 40px'
+                    }}></div>
+
+                    {/* 2. SCHEMATIC FLOOR LAYOUT */}
+                    <div style={{ 
+                        position: 'absolute', inset: '60px', 
+                        display: 'grid', 
+                        gridTemplateColumns: 'repeat(12, 1fr)', 
+                        gridTemplateRows: 'repeat(8, 1fr)', 
+                        gap: '8px',
+                        opacity: 0.8
+                    }}>
+                        {floorData.slice(0, 96).map((slot, i) => {
+                            const isOffline = stats.equipmentHealth?.sensors < 95 && i % 25 === 0;
+                            const isHot = activeFloor === 'B3' && i > 50 && i < 65;
+                            
+                            return (
+                                <div 
+                                    key={slot.id} 
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedEntity({ type: 'slot', ...slot });
+                                    }}
+                                    style={{ 
+                                        background: slot.status === 'occupied' ? 'rgba(255,255,255,0.02)' : 'rgba(0, 230, 118, 0.05)',
+                                        border: `1px solid ${slot.status === 'occupied' ? 'rgba(255,255,255,0.1)' : 'rgba(0, 230, 118, 0.2)'}`,
+                                        borderRadius: '3px',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        position: 'relative',
+                                        transition: 'all 0.2s ease',
+                                        boxShadow: isHot ? 'inset 0 0 10px rgba(255, 193, 7, 0.3)' : 'none'
+                                    }}
+                                >
+                                    <span style={{ fontSize: '0.45rem', color: '#333', position: 'absolute', top: '2px', left: '3px' }}>{slot.id}</span>
+                                    {slot.status === 'occupied' ? (
+                                        <Box size={10} color="#555" />
+                                    ) : (
+                                        <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#00E676', boxShadow: '0 0 5px #00E676' }}></div>
+                                    )}
+
+                                    {/* Thermal Heatglow */}
+                                    {isHot && (
+                                        <div style={{ position: 'absolute', inset: 0, background: 'rgba(255, 193, 7, 0.15)', animation: 'pulse 2s infinite' }}></div>
+                                    )}
+
+                                    {/* Sensor Alert */}
+                                    {isOffline && (
+                                        <div style={{ position: 'absolute', top: '-5px', right: '-5px', color: '#FF3D00', animation: 'bounce 1s infinite', zIndex: 10 }}>
+                                            <Shield size={10} />
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* 3. TACTICAL DISPATCH PATHING */}
+                    {securityGuard && activeIncident && (
+                        <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 8 }}>
+                            <line 
+                                x1={`${securityGuard.x}%`} y1={`${securityGuard.y}%`} 
+                                x2={`${activeIncident.x}%`} y2={`${activeIncident.y}%`} 
+                                stroke="#FF3D00" strokeWidth="2" strokeDasharray="5,5"
+                            >
+                                <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1s" repeatCount="indefinite" />
+                            </line>
+                        </svg>
+                    )}
+
+                    {/* 4. LIVE INCIDENT MARKERS */}
+                    {currentFloorIncidents.map(inc => (
+                        <div 
+                            key={inc.id}
+                            style={{ 
+                                position: 'absolute', 
+                                left: `${inc.x}%`, 
+                                top: `${inc.y}%`,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                zIndex: 12
+                            }}
+                        >
+                            <div style={{ 
+                                padding: '6px 12px', background: inc.level === 'critical' ? 'rgba(255, 61, 0, 0.9)' : 'rgba(255, 193, 7, 0.9)', 
+                                borderRadius: '8px', border: '1px solid #fff', color: '#fff',
+                                fontSize: '0.75rem', fontWeight: 'bold', animation: 'pulse-red 1s infinite',
+                                display: 'flex', alignItems: 'center', gap: '8px'
+                            }}>
+                                <ShieldAlert size={14} />
+                                {inc.label}
+                            </div>
+                            <div style={{ width: '2px', height: '20px', background: '#fff' }}></div>
+                        </div>
+                    ))}
+
+                    {/* 6. LIVE STAFF PINGS */}
+                    {staffOnFloor.map(staff => (
+                        <div 
+                            key={staff.id}
+                            style={{ 
+                                position: 'absolute', 
+                                left: `${staff.x}%`, 
+                                top: `${staff.y}%`,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                zIndex: 10,
+                                cursor: 'pointer'
+                            }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedEntity({ type: 'staff', ...staff });
+                            }}
+                        >
+                            <div style={{ 
+                                width: '32px', height: '32px', borderRadius: '50%', 
+                                background: '#0a0a0a', border: '2px solid #00E676', 
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                boxShadow: '0 0 15px rgba(0, 230, 118, 0.4)',
+                                fontSize: '0.8rem'
+                            }}>
+                                {staff.avatar}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* 7. RADAR SCAN ANIMATION */}
+                {isScanning && (
+                    <div style={{ 
+                        position: 'absolute', top: 0, left: 0, right: 0, height: '4px', 
+                        background: 'linear-gradient(rgba(0, 230, 118, 0.2), transparent)',
+                        borderTop: '1px solid #00E676',
+                        animation: 'scanVertical 6s linear infinite',
+                        zIndex: 5,
+                        opacity: 0.15
+                    }}></div>
+                )}
+
+                {/* 8. FLOATING HUD (Categorized Controls) */}
+                <div style={{ position: 'absolute', top: '24px', right: '24px', display: 'flex', flexDirection: 'column', gap: '12px', zIndex: 20 }}>
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                        {['B1', 'B2', 'B3'].map(floor => (
+                            <button 
+                                key={floor}
+                                onClick={() => setActiveFloor(floor)}
+                                style={{ 
+                                    padding: '10px 18px', 
+                                    background: activeFloor === floor ? '#2979FF' : 'rgba(0,0,0,0.6)', 
+                                    border: '1px solid rgba(255,255,255,0.1)',
+                                    borderRadius: '12px',
+                                    color: '#fff',
+                                    fontWeight: 'bold',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.2s ease'
+                                }}
+                            >
+                                {floor}
+                            </button>
+                        ))}
+                    </div>
+                    
+                    <div style={{ background: 'rgba(0,0,0,0.7)', padding: '15px', borderRadius: '15px', border: '1px solid rgba(255,255,255,0.05)', backdropFilter: 'blur(5px)' }}>
+                        <p style={{ fontSize: '0.65rem', color: '#555', marginBottom: '10px', fontWeight: 'bold' }}>TACTICAL OVERLAYS</p>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <button onClick={() => setIsScanning(!isScanning)} style={{ background: isScanning ? 'rgba(0,230,118,0.1)' : 'transparent', border: '1px solid rgba(255,255,255,0.05)', padding: '8px', borderRadius: '8px', color: isScanning ? '#00E676' : '#555', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Navigation2 size={12} /> SCAN PULSE
+                            </button>
+                            <button style={{ background: 'rgba(255,193,7,0.1)', border: '1px solid rgba(255,255,255,0.05)', padding: '8px', borderRadius: '8px', color: '#FFC107', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Thermometer size={12} /> HEATMAP
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 9. FLOATING HUD: TELEMETRY SIDEBAR */}
+                <div style={{ 
+                    position: 'absolute', left: '24px', top: '24px', bottom: '24px', 
+                    width: '300px', background: 'rgba(0,0,0,0.75)', 
+                    backdropFilter: 'blur(15px)', border: '1px solid rgba(255,255,255,0.05)',
+                    borderRadius: '20px', padding: '24px', zIndex: 20,
+                    display: 'flex', flexDirection: 'column', gap: '20px'
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <Crosshair size={22} color="#2979FF" />
+                        <div>
+                            <h3 style={{ fontSize: '1rem', fontWeight: 'bold' }}>Sentry Intel</h3>
+                            <p style={{ fontSize: '0.65rem', color: '#555' }}>Active Floor: {activeFloor}</p>
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                        <div style={{ background: 'rgba(255,255,255,0.02)', padding: '10px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                            <p style={{ fontSize: '0.6rem', color: '#888' }}>Health</p>
+                            <p style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#00E676' }}>98.2%</p>
+                        </div>
+                        <div style={{ background: 'rgba(255,255,255,0.02)', padding: '10px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                            <p style={{ fontSize: '0.6rem', color: '#888' }}>Heat</p>
+                            <p style={{ fontSize: '0.9rem', fontWeight: 'bold', color: activeFloor === 'B3' ? '#FFC107' : '#00E676' }}>{activeFloor === 'B3' ? 'CRITICAL' : 'NOMINAL'}</p>
+                        </div>
+                    </div>
+
+                    <div style={{ marginTop: '10px' }}>
+                        <h4 style={{ fontSize: '0.75rem', color: '#2979FF', marginBottom: '15px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <AlertTriangle size={14} /> ACTIVE INCIDENTS ({currentFloorIncidents.length})
+                        </h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                            {currentFloorIncidents.map(inc => (
+                                <div key={inc.id} onClick={() => setSelectedEntity({ type: 'incident', ...inc })} style={{ padding: '12px', background: 'rgba(255,61,0,0.05)', border: '1px solid rgba(255,61,0,0.1)', borderRadius: '10px', cursor: 'pointer' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                        <p style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#FF3D00' }}>{inc.label}</p>
+                                        <ChevronUp size={14} color="#FF3D00" />
+                                    </div>
+                                    <p style={{ fontSize: '0.6rem', color: '#666' }}>ID: {inc.id} • Tactical Path Active</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {selectedEntity && (
+                        <div style={{ 
+                            marginTop: 'auto', padding: '18px', background: 'rgba(41, 121, 255, 0.1)', 
+                            border: '1px solid rgba(41, 121, 255, 0.2)', borderRadius: '16px',
+                            boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
+                        }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <Info size={14} color="#2979FF" />
+                                    <span style={{ fontSize: '0.7rem', color: '#2979FF', fontWeight: 'bold', textTransform: 'uppercase' }}>Context Intel</span>
+                                </div>
+                                <XCircle size={16} style={{ cursor: 'pointer', opacity: 0.5 }} onClick={() => setSelectedEntity(null)} />
+                            </div>
+                            <p style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '4px' }}>{selectedEntity.type === 'slot' ? `Slot ${selectedEntity.id}` : selectedEntity.name || selectedEntity.label}</p>
+                            <p style={{ fontSize: '0.75rem', color: '#888' }}>{selectedEntity.type === 'slot' ? `Occupancy: ${selectedEntity.status === 'occupied' ? 'S-Class' : 'VACANT'}` : `Vector Status: ACTIVE`}</p>
+                            <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
+                                <button 
+                                    onClick={() => {
+                                        setTacticalAlert(`${selectedEntity.type === 'slot' ? 'SLOT LOCKED' : 'DISPATCH COMMAND SENT'}`);
+                                        setTimeout(() => setTacticalAlert(null), 3000);
+                                    }}
+                                    style={{ flex: 1, padding: '10px', background: '#2979FF', border: 'none', borderRadius: '8px', fontSize: '0.75rem', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}
+                                >
+                                    {selectedEntity.type === 'slot' ? 'LOCK SLOT' : 'DISPATCH'}
+                                </button>
+                                <button 
+                                    onClick={() => {
+                                        setTacticalAlert("RADIO SIGNAL BROADCASTING...");
+                                        setTimeout(() => setTacticalAlert(null), 3000);
+                                    }}
+                                    style={{ padding: '10px', background: 'rgba(255,255,255,0.05)', border: 'none', borderRadius: '8px', cursor: 'pointer' }}
+                                >
+                                    <Radio size={16} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* 10. HUD: SYSTEM COMPASS & COORDINATES */}
+                <div style={{ position: 'absolute', bottom: '32px', right: '32px', display: 'flex', alignItems: 'center', gap: '20px', zIndex: 20 }}>
+                    <div style={{ textAlign: 'right' }}>
+                        <p style={{ fontSize: '0.65rem', color: '#555', fontWeight: 'bold' }}>SYSTEM COORDS</p>
+                        <p style={{ fontSize: '0.9rem', color: '#00E676', fontFamily: 'monospace' }}>Z:{mapZoom.toFixed(1)} / AX:9.42°</p>
+                    </div>
+                    <div 
+                        onClick={() => {
+                            setMapZoom(1);
+                            setTacticalAlert("ZOOM SCALE RESET TO 1.0x");
+                            setTimeout(() => setTacticalAlert(null), 2000);
+                        }}
+                        style={{ 
+                            width: '60px', height: '60px', borderRadius: '50%', 
+                            border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.8)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            transform: `rotate(${currentTime.getSeconds() * 6}deg)`,
+                            transition: 'transform 1s linear',
+                            boxShadow: '0 0 20px rgba(0,230,118,0.2)',
+                            cursor: 'pointer'
+                        }}
+                        title="Reset Zoom"
+                    >
+                        <Compass size={28} color="#00E676" />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <button onClick={() => setMapZoom(Math.min(2, mapZoom + 0.1))} style={{ width: '36px', height: '36px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.05)', color: '#fff', borderRadius: '10px', cursor: 'pointer' }}>+</button>
+                        <button onClick={() => setMapZoom(Math.max(0.5, mapZoom - 0.1))} style={{ width: '36px', height: '36px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.05)', color: '#fff', borderRadius: '10px', cursor: 'pointer' }}>-</button>
+                    </div>
+                </div>
+
+                {/* 11. MINI-MAP HUD & LEGEND (Bottom Center) */}
+                <div style={{ 
+                    position: 'absolute', bottom: '32px', left: '50%', transform: 'translateX(-50%)',
+                    background: 'rgba(0,0,0,0.9)', padding: '12px 24px', borderRadius: '40px',
+                    border: '1px solid rgba(255,255,255,0.1)', zIndex: 20,
+                    display: 'flex', alignItems: 'center', gap: '24px',
+                    boxShadow: '0 10px 40px rgba(0,0,0,0.8)'
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#00E676' }}></div>
+                        <span style={{ fontSize: '0.7rem', color: '#AAA', fontWeight: 'bold' }}>NOMINAL</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#FFC107' }}></div>
+                        <span style={{ fontSize: '0.7rem', color: '#AAA', fontWeight: 'bold' }}>HEAT ALERT</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#FF3D00' }}></div>
+                        <span style={{ fontSize: '0.7rem', color: '#AAA', fontWeight: 'bold' }}>CRITICAL</span>
+                    </div>
+                    <div style={{ width: '1px', height: '20px', background: 'rgba(255,255,255,0.2)' }}></div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <Activity size={16} color="#2979FF" />
+                        <p style={{ fontSize: '0.75rem', color: '#2979FF', fontWeight: 'black', letterSpacing: '1px' }}>TACTICAL LINK: STABLE</p>
+                    </div>
+                </div>
+                
+                {/* 12. TACTICAL FEEDBACK BANNER */}
+                {tacticalAlert && (
+                    <div style={{ 
+                        position: 'absolute', top: '24px', left: '50%', transform: 'translateX(-50%)',
+                        background: '#FF3D00', color: '#fff', padding: '10px 30px', 
+                        borderRadius: '10px', fontSize: '0.8rem', fontWeight: 'bold',
+                        zIndex: 100, boxShadow: '0 0 30px rgba(255, 61, 0, 0.5)',
+                        display: 'flex', alignItems: 'center', gap: '10px',
+                        animation: 'slide-down 0.3s ease-out'
+                    }}>
+                        <ShieldAlert size={18} />
+                        {tacticalAlert}
+                    </div>
+                )}
+                
+                {/* CSS ANIMATIONS FOR SENTRY VIEW */}
+                <style>{`
+                    @keyframes slide-down {
+                        from { transform: translate(-50%, -100%); opacity: 0; }
+                        to { transform: translate(-50%, 0); opacity: 1; }
+                    }
+                    @keyframes scanVertical {
+                        0% { top: 0; }
+                        50% { top: 100%; }
+                        100% { top: 0; }
+                    }
+                    @keyframes pulse {
+                        0% { opacity: 0.1; }
+                        50% { opacity: 0.4; }
+                        100% { opacity: 0.1; }
+                    }
+                    @keyframes pulse-red {
+                        0% { box-shadow: 0 0 0px #FF3D00; }
+                        50% { box-shadow: 0 0 20px #FF3D00; }
+                        100% { box-shadow: 0 0 0px #FF3D00; }
+                    }
+                    @keyframes bounce {
+                        0%, 100% { transform: translateY(0); }
+                        50% { transform: translateY(-5px); }
+                    }
+                    @keyframes fade-in-out {
+                        0%, 100% { opacity: 0.3; }
+                        50% { opacity: 1; }
+                    }
+                    .cctv-node:hover {
+                        transform: scale(1.2);
+                        background: #2979FF !important;
+                    }
+                    .cctv-node:hover svg {
+                        color: #fff !important;
+                    }
+                `}</style>
+            </div>
+        );
+    };
     const renderIncidentCommand = () => renderUnderConstruction("Incident Command", <History />, "#FF3D00");
     const renderShiftRosterPage = () => renderUnderConstruction("Shift Roster Management", <Clock />, "#00E676");
     const renderInventoryOrders = () => renderUnderConstruction("Inventory & Supply Chain", <Briefcase />, "#FFC107");
@@ -180,29 +615,38 @@ const ManagerDashboard = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px', marginBottom: '24px' }}>
                 {/* 4. FACILITY HEALTH */}
                 <section className="glass-card" style={{ padding: '20px', background: 'rgba(255,255,255,0.03)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.2rem' }}>
                         <LifeBuoy size={20} color="#2979FF" />
                         <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Facility Health & Thermal</h2>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                        <div style={{ background: 'rgba(0,0,0,0.2)', padding: '15px', borderRadius: '12px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                                <span style={{ fontSize: '0.75rem', color: '#888' }}>EV Zone B3 Thermal</span>
-                                <span style={{ fontSize: '0.8rem', color: '#FFC107' }}>{stats.thermalData?.evZoneB3}°C</span>
-                            </div>
-                            <div style={{ height: '30px', display: 'flex', alignItems: 'flex-end', gap: '2px' }}>
-                                {[40, 45, 42, 48, 52, 50, 55, 58, 54, 50].map((h, i) => (
-                                    <div key={i} style={{ flex: 1, background: '#FFC107', opacity: 0.3 + (i * 0.07), height: `${h}%`, borderRadius: '1px' }}></div>
-                                ))}
-                            </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                            {[
+                                { label: 'B1 Thermal', val: stats.thermalData?.evZoneB1, color: '#00E676' },
+                                { label: 'B2 Thermal', val: stats.thermalData?.evZoneB2, color: '#2979FF' },
+                                { label: 'B3 Thermal', val: stats.thermalData?.evZoneB3, color: '#FFC107' }
+                            ].map((zone, idx) => (
+                                <div key={idx} style={{ background: 'rgba(0,0,0,0.2)', padding: '10px', borderRadius: '10px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.65rem' }}>
+                                        <span style={{ color: '#888' }}>{zone.label}</span>
+                                        <span style={{ color: zone.color, fontWeight: 'bold' }}>{zone.val}°C</span>
+                                    </div>
+                                    <div style={{ height: '20px', display: 'flex', alignItems: 'flex-end', gap: '1.5px' }}>
+                                        {[30, 45, 38, 52, 60, 48, 55].map((h, i) => (
+                                            <div key={i} style={{ flex: 1, background: zone.color, opacity: 0.2 + (i * 0.1), height: `${h}%`, borderRadius: '1px' }}></div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
-                        <div style={{ background: 'rgba(0,0,0,0.2)', padding: '15px', borderRadius: '12px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                                <span style={{ fontSize: '0.75rem', color: '#888' }}>Equipment Health</span>
-                                <span style={{ fontSize: '0.8rem', color: '#00E676' }}>{stats.equipmentHealth?.sensors}% Functional</span>
+
+                        <div style={{ background: 'rgba(0,0,0,0.2)', padding: '12px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <div>
+                                <p style={{ fontSize: '0.65rem', color: '#888', marginBottom: '2px' }}>Equipment Health</p>
+                                <p style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#00E676' }}>{stats.equipmentHealth?.sensors}% Functional</p>
                             </div>
-                            <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '3px', overflow: 'hidden' }}>
+                            <div style={{ width: '60%', height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '3px', overflow: 'hidden' }}>
                                 <div style={{ width: `${stats.equipmentHealth?.sensors}%`, height: '100%', background: '#00E676', boxShadow: '0 0 10px rgba(0,230,118,0.5)' }}></div>
                             </div>
                         </div>
