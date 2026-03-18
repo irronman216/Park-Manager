@@ -30,6 +30,36 @@ class LiveAdminStore {
         this.escalatedTasks = this.initEscalatedTasks();
         this.gateStatus = { entry: 'closed', exit: 'closed' };
 
+        this.escalatedTasks = this.initEscalatedTasks();
+        this.gateStatus = { entry: 'closed', exit: 'closed' };
+        
+        // --- Phase 32: Advanced Metrics ---
+        this.thermalData = { evZoneB3: 34.2, evZoneB1: 31.8, trend: 'stable' };
+        this.equipmentHealth = { sensors: 98, gates: 96, cameras: 94, evChargers: 88 };
+        this.efficiencyStats = { 
+            avgValetRetrieval: '4.2m', 
+            topValet: { name: 'Amit S.', metric: '4.2m Avg' },
+            topSecurity: { name: 'Vikram J.', metric: '98% Coverage' },
+            topMaintenance: { name: 'Rajeev K.', metric: '14 Fixes/Shift' },
+            topService: { name: 'Ananya R.', metric: '4.9★ Rating' },
+            avgTaskLeadTime: '14m',
+            taskBreakdown: [
+                { type: 'Security', avg: '12m' },
+                { type: 'Service', avg: '16m' }
+            ]
+        };
+        this.levelOccupancy = { B1: 94, B2: 65, B3: 42 };
+        this.financialPulse = { refundRequests: 3, disputedAmount: 1250 };
+        this.vipArrivals = [
+            { id: 'VIP1', name: 'Onyx Member #42', eta: '2m', vehicle: 'BMW i7' },
+            { id: 'VIP2', name: 'Onyx Member #18', eta: '12m', vehicle: 'Mercedes EQS' }
+        ];
+        this.announcements = [
+            'Non-Emergency: Level B1 cleaning scheduled at 22:00. Please clear Zone A.',
+            'Note: VIP Convoy expected at 14:00 today. Ensure Valet priority.',
+            'Update: EV Charger #12 is back online after maintenance.'
+        ];
+        
         this.state = {
             revenue: {
                 daily: 154230,
@@ -77,7 +107,15 @@ class LiveAdminStore {
             slots: this.slots,
             shiftRoster: this.shiftRoster,
             inventoryRequests: this.inventoryRequests,
-            escalatedTasks: this.escalatedTasks
+            escalatedTasks: this.escalatedTasks,
+            // Phase 32
+            thermalData: this.thermalData,
+            equipmentHealth: this.equipmentHealth,
+            efficiencyStats: this.efficiencyStats,
+            levelOccupancy: this.levelOccupancy,
+            financialPulse: this.financialPulse,
+            vipArrivals: this.vipArrivals,
+            announcements: this.announcements
         };
 
         this.recalcStats(); // Initial calc
@@ -169,21 +207,50 @@ class LiveAdminStore {
         ];
     }
 
-    initShiftRoster() {
-        return [
-            { id: 1, name: 'Amit Sharma', role: 'Valet', status: 'Clocked In', shift: '08:00 - 16:00', avatar: 'AS' },
-            { id: 2, name: 'Suresh Kumar', role: 'Valet', status: 'Clocked In', shift: '08:00 - 16:00', avatar: 'SK' },
-            { id: 3, name: 'Vikram Singh', role: 'Security', status: 'Clocked In', shift: '06:00 - 14:00', avatar: 'VS' },
-            { id: 4, name: 'Rahul Verma', role: 'Security', status: 'Clocked In', shift: '06:00 - 14:00', avatar: 'RV' },
-            { id: 5, name: 'Priya Mehta', role: 'Service Hub', status: 'Clocked In', shift: '09:00 - 17:00', avatar: 'PM' },
-            { id: 6, name: 'Rajesh G.', role: 'Service Hub', status: 'On Break', shift: '09:00 - 17:00', avatar: 'RG' }
+    generateMockStaff() {
+        const roles = ['Valet', 'Security', 'Maintenance', 'Cleaning', 'Admin', 'Manager'];
+        const statuses = ['Clocked In', 'Clocked In', 'On Break', 'Offline'];
+
+        // Base list matches StaffManagement.jsx base
+        const baseStaff = [
+            { id: 1, name: 'Suresh Das', role: 'Valet', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'SD' },
+            { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Clocked In', shift: '20:00 - 08:00', avatar: 'RP' },
+            { id: 3, name: 'Vikram Singh', role: 'Security', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'VS' },
+            { id: 4, name: 'Anita Roy', role: 'Admin', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'AR' },
+            { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'On Break', shift: '20:00 - 08:00', avatar: 'RM' },
         ];
+
+        const firstNames = ['Amit', 'Rahul', 'Priya', 'Sneha', 'Arjun', 'Karan', 'Pooja', 'Neha', 'Vijay', 'Sanjay', 'Deepak', 'Anjali', 'Riya', 'Mohit', 'Sunil', 'Kavya', 'Krish', 'Rohan', 'Ishaan', 'Aditya'];
+        const lastNames = ['Sharma', 'Verma', 'Gupta', 'Kumar', 'Singh', 'Yadav', 'Mishra', 'Reddy', 'Nair', 'Iyer', 'Khan', 'Joshi', 'Mehta', 'Malhotra', 'Bhat', 'Rao', 'Desai', 'More', 'Kulkarni', 'Jain'];
+        const shifts = ['08:00 - 20:00', '20:00 - 08:00'];
+
+        const generated = Array.from({ length: 40 }, (_, i) => {
+            const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+            const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+            const role = roles[Math.floor(Math.random() * roles.length)];
+            const shift = shifts[Math.floor(Math.random() * shifts.length)];
+
+            return {
+                id: baseStaff.length + i + 1,
+                name: `${firstName} ${lastName}`,
+                role: role === 'Admin' || role === 'Manager' ? 'Service Hub' : role, // Map to Manager Dashboard roles
+                status: statuses[Math.floor(Math.random() * statuses.length)],
+                shift: shift,
+                avatar: `${firstName.charAt(0)}${lastName.charAt(0)}`
+            };
+        });
+
+        return [...baseStaff, ...generated];
+    }
+
+    initShiftRoster() {
+        return this.generateMockStaff();
     }
 
     initInventoryRequests() {
         return [
-            { id: 501, item: 'Cleaning Supplies (Bulk)', qty: '10 Units', requester: 'Service Hub', status: 'pending', priority: 'med', time: '1h ago' },
-            { id: 502, item: 'EV Cable Type-2', qty: '2 Nos', requester: 'EV Zone B3', status: 'pending', priority: 'high', time: '15m ago' }
+            { id: 501, item: 'Cleaning Supplies (Bulk)', qty: '10 Units', requester: 'Service Hub', status: 'pending', priority: 'med', time: '1h ago', evidence: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=400' },
+            { id: 502, item: 'EV Cable Type-2', qty: '2 Nos', requester: 'EV Zone B3', status: 'pending', priority: 'high', time: '15m ago', evidence: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=400' }
         ];
     }
 
@@ -228,6 +295,15 @@ class LiveAdminStore {
         this.state.shiftRoster = [...this.shiftRoster];
         this.state.inventoryRequests = [...this.inventoryRequests];
         this.state.escalatedTasks = [...this.escalatedTasks];
+        
+        // Sync Phase 32
+        this.state.thermalData = { ...this.thermalData };
+        this.state.equipmentHealth = { ...this.equipmentHealth };
+        this.state.efficiencyStats = { ...this.efficiencyStats };
+        this.state.levelOccupancy = { ...this.levelOccupancy };
+        this.state.financialPulse = { ...this.financialPulse };
+        this.state.vipArrivals = [...this.vipArrivals];
+        this.state.announcements = [...this.announcements];
     }
 
     // --- SERVICE HUB MUTATIONS ---
@@ -376,6 +452,33 @@ class LiveAdminStore {
         this.notify();
     }
 
+    addStaff(staffData) {
+        const newStaff = {
+            id: Math.max(...this.shiftRoster.map(s => s.id)) + 1,
+            ...staffData,
+            status: 'Offline',
+            avatar: staffData.name.split(' ').map(n => n[0]).join('')
+        };
+        this.shiftRoster.push(newStaff);
+        this.recalcStats();
+        this.notify();
+    }
+
+    updateStaff(id, staffData) {
+        const index = this.shiftRoster.findIndex(s => s.id === id);
+        if (index !== -1) {
+            this.shiftRoster[index] = { ...this.shiftRoster[index], ...staffData };
+            this.recalcStats();
+            this.notify();
+        }
+    }
+
+    deleteStaff(id) {
+        this.shiftRoster = this.shiftRoster.filter(s => s.id !== id);
+        this.recalcStats();
+        this.notify();
+    }
+
     subscribe(listener) {
         this.listeners.push(listener);
         listener(this.state);
@@ -474,6 +577,35 @@ class LiveAdminStore {
         }
 
         this.recalcStats();
+        this.notify();
+
+        // --- Phase 32: Advanced Simulations ---
+        this.thermalData.evZoneB3 = parseFloat((31 + Math.random() * 5).toFixed(1));
+        this.thermalData.evZoneB1 = parseFloat((29 + Math.random() * 4).toFixed(1));
+        
+        if (Math.random() > 0.9) {
+            this.equipmentHealth.sensors = Math.max(95, Math.min(100, this.equipmentHealth.sensors + (Math.random() > 0.5 ? 1 : -1)));
+        }
+
+        // Performance Stat Jitter
+        if (Math.random() > 0.9) {
+            this.efficiencyStats.topSecurity.metric = `${95 + Math.floor(Math.random() * 5)}% Coverage`;
+            this.efficiencyStats.topMaintenance.metric = `${12 + Math.floor(Math.random() * 4)} Fixes/Shift`;
+        }
+
+        this.vipArrivals = this.vipArrivals.map(vip => {
+            const mins = parseInt(vip.eta);
+            if (!isNaN(mins) && Math.random() > 0.9 && mins > 1) {
+                return { ...vip, eta: `${mins - 1}m` };
+            }
+            return vip;
+        });
+
+        if (Math.random() > 0.95) {
+            const first = this.announcements.shift();
+            this.announcements.push(first);
+        }
+
         this.notify();
     }
 

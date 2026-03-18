@@ -12,11 +12,28 @@ import {
     ShieldAlert,
     Wrench,
     Navigation,
-    Activity
+    Activity,
+    Radio,
+    Thermometer,
+    Zap,
+    Cpu,
+    BarChart3,
+    Eye,
+    LifeBuoy,
+    Mic2,
+    Star,
+    Award
 } from 'lucide-react';
 
 const ManagerDashboard = () => {
     const [stats, setStats] = useState(adminStore.state);
+
+    const [currentTime, setCurrentTime] = useState(new Date());
+
+    useEffect(() => {
+        const timer = setInterval(() => setCurrentTime(new Date()), 60000);
+        return () => clearInterval(timer);
+    }, []);
 
     useEffect(() => {
         const unsubscribe = adminStore.subscribe(newStats => {
@@ -24,6 +41,19 @@ const ManagerDashboard = () => {
         });
         return unsubscribe;
     }, []);
+
+    const isShiftActive = (shiftRange) => {
+        if (!shiftRange) return false;
+        const currentHour = currentTime.getHours();
+        
+        // Simple logic for our two 12h shifts
+        if (shiftRange.includes('08:00 - 20:00')) {
+            return currentHour >= 8 && currentHour < 20;
+        } else if (shiftRange.includes('20:00 - 08:00')) {
+            return currentHour >= 20 || currentHour < 8;
+        }
+        return false;
+    };
 
     const handleInventory = (id, status) => {
         adminStore.updateInventoryRequest(id, status);
@@ -37,10 +67,14 @@ const ManagerDashboard = () => {
         switch(role) {
             case 'Valet': return <Activity size={16} color="#00E676" />;
             case 'Security': return <ShieldAlert size={16} color="#2979FF" />;
+            case 'Maintenance': 
+            case 'Cleaning':
             case 'Service Hub': return <Wrench size={16} color="#FFC107" />;
             default: return <Users size={16} />;
         }
     };
+
+    const activeStaffCount = stats.shiftRoster?.filter(s => isShiftActive(s.shift)).length || 0;
 
     return (
         <div style={{ color: '#fff', fontFamily: 'Inter, sans-serif' }}>
@@ -55,35 +89,204 @@ const ManagerDashboard = () => {
                 </div>
             </header>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+            {/* ANNOUNCEMENT MARQUEE */}
+            <div style={{ 
+                background: 'rgba(0,0,0,0.4)', 
+                border: '1px solid rgba(255,255,255,0.05)', 
+                borderRadius: '8px', 
+                padding: '10px', 
+                marginBottom: '2rem',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                position: 'relative'
+            }}>
+                <div style={{ 
+                    display: 'inline-block', 
+                    animation: 'marquee 30s linear infinite',
+                    paddingLeft: '100%'
+                }}>
+                    {stats.announcements?.map((note, idx) => (
+                        <span key={idx} style={{ marginRight: '50px', fontSize: '0.9rem', color: '#aaa', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#2979FF' }}></div>
+                            {note}
+                        </span>
+                    ))}
+                </div>
+                <style>{`
+                    @keyframes marquee {
+                        0% { transform: translateX(0); }
+                        100% { transform: translateX(-100%); }
+                    }
+                `}</style>
+            </div>
+
+            {/* TOP ROW: FACILITY HEALTH & EFFICIENCY */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px', marginBottom: '24px' }}>
+                {/* 4. FACILITY HEALTH */}
+                <section className="glass-card" style={{ padding: '20px', background: 'rgba(255,255,255,0.03)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
+                        <LifeBuoy size={20} color="#2979FF" />
+                        <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Facility Health & Thermal</h2>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                        <div style={{ background: 'rgba(0,0,0,0.2)', padding: '15px', borderRadius: '12px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                                <span style={{ fontSize: '0.75rem', color: '#888' }}>EV Zone B3 Thermal</span>
+                                <span style={{ fontSize: '0.8rem', color: '#FFC107' }}>{stats.thermalData?.evZoneB3}°C</span>
+                            </div>
+                            <div style={{ height: '30px', display: 'flex', alignItems: 'flex-end', gap: '2px' }}>
+                                {[40, 45, 42, 48, 52, 50, 55, 58, 54, 50].map((h, i) => (
+                                    <div key={i} style={{ flex: 1, background: '#FFC107', opacity: 0.3 + (i * 0.07), height: `${h}%`, borderRadius: '1px' }}></div>
+                                ))}
+                            </div>
+                        </div>
+                        <div style={{ background: 'rgba(0,0,0,0.2)', padding: '15px', borderRadius: '12px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                                <span style={{ fontSize: '0.75rem', color: '#888' }}>Equipment Health</span>
+                                <span style={{ fontSize: '0.8rem', color: '#00E676' }}>{stats.equipmentHealth?.sensors}% Functional</span>
+                            </div>
+                            <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '3px', overflow: 'hidden' }}>
+                                <div style={{ width: `${stats.equipmentHealth?.sensors}%`, height: '100%', background: '#00E676', boxShadow: '0 0 10px rgba(0,230,118,0.5)' }}></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* 5. DEPARTMENTAL ANALYTICS */}
+                <section className="glass-card" style={{ padding: '20px', background: 'rgba(255,255,255,0.03)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.2rem' }}>
+                        <Award size={20} color="#00E676" />
+                        <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Shift MVPs & Efficiency</h2>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '1.5rem' }}>
+                        {[
+                            { role: 'Valet', data: stats.efficiencyStats?.topValet, icon: <Zap size={14} color="#00E676" /> },
+                            { role: 'Security', data: stats.efficiencyStats?.topSecurity, icon: <ShieldAlert size={14} color="#2979FF" /> },
+                            { role: 'Service Hub', data: stats.efficiencyStats?.topService, icon: <Star size={14} color="#FFC107" /> },
+                            { role: 'Equipment', data: { name: ' Rajeev K.', metric: stats.efficiencyStats?.topMaintenance?.metric }, icon: <Wrench size={14} color="#E91E63" /> }
+                        ].map((mvp, idx) => (
+                            <div key={idx} style={{ background: 'rgba(0,0,0,0.2)', padding: '10px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                                    {mvp.icon}
+                                    <span style={{ fontSize: '0.65rem', color: '#888', fontWeight: 'bold', textTransform: 'uppercase' }}>{mvp.role}</span>
+                                </div>
+                                <p style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff' }}>{mvp.data?.name}</p>
+                                <p style={{ fontSize: '0.7rem', color: '#00E676' }}>{mvp.data?.metric}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div style={{ padding: '10px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                            <p style={{ fontSize: '0.65rem', color: '#888' }}>Global Task Lead Time</p>
+                            <p style={{ fontSize: '1rem', fontWeight: 'bold', color: '#FF3D00' }}>{stats.efficiencyStats?.avgTaskLeadTime}</p>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                            <p style={{ fontSize: '0.65rem', color: '#888' }}>Target</p>
+                            <p style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#888' }}>10m</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px', alignItems: 'start' }}>
                 {/* 1. SHIFT ROSTER */}
-                <section style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px', padding: '20px' }}>
+                <section style={{ 
+                    background: 'rgba(255,255,255,0.03)', 
+                    border: '1px solid rgba(255,255,255,0.05)', 
+                    borderRadius: '16px', 
+                    padding: '20px',
+                    height: '600px',
+                    display: 'flex',
+                    flexDirection: 'column'
+                }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
                         <Users size={20} color="#00E676" />
                         <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Live Shift Roster</h2>
                         <span style={{ marginLeft: 'auto', background: 'rgba(0, 230, 118, 0.15)', color: '#00E676', padding: '2px 8px', borderRadius: '6px', fontSize: '0.75rem' }}>
-                            {stats.shiftRoster?.length || 0} Staff Active
+                            {activeStaffCount} / {stats.shiftRoster?.length || 0} Online
                         </span>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {stats.shiftRoster?.map(staff => (
-                            <div key={staff.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.03)' }}>
-                                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', border: '1px solid rgba(255,255,255,0.05)' }}>
-                                    {staff.avatar}
-                                </div>
-                                <div style={{ flex: 1 }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <h3 style={{ fontSize: '0.95rem', fontWeight: '600' }}>{staff.name}</h3>
-                                        <span style={{ fontSize: '0.7rem', padding: '2px 6px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', color: '#888' }}>{staff.role}</span>
+                    <div style={{ 
+                        display: 'flex', 
+                        flexDirection: 'column', 
+                        gap: '10px', 
+                        overflowY: 'auto', 
+                        paddingRight: '10px',
+                        flex: 1,
+                        scrollbarWidth: 'thin',
+                        scrollbarColor: 'rgba(255,255,255,0.1) transparent'
+                    }}>
+                        {stats.shiftRoster?.map(staff => {
+                            const isLive = isShiftActive(staff.shift);
+                            return (
+                                <div key={staff.id} style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center', 
+                                    gap: '12px', 
+                                    padding: '12px', 
+                                    background: isLive ? 'rgba(0, 230, 118, 0.05)' : 'rgba(255,255,255,0.02)', 
+                                    borderRadius: '12px', 
+                                    border: isLive ? '1px solid rgba(0, 230, 118, 0.3)' : '1px solid rgba(255,255,255,0.03)',
+                                    boxShadow: isLive ? '0 0 15px rgba(0, 230, 118, 0.1)' : 'none',
+                                    transition: 'all 0.3s ease',
+                                    opacity: isLive ? 1 : 0.6
+                                }}>
+                                    <div style={{ 
+                                        width: '40px', height: '40px', borderRadius: '10px', 
+                                        background: isLive ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255,255,255,0.05)', 
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center', 
+                                        fontWeight: 'bold', border: `1px solid ${isLive ? 'rgba(0, 230, 118, 0.2)' : 'rgba(255,255,255,0.05)'}`,
+                                        color: isLive ? '#00E676' : '#fff'
+                                    }}>
+                                        {staff.avatar}
                                     </div>
-                                    <p style={{ fontSize: '0.75rem', color: '#666' }}>{staff.shift}</p>
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <h3 style={{ fontSize: '0.95rem', fontWeight: '600' }}>{staff.name}</h3>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                {getRoleIcon(staff.role)}
+                                                <span style={{ fontSize: '0.7rem', color: '#888' }}>{staff.role}</span>
+                                            </div>
+                                        </div>
+                                        <p style={{ fontSize: '0.75rem', color: isLive ? '#00E676' : '#666' }}>
+                                            <Clock size={10} style={{ marginRight: '4px', verticalAlign: 'middle' }} />
+                                            {staff.shift} {isLive && '(Active)'}
+                                        </p>
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        {isLive && (
+                                            <button style={{ 
+                                                background: 'rgba(41, 121, 255, 0.1)', 
+                                                border: '1px solid rgba(41, 121, 255, 0.2)', 
+                                                borderRadius: '50%', 
+                                                width: '32px', height: '32px', 
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                cursor: 'pointer', color: '#2979FF'
+                                            }} title="Direct Radio Ping">
+                                                <Mic2 size={14} />
+                                            </button>
+                                        )}
+                                        <div style={{ textAlign: 'right' }}>
+                                            <span style={{ 
+                                                fontSize: '0.7rem', 
+                                                padding: '4px 8px', 
+                                                borderRadius: '6px',
+                                                background: isLive ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255,255,255,0.05)',
+                                                color: isLive ? '#00E676' : '#888',
+                                                fontWeight: 'bold',
+                                                border: `1px solid ${isLive ? 'rgba(0, 230, 118, 0.2)' : 'transparent'}`
+                                            }}>
+                                                {isLive ? 'LIVE' : 'OFF-SHIFT'}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div style={{ textAlign: 'right' }}>
-                                    <span style={{ fontSize: '0.75rem', color: staff.status === 'On Break' ? '#FFC107' : '#00E676' }}>● {staff.status}</span>
-                                </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </section>
 
@@ -111,7 +314,13 @@ const ManagerDashboard = () => {
                                         <span style={{ fontSize: '0.7rem', color: '#FF3D00', fontWeight: 'bold' }}>{task.duration} OVERDUE</span>
                                     </div>
                                     <h3 style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '4px' }}>{task.title}</h3>
-                                    <p style={{ fontSize: '0.8rem', color: '#888', marginBottom: '12px' }}>{task.desc}</p>
+                                    <p style={{ fontSize: '0.8rem', color: '#888', marginBottom: '8px' }}>{task.desc}</p>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '12px' }}>
+                                        <TrendingUp size={12} color="#00E676" />
+                                        <span style={{ fontSize: '0.7rem', color: '#00E676', fontWeight: '600' }}>
+                                            Lead Time: {stats.efficiencyStats?.taskBreakdown?.find(b => task.title.includes(b.type))?.avg || '10m'}
+                                        </span>
+                                    </div>
                                     <div style={{ display: 'flex', gap: '10px' }}>
                                         <button 
                                             onClick={() => handleResolveEscalation(task.id)}
@@ -154,6 +363,13 @@ const ManagerDashboard = () => {
                                             onClick={() => handleInventory(req.id, 'rejected')}
                                             style={{ flex: 1, padding: '8px', background: 'rgba(255, 61, 0, 0.1)', border: '1px solid rgba(255, 61, 0, 0.3)', borderRadius: '6px', color: '#FF3D00', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}
                                         >Reject</button>
+                                        <button 
+                                            onClick={() => window.open(req.evidence, '_blank')}
+                                            style={{ padding: '8px', background: 'rgba(255,255,255,0.05)', border: 'none', borderRadius: '6px', color: '#888', cursor: 'pointer' }}
+                                            title="View Visual Evidence"
+                                        >
+                                            <Eye size={16} />
+                                        </button>
                                     </div>
                                 ) : (
                                     <div style={{ textAlign: 'center', padding: '8px', background: req.status === 'approved' ? 'rgba(0, 230, 118, 0.05)' : 'rgba(255, 61, 0, 0.05)', borderRadius: '6px', border: `1px solid ${req.status === 'approved' ? 'rgba(0, 230, 118, 0.2)' : 'rgba(255, 61, 0, 0.2)'}` }}>
@@ -164,6 +380,72 @@ const ManagerDashboard = () => {
                                 )}
                             </div>
                         ))}
+                    </div>
+                </section>
+
+                {/* 6. OCCUPANCY HEATMAP & VIP */}
+                <section style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px', padding: '20px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
+                            <BarChart3 size={20} color="#2979FF" />
+                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Level Congestion Heatmap</h2>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                            {Object.entries(stats.levelOccupancy || {}).map(([level, val]) => (
+                                <div key={level}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.8rem' }}>
+                                        <span style={{ fontWeight: 'bold' }}>{level}</span>
+                                        <span style={{ color: val > 80 ? '#FF3D00' : '#888' }}>{val}% Capacity</span>
+                                    </div>
+                                    <div style={{ height: '8px', background: 'rgba(255,255,255,0.03)', borderRadius: '4px', overflow: 'hidden' }}>
+                                        <div style={{ 
+                                            width: `${val}%`, height: '100%', 
+                                            background: val > 80 ? 'linear-gradient(90deg, #FF3D00, #FFC107)' : 'linear-gradient(90deg, #2979FF, #00E676)',
+                                            borderRadius: '4px'
+                                        }}></div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div style={{ background: 'linear-gradient(135deg, rgba(255, 193, 7, 0.1), transparent)', border: '1px solid rgba(255, 193, 7, 0.2)', borderRadius: '16px', padding: '20px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.5rem' }}>
+                            <TrendingUp size={20} color="#FFC107" />
+                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Onyx / VIP Arrival Countdown</h2>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {stats.vipArrivals?.map(vip => (
+                                <div key={vip.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', background: 'rgba(0,0,0,0.2)', borderRadius: '10px' }}>
+                                    <div>
+                                        <p style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#FFC107' }}>{vip.name}</p>
+                                        <p style={{ fontSize: '0.75rem', color: '#888' }}>{vip.vehicle}</p>
+                                    </div>
+                                    <div style={{ textAlign: 'right' }}>
+                                        <p style={{ fontSize: '1rem', fontWeight: 'bold', color: vip.eta === '2m' ? '#FF3D00' : '#fff' }}>{vip.eta}</p>
+                                        <p style={{ fontSize: '0.6rem', color: '#666' }}>EST. ARRIVAL</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px', padding: '20px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1.2rem' }}>
+                            <Zap size={20} color="#E91E63" />
+                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Financial Override Pulse</h2>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-around', textAlign: 'center' }}>
+                            <div>
+                                <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#E91E63' }}>{stats.financialPulse?.refundRequests}</p>
+                                <p style={{ fontSize: '0.7rem', color: '#888' }}>REFUND REQS</p>
+                            </div>
+                            <div style={{ width: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
+                            <div>
+                                <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff' }}>₹{stats.financialPulse?.disputedAmount}</p>
+                                <p style={{ fontSize: '0.7rem', color: '#888' }}>DISPUTED</p>
+                            </div>
+                        </div>
                     </div>
                 </section>
             </div>
@@ -182,7 +464,7 @@ const ManagerDashboard = () => {
                     </div>
                     <div style={{ textAlign: 'center' }}>
                         <p style={{ fontSize: '0.75rem', color: '#888', marginBottom: '4px' }}>Active Staff</p>
-                        <p style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#00E676' }}>14</p>
+                        <p style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#00E676' }}>{activeStaffCount}</p>
                     </div>
                     <div style={{ textAlign: 'center' }}>
                         <p style={{ fontSize: '0.75rem', color: '#888', marginBottom: '4px' }}>Daily Fines</p>

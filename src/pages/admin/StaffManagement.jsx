@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Users, Search, Filter, Plus, Mail, Phone, Shield, DollarSign, Clock, TrendingUp, Briefcase, FileText, CheckCircle, Download, Award, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, PieChart, Pie } from 'recharts';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { adminStore } from '../../data/adminData';
 
 // --- MOCK DATA GENERATOR ---
 const generateMockStaff = () => {
@@ -48,9 +49,18 @@ const generateMockStaff = () => {
 
 const StaffManagement = () => {
     const [activeTab, setActiveTab] = useState('overview');
-    const [staff, setStaff] = useState(generateMockStaff());
+    const [stats, setStats] = useState(adminStore.state);
     const [searchTerm, setSearchTerm] = useState('');
     const [shiftFilter, setShiftFilter] = useState('All');
+
+    React.useEffect(() => {
+        const unsubscribe = adminStore.subscribe(newStats => {
+            setStats({ ...newStats });
+        });
+        return unsubscribe;
+    }, []);
+
+    const staff = stats.shiftRoster || [];
 
     // --- ATTENDANCE STATE ---
     const [attendanceData, setAttendanceData] = useState(() => {
@@ -146,36 +156,35 @@ const StaffManagement = () => {
 
         if (editingId) {
             // EDIT MODE: Update existing staff member
-            setStaff(staff.map(s => s.id === editingId ? { ...s, ...staffForm, salary, ot, bonus } : s));
+            adminStore.updateStaff(editingId, { ...staffForm, salary, ot, bonus });
         } else {
             // ADD MODE: Create new staff member
-            const nextId = Math.max(...staff.map(s => s.id)) + 1;
-            const joinDate = new Date().toISOString().split('T')[0];
-            const newMember = {
-                id: nextId,
+            const shiftMapping = {
+                'Shift 1': '08:00 - 20:00',
+                'Shift 2': '20:00 - 08:00',
+                'Both': '08:00 - 20:00'
+            };
+            
+            adminStore.addStaff({
                 ...staffForm,
                 salary,
                 ot,
                 bonus,
-                status: 'Available',
-                deductions: 0,
-                joinDate: joinDate,
-                paymentStatus: 'Pending'
-            };
-            setStaff([...staff, newMember]);
+                shift: staffForm.shift ? shiftMapping[staffForm.shift] : '08:00 - 20:00'
+            });
         }
         closeModal();
     };
 
     const handleDeleteStaff = (id) => {
         if (window.confirm('Are you sure you want to remove this staff member?')) {
-            setStaff(staff.filter(s => s.id !== id));
+            adminStore.deleteStaff(id);
         }
     };
 
     const handlePaySalary = (id) => {
         if (window.confirm('Confirm salary payment for this employee?')) {
-            setStaff(staff.map(s => s.id === id ? { ...s, paymentStatus: 'Paid' } : s));
+            adminStore.updateStaff(id, { paymentStatus: 'Paid' });
             // In a real app, this would trigger a payment gateway or API call
             alert('Salary payment processed successfully!');
         }
