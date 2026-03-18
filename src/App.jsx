@@ -93,8 +93,12 @@ function App() {
                 <Route path="service/resolved" element={<ResolvedHistory />} />
                 <Route path="service/shifts" element={<Navigate to="/employee/home" replace />} />
                 <Route path="manager" element={<ManagerDashboard />} />
+                <Route path="manager/map" element={<ManagerDashboard />} />
                 <Route path="manager/shifts" element={<ManagerDashboard />} />
+                <Route path="manager/incidents" element={<ManagerDashboard />} />
                 <Route path="manager/inventory" element={<ManagerDashboard />} />
+                <Route path="manager/compliance" element={<ManagerDashboard />} />
+                <Route path="manager/broadcast" element={<ManagerDashboard />} />
               </Route>
 
               {/* Admin Routes with Sidebar */}

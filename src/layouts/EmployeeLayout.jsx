@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, User, HardHat, MoreVertical, Briefcase, Key, Activity, ShieldAlert, MonitorPlay, FileText, Wrench, Navigation, CheckCircle, Clock } from 'lucide-react';
+import { LogOut, User, HardHat, MoreVertical, Briefcase, Key, Activity, ShieldAlert, MonitorPlay, FileText, Wrench, Navigation, CheckCircle, Clock, ShieldCheck, Megaphone, History, Map } from 'lucide-react';
 import Logo from '../components/Logo';
 
 const EmployeeLayout = () => {
@@ -49,8 +49,18 @@ const EmployeeLayout = () => {
         roleColor = '#E91E63'; // Manager Pink/Magenta
         menuItems = [
             { name: 'Manager Dashboard', path: '/employee/manager', icon: <Activity size={20} /> },
+            { name: 'Sentry View', path: '/employee/manager/map', icon: <Map size={20} /> },
+            
+            { name: 'TEAM OPS', isHeader: true },
             { name: 'Shift Roster', path: '/employee/manager/shifts', icon: <Clock size={20} /> },
-            { name: 'Inventory orders', path: '/employee/manager/inventory', icon: <Briefcase size={20} /> },
+            { name: 'Incident Command', path: '/employee/manager/incidents', icon: <History size={20} /> },
+            
+            { name: 'ASSET MANAGEMENT', isHeader: true },
+            { name: 'Inventory Orders', path: '/employee/manager/inventory', icon: <Briefcase size={20} /> },
+            { name: 'Safety & Compliance', path: '/employee/manager/compliance', icon: <ShieldCheck size={20} /> },
+            
+            { name: 'COMMUNICATION', isHeader: true },
+            { name: 'Broadcast Center', path: '/employee/manager/broadcast', icon: <Megaphone size={20} /> },
         ];
     }
 
@@ -116,7 +126,26 @@ const EmployeeLayout = () => {
 
                 <nav style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column' }}>
                     <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                        {menuItems.map((item) => {
+                        {menuItems.map((item, idx) => {
+                            if (item.isHeader) {
+                                return (
+                                    <li key={`header-${idx}`} style={{ 
+                                        marginTop: '1.5rem', 
+                                        marginBottom: '0.5rem', 
+                                        padding: '0 16px',
+                                        display: isCollapsed ? 'none' : 'block'
+                                    }}>
+                                        <span style={{ 
+                                            fontSize: '0.65rem', 
+                                            fontWeight: 'bold', 
+                                            color: '#555', 
+                                            letterSpacing: '0.05em' 
+                                        }}>
+                                            {item.name}
+                                        </span>
+                                    </li>
+                                );
+                            }
                             const isActive = location.pathname === item.path;
                             return (
                                 <li key={item.name} style={{ marginBottom: '0.5rem' }}>

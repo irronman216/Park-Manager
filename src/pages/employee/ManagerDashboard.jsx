@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { adminStore } from '../../data/adminData';
 import { 
     Users, 
@@ -22,7 +23,10 @@ import {
     LifeBuoy,
     Mic2,
     Star,
-    Award
+    Award,
+    Map,
+    History,
+    Megaphone
 } from 'lucide-react';
 
 const ManagerDashboard = () => {
@@ -63,6 +67,8 @@ const ManagerDashboard = () => {
         adminStore.resolveEscalation(id);
     };
 
+    const location = useLocation();
+
     const getRoleIcon = (role) => {
         switch(role) {
             case 'Valet': return <Activity size={16} color="#00E676" />;
@@ -75,6 +81,48 @@ const ManagerDashboard = () => {
     };
 
     const activeStaffCount = stats.shiftRoster?.filter(s => isShiftActive(s.shift)).length || 0;
+
+    // Sub-view components or render functions
+    const renderUnderConstruction = (title, icon, color) => (
+        <div className="glass-card" style={{ 
+            padding: '60px 40px', 
+            textAlign: 'center', 
+            background: 'rgba(255,255,255,0.02)', 
+            borderRadius: '24px',
+            border: '1px dashed rgba(255,255,255,0.1)',
+            minHeight: '400px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center'
+        }}>
+            <div style={{ 
+                position: 'absolute', top: '20px', right: '20px', 
+                background: '#FFC107', color: '#000', 
+                padding: '4px 12px', borderRadius: '20px', 
+                fontSize: '0.7rem', fontWeight: 'bold',
+                boxShadow: '0 0 15px rgba(255, 193, 7, 0.3)'
+            }}>
+                🚧 UNDER CONSTRUCTION
+            </div>
+            {React.cloneElement(icon, { size: 64, style: { marginBottom: '24px', opacity: 0.3, color } })}
+            <h2 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: '10px' }}>{title}</h2>
+            <p style={{ color: '#888', maxWidth: '400px', margin: '0 auto', lineHeight: '1.6' }}>
+                We're currently building the high-fidelity {title.toLowerCase()} interface. 
+                Full telemetry and interactive controls will be available in the next release.
+            </p>
+            <div style={{ marginTop: '30px', padding: '10px 20px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', fontSize: '0.8rem', color: '#666' }}>
+                Estimated Completion: Q2 2026
+            </div>
+        </div>
+    );
+
+    const renderSentryView = () => renderUnderConstruction("Sentry View", <Map />, "#2979FF");
+    const renderIncidentCommand = () => renderUnderConstruction("Incident Command", <History />, "#FF3D00");
+    const renderShiftRosterPage = () => renderUnderConstruction("Shift Roster Management", <Clock />, "#00E676");
+    const renderInventoryOrders = () => renderUnderConstruction("Inventory & Supply Chain", <Briefcase />, "#FFC107");
+    const renderSafetyCompliance = () => renderUnderConstruction("Safety & Compliance", <ShieldAlert />, "#E91E63");
+    const renderBroadcastCenter = () => renderUnderConstruction("Broadcast Center", <Megaphone />, "#E91E63");
 
     return (
         <div style={{ color: '#fff', fontFamily: 'Inter, sans-serif' }}>
@@ -89,7 +137,15 @@ const ManagerDashboard = () => {
                 </div>
             </header>
 
-            {/* ANNOUNCEMENT MARQUEE */}
+            {/* MAIN DASHBOARD CONTENT (Conditional Rendering) */}
+            {location.pathname === '/employee/manager/map' ? renderSentryView() :
+             location.pathname === '/employee/manager/incidents' ? renderIncidentCommand() :
+             location.pathname === '/employee/manager/broadcast' ? renderBroadcastCenter() :
+             location.pathname === '/employee/manager/shifts' ? renderShiftRosterPage() :
+             location.pathname === '/employee/manager/inventory' ? renderInventoryOrders() :
+             location.pathname === '/employee/manager/compliance' ? renderSafetyCompliance() : (
+                <>
+                    {/* ANNOUNCEMENT MARQUEE */}
             <div style={{ 
                 background: 'rgba(0,0,0,0.4)', 
                 border: '1px solid rgba(255,255,255,0.05)', 
@@ -481,6 +537,8 @@ const ManagerDashboard = () => {
                     </button>
                 </div>
             </div>
+                </>
+             )}
         </div>
     );
 };
