@@ -25,6 +25,9 @@ class LiveAdminStore {
         this.anprStream = this.initAnprStream();
         this.exceptionLogs = this.initExceptionLogs();
         this.cameraDetections = this.initCameraDetections();
+        this.shiftRoster = this.initShiftRoster();
+        this.inventoryRequests = this.initInventoryRequests();
+        this.escalatedTasks = this.initEscalatedTasks();
         this.gateStatus = { entry: 'closed', exit: 'closed' };
 
         this.state = {
@@ -71,7 +74,10 @@ class LiveAdminStore {
             exceptionLogs: this.exceptionLogs,
             cameraDetections: this.cameraDetections,
             gateStatus: this.gateStatus,
-            slots: this.slots
+            slots: this.slots,
+            shiftRoster: this.shiftRoster,
+            inventoryRequests: this.inventoryRequests,
+            escalatedTasks: this.escalatedTasks
         };
 
         this.recalcStats(); // Initial calc
@@ -163,6 +169,32 @@ class LiveAdminStore {
         ];
     }
 
+    initShiftRoster() {
+        return [
+            { id: 1, name: 'Amit Sharma', role: 'Valet', status: 'Clocked In', shift: '08:00 - 16:00', avatar: 'AS' },
+            { id: 2, name: 'Suresh Kumar', role: 'Valet', status: 'Clocked In', shift: '08:00 - 16:00', avatar: 'SK' },
+            { id: 3, name: 'Vikram Singh', role: 'Security', status: 'Clocked In', shift: '06:00 - 14:00', avatar: 'VS' },
+            { id: 4, name: 'Rahul Verma', role: 'Security', status: 'Clocked In', shift: '06:00 - 14:00', avatar: 'RV' },
+            { id: 5, name: 'Priya Mehta', role: 'Service Hub', status: 'Clocked In', shift: '09:00 - 17:00', avatar: 'PM' },
+            { id: 6, name: 'Rajesh G.', role: 'Service Hub', status: 'On Break', shift: '09:00 - 17:00', avatar: 'RG' }
+        ];
+    }
+
+    initInventoryRequests() {
+        return [
+            { id: 501, item: 'Cleaning Supplies (Bulk)', qty: '10 Units', requester: 'Service Hub', status: 'pending', priority: 'med', time: '1h ago' },
+            { id: 502, item: 'EV Cable Type-2', qty: '2 Nos', requester: 'EV Zone B3', status: 'pending', priority: 'high', time: '15m ago' }
+        ];
+    }
+
+    initEscalatedTasks() {
+        // Derived or pinned escalated tasks
+        return [
+            { id: 301, type: 'Security', title: 'Unauthorized Ramp Access', duration: '12m', status: 'Critical', desc: 'Alert unresolved for > 10m. Guard Vikram not responding.' },
+            { id: 302, type: 'Service', title: 'Main Lift Sensor Failure', duration: '24m', status: 'Escalated', desc: 'Technician dispatch delayed.' }
+        ];
+    }
+
     // --- CORE LOGIC ---
     recalcStats() {
         // 1. Calculate Occupancy
@@ -193,6 +225,9 @@ class LiveAdminStore {
         this.state.exceptionLogs = [...this.exceptionLogs];
         this.state.cameraDetections = [...this.cameraDetections];
         this.state.gateStatus = { ...this.gateStatus };
+        this.state.shiftRoster = [...this.shiftRoster];
+        this.state.inventoryRequests = [...this.inventoryRequests];
+        this.state.escalatedTasks = [...this.escalatedTasks];
     }
 
     // --- SERVICE HUB MUTATIONS ---
@@ -322,6 +357,21 @@ class LiveAdminStore {
 
         this.anprStream.unshift(newEvent);
         this.anprStream = this.anprStream.slice(0, 20); // Keep last 20
+        this.recalcStats();
+        this.notify();
+    }
+
+    updateInventoryRequest(id, newStatus) {
+        const req = this.inventoryRequests.find(r => r.id === id);
+        if (req) {
+            req.status = newStatus;
+            this.recalcStats();
+            this.notify();
+        }
+    }
+
+    resolveEscalation(id) {
+        this.escalatedTasks = this.escalatedTasks.filter(t => t.id !== id);
         this.recalcStats();
         this.notify();
     }

@@ -44,6 +44,14 @@ const EmployeeLayout = () => {
             { name: 'Resolved Tickets', path: '/employee/service/resolved', icon: <CheckCircle size={20} /> },
             { name: 'My Shifts', path: '/employee/service/shifts', icon: <HardHat size={20} /> },
         ];
+    } else if (location.pathname.includes('/manager')) {
+        roleTitle = 'Operations Manager';
+        roleColor = '#E91E63'; // Manager Pink/Magenta
+        menuItems = [
+            { name: 'Manager Dashboard', path: '/employee/manager', icon: <Activity size={20} /> },
+            { name: 'Shift Roster', path: '/employee/manager/shifts', icon: <Clock size={20} /> },
+            { name: 'Inventory orders', path: '/employee/manager/inventory', icon: <Briefcase size={20} /> },
+        ];
     }
 
     return (

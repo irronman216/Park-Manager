@@ -37,6 +37,7 @@ import LiveCameraHub from './pages/employee/LiveCameraHub';
 import ServiceHome from './pages/employee/ServiceHome';
 import IncidentDispatch from './pages/employee/IncidentDispatch';
 import ResolvedHistory from './pages/employee/ResolvedHistory';
+import ManagerDashboard from './pages/employee/ManagerDashboard';
 
 import { ThemeProvider } from './context/ThemeContext';
 import { FacilityProvider } from './context/FacilityContext';
@@ -91,6 +92,9 @@ function App() {
                 <Route path="service/incidents" element={<IncidentDispatch />} />
                 <Route path="service/resolved" element={<ResolvedHistory />} />
                 <Route path="service/shifts" element={<Navigate to="/employee/home" replace />} />
+                <Route path="manager" element={<ManagerDashboard />} />
+                <Route path="manager/shifts" element={<ManagerDashboard />} />
+                <Route path="manager/inventory" element={<ManagerDashboard />} />
               </Route>
 
               {/* Admin Routes with Sidebar */}
