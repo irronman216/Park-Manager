@@ -34,6 +34,21 @@ const MyVehicles = ({ setHasVehicle }) => {
         setNewVehicle({ plate: '', model: '', type: 'Petrol', color: '#ffffff' }); // Reset
     };
 
+    const handleDeleteVehicle = (id) => {
+        if (window.confirm("Are you sure you want to remove this vehicle from your garage?")) {
+            const remaining = vehicles.filter(v => v.id !== id);
+            // If we deleted the primary vehicle and there are others, make the first one primary
+            if (remaining.length > 0 && vehicles.find(v => v.id === id)?.isPrimary) {
+                remaining[0].isPrimary = true;
+            }
+            setVehicles(remaining);
+            if (remaining.length === 0 && setHasVehicle) {
+                setHasVehicle(false);
+            }
+            setSelectedVehicle(null);
+        }
+    };
+
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
@@ -161,9 +176,14 @@ const MyVehicles = ({ setHasVehicle }) => {
                                 <h2 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem', fontFamily: 'monospace' }}>{selectedVehicle.plate}</h2>
                                 <p style={{ color: '#888', margin: 0, fontSize: '1.2rem' }}>{selectedVehicle.model}</p>
                             </div>
-                            <button onClick={() => setSelectedVehicle(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
-                                <X size={20} />
-                            </button>
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                                <button onClick={() => handleDeleteVehicle(selectedVehicle.id)} style={{ background: 'rgba(255,61,0,0.1)', border: '1px solid rgba(255,61,0,0.3)', borderRadius: '8px', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: '#FF3D00', fontWeight: 'bold', transition: 'all 0.2s ease' }} onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,61,0,0.2)'} onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,61,0,0.1)'}>
+                                    <Trash2 size={16} /> Remove
+                                </button>
+                                <button onClick={() => setSelectedVehicle(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
+                                    <X size={20} />
+                                </button>
+                            </div>
                         </div>
 
                         {/* Top Banner (Pseudo 3D Visual) */}
