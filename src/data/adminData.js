@@ -32,6 +32,7 @@ class LiveAdminStore {
 
         this.escalatedTasks = this.initEscalatedTasks();
         this.gateStatus = { entry: 'closed', exit: 'closed' };
+        this.shiftExceptions = this.initShiftExceptions();
         
         // --- Phase 32: Advanced Metrics ---
         this.thermalData = { evZoneB1: 31.8, evZoneB2: 32.5, evZoneB3: 34.2, trend: 'stable' };
@@ -224,10 +225,10 @@ class LiveAdminStore {
         // Base list matches StaffManagement.jsx base
         const baseStaff = [
             { id: 1, name: 'Suresh Das', role: 'Valet', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'SD', zone: 'VIP Drop-off Zone A', clockInTime: '07:55 AM', fatigueLevel: 6.2, phone: '+91 98765 00001', email: 'suresh@parkmanager.in', salary: 28000, ot: 1200, deductions: 500, bonus: 2000, joinDate: '2023-01-15' },
-            { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Clocked In', shift: '20:00 - 08:00', avatar: 'RP', zone: 'Level B1 Parking', clockInTime: '19:45 PM', fatigueLevel: 8.5, phone: '+91 98765 00002', email: 'ramesh@parkmanager.in', salary: 20000, ot: 800, deductions: 200, bonus: 1500, joinDate: '2023-03-10' },
+            { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Clocked In', shift: '20:00 - 08:00', avatar: 'RP', zone: 'Level B1 Parking', clockInTime: '07:45 PM', fatigueLevel: 8.5, phone: '+91 98765 00002', email: 'ramesh@parkmanager.in', salary: 20000, ot: 800, deductions: 200, bonus: 1500, joinDate: '2023-03-10' },
             { id: 3, name: 'Vikram Singh', role: 'Security', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'VS', zone: 'Entry Gate A', clockInTime: '08:05 AM', fatigueLevel: 6.0, phone: '+91 98765 00003', email: 'vikram@parkmanager.in', salary: 32000, ot: 2500, deductions: 800, bonus: 1000, joinDate: '2022-11-05' },
             { id: 4, name: 'Anita Roy', role: 'Service Hub', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'AR', zone: 'Control Room', clockInTime: '08:00 AM', fatigueLevel: 6.1, phone: '+91 98765 00004', email: 'anita@parkmanager.in', salary: 45000, ot: 0, deductions: 2000, bonus: 5000, joinDate: '2022-05-20' },
-            { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'On Break', shift: '20:00 - 08:00', avatar: 'RM', zone: 'Level B2 Services', clockInTime: '20:10 PM', fatigueLevel: 5.5, phone: '+91 98765 00005', email: 'rajiv@parkmanager.in', salary: 22000, ot: 1500, deductions: 300, bonus: 500, joinDate: '2023-06-12' },
+            { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'On Break', shift: '20:00 - 08:00', avatar: 'RM', zone: 'Level B2 Services', clockInTime: '08:10 PM', fatigueLevel: 5.5, phone: '+91 98765 00005', email: 'rajiv@parkmanager.in', salary: 22000, ot: 1500, deductions: 300, bonus: 500, joinDate: '2023-06-12' },
         ];
 
         const firstNames = ['Amit', 'Rahul', 'Priya', 'Sneha', 'Arjun', 'Karan', 'Pooja', 'Neha', 'Vijay', 'Sanjay', 'Deepak', 'Anjali', 'Riya', 'Mohit', 'Sunil', 'Kavya', 'Krish', 'Rohan', 'Ishaan', 'Aditya'];
@@ -288,9 +289,9 @@ class LiveAdminStore {
 
     initShiftExceptions() {
         return [
-            { id: 401, type: 'call-out', staff: 'Pooja Sharma', role: 'Security', reason: 'Medical Emergency', time: '07:15 AM', status: 'pending' },
-            { id: 402, type: 'break', staff: 'Karan Yadav', role: 'Valet', reason: '15m Standard Break', time: '2m ago', status: 'pending' },
-            { id: 403, type: 'overtime', staff: 'Ramesh Patel', role: 'Valet', reason: 'Shift handoff delay', time: '10m ago', status: 'pending', requestedHrs: 1 }
+            { id: 401, type: 'overtime', staff: 'Ramesh Patel', role: 'Valet', reason: 'High VIP traffic volume', time: '5m ago', status: 'pending', requestedHrs: 1 },
+            { id: 402, type: 'break', staff: 'Vikram S.', role: 'Security', reason: 'Standard 15m Break (Zone B2)', time: '12m ago', status: 'pending' },
+            { id: 403, type: 'call-out', staff: 'Pooja Sharma', role: 'Security', reason: 'Medical Emergency', time: '07:15 AM', status: 'pending' }
         ];
     }
 

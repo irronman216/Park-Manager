@@ -59,6 +59,7 @@ const ManagerDashboard = () => {
         { id: 'INC-1', type: 'Security', floor: 'B1', x: 75, y: 45, label: 'Unauthorized Ramp Access', level: 'critical' },
         { id: 'INC-2', type: 'Maintenance', floor: 'B3', x: 25, y: 65, label: 'EV Charger Fault', level: 'high' }
     ]);
+    const [searchTerm, setSearchTerm] = useState('');
 
     const [currentTime, setCurrentTime] = useState(new Date());
 
@@ -576,9 +577,15 @@ const ManagerDashboard = () => {
     
         const onBreak = stats.shiftRoster?.filter(s => s.status === 'On Break' && isShiftActive(s.shift)).length || 0;
     
-        const displayStaff = shiftView === 'live' 
+        const baseStaffList = shiftView === 'live' 
             ? stats.shiftRoster?.filter(s => isShiftActive(s.shift))
             : stats.shiftRoster?.filter(s => !isShiftActive(s.shift));
+
+        const displayStaff = baseStaffList?.filter(s => 
+            s.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+            s.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (400 + s.id).toString().includes(searchTerm)
+        );
     
         return (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: '24px', alignItems: 'start' }}>
@@ -625,17 +632,46 @@ const ManagerDashboard = () => {
                         
                         {/* TABLE HEADER & TOGGLE */}
                         <div style={{ padding: '20px 24px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <Users size={20} color="#2979FF" /> Master Deployment Roster
-                            </h2>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+                                <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <Users size={20} color="#2979FF" /> Master Deployment Roster
+                                </h2>
+                                
+                                {/* NEW SEARCH BAR */}
+                                <div style={{ position: 'relative' }}>
+                                    <Users size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#555' }} />
+                                    <input 
+                                        type="text" 
+                                        placeholder="Search Employee ID, Name, or Role..." 
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        style={{ 
+                                            background: 'rgba(255,255,255,0.03)', 
+                                            border: '1px solid rgba(255,255,255,0.1)', 
+                                            borderRadius: '10px', 
+                                            padding: '8px 12px 8px 36px', 
+                                            color: '#fff', 
+                                            fontSize: '0.85rem', 
+                                            width: '320px',
+                                            outline: 'none',
+                                            transition: 'all 0.3s ease'
+                                        }}
+                                        onFocus={(e) => e.target.style.border = '1px solid rgba(41, 121, 255, 0.5)'}
+                                        onBlur={(e) => e.target.style.border = '1px solid rgba(255,255,255,0.1)'}
+                                    />
+                                </div>
+                            </div>
+                            
                             <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', padding: '4px' }}>
                                 <button 
                                     onClick={() => setShiftView('live')}
                                     style={{ padding: '6px 16px', borderRadius: '6px', fontSize: '0.85rem', fontWeight: 'bold', color: shiftView === 'live' ? '#fff' : '#888', background: shiftView === 'live' ? '#2979FF' : 'transparent', border: 'none', cursor: 'pointer', transition: 'all 0.2s ease' }}
+                                    className="tab-btn"
                                 >Live Shift</button>
                                 <button 
                                     onClick={() => setShiftView('next')}
-                                    style={{ padding: '6px 16px', borderRadius: '6px', fontSize: '0.85rem', fontWeight: 'bold', color: shiftView === 'next' ? '#fff' : '#888', background: shiftView === 'next' ? 'rgba(255,255,255,0.1)' : 'transparent', border: 'none', cursor: 'pointer', transition: 'all 0.2s ease' }}
+                                    style={{ padding: '6px 16px', borderRadius: '6px', fontSize: '0.85rem', fontWeight: 'bold', color: shiftView === 'next' ? '#fff' : '#888', background: shiftView === 'next' ? 'rgba(255,255,255,0.2)' : 'transparent', border: 'none', cursor: 'pointer', transition: 'all 0.2s ease' }}
+                                    className="tab-btn"
                                 >Upcoming Handover</button>
                             </div>
                         </div>
@@ -704,9 +740,10 @@ const ManagerDashboard = () => {
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                                         <button 
                                                             onClick={() => setReassignModal(reassignModal === staff.id ? null : staff.id)}
+                                                            className="reassign-btn"
                                                             style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem', transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', gap: '6px' }}
                                                         >
-                                                            <Navigation size={14} /> Reassign
+                                                            <Navigation size={14} /> Reassign <ChevronUp size={10} style={{ transform: 'rotate(180deg)' }} />
                                                         </button>
                                                         <button style={{ background: 'transparent', border: 'none', color: '#2979FF', cursor: 'pointer', padding: '6px', borderRadius: '50%', transition: 'background 0.2s ease' }} title="Direct Ping">
                                                             <MessageSquare size={18} />
@@ -806,6 +843,13 @@ const ManagerDashboard = () => {
                         50% { opacity: 0.4; }
                         100% { opacity: 1; }
                     }
+                    .reassign-btn:hover {
+                        background: rgba(255,255,255,0.1) !important;
+                        border-color: rgba(255,255,255,0.2) !important;
+                    }
+                    .tab-btn:hover:not([style*="background: rgb(41, 121, 255)"]):not([style*="background: rgba(255, 255, 255, 0.2)"]) {
+                        background: rgba(255,255,255,0.1) !important;
+                    }
                 `}</style>
             </div>
         );
@@ -818,8 +862,14 @@ const ManagerDashboard = () => {
         <div style={{ color: '#fff', fontFamily: 'Inter, sans-serif' }}>
             <header style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                    <h1 style={{ fontSize: '1.8rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>Operations Manager Dashboard</h1>
-                    <p style={{ color: '#888' }}>The "Boss on the Floor" — Real-time Staff & Asset Oversight</p>
+                    <h1 style={{ fontSize: '1.8rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>
+                        {location.pathname === '/employee/manager/shifts' ? 'Shift Roster & Deployment' : 'Operations Manager Dashboard'}
+                    </h1>
+                    <p style={{ color: '#888' }}>
+                        {location.pathname === '/employee/manager/shifts' 
+                            ? 'Manage live staffing, breaks, and sector assignments.' 
+                            : 'The "Boss on the Floor" — Real-time Staff & Asset Oversight'}
+                    </p>
                 </div>
                 <div style={{ padding: '10px 20px', background: 'rgba(233, 30, 99, 0.1)', border: '1px solid rgba(233, 30, 99, 0.2)', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#E91E63', boxShadow: '0 0 10px #E91E63' }}></div>
