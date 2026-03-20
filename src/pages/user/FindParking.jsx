@@ -731,7 +731,7 @@ const FindParking = () => {
                             {/* LEFT COLUMN: EV & EV BIKES (LEFT) */}
                             <div ref={evZoneRef} style={{ display: 'flex', flexDirection: 'column', gap: '60px' }}>
                                 {/* EV TOWER */}
-                                <div style={{ border: '2px solid #00aaaa', borderRadius: '12px', background: 'rgba(0, 255, 255, 0.02)', padding: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '220px', height: 'fit-content', position: 'sticky', top: '20px' }}>
+                                <div style={{ border: '2px solid #00aaaa', borderRadius: '12px', background: 'rgba(0, 255, 255, 0.02)', padding: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '220px', height: 'fit-content' }}>
                                     <div style={{ color: '#00aaaa', fontWeight: 'bold', marginBottom: '20px', fontSize: '1.2rem', textAlign: 'center' }}>⚡<br />EV ZONE</div>
                                     <div style={{ display: 'flex', gap: '15px' }}>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>{floorData[activeFloor].evZone.slice(0, 10).map(slot => <Slot key={slot.id} slot={slot} rotation={90} flipIcon={true} />)}</div>
@@ -870,7 +870,7 @@ const FindParking = () => {
                             {/* RIGHT column */}
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '60px', minWidth: '160px' }}>
                                 {/* Wash Bay */}
-                                <div style={{ height: '300px', border: '2px dashed #448aff', background: 'rgba(68, 138, 255, 0.05)', borderRadius: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '20px', position: 'sticky', top: '20px' }}>
+                                <div style={{ height: '300px', border: '2px dashed #448aff', background: 'rgba(68, 138, 255, 0.05)', borderRadius: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '20px' }}>
                                     <div style={{ fontSize: '3rem', marginBottom: '10px' }}>🚿</div>
                                     <h3 style={{ color: '#448aff', fontWeight: 'bold' }}>WASH BAY</h3>
                                 </div>

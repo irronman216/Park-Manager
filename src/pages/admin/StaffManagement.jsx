@@ -525,7 +525,7 @@ const StaffManagement = () => {
                                             </td>
                                             <td style={{ padding: '15px' }}>
                                                 <div style={{ fontSize: '0.9rem' }}>{s.phone}</div>
-                                                <div style={{ fontSize: '0.75rem', color: '#555' }}>{s.email.split('@')[0]}...</div>
+                                                <div style={{ fontSize: '0.75rem', color: '#555' }}>{s.email ? s.email.split('@')[0] : 'staff'}...</div>
                                             </td>
                                             <td style={{ padding: '15px', color: '#888', fontSize: '0.9rem' }}>{s.joinDate}</td>
                                             <td style={{ padding: '15px' }}>

@@ -223,11 +223,11 @@ class LiveAdminStore {
 
         // Base list matches StaffManagement.jsx base
         const baseStaff = [
-            { id: 1, name: 'Suresh Das', role: 'Valet', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'SD', zone: 'VIP Drop-off Zone A', clockInTime: '07:55 AM', fatigueLevel: 6.2 },
-            { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Clocked In', shift: '20:00 - 08:00', avatar: 'RP', zone: 'Level B1 Parking', clockInTime: '19:45 PM', fatigueLevel: 8.5 },
-            { id: 3, name: 'Vikram Singh', role: 'Security', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'VS', zone: 'Entry Gate A', clockInTime: '08:05 AM', fatigueLevel: 6.0 },
-            { id: 4, name: 'Anita Roy', role: 'Admin', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'AR', zone: 'Control Room', clockInTime: '08:00 AM', fatigueLevel: 6.1 },
-            { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'On Break', shift: '20:00 - 08:00', avatar: 'RM', zone: 'Level B2 Services', clockInTime: '20:10 PM', fatigueLevel: 5.5 },
+            { id: 1, name: 'Suresh Das', role: 'Valet', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'SD', zone: 'VIP Drop-off Zone A', clockInTime: '07:55 AM', fatigueLevel: 6.2, phone: '+91 98765 00001', email: 'suresh@parkmanager.in', salary: 28000, ot: 1200, deductions: 500, bonus: 2000, joinDate: '2023-01-15' },
+            { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Clocked In', shift: '20:00 - 08:00', avatar: 'RP', zone: 'Level B1 Parking', clockInTime: '19:45 PM', fatigueLevel: 8.5, phone: '+91 98765 00002', email: 'ramesh@parkmanager.in', salary: 20000, ot: 800, deductions: 200, bonus: 1500, joinDate: '2023-03-10' },
+            { id: 3, name: 'Vikram Singh', role: 'Security', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'VS', zone: 'Entry Gate A', clockInTime: '08:05 AM', fatigueLevel: 6.0, phone: '+91 98765 00003', email: 'vikram@parkmanager.in', salary: 32000, ot: 2500, deductions: 800, bonus: 1000, joinDate: '2022-11-05' },
+            { id: 4, name: 'Anita Roy', role: 'Service Hub', status: 'Clocked In', shift: '08:00 - 20:00', avatar: 'AR', zone: 'Control Room', clockInTime: '08:00 AM', fatigueLevel: 6.1, phone: '+91 98765 00004', email: 'anita@parkmanager.in', salary: 45000, ot: 0, deductions: 2000, bonus: 5000, joinDate: '2022-05-20' },
+            { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'On Break', shift: '20:00 - 08:00', avatar: 'RM', zone: 'Level B2 Services', clockInTime: '20:10 PM', fatigueLevel: 5.5, phone: '+91 98765 00005', email: 'rajiv@parkmanager.in', salary: 22000, ot: 1500, deductions: 300, bonus: 500, joinDate: '2023-06-12' },
         ];
 
         const firstNames = ['Amit', 'Rahul', 'Priya', 'Sneha', 'Arjun', 'Karan', 'Pooja', 'Neha', 'Vijay', 'Sanjay', 'Deepak', 'Anjali', 'Riya', 'Mohit', 'Sunil', 'Kavya', 'Krish', 'Rohan', 'Ishaan', 'Aditya'];
@@ -256,16 +256,26 @@ class LiveAdminStore {
                 clockInTime = `${displayHr.toString().padStart(2, '0')}:${Math.floor(Math.random() * 60).toString().padStart(2, '0')} ${ampm}`;
             }
 
+            const baseSalary = role === 'Manager' ? 50000 : role === 'Admin' ? 35000 : role === 'Security' ? 18000 : role === 'Valet' ? 20000 : 15000;
+
             return {
                 id: baseStaff.length + i + 1,
                 name: `${firstName} ${lastName}`,
-                role: role === 'Admin' || role === 'Manager' ? 'Service Hub' : role, // Map to Manager Dashboard roles
+                role: role === 'Admin' || role === 'Manager' ? 'Service Hub' : role,
                 status: status,
                 shift: shift,
                 avatar: `${firstName.charAt(0)}${lastName.charAt(0)}`,
                 zone: zones[Math.floor(Math.random() * zones.length)],
                 clockInTime: clockInTime,
-                fatigueLevel: fatigueLevel
+                fatigueLevel: fatigueLevel,
+                phone: `+91 98${Math.floor(10000000 + Math.random() * 90000000)}`,
+                email: `staff${baseStaff.length + i + 1}@parkmanager.in`,
+                salary: baseSalary + Math.floor(Math.random() * 5000),
+                ot: Math.random() > 0.5 ? Math.floor(Math.random() * 2000) : 0,
+                deductions: Math.floor(Math.random() * 1000),
+                bonus: Math.random() > 0.8 ? Math.floor(Math.random() * 3000) : 0,
+                joinDate: `202${3 + Math.floor(Math.random())}-${Math.floor(1 + Math.random() * 12).toString().padStart(2, '0')}-${Math.floor(1 + Math.random() * 28).toString().padStart(2, '0')}`,
+                paymentStatus: Math.random() > 0.7 ? 'Paid' : 'Pending'
             };
         });
 
@@ -544,33 +554,6 @@ class LiveAdminStore {
 
     resolveEscalation(id) {
         this.escalatedTasks = this.escalatedTasks.filter(t => t.id !== id);
-        this.recalcStats();
-        this.notify();
-    }
-
-    addStaff(staffData) {
-        const newStaff = {
-            id: Math.max(...this.shiftRoster.map(s => s.id)) + 1,
-            ...staffData,
-            status: 'Offline',
-            avatar: staffData.name.split(' ').map(n => n[0]).join('')
-        };
-        this.shiftRoster.push(newStaff);
-        this.recalcStats();
-        this.notify();
-    }
-
-    updateStaff(id, staffData) {
-        const index = this.shiftRoster.findIndex(s => s.id === id);
-        if (index !== -1) {
-            this.shiftRoster[index] = { ...this.shiftRoster[index], ...staffData };
-            this.recalcStats();
-            this.notify();
-        }
-    }
-
-    deleteStaff(id) {
-        this.shiftRoster = this.shiftRoster.filter(s => s.id !== id);
         this.recalcStats();
         this.notify();
     }

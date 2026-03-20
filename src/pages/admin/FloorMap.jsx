@@ -510,9 +510,7 @@ const FloorMap = () => {
                             flexDirection: 'column',
                             alignItems: 'center',
                             minWidth: '220px',
-                            height: 'fit-content',
-                            position: 'sticky',
-                            top: '20px'
+                            height: 'fit-content'
                         }}>
                             <div style={{ color: '#00aaaa', fontWeight: 'bold', marginBottom: '20px', fontSize: '1.2rem', textAlign: 'center' }}>
                                 ⚡<br />EV ZONE

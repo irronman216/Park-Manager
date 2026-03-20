@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Clock, ArrowRight, Share2, Navigation, Zap, Shield, Car, Droplets } from 'lucide-react';
+import { MapPin, Clock, ArrowRight, Share2, Navigation, Zap, Shield, Car, Droplets, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
@@ -128,24 +128,46 @@ const ActiveTicketCard = ({ session }) => {
                     <div style={{ marginTop: '2.5rem', display: 'flex', gap: '15px' }}>
                         <button
                             onClick={handleGateOpen}
-                            disabled={gateStatus === 'open'}
+                            disabled={gateStatus !== 'idle'}
                             style={{
-                                padding: '12px 24px',
-                                background: gateStatus === 'open' ? '#00E676' : gateStatus === 'checking' ? '#ff9800' : '#fff',
+                                padding: '14px 28px',
+                                background: 
+                                    gateStatus === 'open' ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)' : 
+                                    gateStatus === 'opening' ? 'linear-gradient(135deg, #10b981 0%, #34d399 100%)' :
+                                    gateStatus === 'checking' ? 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)' :
+                                    'linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%)',
                                 color: gateStatus === 'idle' ? '#000' : '#fff',
                                 border: 'none',
-                                borderRadius: '8px',
-                                fontWeight: 'bold',
+                                borderRadius: '12px',
+                                fontWeight: '800',
+                                fontSize: '1rem',
+                                letterSpacing: '0.5px',
                                 cursor: gateStatus === 'idle' ? 'pointer' : 'default',
-                                flex: 1,
-                                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
-                                transition: 'all 0.3s'
+                                flex: 2,
+                                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px',
+                                transition: 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                                transform: gateStatus !== 'idle' ? 'scale(0.98)' : 'scale(1)',
+                                boxShadow: 
+                                    gateStatus === 'open' ? '0 10px 20px rgba(5, 150, 105, 0.3)' :
+                                    gateStatus === 'checking' ? '0 10px 20px rgba(217, 119, 6, 0.3)' :
+                                    '0 10px 25px rgba(0,0,0,0.2)',
+                                position: 'relative',
+                                overflow: 'hidden'
                             }}
                         >
-                            {gateStatus === 'idle' && <><Shield size={18} /> Open Barrier</>}
-                            {gateStatus === 'checking' && 'Verifying Location...'}
-                            {gateStatus === 'opening' && 'Gate Opening...'}
-                            {gateStatus === 'open' && 'Gate Open! Drive Safe'}
+                            {/* Inner shimmer effect for active states */}
+                            {(gateStatus === 'checking' || gateStatus === 'opening') && (
+                                <div style={{
+                                    position: 'absolute', top: 0, left: '-100%', width: '100%', height: '100%',
+                                    background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+                                    animation: 'shimmer 1.5s infinite'
+                                }} />
+                            )}
+
+                            {gateStatus === 'idle' && <><Shield size={20} fill="#000" fillOpacity={0.1} /> OPEN BARRIER</>}
+                            {gateStatus === 'checking' && <><div className="loading-spinner" /> VERIFYING...</>}
+                            {gateStatus === 'opening' && <><Zap size={20} className="animate-pulse" /> OPENING GATE...</>}
+                            {gateStatus === 'open' && <><CheckCircle size={20} /> GATE OPEN - DRIVE SAFE</>}
                         </button>
 
                         <button style={{ padding: '12px 24px', background: 'rgba(255,255,255,0.1)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -207,9 +229,27 @@ const ActiveTicketCard = ({ session }) => {
             <style>{`
                 .live-pulse { animation: pulse 2s infinite; }
                 @keyframes pulse {
-                    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.7); }
-                    70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(0, 230, 118, 0); }
-                    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 230, 118, 0); }
+                    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 230, 0, 0.7); }
+                    70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(0, 230, 0, 0); }
+                    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 230, 0, 0); }
+                }
+
+                @keyframes shimmer {
+                    0% { left: -100%; }
+                    100% { left: 100%; }
+                }
+
+                .loading-spinner {
+                    width: 18px;
+                    height: 18px;
+                    border: 2px solid rgba(255,255,255,0.3);
+                    border-radius: 50%;
+                    border-top-color: #fff;
+                    animation: spin 0.8s linear infinite;
+                }
+
+                @keyframes spin {
+                    to { transform: rotate(360deg); }
                 }
             `}</style>
         </div>
