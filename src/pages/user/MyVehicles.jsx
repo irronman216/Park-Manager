@@ -1,41 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X } from 'lucide-react';
+import { addNewVehicle, fetchVehicles } from '../../Routes/user';
 
-const MyVehicles = ({ setHasVehicle }) => {
+const  MyVehicles = ({ setHasVehicle }) => {
     const [selectedVehicle, setSelectedVehicle] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
     const [newVehicle, setNewVehicle] = useState({ plate: '', model: '', type: 'Petrol', color: '#ffffff' });
 
+     
+        
+    
     // Mock Data
-    const [vehicles, setVehicles] = useState([
-        {
-            id: 1,
-            plate: 'GJ-01-AB-1234',
-            model: 'Tesla Model 3',
-            type: 'EV',
-            color: '#ef4444',
-            sizeClass: 'Sedan',
-            isPrimary: true,
-            fastag: { status: 'Active' },
-            anpr: { verified: true },
-            evDetails: { connectedApi: true, battery: 82, connector: 'Type 2', speed: '150kW' },
-            valet: { notes: 'Do not adjust driver seat.', speedLimiter: true }
-        },
-        {
-            id: 2,
-            plate: 'MH-02-CP-9999',
-            model: 'Honda City',
-            type: 'Petrol',
-            color: '#3b82f6',
-            sizeClass: 'Sedan',
-            isPrimary: false,
-            fastag: { status: 'Low Balance' },
-            anpr: { verified: false },
-            valet: { notes: '', speedLimiter: false }
-        },
-    ]);
+    const [vehicles, setVehicles] = useState([]);
 
-    const handleAddSubmit = (e) => {
+    useEffect(() => {
+        fetchVehicles(setVehicles);
+    }, [])
+
+    const handleAddSubmit = async (e) => {
         e.preventDefault();
         if (!newVehicle.plate || !newVehicle.model) return;
 
@@ -45,14 +27,32 @@ const MyVehicles = ({ setHasVehicle }) => {
             model: newVehicle.model,
             type: newVehicle.type,
             color: newVehicle.color,
-            sizeClass: newVehicle.type === 'EV' ? 'Crossover' : 'Sedan', // Auto-classify for demo
-            isPrimary: vehicles.length === 0, // Make primary if it's the first one
+            size_class: newVehicle.type === 'EV' ? 'Crossover' : 'Sedan', // Auto-classify for demo
+            is_primary: vehicles.length === 0, // Make primary if it's the first one
             fastag: { status: 'Pending' },
             anpr: { verified: false },
             valet: { notes: '', speedLimiter: false },
             ...(newVehicle.type === 'EV' ? { evDetails: { connectedApi: false, battery: 100, connector: 'Type 2', speed: '50kW' } } : {})
         };
 
+        //Database Payload
+        const new_db_Vehicle_payload = {
+            plate: newVehicle.plate.toUpperCase(),
+            model: newVehicle.model,
+            type: newVehicle.type,
+            color: newVehicle.color,
+            size_class: vehicleToAdd.size_class, // Auto-classify for demo
+            is_primary: vehicleToAdd.is_primary , // Make primary if it's the first one
+            fastag: 'Pending', 
+            anpr: false 
+        };
+
+        // Function to add new vehicle
+        addNewVehicle(new_db_Vehicle_payload);
+        console.log(vehicleToAdd)
+        console.log(new_db_Vehicle_payload)
+        
+        
         setVehicles([...vehicles, vehicleToAdd]);
         if (setHasVehicle) setHasVehicle(true);
         setShowAddModal(false);
@@ -87,18 +87,18 @@ const MyVehicles = ({ setHasVehicle }) => {
                         key={v.id}
                         className="glass-card"
                         onClick={() => setSelectedVehicle(v)}
-                        style={{ padding: '2rem', position: 'relative', overflow: 'hidden', cursor: 'pointer', transition: 'transform 0.2s', border: v.isPrimary ? '1px solid rgba(255, 215, 0, 0.3)' : '1px solid rgba(255,255,255,0.05)' }}
+                        style={{ padding: '2rem', position: 'relative', overflow: 'hidden', cursor: 'pointer', transition: 'transform 0.2s', border: v.is_primary ? '1px solid rgba(255, 215, 0, 0.3)' : '1px solid rgba(255,255,255,0.05)' }}
                         onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-5px)'}
                         onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
                     >
                         {/* Primary Star Indicator */}
-                        {v.isPrimary && (
+                        {v.is_primary && (
                             <div style={{ position: 'absolute', top: '15px', left: '15px', color: '#FFD700', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem', fontWeight: 'bold' }}>
                                 <Star size={16} fill="#FFD700" /> Primary
                             </div>
                         )}
 
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem', marginTop: v.isPrimary ? '10px' : '0' }}>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem', marginTop: v.is_primary ? '10px' : '0' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                 {/* Small Color Dot Instead of huge blur */}
                                 <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: v.color, border: '2px solid rgba(255,255,255,0.2)', boxShadow: `0 0 10px ${v.color}` }}></div>
@@ -110,7 +110,7 @@ const MyVehicles = ({ setHasVehicle }) => {
                                     fontSize: '0.8rem',
                                     fontWeight: 'bold',
                                 }}>
-                                    {v.type} ({v.sizeClass})
+                                    {v.type} ({v.size_class})
                                 </span>
                             </div>
                         </div>
@@ -204,7 +204,7 @@ const MyVehicles = ({ setHasVehicle }) => {
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                                     <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Size Classification</p>
-                                    <p style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.sizeClass}</p>
+                                    <p style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.size_class}</p>
                                 </div>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                                     <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Registered Color</p>
