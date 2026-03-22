@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, ShieldCheck, Zap, Lock } from 'lucide-react';
-
+import { API_BASE } from '../constants';
 const Login = () => {
     const [isRegister, setIsRegister] = useState(false);
     const [focusedInput, setFocusedInput] = useState(null);
@@ -9,22 +9,86 @@ const Login = () => {
     const clickTimeoutRef = useRef(null);
     const navigate = useNavigate();
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
-        const identifier = e.target.identifier.value.toLowerCase();
+        if (isRegister==false){
+            const identifier = e.target.identifier.value.toLowerCase();
+            const pass = e.target.password.value;
 
-        // Simulate Single Door API Logic
-        let role = 'DRIVER';
-        if (identifier.includes('admin') || identifier === '0000') {
-            role = 'ADMIN';
+            const payload = {
+                'email' : identifier,
+                'password' : pass
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        "Content-Type": 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                }
+            )
+                const rawText = await res.text();
+                const data = JSON.parse(rawText);
+                console.log(data)
+
+                if (data.role == 'admin'){
+                    sessionStorage.setItem('USerRole', 'admin');
+                    navigate('/admin/dashboard');
+                } else if (data.role == 'user'){
+                    sessionStorage.setItem('USerRole', 'admin');
+                    navigate('/user/home');
+                } else {
+                    console.error("Unknown Role Received", data.role);
+                }
+            } catch(error){
+                console.error("failed to send Message", error);
+            }
         }
 
-        if (role === 'ADMIN') {
-            navigate('/admin/dashboard');
-        } else {
-            sessionStorage.setItem('userRole', 'user');
-            navigate('/user/home');
+        if (isRegister==true){
+            const name = e.target.elements.name.value;
+            const identifier = e.target.elements.identifier.value.toLowerCase();
+            const pass = e.target.elements.password.value;
+            const confirmPass = e.target.elements.confirmPassword.value;
+            const profile = {
+                'name' :  name,
+                'password' :  pass,
+                'email' :  identifier,
+                'type' :  "Driver"
+            }
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/add-new-profile', {
+                    method: 'POST',
+                    headers: {
+                        "Content-Type": 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(profile)
+                }
+            )
+                
+            const rawText = await res.text();
+            const data = JSON.parse(rawText)
+
+            if (data.Status=='Success'){
+                alert("Welcome!! Registration Successful Please Login");
+                setIsRegister(false);
+            } else if (data.Status=='Error') {
+                alert("Registration Unsuccessful Please Try Later");
+                console.log(data.detail)
+            }
+                
+            } catch(error){
+                console.error("failed to send Message", error);
+            }
         }
+
+        
+        
     };
 
     const handleRegister = (e) => {
@@ -129,7 +193,7 @@ const Login = () => {
                         </p>
                     </div>
 
-                    <form onSubmit={isRegister ? handleRegister : handleLogin}>
+                    <form onSubmit={handleLogin}>
                         {isRegister && (
                             <input
                                 type="text"
