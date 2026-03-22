@@ -20,14 +20,15 @@ import { useNavigate, useOutletContext } from 'react-router-dom';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { FLOORS } from '../../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../../utils/mockData';
+import { fetchUserData, isNewUser } from '../../Routes/user';
 
 const UserHome = () => {
     const navigate = useNavigate();
-    const { hasVehicle = false } = useOutletContext() || {};
+    const [ hasVehicle , setHasVehicle ] = useState(false);
     const [isParked, setIsParked] = useState(false); // Default to Not Parked for initial Login view
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
-
+    const [userData, setUserData] = useState([])
     // Mock Notifications Data
     const [notifications, setNotifications] = useState([
         { id: 1, title: 'Session Ending Soon', message: 'Your parking session expires in 15 mins.', time: '2 mins ago', unread: true },
@@ -42,6 +43,9 @@ const UserHome = () => {
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
     const HOURLY_RATE = 40; // ₹40 / hr
+
+    //Logic for checking if current user is new user
+    isNewUser(setHasVehicle);
 
     useEffect(() => {
         let interval;
@@ -73,14 +77,25 @@ const UserHome = () => {
         sessionStorage.removeItem('userRole');
         navigate('/login');
     };
+    
+    
 
+    useEffect(() => {
+        fetchUserData(setUserData)
+        console.log(userData)
+        if (!userData) {
+            alert("You need to login again!!!")
+            navigate('/login');
+        }
+    }, [])
+    
     // Mock Data
-    const greeting = "Good Evening, Krish";
-    const tier = "Park Manager Member • Gold Tier";
+    const greeting = userData ? `Good Evening, ${userData.name}` : "Good Evening"
+    const tier = userData ? `Park Manager Member • ${userData.type}` : "Park Manager Member • Driver"
 
     // Stats Matrix Data
     const walletBalance = formatCurrency(450);
-    const vehicle = "GJ-01-AB-1234";
+    const vehicle = userData.primaryVehicle;
 
     // Dynamic Slot Layout Data Sync
     const availableSlots = getAvailableSlotsCount(generateFloorData(FLOORS));
@@ -318,7 +333,7 @@ const UserHome = () => {
                 </div>
             </header>
 
-            {!hasVehicle ? (
+            {!hasVehicle? (
                 <div style={{
                     display: 'flex',
                     flexDirection: 'column',
