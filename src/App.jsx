@@ -29,10 +29,11 @@ import SecurityPage from './pages/legal/SecurityPage';
 
 
 import { ThemeProvider } from './context/ThemeContext';
+import { isNewUser } from './Routes/user';
 
 function App() {
   const [hasVehicle, setHasVehicle] = useState(false); // Toggle to true to test unlocked state
-
+  isNewUser(setHasVehicle);
   return (
     <ThemeProvider>
       <Router>
