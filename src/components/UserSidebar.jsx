@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Logo from './Logo';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { logout } from '../Routes/user.js';
+
 import {
     LayoutDashboard,
     MapPin,
@@ -16,14 +18,18 @@ import {
     Lock
 } from 'lucide-react';
 
-const UserSidebar = ({ isCollapsed, toggleSidebar, hasVehicle }) => {
+const UserSidebar = ({ isCollapsed, toggleSidebar , hasVehicle}) => {
     const location = useLocation();
     const navigate = useNavigate();
 
     const handleLogout = () => {
+        alert("Yuo")
+        logout();
         sessionStorage.removeItem('userRole');
         navigate('/login');
     };
+
+    
 
     const menuItems = [
         { name: 'Home', path: '/user/home', icon: <LayoutDashboard size={20} /> },
@@ -35,6 +41,8 @@ const UserSidebar = ({ isCollapsed, toggleSidebar, hasVehicle }) => {
         { name: 'My Vehicles', path: '/user/vehicles', icon: <CarFront size={20} /> },
         { name: 'Settings', path: '/user/settings', icon: <Settings size={20} /> },
     ];
+
+
 
     return (
         <aside style={{
@@ -111,8 +119,11 @@ const UserSidebar = ({ isCollapsed, toggleSidebar, hasVehicle }) => {
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                     {menuItems.map((item) => {
                         const isActive = location.pathname === item.path;
+
                         const isLocked = !hasVehicle && ['Find Parking', 'My Bookings', 'ParkPass', 'Live Session', 'Wallet & Pay'].includes(item.name);
 
+                        console.log(hasVehicle)
+                        
                         return (
                             <li key={item.name} style={{ marginBottom: '0.5rem' }}>
                                 <Link
