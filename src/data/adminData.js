@@ -126,7 +126,29 @@ class LiveAdminStore {
             levelOccupancy: this.levelOccupancy,
             financialPulse: this.financialPulse,
             vipArrivals: this.vipArrivals,
-            announcements: this.announcements
+            announcements: this.announcements,
+
+            // Valet Specific Data
+            valetInspections: [
+                { id: 'INS-101', plate: 'MH-12-AB-1234', model: 'Audi Q7', time: '10:15 AM', status: 'Protected', photos: ['front', 'back', 'left', 'right'] },
+                { id: 'INS-102', plate: 'GJ-01-XY-9999', model: 'BMW 5 Series', time: '10:45 AM', status: 'Protected', photos: ['front', 'back', 'left', 'right'] },
+                { id: 'INS-103', plate: 'MH-04-QQ-2222', model: 'Creta', time: '11:05 AM', status: 'Partial', photos: ['front', 'back'] }
+            ],
+            valetPerformance: {
+                tipsToday: 450,
+                dailyRank: 2,
+                totalValets: 15,
+                avgReturnTime: '4.2m',
+                shiftStartTime: '08:00 AM'
+            },
+            valetIncidents: [
+                { id: 'INC-V1', type: 'Found Item', ticketId: 'TK-8822', item: 'Black Wallet', status: 'Logged', time: '09:30 AM' },
+                { id: 'INC-V2', type: 'Vehicle Issue', ticketId: 'TK-4122', item: 'Left Rear Flat Tire', status: 'Manager Notified', time: '11:20 AM' }
+            ],
+            valetRouting: {
+                targetCar: { id: 'B2-A12', x: 75, y: 45, plate: 'MH-04-AB-1234' },
+                targetSlot: { id: 'B1-C04', x: 25, y: 35 }
+            }
         };
 
         this.recalcStats(); // Initial calc

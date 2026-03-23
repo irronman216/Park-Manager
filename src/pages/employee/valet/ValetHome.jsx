@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import ValetLiveQueue from './components/valet/ValetLiveQueue';
-import ValetStats from './components/valet/ValetStats';
-import ValetIntakeModal from './components/valet/ValetIntakeModal';
+import ValetLiveQueue from '../components/valet/ValetLiveQueue';
+import ValetStats from '../components/valet/ValetStats';
+import ValetIntakeModal from '../components/valet/ValetIntakeModal';
 import { Plus } from 'lucide-react';
 
 const ValetHome = () => {

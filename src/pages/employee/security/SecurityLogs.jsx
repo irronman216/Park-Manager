@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { adminStore } from '../../data/adminData';
+import { adminStore } from '../../../data/adminData';
 import { 
     Search, Filter, Calendar, AlertCircle, ExternalLink, 
     User, Shield, Clock, Camera, FileText, ChevronRight,

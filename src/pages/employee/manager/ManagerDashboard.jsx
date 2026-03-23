@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { adminStore } from '../../data/adminData';
+import { adminStore } from '../../../data/adminData';
 import { 
     Users, 
     AlertTriangle, 

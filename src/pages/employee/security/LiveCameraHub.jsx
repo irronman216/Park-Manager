@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { adminStore } from '../../data/adminData';
+import { adminStore } from '../../../data/adminData';
 import { 
     Monitor, Shield, Search, Power, Zap, Camera, 
     Mic, AlertOctagon, Maximize2, Minimize2, 

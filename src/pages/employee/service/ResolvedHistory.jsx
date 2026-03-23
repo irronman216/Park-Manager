@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { adminStore } from '../../data/adminData';
+import { adminStore } from '../../../data/adminData';
 import { CheckCircle, Clock, MapPin, Search, Calendar, User } from 'lucide-react';
 
 const ResolvedHistory = () => {

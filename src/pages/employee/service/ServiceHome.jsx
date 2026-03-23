@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { adminStore } from '../../data/adminData';
+import { adminStore } from '../../../data/adminData';
 import { Settings, BatteryWarning, Car, Wrench, Camera, Play, CheckCircle, AlertTriangle, Zap, LogOut, PowerOff, Droplets, Clock } from 'lucide-react';
 
 const ServiceHome = () => {

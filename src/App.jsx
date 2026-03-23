@@ -29,15 +29,19 @@ import SecurityPage from './pages/legal/SecurityPage';
 // Employee Imports
 import EmployeeLayout from './layouts/EmployeeLayout';
 import EmployeeHome from './pages/employee/EmployeeHome';
-import ValetHome from './pages/employee/ValetHome';
+import ValetHome from './pages/employee/valet/ValetHome';
+import ValetInspections from './pages/employee/valet/ValetInspections';
+import ValetPerformance from './pages/employee/valet/ValetPerformance';
+import ValetRoutingMap from './pages/employee/valet/ValetRoutingMap';
+import ValetIncidentLog from './pages/employee/valet/ValetIncidentLog';
 import KeyPegboard from './pages/employee/components/valet/KeyPegboard';
-import SecurityHome from './pages/employee/SecurityHome';
-import SecurityLogs from './pages/employee/SecurityLogs';
-import LiveCameraHub from './pages/employee/LiveCameraHub';
-import ServiceHome from './pages/employee/ServiceHome';
-import IncidentDispatch from './pages/employee/IncidentDispatch';
-import ResolvedHistory from './pages/employee/ResolvedHistory';
-import ManagerDashboard from './pages/employee/ManagerDashboard';
+import SecurityHome from './pages/employee/security/SecurityHome';
+import SecurityLogs from './pages/employee/security/SecurityLogs';
+import LiveCameraHub from './pages/employee/security/LiveCameraHub';
+import ServiceHome from './pages/employee/service/ServiceHome';
+import IncidentDispatch from './pages/employee/service/IncidentDispatch';
+import ResolvedHistory from './pages/employee/service/ResolvedHistory';
+import ManagerDashboard from './pages/employee/manager/ManagerDashboard';
 
 import { ThemeProvider } from './context/ThemeContext';
 import { FacilityProvider } from './context/FacilityContext';
@@ -84,6 +88,10 @@ function App() {
                 <Route path="valet" element={<ValetHome />} />
                 <Route path="valet/queue" element={<Navigate to="/employee/valet" replace />} />
                 <Route path="valet/keys" element={<KeyPegboard />} />
+                <Route path="valet/inspections" element={<ValetInspections />} />
+                <Route path="valet/performance" element={<ValetPerformance />} />
+                <Route path="valet/map" element={<ValetRoutingMap />} />
+                <Route path="valet/incidents" element={<ValetIncidentLog />} />
                 <Route path="valet/shifts" element={<Navigate to="/employee/home" replace />} />
                 <Route path="security" element={<SecurityHome />} />
                 <Route path="security/logs" element={<SecurityLogs />} />

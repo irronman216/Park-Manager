@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { adminStore } from '../../data/adminData';
+import { adminStore } from '../../../data/adminData';
 import { Link } from 'react-router-dom';
-import SentryFloorMap from './components/security/SentryFloorMap';
-import ANPRFeed from './components/security/ANPRFeed';
+import SentryFloorMap from '../components/security/SentryFloorMap';
+import ANPRFeed from '../components/security/ANPRFeed';
 import { 
     ShieldAlert, MonitorPlay, Zap, Power, AlertTriangle, 
     Navigation, Activity, Phone, MessageSquare,

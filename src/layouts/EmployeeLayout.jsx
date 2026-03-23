@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, User, HardHat, MoreVertical, Briefcase, Key, Activity, ShieldAlert, MonitorPlay, FileText, Wrench, Navigation, CheckCircle, Clock, ShieldCheck, Megaphone, History, Map } from 'lucide-react';
+import { LogOut, User, HardHat, MoreVertical, Briefcase, Key, Activity, ShieldAlert, MonitorPlay, FileText, Wrench, Navigation, CheckCircle, Clock, ShieldCheck, Megaphone, History, Map, Camera, TrendingUp } from 'lucide-react';
 import Logo from '../components/Logo';
 
 const EmployeeLayout = () => {
@@ -24,7 +24,13 @@ const EmployeeLayout = () => {
         roleColor = '#00E676';
         menuItems = [
             { name: 'Valet Command Center', path: '/employee/valet', icon: <Activity size={20} /> },
-            { name: 'Key Tracking', path: '/employee/valet/keys', icon: <Key size={20} /> }
+            { name: 'Key Tracking', path: '/employee/valet/keys', icon: <Key size={20} /> },
+            { name: 'LOGISTICS', isHeader: true },
+            { name: 'Vehicle Inspections', path: '/employee/valet/inspections', icon: <Camera size={20} /> },
+            { name: 'Valet Routing Map', path: '/employee/valet/map', icon: <Navigation size={20} /> },
+            { name: 'MY PERFORMANCE', isHeader: true },
+            { name: 'My Shift & Tips', path: '/employee/valet/performance', icon: <TrendingUp size={20} /> },
+            { name: 'Incident Log', path: '/employee/valet/incidents', icon: <ShieldAlert size={20} /> }
         ];
     } else if (location.pathname.includes('/security') || location.pathname.includes('/gate')) {
         roleTitle = 'Gate Security';
