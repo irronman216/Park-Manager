@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Zap, Droplets, Car, BarChart3, Wrench, Battery, Clock, AlertTriangle, UserPlus, Power } from 'lucide-react';
-import { FLOORS, WASH_AREAS } from '../../config/constants';
+import { FLOORS, WASH_AREAS } from '../../../config/constants';
 import ValetHub from './ValetHub';
-import Financials from './Financials';
+import Financials from '../management/Financials';
 import Maintenance from './Maintenance';
-import { adminStore } from '../../data/adminData'; // Synced Store
+import { adminStore } from '../../../data/adminData'; // Synced Store
 
 const ServiceHub = () => {
     const [activeTab, setActiveTab] = useState('ev');

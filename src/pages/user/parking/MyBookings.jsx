@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Search, Filter, Calendar, History, FileText } from 'lucide-react';
-import { bookingsStore } from '../../data/user/bookingsData';
-import ActiveTicketCard from './components/ActiveTicketCard';
-import UpcomingBookingCard from './components/UpcomingBookingCard';
-import PastBookingRow from './components/PastBookingRow';
+import { bookingsStore } from '../../../data/user/bookingsData';
+import ActiveTicketCard from '../components/ActiveTicketCard';
+import UpcomingBookingCard from '../components/UpcomingBookingCard';
+import PastBookingRow from '../components/PastBookingRow';
 
 const MyBookings = () => {
     const [filter, setFilter] = useState('All');

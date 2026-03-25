@@ -18,11 +18,11 @@ import {
     ChevronDown
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { FLOORS } from '../../config/constants';
-import { formatCurrency } from '../../utils/formatCurrency';
-import { generateFloorData } from '../../utils/mockData';
-import { bookingsStore } from '../../data/user/bookingsData';
-import { useFacility } from '../../context/FacilityContext';
+import { FLOORS } from '../../../config/constants';
+import { formatCurrency } from '../../../utils/formatCurrency';
+import { generateFloorData } from '../../../utils/mockData';
+import { bookingsStore } from '../../../data/user/bookingsData';
+import { useFacility } from '../../../context/FacilityContext';
 
 const FindParking = () => {
     const navigate = useNavigate();

@@ -9,8 +9,8 @@ import {
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell, Legend
 } from 'recharts';
-import { adminStore } from '../../data/adminData'; // Using Live Store instance
-import { formatCurrency } from '../../utils/formatCurrency';
+import { adminStore } from '../../../data/adminData'; // Using Live Store instance
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 const Analytics = () => {
     const [activeTab, setActiveTab] = useState('overview');

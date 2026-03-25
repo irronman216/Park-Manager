@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Users, Search, Filter, Plus, Mail, Phone, Shield, DollarSign, Clock, TrendingUp, Briefcase, FileText, CheckCircle, Download, Award, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, PieChart, Pie } from 'recharts';
-import { formatCurrency } from '../../utils/formatCurrency';
-import { adminStore } from '../../data/adminData';
+import { formatCurrency } from '../../../utils/formatCurrency';
+import { adminStore } from '../../../data/adminData';
 
 // --- MOCK DATA GENERATOR ---
 const generateMockStaff = () => {

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Car, IndianRupee, Activity, AlertTriangle, ArrowUpRight, RefreshCw, Check, Download, ChevronDown, FileText, X, Plus } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { adminStore } from '../../data/adminData';
-import { formatCurrency } from '../../utils/formatCurrency';
+import { adminStore } from '../../../data/adminData';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 const AdminDashboard = () => {
     const [isRefreshing, setIsRefreshing] = useState(false);

@@ -45,6 +45,7 @@ import {
     UserPlus,
     CalendarClock
 } from 'lucide-react';
+import UnderConstruction from '../../../components/UnderConstruction';
 
 const ManagerDashboard = () => {
     const [stats, setStats] = useState(adminStore.state);
@@ -112,38 +113,8 @@ const ManagerDashboard = () => {
     const activeStaffCount = stats.shiftRoster?.filter(s => isShiftActive(s.shift)).length || 0;
 
     // Sub-view components or render functions
-    const renderUnderConstruction = (title, icon, color) => (
-        <div className="glass-card" style={{ 
-            padding: '60px 40px', 
-            textAlign: 'center', 
-            background: 'rgba(255,255,255,0.02)', 
-            borderRadius: '24px',
-            border: '1px dashed rgba(255,255,255,0.1)',
-            minHeight: '400px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center'
-        }}>
-            <div style={{ 
-                position: 'absolute', top: '20px', right: '20px', 
-                background: '#FFC107', color: '#000', 
-                padding: '4px 12px', borderRadius: '20px', 
-                fontSize: '0.7rem', fontWeight: 'bold',
-                boxShadow: '0 0 15px rgba(255, 193, 7, 0.3)'
-            }}>
-                🚧 UNDER CONSTRUCTION
-            </div>
-            {React.cloneElement(icon, { size: 64, style: { marginBottom: '24px', opacity: 0.3, color } })}
-            <h2 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: '10px' }}>{title}</h2>
-            <p style={{ color: '#888', maxWidth: '400px', margin: '0 auto', lineHeight: '1.6' }}>
-                We're currently building the high-fidelity {title.toLowerCase()} interface. 
-                Full telemetry and interactive controls will be available in the next release.
-            </p>
-            <div style={{ marginTop: '30px', padding: '10px 20px', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', fontSize: '0.8rem', color: '#666' }}>
-                Estimated Completion: Q2 2026
-            </div>
-        </div>
+    const renderUnderConstruction = (title) => (
+        <UnderConstruction title={title} />
     );
 
     const renderSentryView = () => {
@@ -563,7 +534,7 @@ const ManagerDashboard = () => {
             </div>
         );
     };
-    const renderIncidentCommand = () => renderUnderConstruction("Incident Command", <History />, "#FF3D00");
+    const renderIncidentCommand = () => renderUnderConstruction("Incident Command");
     const renderShiftRosterPage = () => {
         // 1. Top Metrics Bar calculations
         const activeStaff = stats.shiftRoster?.filter(s => s.status === 'Clocked In' && isShiftActive(s.shift)) || [];
@@ -854,9 +825,9 @@ const ManagerDashboard = () => {
             </div>
         );
     };
-    const renderInventoryOrders = () => renderUnderConstruction("Inventory & Supply Chain", <Briefcase />, "#FFC107");
-    const renderSafetyCompliance = () => renderUnderConstruction("Safety & Compliance", <ShieldAlert />, "#E91E63");
-    const renderBroadcastCenter = () => renderUnderConstruction("Broadcast Center", <Megaphone />, "#E91E63");
+    const renderInventoryOrders = () => renderUnderConstruction("Inventory & Supply Chain");
+    const renderSafetyCompliance = () => renderUnderConstruction("Safety & Compliance");
+    const renderBroadcastCenter = () => renderUnderConstruction("Broadcast Center");
 
     return (
         <div style={{ color: '#fff', fontFamily: 'Inter, sans-serif' }}>

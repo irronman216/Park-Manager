@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X } from 'lucide-react';
-import { MOCK_VEHICLES } from '../../data/user/vehiclesData';
+import { MOCK_VEHICLES } from '../../../data/user/vehiclesData';
 
 const MyVehicles = ({ setHasVehicle }) => {
     const [selectedVehicle, setSelectedVehicle] = useState(null);

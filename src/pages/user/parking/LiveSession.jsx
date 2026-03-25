@@ -1,8 +1,8 @@
 import React from 'react';
-import { bookingsStore } from '../../data/user/bookingsData';
-import DigitalTwin from './components/live-session/DigitalTwin';
-import ActionDock from './components/live-session/ActionDock';
-import LiveFeed from './components/live-session/LiveFeed';
+import { bookingsStore } from '../../../data/user/bookingsData';
+import DigitalTwin from '../components/live-session/DigitalTwin';
+import ActionDock from '../components/live-session/ActionDock';
+import LiveFeed from '../components/live-session/LiveFeed';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 

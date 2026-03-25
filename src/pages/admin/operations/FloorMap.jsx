@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { FLOORS } from '../../config/constants';
-import { generateFloorData } from '../../utils/mockData';
-import { useFacility } from '../../context/FacilityContext';
+import { FLOORS } from '../../../config/constants';
+import { generateFloorData } from '../../../utils/mockData';
+import { useFacility } from '../../../context/FacilityContext';
 
 const FloorMap = () => {
     const { selectedFacility, bookedSlots } = useFacility();
