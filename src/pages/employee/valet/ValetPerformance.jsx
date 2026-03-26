@@ -160,7 +160,7 @@ const ValetPerformance = () => {
                             <span>0</span>
                         </div>
 
-                        <div className="custom-scroll" style={{ flex: 1, overflowX: 'auto', display: 'flex', alignItems: 'flex-end', paddingBottom: '35px', position: 'relative' }}>
+                        <div className="custom-scroll" style={{ flex: 1, overflowX: 'auto', display: 'flex', alignItems: 'flex-end', paddingBottom: '35px', paddingTop: '60px', position: 'relative' }}>
                             <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px', minWidth: '1000px', height: '100%', position: 'relative' }}>
                                 {/* Grid Lines */}
                                 <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pointerEvents: 'none' }}>

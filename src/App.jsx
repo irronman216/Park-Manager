@@ -38,6 +38,11 @@ import KeyPegboard from './pages/employee/components/valet/KeyPegboard';
 import SecurityHome from './pages/employee/security/SecurityHome';
 import SecurityLogs from './pages/employee/security/SecurityLogs';
 import LiveCameraHub from './pages/employee/security/LiveCameraHub';
+import WatchlistVIPs from './pages/employee/security/WatchlistVIPs';
+import ManualOverrides from './pages/employee/security/ManualOverrides';
+import PatrolDispatch from './pages/employee/security/PatrolDispatch';
+import SecurityLostFound from './pages/employee/security/SecurityLostFound';
+import SecurityShifts from './pages/employee/security/SecurityShifts';
 import ServiceHome from './pages/employee/service/ServiceHome';
 import IncidentDispatch from './pages/employee/service/IncidentDispatch';
 import ResolvedHistory from './pages/employee/service/ResolvedHistory';
@@ -96,6 +101,11 @@ function App() {
                 <Route path="security" element={<SecurityHome />} />
                 <Route path="security/logs" element={<SecurityLogs />} />
                 <Route path="security/cameras" element={<LiveCameraHub />} />
+                <Route path="security/watchlist" element={<WatchlistVIPs />} />
+                <Route path="security/overrides" element={<ManualOverrides />} />
+                <Route path="security/patrol" element={<PatrolDispatch />} />
+                <Route path="security/lost-found" element={<SecurityLostFound />} />
+                <Route path="security/shifts" element={<SecurityShifts />} />
                 <Route path="service" element={<ServiceHome />} />
                 <Route path="service/incidents" element={<IncidentDispatch />} />
                 <Route path="service/resolved" element={<ResolvedHistory />} />

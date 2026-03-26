@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, User, HardHat, MoreVertical, Briefcase, Key, Activity, ShieldAlert, MonitorPlay, FileText, Wrench, Navigation, CheckCircle, Clock, ShieldCheck, Megaphone, History, Map, Camera, TrendingUp } from 'lucide-react';
+import { LogOut, User, HardHat, MoreVertical, Briefcase, Key, Activity, ShieldAlert, MonitorPlay, FileText, Wrench, Navigation, CheckCircle, Clock, ShieldCheck, Megaphone, History, Map, Camera, TrendingUp, Users, Inbox, Zap } from 'lucide-react';
 import Logo from '../components/Logo';
 
 const EmployeeLayout = () => {
@@ -36,10 +36,21 @@ const EmployeeLayout = () => {
         roleTitle = 'Gate Security';
         roleColor = '#2979FF'; // Security Blue
         menuItems = [
+            { name: 'COMMAND & SURVEILLANCE', isHeader: true },
             { name: 'Security Desk', path: '/employee/security', icon: <ShieldAlert size={20} /> },
             { name: 'Live Cameras', path: '/employee/security/cameras', icon: <MonitorPlay size={20} /> },
+            
+            { name: 'ENFORCEMENT & ACCESS', isHeader: true },
+            { name: 'Watchlist & VIPs', path: '/employee/security/watchlist', icon: <Users size={20} /> },
+            { name: 'Manual Overrides', path: '/employee/security/overrides', icon: <Zap size={20} /> },
             { name: 'Exception Logs', path: '/employee/security/logs', icon: <FileText size={20} /> },
-            { name: 'My Shifts', path: '/employee/security/shifts', icon: <HardHat size={20} /> },
+            
+            { name: 'ON-GROUND OPERATIONS', isHeader: true },
+            { name: 'Patrol Dispatch', path: '/employee/security/patrol', icon: <Navigation size={20} /> },
+            { name: 'Lost & Found', path: '/employee/security/lost-found', icon: <Inbox size={20} /> },
+            
+            { name: 'MY PORTAL', isHeader: true },
+            { name: 'My Shifts', path: '/employee/security/shifts', icon: <Clock size={20} /> },
         ];
     } else if (location.pathname.includes('/service')) {
         roleTitle = 'Facility Service';
@@ -165,12 +176,12 @@ const EmployeeLayout = () => {
                                             padding: '12px 16px',
                                             borderRadius: '8px',
                                             color: isActive ? '#000' : '#888',
-                                            background: isActive ? '#00E676' : 'transparent',
+                                            background: isActive ? roleColor : 'transparent',
                                             fontWeight: isActive ? 'bold' : 'normal',
                                             textDecoration: 'none',
                                             transition: 'all 0.2s',
                                             transform: isActive ? 'scale(1.02)' : 'scale(1)',
-                                            boxShadow: isActive ? '0 4px 12px rgba(0, 230, 118, 0.2)' : 'none'
+                                            boxShadow: isActive ? `0 4px 12px ${roleColor}33` : 'none'
                                         }}
                                         title={isCollapsed ? item.name : ''}
                                     >
