@@ -44,8 +44,12 @@ import PatrolDispatch from './pages/employee/security/PatrolDispatch';
 import SecurityLostFound from './pages/employee/security/SecurityLostFound';
 import SecurityShifts from './pages/employee/security/SecurityShifts';
 import ServiceHome from './pages/employee/service/ServiceHome';
-import IncidentDispatch from './pages/employee/service/IncidentDispatch';
-import ResolvedHistory from './pages/employee/service/ResolvedHistory';
+import ActiveTaskboard from './pages/employee/service/ActiveTaskboard';
+import EVCharging from './pages/employee/service/EVCharging';
+import WashDetailing from './pages/employee/service/WashDetailing';
+import HardwareAlerts from './pages/employee/service/HardwareAlerts';
+import WorkOrderLogs from './pages/employee/service/WorkOrderLogs';
+import ServiceShifts from './pages/employee/service/ServiceShifts';
 import ManagerDashboard from './pages/employee/manager/ManagerDashboard';
 
 import { ThemeProvider } from './context/ThemeContext';
@@ -107,9 +111,12 @@ function App() {
                 <Route path="security/lost-found" element={<SecurityLostFound />} />
                 <Route path="security/shifts" element={<SecurityShifts />} />
                 <Route path="service" element={<ServiceHome />} />
-                <Route path="service/incidents" element={<IncidentDispatch />} />
-                <Route path="service/resolved" element={<ResolvedHistory />} />
-                <Route path="service/shifts" element={<Navigate to="/employee/home" replace />} />
+                <Route path="service/tasks" element={<ActiveTaskboard />} />
+                <Route path="service/ev-charging" element={<EVCharging />} />
+                <Route path="service/wash-detailing" element={<WashDetailing />} />
+                <Route path="service/hardware-alerts" element={<HardwareAlerts />} />
+                <Route path="service/logs" element={<WorkOrderLogs />} />
+                <Route path="service/shifts" element={<ServiceShifts />} />
                 <Route path="manager" element={<ManagerDashboard />} />
                 <Route path="manager/map" element={<ManagerDashboard />} />
                 <Route path="manager/shifts" element={<ManagerDashboard />} />

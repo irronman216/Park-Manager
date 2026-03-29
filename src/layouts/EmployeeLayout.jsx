@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, User, HardHat, MoreVertical, Briefcase, Key, Activity, ShieldAlert, MonitorPlay, FileText, Wrench, Navigation, CheckCircle, Clock, ShieldCheck, Megaphone, History, Map, Camera, TrendingUp, Users, Inbox, Zap } from 'lucide-react';
+import { LogOut, User, HardHat, MoreVertical, Briefcase, Key, Activity, ShieldAlert, MonitorPlay, FileText, Wrench, Navigation, CheckCircle, Clock, ShieldCheck, Megaphone, History, Map, Camera, TrendingUp, Users, Inbox, Zap, ClipboardList, Droplets } from 'lucide-react';
 import Logo from '../components/Logo';
 
 const EmployeeLayout = () => {
@@ -56,10 +56,20 @@ const EmployeeLayout = () => {
         roleTitle = 'Facility Service';
         roleColor = '#FFC107'; // Maintenance Yellow
         menuItems = [
-            { name: 'Service Hub', path: '/employee/service', icon: <Wrench size={20} /> },
-            { name: 'Incident Dispatch', path: '/employee/service/incidents', icon: <Navigation size={20} /> },
-            { name: 'Resolved Tickets', path: '/employee/service/resolved', icon: <CheckCircle size={20} /> },
-            { name: 'My Shifts', path: '/employee/service/shifts', icon: <HardHat size={20} /> },
+            { name: 'CORE OPERATIONS', isHeader: true },
+            { name: 'Service Hub', path: '/employee/service', icon: <Activity size={20} /> },
+            { name: 'Active Taskboard', path: '/employee/service/tasks', icon: <ClipboardList size={20} /> },
+            
+            { name: 'PREMIUM SERVICES', isHeader: true },
+            { name: 'EV Charging Bay', path: '/employee/service/ev-charging', icon: <Zap size={20} /> },
+            { name: 'Wash & Detailing', path: '/employee/service/wash-detailing', icon: <Droplets size={20} /> },
+            
+            { name: 'FACILITY UPKEEP', isHeader: true },
+            { name: 'Hardware Alerts', path: '/employee/service/hardware-alerts', icon: <Wrench size={20} /> },
+            { name: 'Work Order Logs', path: '/employee/service/logs', icon: <History size={20} /> },
+            
+            { name: 'MY PORTAL', isHeader: true },
+            { name: 'My Shifts', path: '/employee/service/shifts', icon: <Clock size={20} /> },
         ];
     } else if (location.pathname.includes('/manager')) {
         roleTitle = 'Operations Manager';
