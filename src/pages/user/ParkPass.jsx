@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Crown, Check, X, Shield, Zap, Sparkles, Navigation } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { tierChange } from '../../Routes/user';
 
 const ParkPass = () => {
     const navigate = useNavigate();
     const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'annually'
 
     const handleUpgrade = (tierName) => {
-        alert(`Upgraded to ${tierName} plan successfully!`);
+        tierChange(tierName)
         // In a real app, this would process payment and update the user context mapping
     };
 
