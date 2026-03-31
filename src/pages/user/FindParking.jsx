@@ -16,11 +16,12 @@ import {
     Banknote,
     CarFront
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { data, useNavigate } from 'react-router-dom';
 import { FLOORS } from '../../config/constants';
 import { formatCurrency } from '../../utils/formatCurrency';
 import { generateFloorData } from '../../utils/mockData';
 import { bookingsStore } from '../../data/user/bookingsData';
+import { addNewBooking, getSpotBookings } from '../../Routes/user';
 
 const FindParking = () => {
     const navigate = useNavigate();
@@ -81,8 +82,23 @@ const FindParking = () => {
                 slotType: selectedSlot.type,
                 status: 'Confirmed'
             };
+            
+            const new_db_parking_booking = {
+                id : newBooking.id,
+                date : newBooking.date,
+                time : arrivalTime,
+                duration : displayDuration,
+                location : newBooking.location,
+                slot : selectedSlot.id,
+                slot_type: selectedSlot.type,
+                status: 'Confirmed'
+            }
 
+            addNewBooking(new_db_parking_booking)
+            console.log(newBooking)
+            console.log(selectedSlot)
             // Push to front of array
+            getSpotBookings().then(data => bookingsStore.upcomingBookings.unshift(data)) 
             bookingsStore.upcomingBookings.unshift(newBooking);
 
             setBookingState('success');
