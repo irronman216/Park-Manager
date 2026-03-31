@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X } from 'lucide-react';
-import { addNewVehicle, fetchVehicles } from '../../Routes/user';
 
 const  MyVehicles = ({ setHasVehicle }) => {
     const [selectedVehicle, setSelectedVehicle] = useState(null);
@@ -57,6 +56,21 @@ const  MyVehicles = ({ setHasVehicle }) => {
         if (setHasVehicle) setHasVehicle(true);
         setShowAddModal(false);
         setNewVehicle({ plate: '', model: '', type: 'Petrol', color: '#ffffff' }); // Reset
+    };
+
+    const handleDeleteVehicle = (id) => {
+        if (window.confirm("Are you sure you want to remove this vehicle from your garage?")) {
+            const remaining = vehicles.filter(v => v.id !== id);
+            // If we deleted the primary vehicle and there are others, make the first one primary
+            if (remaining.length > 0 && vehicles.find(v => v.id === id)?.isPrimary) {
+                remaining[0].isPrimary = true;
+            }
+            setVehicles(remaining);
+            if (remaining.length === 0 && setHasVehicle) {
+                setHasVehicle(false);
+            }
+            setSelectedVehicle(null);
+        }
     };
 
     return (
@@ -305,6 +319,17 @@ const  MyVehicles = ({ setHasVehicle }) => {
                                 <p style={{ color: '#ccc', fontWeight: 'bold', fontSize: '0.9rem', margin: '0 0 4px 0' }}>Pre-Registration Damage Log</p>
                                 <p style={{ color: '#888', fontSize: '0.75rem', margin: 0 }}>Upload up to 4 photos for Valet Handover proof</p>
                             </div>
+                        </div>
+
+                        {/* Remove Vehicle Big Action */}
+                        <div style={{ marginTop: '1rem' }}>
+                            <button 
+                                onClick={() => handleDeleteVehicle(selectedVehicle.id)} 
+                                style={{ width: '100%', background: 'rgba(255,61,0,0.1)', border: '1px solid rgba(255,61,0,0.3)', borderRadius: '12px', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', color: '#FF3D00', fontWeight: 'bold', fontSize: '1.1rem', transition: 'all 0.2s ease' }} 
+                                onMouseOver={(e) => { e.currentTarget.style.background = 'rgba(255,61,0,0.2)'; e.currentTarget.style.transform = 'translateY(-2px)' }} 
+                                onMouseOut={(e) => { e.currentTarget.style.background = 'rgba(255,61,0,0.1)'; e.currentTarget.style.transform = 'translateY(0)' }}>
+                                <Trash2 size={20} /> Remove Vehicle From Garage
+                            </button>
                         </div>
 
                     </div>

@@ -4,7 +4,7 @@ import {
     CreditCard, Smartphone, Shield, Activity, Download, AlertTriangle,
     ChevronDown, ChevronUp, Gift, Lock, Clock, DollarSign, TrendingUp
 } from 'lucide-react';
-import { formatCurrency } from '../../utils/formatCurrency';
+import { formatCurrency } from '../../../utils/formatCurrency';
 import {
     AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell

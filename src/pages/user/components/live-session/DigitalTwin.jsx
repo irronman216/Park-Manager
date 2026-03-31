@@ -1,12 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
-import { Shield, Zap, Clock, AlertTriangle, CloudRain, Lock, Unlock, MapPin } from 'lucide-react';
+import { Shield, Zap, Clock, AlertTriangle, CloudRain, Lock, Unlock, MapPin, Navigation, Compass } from 'lucide-react';
 import { formatCurrency } from '../../../../utils/formatCurrency';
 
 const DigitalTwin = ({ session }) => {
     const [elapsed, setElapsed] = useState('00:00:00');
     const [cost, setCost] = useState(0);
-    const [pulse, setPulse] = useState(false);
 
     // Timer & Cost Logic
     useEffect(() => {
@@ -24,8 +23,6 @@ const DigitalTwin = ({ session }) => {
             const totalHours = Math.ceil(diff / (1000 * 60 * 60));
             const billable = Math.max(0, totalHours - 1);
             setCost(billable * 40);
-
-            setPulse(prev => !prev);
         };
         calculate();
         const interval = setInterval(calculate, 1000);
@@ -33,70 +30,110 @@ const DigitalTwin = ({ session }) => {
     }, [session.entryTime]);
 
     return (
-        <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        <div style={{ position: 'relative', width: '100%', height: '450px', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
 
-            {/* --- 3D ENVIRONMENT BG (Mock) --- */}
-            <div style={{ position: 'absolute', inset: 0, opacity: 0.3, background: 'radial-gradient(circle at 50% 50%, rgba(0, 230, 118, 0.1) 0%, transparent 60%)', zIndex: 0 }}></div>
+            {/* --- CENTRAL SVG CAR (Top Down Wireframe) --- */}
+            <div style={{ position: 'relative', zIndex: 10, width: '140px', height: '320px', perspective: '1000px' }}>
 
-            {/* --- CAR VISUAL (Digital Twin) --- */}
-            <div className="digital-twin-car" style={{ position: 'relative', zIndex: 1, transform: 'scale(1.2)', transition: 'all 0.5s ease-out' }}>
-                {/* Fallback Car Image / Graphic */}
-                <img
-                    src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/dream-world/838.svg"
-                    alt="Digital Twin"
-                    style={{ width: '300px', filter: 'drop-shadow(0 0 20px rgba(0, 230, 118, 0.4)) grayscale(100%) brightness(200%) sepia(100%) hue-rotate(90deg) saturate(300%)' }}
-                // NOTE: Using a placeholder that looks abstract/techy until real assets are available. The filter makes it look like a hologram.
-                />
+                {/* Scanner Beam */}
+                <div style={{
+                    position: 'absolute', top: 0, left: '-20%', right: '-20%', height: '10px',
+                    background: 'linear-gradient(to bottom, #00E676, transparent)',
+                    boxShadow: '0 5px 20px #00E676',
+                    animation: 'scan 3s ease-in-out infinite alternate',
+                    zIndex: 20, pointerEvents: 'none', borderRadius: '50%'
+                }}></div>
 
-                {/* Holographic Platform */}
-                <div style={{ position: 'absolute', bottom: '-20px', left: '50%', transform: 'translateX(-50%) rotateX(60deg)', width: '250px', height: '250px', border: '2px solid rgba(0, 230, 118, 0.5)', borderRadius: '50%', boxShadow: '0 0 30px rgba(0, 230, 118, 0.2)', animation: 'spin 10s linear infinite' }}></div>
+                {/* SVG Car Outline */}
+                <svg viewBox="0 0 100 220" style={{ width: '100%', height: '100%', filter: 'drop-shadow(0 0 10px rgba(0, 230, 118, 0.4))' }}>
+                    <path
+                        d="M 20 40 Q 50 10 80 40 L 90 80 L 95 150 Q 80 210 50 210 Q 20 210 5 150 L 10 80 Z"
+                        fill="rgba(0,0,0,0.6)"
+                        stroke="#00E676"
+                        strokeWidth="2"
+                    />
+                    <path
+                        d="M 25 55 Q 50 30 75 55 L 80 85 L 85 130 Q 50 150 15 130 L 20 85 Z"
+                        fill="rgba(0,230,118,0.1)"
+                        stroke="#00E676"
+                        strokeWidth="1"
+                        strokeDasharray="4 2"
+                    />
+                    {/* Wheels */}
+                    <rect x="0" y="50" width="8" height="25" rx="3" fill="#111" stroke="#333" />
+                    <rect x="92" y="50" width="8" height="25" rx="3" fill="#111" stroke="#333" />
+                    <rect x="0" y="150" width="8" height="25" rx="3" fill="#111" stroke="#333" />
+                    <rect x="92" y="150" width="8" height="25" rx="3" fill="#111" stroke="#333" />
+                </svg>
+
+                {/* Glowing Base Platform */}
+                <div style={{
+                    position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
+                    width: '200px', height: '380px',
+                    border: '1px solid rgba(0, 230, 118, 0.2)',
+                    borderRadius: '20px',
+                    boxShadow: 'inset 0 0 30px rgba(0, 230, 118, 0.05)',
+                    zIndex: -1
+                }}></div>
             </div>
 
-            {/* --- HUD OVERLAYS --- */}
+            {/* --- FLOATING HUD BADGES --- */}
 
-            {/* Top Left: Status */}
-            <div style={{ position: 'absolute', top: '20px', left: '20px', zIndex: 2 }}>
-                <div className="glass-panel" style={{ padding: '10px 15px', backdropFilter: 'blur(10px)', background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#00E676', boxShadow: '0 0 10px #00E676', animation: 'pulse 1s infinite' }}></div>
-                    <span style={{ color: '#00E676', fontWeight: 'bold', fontSize: '0.9rem', letterSpacing: '1px' }}>PARKED SECURELY</span>
+            {/* 1. Security (Top Left) */}
+            <div className="glass-card" style={{ position: 'absolute', top: '20px', left: '0', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderLeft: '3px solid #00E676', animation: 'float 4s ease-in-out infinite' }}>
+                <div style={{ padding: '8px', background: 'rgba(0, 230, 118, 0.15)', borderRadius: '50%' }}>
+                    {session.security?.doors === 'locked' ? <Lock size={18} color="#00E676" /> : <Unlock size={18} color="#ff4444" />}
+                </div>
+                <div>
+                    <div style={{ color: '#888', fontSize: '0.75rem', letterSpacing: '1px' }}>SECURITY</div>
+                    <div style={{ color: '#fff', fontWeight: 'bold' }}>{session.security?.doors === 'locked' ? 'LOCKED' : 'UNLOCKED'}</div>
                 </div>
             </div>
 
-            {/* Top Right: Security Status */}
-            <div style={{ position: 'absolute', top: '20px', right: '20px', zIndex: 2 }}>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                    <div className="glass-panel" style={{ padding: '8px', background: 'rgba(0,0,0,0.6)', borderRadius: '8px', border: session.security?.doors === 'locked' ? '1px solid #00E676' : '1px solid #ff4444' }}>
-                        {session.security?.doors === 'locked' ? <Lock size={16} color="#00E676" /> : <Unlock size={16} color="#ff4444" />}
-                    </div>
-                    {session.battery && (
-                        <div className="glass-panel" style={{ padding: '8px 12px', background: 'rgba(0,0,0,0.6)', borderRadius: '8px', border: '1px solid #2979FF', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <Zap size={16} color="#2979FF" />
-                            <span style={{ color: '#2979FF', fontWeight: 'bold', fontSize: '0.8rem' }}>{session.battery.current}%</span>
-                        </div>
-                    )}
+            {/* 2. Battery (Top Right) */}
+            <div className="glass-card" style={{ position: 'absolute', top: '40px', right: '0', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderRight: '3px solid #2979FF', animation: 'float 5s ease-in-out infinite reverse' }}>
+                <div style={{ textAlign: 'right' }}>
+                    <div style={{ color: '#888', fontSize: '0.75rem', letterSpacing: '1px' }}>BATTERY</div>
+                    <div style={{ color: '#2979FF', fontWeight: '900', fontSize: '1.2rem' }}>{session.battery?.current || 0}%</div>
+                </div>
+                <div style={{ padding: '8px', background: 'rgba(41, 121, 255, 0.15)', borderRadius: '50%' }}>
+                    <Zap size={18} fill="rgba(41, 121, 255, 0.5)" color="#2979FF" />
                 </div>
             </div>
 
-            {/* Bottom Left: Timer */}
-            <div style={{ position: 'absolute', bottom: '40px', left: '20px', zIndex: 2 }}>
-                <div style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px', letterSpacing: '1px' }}>SESSION DURATION</div>
-                <div style={{ fontSize: '3rem', fontWeight: 'bold', color: '#fff', fontFamily: 'monospace', textShadow: '0 0 20px rgba(0, 230, 118, 0.5)' }}>
+            {/* 3. Location (Bottom Left) */}
+            <div className="glass-card" style={{ position: 'absolute', bottom: '60px', left: '10%', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '2px solid rgba(255,255,255,0.1)', animation: 'float 6s ease-in-out infinite' }}>
+                <Compass size={20} color="#FFC107" />
+                <div>
+                    <div style={{ color: '#888', fontSize: '0.75rem' }}>LOCATION</div>
+                    <div style={{ color: '#fff', fontWeight: 'bold' }}>{session.slot?.id || 'Zone A'}</div>
+                </div>
+            </div>
+
+            {/* 4. Timer & Cost (Bottom Right) */}
+            <div style={{ position: 'absolute', bottom: '20px', right: '0', textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                <div style={{ color: '#888', fontSize: '0.8rem', letterSpacing: '2px' }}>ELAPSED</div>
+                <div style={{ fontSize: '2.8rem', fontWeight: '900', color: '#fff', fontFamily: 'monospace', textShadow: '0 0 20px rgba(0, 230, 118, 0.3)', lineHeight: '1' }}>
                     {elapsed}
                 </div>
-            </div>
-
-            {/* Bottom Right: Cost */}
-            <div style={{ position: 'absolute', bottom: '40px', right: '20px', zIndex: 2, textAlign: 'right' }}>
-                <div style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px', letterSpacing: '1px' }}>CURRENT BILL</div>
-                <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff', fontFamily: 'monospace' }}>
+                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#00E676', fontFamily: 'monospace' }}>
                     {formatCurrency(cost)}
                 </div>
-                <div style={{ color: '#00E676', fontSize: '0.8rem' }}> Live Updates </div>
             </div>
 
+
             <style>{`
-                @keyframes spin { 100% { transform: translateX(-50%) rotateX(60deg) rotate(360deg); } }
-                @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+                @keyframes scan { 
+                    0% { top: -2%; opacity: 0; } 
+                    10% { opacity: 1; }
+                    90% { opacity: 1; }
+                    100% { top: 102%; opacity: 0; } 
+                }
+                @keyframes float {
+                    0% { transform: translateY(0px); }
+                    50% { transform: translateY(-10px); }
+                    100% { transform: translateY(0px); }
+                }
             `}</style>
         </div>
     );

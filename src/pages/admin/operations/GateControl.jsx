@@ -5,7 +5,7 @@ import {
     Maximize2, PauseCircle, PlayCircle, Eye
 } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { FLOORS } from '../../config/constants';
+import { FLOORS } from '../../../config/constants';
 
 const GateControl = () => {
     const [activeTab, setActiveTab] = useState('live');

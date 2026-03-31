@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IndianRupee, TrendingUp, TrendingDown, PieChart, Activity, Download, FileText, Zap, Users, AlertCircle, CreditCard, Smartphone, Banknote } from 'lucide-react';
-import { adminStore } from '../../data/adminData';
-import { formatCurrency } from '../../utils/formatCurrency';
+import { adminStore } from '../../../data/adminData';
+import { formatCurrency } from '../../../utils/formatCurrency';
 
 const Financials = () => {
     // SYNC STATE WITH LIVE STORE

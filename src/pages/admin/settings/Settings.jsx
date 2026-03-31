@@ -18,7 +18,7 @@ import {
     X,
     CheckCircle
 } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme } from '../../../context/ThemeContext';
 
 const CyberSwitch = ({ disabled, defaultChecked, activeColor = '#00E676' }) => {
     const [isOn, setIsOn] = useState(defaultChecked || false);
