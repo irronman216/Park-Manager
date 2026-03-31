@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, ShieldCheck, Zap, Lock } from 'lucide-react';
 import { API_BASE } from '../constants';
+import { UserData } from './user/userData/userData';
 const Login = () => {
     const [isRegister, setIsRegister] = useState(false);
     const [focusedInput, setFocusedInput] = useState(null);
@@ -39,6 +40,7 @@ const Login = () => {
                     navigate('/admin/dashboard');
                 } else if (data.role == 'user'){
                     sessionStorage.setItem('USerRole', 'admin');
+                    
                     navigate('/user/home');
                 } else {
                     console.error("Unknown Role Received", data.role);
@@ -57,11 +59,13 @@ const Login = () => {
                 'name' :  name,
                 'password' :  pass,
                 'email' :  identifier,
-                'type' :  "Driver"
+                'type' :  "Driver",
+                'balance' : 0,
+                'points' : 0
             }
 
             try {
-                const res = await fetch('http://127.0.0.1:8000/add-new-profile', {
+                const res = await fetch(`${API_BASE}/add-new-profile`, {
                     method: 'POST',
                     headers: {
                         "Content-Type": 'application/json'
