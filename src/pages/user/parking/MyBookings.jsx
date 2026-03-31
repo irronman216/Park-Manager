@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Filter, Calendar, History, FileText } from 'lucide-react';
-import { bookingsStore } from '../../../data/user/bookingsData';
+import { useBookings } from '../../../context/BookingsContext';
 import ActiveTicketCard from '../components/ActiveTicketCard';
 import UpcomingBookingCard from '../components/UpcomingBookingCard';
 import PastBookingRow from '../components/PastBookingRow';
@@ -8,14 +8,15 @@ import PastBookingRow from '../components/PastBookingRow';
 const MyBookings = () => {
     const [filter, setFilter] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
+    const { activeSession, upcomingBookings, pastBookings } = useBookings();
 
     // Derived State
-    const filteredUpcoming = bookingsStore.upcomingBookings.filter(b =>
+    const filteredUpcoming = upcomingBookings.filter(b =>
         (filter === 'All' || filter === 'Upcoming') &&
         (b.location.toLowerCase().includes(searchQuery.toLowerCase()) || b.vehicle.toLowerCase().includes(searchQuery.toLowerCase()))
     );
 
-    const filteredPast = bookingsStore.pastBookings.filter(b =>
+    const filteredPast = pastBookings.filter(b =>
         (filter === 'All' || filter === 'Past') &&
         (b.location.toLowerCase().includes(searchQuery.toLowerCase()) || b.id.toLowerCase().includes(searchQuery.toLowerCase()))
     );
@@ -35,9 +36,9 @@ const MyBookings = () => {
             </header>
 
             {/* --- ACTIVE TICKET SECTION --- */}
-            {bookingsStore.activeSession && (
+            {activeSession && (
                 <section>
-                    <ActiveTicketCard session={bookingsStore.activeSession} />
+                    <ActiveTicketCard session={activeSession} />
                 </section>
             )}
 

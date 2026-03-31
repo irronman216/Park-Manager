@@ -21,12 +21,13 @@ import { useNavigate } from 'react-router-dom';
 import { FLOORS } from '../../../config/constants';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { generateFloorData } from '../../../utils/mockData';
-import { bookingsStore } from '../../../data/user/bookingsData';
+import { useBookings } from '../../../context/BookingsContext';
 import { useFacility } from '../../../context/FacilityContext';
 
 const FindParking = () => {
     const navigate = useNavigate();
     const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots, bookSlot } = useFacility();
+    const { addBooking } = useBookings();
     const [showFacilityMenu, setShowFacilityMenu] = useState(false);
     // State
     const [activeFloor, setActiveFloor] = useState(FLOORS[0].id);
@@ -99,8 +100,8 @@ const FindParking = () => {
                 status: 'Confirmed'
             };
 
-            // Push to front of array
-            bookingsStore.upcomingBookings.unshift(newBooking);
+            // Register in context state
+            addBooking(newBooking);
 
             // Register slot as visually occupied in FacilityContext
             if (selectedFacility?.id && selectedSlot?.id) {

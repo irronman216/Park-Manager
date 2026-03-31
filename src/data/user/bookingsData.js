@@ -1,4 +1,4 @@
-export const bookingsStore = {
+export const initialBookingsData = {
     activeSession: {
         id: 'TKT-8492',
         vehicle: { plate: 'GJ-01-AB-1234', model: 'Tesla Model 3', type: 'EV' },

@@ -54,6 +54,7 @@ import ManagerDashboard from './pages/employee/manager/ManagerDashboard';
 
 import { ThemeProvider } from './context/ThemeContext';
 import { FacilityProvider } from './context/FacilityContext';
+import { BookingsProvider } from './context/BookingsContext';
 
 import { MOCK_VEHICLES } from './data/user/vehiclesData';
 
@@ -63,85 +64,87 @@ function App() {
   return (
     <ThemeProvider>
       <FacilityProvider>
-        <Router>
-          <div className="app-container">
-            <Routes>
-              {/* Secret Admin Route */}
-              <Route path="/operator" element={<OperatorLogin />} />
+        <BookingsProvider>
+          <Router>
+            <div className="app-container">
+              <Routes>
+                {/* Secret Admin Route */}
+                <Route path="/operator" element={<OperatorLogin />} />
 
-              {/* Public Routes with Navbar */}
-              <Route element={<PublicLayout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/terms" element={<TermsPolicy />} />
-                <Route path="/security" element={<SecurityPage />} />
-              </Route>
+                {/* Public Routes with Navbar */}
+                <Route element={<PublicLayout />}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/terms" element={<TermsPolicy />} />
+                  <Route path="/security" element={<SecurityPage />} />
+                </Route>
 
-              {/* User Routes with Sidebar */}
-              <Route path="/user" element={<UserLayout hasVehicle={hasVehicle} />}>
-                <Route index element={<Navigate to="home" replace />} />
-                <Route path="home" element={<UserHome />} />
-                <Route path="find-parking" element={hasVehicle ? <FindParking /> : <Navigate to="/user/vehicles" replace />} />
-                <Route path="bookings" element={hasVehicle ? <MyBookings /> : <Navigate to="/user/vehicles" replace />} />
-                <Route path="parkpass" element={hasVehicle ? <ParkPass /> : <Navigate to="/user/vehicles" replace />} />
-                <Route path="live" element={hasVehicle ? <LiveSession /> : <Navigate to="/user/vehicles" replace />} />
-                <Route path="wallet" element={hasVehicle ? <Wallet /> : <Navigate to="/user/vehicles" replace />} />
-                <Route path="vehicles" element={<MyVehicles setHasVehicle={setHasVehicle} />} />
-                <Route path="settings" element={<UserProfile />} />
-              </Route>
+                {/* User Routes with Sidebar */}
+                <Route path="/user" element={<UserLayout hasVehicle={hasVehicle} />}>
+                  <Route index element={<Navigate to="home" replace />} />
+                  <Route path="home" element={<UserHome />} />
+                  <Route path="find-parking" element={hasVehicle ? <FindParking /> : <Navigate to="/user/vehicles" replace />} />
+                  <Route path="bookings" element={hasVehicle ? <MyBookings /> : <Navigate to="/user/vehicles" replace />} />
+                  <Route path="parkpass" element={hasVehicle ? <ParkPass /> : <Navigate to="/user/vehicles" replace />} />
+                  <Route path="live" element={hasVehicle ? <LiveSession /> : <Navigate to="/user/vehicles" replace />} />
+                  <Route path="wallet" element={hasVehicle ? <Wallet /> : <Navigate to="/user/vehicles" replace />} />
+                  <Route path="vehicles" element={<MyVehicles setHasVehicle={setHasVehicle} />} />
+                  <Route path="settings" element={<UserProfile />} />
+                </Route>
 
-              {/* Employee Routes with Sidebar */}
-              <Route path="/employee" element={<EmployeeLayout />}>
-                <Route index element={<Navigate to="home" replace />} />
-                <Route path="home" element={<EmployeeHome />} />
-                <Route path="valet" element={<ValetHome />} />
-                <Route path="valet/queue" element={<Navigate to="/employee/valet" replace />} />
-                <Route path="valet/keys" element={<KeyPegboard />} />
-                <Route path="valet/inspections" element={<ValetInspections />} />
-                <Route path="valet/performance" element={<ValetPerformance />} />
-                <Route path="valet/map" element={<ValetRoutingMap />} />
-                <Route path="valet/incidents" element={<ValetIncidentLog />} />
-                <Route path="valet/shifts" element={<Navigate to="/employee/home" replace />} />
-                <Route path="security" element={<SecurityHome />} />
-                <Route path="security/logs" element={<SecurityLogs />} />
-                <Route path="security/cameras" element={<LiveCameraHub />} />
-                <Route path="security/watchlist" element={<WatchlistVIPs />} />
-                <Route path="security/overrides" element={<ManualOverrides />} />
-                <Route path="security/patrol" element={<PatrolDispatch />} />
-                <Route path="security/lost-found" element={<SecurityLostFound />} />
-                <Route path="security/shifts" element={<SecurityShifts />} />
-                <Route path="service" element={<ServiceHome />} />
-                <Route path="service/tasks" element={<ActiveTaskboard />} />
-                <Route path="service/ev-charging" element={<EVCharging />} />
-                <Route path="service/wash-detailing" element={<WashDetailing />} />
-                <Route path="service/hardware-alerts" element={<HardwareAlerts />} />
-                <Route path="service/logs" element={<WorkOrderLogs />} />
-                <Route path="service/shifts" element={<ServiceShifts />} />
-                <Route path="manager" element={<ManagerDashboard />} />
-                <Route path="manager/map" element={<ManagerDashboard />} />
-                <Route path="manager/shifts" element={<ManagerDashboard />} />
-                <Route path="manager/incidents" element={<ManagerDashboard />} />
-                <Route path="manager/inventory" element={<ManagerDashboard />} />
-                <Route path="manager/compliance" element={<ManagerDashboard />} />
-                <Route path="manager/broadcast" element={<ManagerDashboard />} />
-              </Route>
+                {/* Employee Routes with Sidebar */}
+                <Route path="/employee" element={<EmployeeLayout />}>
+                  <Route index element={<Navigate to="home" replace />} />
+                  <Route path="home" element={<EmployeeHome />} />
+                  <Route path="valet" element={<ValetHome />} />
+                  <Route path="valet/queue" element={<Navigate to="/employee/valet" replace />} />
+                  <Route path="valet/keys" element={<KeyPegboard />} />
+                  <Route path="valet/inspections" element={<ValetInspections />} />
+                  <Route path="valet/performance" element={<ValetPerformance />} />
+                  <Route path="valet/map" element={<ValetRoutingMap />} />
+                  <Route path="valet/incidents" element={<ValetIncidentLog />} />
+                  <Route path="valet/shifts" element={<Navigate to="/employee/home" replace />} />
+                  <Route path="security" element={<SecurityHome />} />
+                  <Route path="security/logs" element={<SecurityLogs />} />
+                  <Route path="security/cameras" element={<LiveCameraHub />} />
+                  <Route path="security/watchlist" element={<WatchlistVIPs />} />
+                  <Route path="security/overrides" element={<ManualOverrides />} />
+                  <Route path="security/patrol" element={<PatrolDispatch />} />
+                  <Route path="security/lost-found" element={<SecurityLostFound />} />
+                  <Route path="security/shifts" element={<SecurityShifts />} />
+                  <Route path="service" element={<ServiceHome />} />
+                  <Route path="service/tasks" element={<ActiveTaskboard />} />
+                  <Route path="service/ev-charging" element={<EVCharging />} />
+                  <Route path="service/wash-detailing" element={<WashDetailing />} />
+                  <Route path="service/hardware-alerts" element={<HardwareAlerts />} />
+                  <Route path="service/logs" element={<WorkOrderLogs />} />
+                  <Route path="service/shifts" element={<ServiceShifts />} />
+                  <Route path="manager" element={<ManagerDashboard />} />
+                  <Route path="manager/map" element={<ManagerDashboard />} />
+                  <Route path="manager/shifts" element={<ManagerDashboard />} />
+                  <Route path="manager/incidents" element={<ManagerDashboard />} />
+                  <Route path="manager/inventory" element={<ManagerDashboard />} />
+                  <Route path="manager/compliance" element={<ManagerDashboard />} />
+                  <Route path="manager/broadcast" element={<ManagerDashboard />} />
+                </Route>
 
-              {/* Admin Routes with Sidebar */}
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<Navigate to="dashboard" replace />} />
-                <Route path="dashboard" element={<AdminDashboard />} />
-                <Route path="tickets" element={<TicketManagement />} />
-                <Route path="floors" element={<FloorMap />} />
-                <Route path="services" element={<ServiceHub />} />
-                <Route path="gates" element={<GateControl />} />
-                <Route path="security" element={<Security />} />
-                <Route path="analytics" element={<Analytics />} />
-                <Route path="staff" element={<StaffManagement />} />
-                <Route path="settings" element={<Settings />} />
-              </Route>
-            </Routes>
-          </div>
-        </Router>
+                {/* Admin Routes with Sidebar */}
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<Navigate to="dashboard" replace />} />
+                  <Route path="dashboard" element={<AdminDashboard />} />
+                  <Route path="tickets" element={<TicketManagement />} />
+                  <Route path="floors" element={<FloorMap />} />
+                  <Route path="services" element={<ServiceHub />} />
+                  <Route path="gates" element={<GateControl />} />
+                  <Route path="security" element={<Security />} />
+                  <Route path="analytics" element={<Analytics />} />
+                  <Route path="staff" element={<StaffManagement />} />
+                  <Route path="settings" element={<Settings />} />
+                </Route>
+              </Routes>
+            </div>
+          </Router>
+        </BookingsProvider>
       </FacilityProvider>
     </ThemeProvider>
   );
