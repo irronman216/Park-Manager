@@ -21,13 +21,18 @@ import { formatCurrency } from '../../../utils/formatCurrency';
 import { FLOORS } from '../../../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../../../utils/mockData';
 import { useFacility } from '../../../context/FacilityContext';
-import { MOCK_VEHICLES } from '../../../data/user/vehiclesData';
+import { useVehicles } from '../../../context/VehiclesContext';
+import { useBookings } from '../../../context/BookingsContext';
 
 const UserHome = () => {
     const navigate = useNavigate();
-    const { hasVehicle = false } = useOutletContext() || {};
+    const { vehicles, primaryVehicle, isLoading: vehiclesLoading } = useVehicles();
+    const { activeSession, isLoading: bookingsLoading } = useBookings();
+    const hasVehicle = vehicles.length > 0;
     const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots } = useFacility();
-    const [isParked, setIsParked] = useState(false); // Default to Not Parked for initial Login view
+    
+    // Derived state from context
+    const isParked = !!activeSession;
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
 
@@ -83,8 +88,11 @@ const UserHome = () => {
 
     // Stats Matrix Data
     const walletBalance = formatCurrency(450);
-    const primaryVehicle = MOCK_VEHICLES.find(v => v.isPrimary) || MOCK_VEHICLES[0];
     const vehicle = primaryVehicle ? primaryVehicle.plate : "No Vehicle";
+
+    if (vehiclesLoading || bookingsLoading) {
+        return <div style={{ height: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>Syncing...</div>;
+    }
 
     // Mock Data computation connected to global facility ID
     const facilityBookedSlots = bookedSlots?.[selectedFacility?.id] || [];

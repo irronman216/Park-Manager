@@ -23,11 +23,14 @@ import { formatCurrency } from '../../../utils/formatCurrency';
 import { generateFloorData } from '../../../utils/mockData';
 import { useBookings } from '../../../context/BookingsContext';
 import { useFacility } from '../../../context/FacilityContext';
+import { useVehicles } from '../../../context/VehiclesContext';
+import { Loader2 } from 'lucide-react';
 
 const FindParking = () => {
     const navigate = useNavigate();
     const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots, bookSlot } = useFacility();
-    const { addBooking } = useBookings();
+    const { addBooking, isLoading: bookingsLoading } = useBookings();
+    const { vehicles, primaryVehicle, isLoading: vehiclesLoading } = useVehicles();
     const [showFacilityMenu, setShowFacilityMenu] = useState(false);
     // State
     const [activeFloor, setActiveFloor] = useState(FLOORS[0].id);
@@ -94,8 +97,9 @@ const FindParking = () => {
                 date: new Date(),
                 time: arrivalTime,
                 duration: displayDuration,
-                location: `Floor ${activeFloor === 'FL1' ? 'L1' : activeFloor === 'FL2' ? 'L2' : 'L3'}`,
-                vehicle: vehicleType,
+                location: selectedFacility?.name || 'Main Facility',
+                vehicle: primaryVehicle ? `${primaryVehicle.year} ${primaryVehicle.model}` : vehicleType,
+                plate: primaryVehicle?.plate || 'MH-04-XX-0000',
                 slotType: selectedSlot.type,
                 status: 'Confirmed'
             };
@@ -451,6 +455,15 @@ const FindParking = () => {
             </button>
         </div>
     );
+
+    if (vehiclesLoading || bookingsLoading) {
+        return (
+            <div style={{ height: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', color: '#888' }}>
+                <Loader2 size={44} className="animate-spin" color="#3b82f6" />
+                <p style={{ fontWeight: 'bold', letterSpacing: '2px' }}>INITIALIZING PRECISION MAP...</p>
+            </div>
+        );
+    }
 
     return (
         <div style={{ paddingBottom: '80px', position: 'relative', minHeight: '80vh' }}>
