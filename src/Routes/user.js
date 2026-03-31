@@ -1,3 +1,4 @@
+import { JapaneseYen } from "lucide-react"
 import { API_BASE } from "../constants"
 
 
@@ -15,6 +16,7 @@ export const fetchUserData = async (setUserData) =>{
             console.error("Unable to Fetch user Data", error)
         }
     }
+
 
 export const fetchVehicles = async (setVehicles) => {
             try {
@@ -95,10 +97,69 @@ export const addNewBooking = async (new_db_parking_booking) => {
                 }
 }
 
+export const getSpotBookings = async () => {
+    try {
+        const res = await fetch(`${API_BASE}/user/upcoming-bookings`, {
+            method: 'GET',
+            credentials: 'include'
+        })
+
+        const data = await res.json();
+        console.log(data)
+        return data
+    } catch(error){
+        console.error(error)
+    }
+}
+
 export const logout = async () => {
     fetch(`${API_BASE}/logout/user`,{ 
         method: "POST",
         credentials: 'include'
         }
     )
+}
+
+export const tierChange = async (tierName)=> {
+    
+    try {
+    const payload = {"tierName": `${tierName}`}
+    const res = await fetch(`${API_BASE}/user/tier-upgrade`,{
+        method: "PATCH",
+        credentials: 'include',
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload) 
+    })
+
+    const data = await res.json();
+
+    if (data.status == 200){
+        alert(`Upgraded to ${tierName} plan successfully!`);
+    }} catch(error){
+        console.error("Detail", error)
+    }
+    
+}
+
+export const addBalance = async (payload) => {
+    try {
+        const res = await fetch(`${API_BASE}/user/addBalance`,{
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+
+        const data = await res.json();
+
+        if (data.status == '200'){
+            alert('Payment Successful! Balance Updated.');
+        }
+    } catch(error){
+        console.error("Detail", error)
+    }
 }

@@ -21,6 +21,7 @@ import { formatCurrency } from '../../utils/formatCurrency';
 import { FLOORS } from '../../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../../utils/mockData';
 import { fetchUserData, isNewUser } from '../../Routes/user';
+import { UserData } from './userData/userData';
 
 const UserHome = () => {
     const navigate = useNavigate();
@@ -35,7 +36,7 @@ const UserHome = () => {
         { id: 2, title: 'Payment Successful', message: '₹40 deducted from your wallet.', time: '1 hour ago', unread: true },
         { id: 3, title: 'Welcome to Park Manager', message: 'Manage your parking efficiently!', time: '1 day ago', unread: false }
     ]);
-
+    
     const unreadCount = notifications.filter(n => n.unread).length;
 
     // Live Session Timer Logic

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Zap,
     CreditCard, Smartphone, Shield, Activity, Download, AlertTriangle,
@@ -9,9 +9,15 @@ import {
     AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell
 } from 'recharts';
+import { fetchUserData , addBalance} from '../../Routes/user';
 
 const Wallet = () => {
-    const [balance, setBalance] = useState(1250);
+    const [userData, setUserData] = useState(null)
+    
+
+    
+
+    const [balance, setBalance] = useState('');
     const [activeTab, setActiveTab] = useState('transactions');
     const [autoDeduct, setAutoDeduct] = useState(true);
     const [selectedPayment, setSelectedPayment] = useState('UPI');
@@ -29,6 +35,7 @@ const Wallet = () => {
         { id: 2, type: 'Topup', title: 'UPI Add Money', date: 'Jan 24, 2026', amount: 500, status: 'Success', breakdown: { base: 500, gst: 0 } },
         { id: 3, type: 'EV', title: 'Fast Charging (22kWh)', date: 'Jan 22, 2026', amount: -120, status: 'Success', breakdown: { base: 110, gst: 10 } },
         { id: 4, type: 'Fine', title: 'Overstay Penalty', date: 'Jan 20, 2026', amount: -200, status: 'Pending', breakdown: { base: 200, gst: 0 } },
+        { id: 5, type: 'Fine', title: 'Overstay Penalty', date: 'Jan 20, 2026', amount: -200, status: 'Pending', breakdown: { base: 200, gst: 0 } }
     ];
 
     const spendData = [
@@ -46,6 +53,20 @@ const Wallet = () => {
         { name: 'Services', value: 10, color: '#00E676' },
     ];
 
+    useEffect(()=> {
+        fetchUserData(setUserData);
+    }, [])
+
+    useEffect(() => {
+        if (userData && userData.balance !== undefined){
+            setBalance(userData.balance)
+        }
+    }, [userData])
+
+    console.log(userData)
+
+    console.log(balance)
+
     // --- HELPERS ---
     // --- HELPERS ---
     const openAddMoneyModal = (amount = '') => {
@@ -53,11 +74,21 @@ const Wallet = () => {
         setIsAddMoneyOpen(true);
     };
 
-    const handlePayment = () => {
+    const handlePayment = async () => {
         if (!addAmount) return;
         setIsProcessing(true);
-        setTimeout(() => {
-            setBalance(prev => prev + parseInt(addAmount));
+
+        const payload = {
+                type: "Topup",
+                amount: parseInt(addAmount)
+            }
+
+        try {
+            await addBalance(payload)
+
+            await fetchUserData(setUserData)
+
+
             transactions.unshift({
                 id: Date.now(),
                 type: 'Topup',
@@ -67,17 +98,43 @@ const Wallet = () => {
                 status: 'Success',
                 breakdown: { base: parseInt(addAmount), gst: 0 }
             });
-            setIsProcessing(false);
+
             setIsAddMoneyOpen(false);
             setAddAmount('');
-            alert('Payment Successful! Balance Updated.');
-        }, 2000);
+
+
+        } catch(error){
+            console.error("Detail", error)
+        } finally {
+            setIsProcessing(false);
+        }
+        
+            // setBalance(prev => prev + parseInt(addAmount));
+            
+            
+            
+            
+            
+            // alert('Payment Successful! Balance Updated.');
+        
+
+        // await fetchUserData(setUserData);
+        
     };
 
     const handleDownloadStatement = () => {
         setIsStatementOpen(false);
         alert(`Statement for ${statementRange.replace(/_/g, ' ')} downloaded successfully!`);
     };
+
+    // Below Code is to prevent react death screen while user data is being fetched
+    if (!userData) {
+        return (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+                <h2 style={{ color: '#888' }}>Loading Wallet Data...</h2>
+            </div>
+        );
+    }
 
     return (
         <div className="animate-fade-in" style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '40px' }}>
@@ -88,14 +145,14 @@ const Wallet = () => {
                     <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', background: 'linear-gradient(90deg, #fff, #aaa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
                         Park Wallet
                     </h1>
-                    <p style={{ color: '#888' }}>Digital Fintech Hub • Tier: <span style={{ color: '#FFD700', fontWeight: 'bold' }}>GOLD</span></p>
+                    <p style={{ color: '#888' }}>Digital Fintech Hub • Tier: <span style={{ color: '#FFD700', fontWeight: 'bold' }}>{userData.type}</span></p>
                 </div>
                 <div style={{ display: 'flex', gap: '15px' }}>
                     <div className="glass-card" style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <Gift size={20} color="#FFD700" />
                         <div>
                             <div style={{ fontSize: '0.8rem', color: '#aaa' }}>Park Points</div>
-                            <div style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>2,450</div>
+                            <div style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>{userData.points}</div>
                         </div>
                     </div>
                 </div>

@@ -2,7 +2,9 @@ import React from 'react';
 import { Calendar, Clock, Edit2, ArrowUpCircle, MapPin } from 'lucide-react';
 
 const UpcomingBookingCard = ({ booking }) => {
+    const bookingDate = new Date(booking.date)
     return (
+        
         <div className="glass-card" style={{
             padding: '1.5rem',
             marginBottom: '1rem',
@@ -20,8 +22,8 @@ const UpcomingBookingCard = ({ booking }) => {
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                     padding: '10px 15px', background: 'rgba(33, 150, 243, 0.1)', borderRadius: '12px', color: '#2196f3'
                 }}>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>{booking.date.toLocaleString('en-US', { month: 'short' }).toUpperCase()}</span>
-                    <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{booking.date.getDate()}</span>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>{bookingDate.toLocaleString('en-US', { month: 'short' }).toUpperCase()}</span>
+                    <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{bookingDate.getDate()}</span>
                 </div>
 
                 <div>
