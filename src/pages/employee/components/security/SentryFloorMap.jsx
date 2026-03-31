@@ -1,13 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { adminStore } from '../../../../data/adminData';
+import React from 'react';
+import { useAdmin } from '../../../../context/AdminContext'; // Use context
 
 const SentryFloorMap = () => {
-    const [storeState, setStoreState] = useState(adminStore.state);
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe(setStoreState);
-        return () => unsubscribe();
-    }, []);
+    const { data: storeState } = useAdmin();
 
     const { incidents = [] } = storeState;
 

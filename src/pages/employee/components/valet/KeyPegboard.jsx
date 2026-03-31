@@ -1,14 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Key, Search, User, Filter, AlertCircle, Plus, MessageCircle, X } from 'lucide-react';
-import { adminStore } from '../../../../data/adminData'; // Import centralized store
+import { useAdmin } from '../../../../context/AdminContext'; // Use context
 
 const KeyPegboard = () => {
-    const [data, setData] = useState(adminStore.state);
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe((newState) => setData(newState));
-        return () => unsubscribe();
-    }, []);
+    const { data, actions } = useAdmin();
 
     const hooks = data.keyHooks;
 
@@ -25,7 +20,7 @@ const KeyPegboard = () => {
     const handleAddHookSubmit = (e) => {
         e.preventDefault();
         if (!newHookData.id) return alert('Hook ID is required');
-        adminStore.addKeyHook({
+        actions.addKeyHook({
             ...newHookData,
             id: Number(newHookData.id)
         });

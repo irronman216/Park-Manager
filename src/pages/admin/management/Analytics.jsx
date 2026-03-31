@@ -9,7 +9,7 @@ import {
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell, Legend
 } from 'recharts';
-import { adminStore } from '../../../data/adminData'; // Using Live Store instance
+import { useAdmin } from '../../../context/AdminContext'; // Using Context
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const Analytics = () => {
@@ -17,14 +17,7 @@ const Analytics = () => {
     const [systemMsg, setSystemMsg] = useState('System Optimal');
 
     // SYNC STATE WITH LIVE STORE
-    const [data, setData] = useState(adminStore.state);
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe((newState) => {
-            setData(newState);
-        });
-        return () => unsubscribe();
-    }, []);
+    const { data } = useAdmin();
 
     // --- STABLE GRAPH DATA (From Store) ---
     const dataWaitTime = data.graphs.trend;

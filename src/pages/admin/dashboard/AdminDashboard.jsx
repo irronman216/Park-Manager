@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Car, IndianRupee, Activity, AlertTriangle, ArrowUpRight, RefreshCw, Check, Download, ChevronDown, FileText, X, Plus } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { adminStore } from '../../../data/adminData';
+import { useAdmin } from '../../../context/AdminContext';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const AdminDashboard = () => {
@@ -20,14 +20,7 @@ const AdminDashboard = () => {
 
 
     // SYNC STATE WITH LIVE STORE
-    const [data, setData] = useState(adminStore.state);
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe((newState) => {
-            setData(newState);
-        });
-        return () => unsubscribe();
-    }, []);
+    const { data, actions } = useAdmin();
 
     const stats = [
         { title: 'Occupancy', value: `${data.occupancy.rate}%`, subtext: `${data.occupancy.count}/${data.occupancy.total} Slots`, icon: <Car />, color: '#fff' },
@@ -49,7 +42,7 @@ const AdminDashboard = () => {
         // Simulate a network request and data update
         setTimeout(() => {
             // Trigger Global Simulation Step
-            adminStore.simulationStep();
+            actions.simulationStep();
 
             setIsRefreshing(false);
             setIsSuccess(true);
@@ -72,7 +65,7 @@ const AdminDashboard = () => {
     const handleAddAlert = (e) => {
         e.preventDefault();
         if (!newAlertText.trim()) return;
-        adminStore.addAlert(newAlertText, 'med');
+        actions.addAlert(newAlertText, 'med');
         setNewAlertText('');
         setIsAddingAlert(false);
     };
