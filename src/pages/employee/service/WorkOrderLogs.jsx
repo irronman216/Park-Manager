@@ -4,49 +4,16 @@ import {
     Clock, CreditCard, CheckCircle2, 
     ArrowUpRight, Camera, Package,
     User, ChevronRight, X, Image as ImageIcon,
-    Droplets, Zap, Wrench, AlertCircle
+    Droplets, Zap, Wrench, AlertCircle,
+    Loader2
 } from 'lucide-react';
+import { useMaintenance } from '../../../context/MaintenanceContext';
 
 const WorkOrderLogs = () => {
+    const { logs, isLoading } = useMaintenance();
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [filterDate, setFilterDate] = useState('Last 7 Days');
-
-    // MOCK DATA: Historical Ledger
-    const logs = [
-        { 
-            id: 'WO-9921', time: '14:30 PM', type: 'WASH & DETAIL', 
-            tech: 'Anil K.', duration: '45m', outcome: 'Resolved',
-            cost: '₹1,200', plate: 'MH-04-EV-2024',
-            parts: ['Eco-Foam XL', 'Microfiber Pack'],
-            before: 'https://placehold.co/600x400/111/444?text=PRE-SERVICE+CAR',
-            after: 'https://placehold.co/600x400/111/444?text=POST-SERVICE+CAR'
-        },
-        { 
-            id: 'WO-9918', time: '12:15 PM', type: 'EV CONNECTION', 
-            tech: 'Suresh V.', duration: '12m', outcome: 'Resolved',
-            cost: '₹450', plate: 'DL-01-XX-1102',
-            parts: ['Level 2 Connector Head'],
-            before: 'https://placehold.co/600x400/111/444?text=PRE-SERVICE+EV',
-            after: 'https://placehold.co/600x400/111/444?text=POST-SERVICE+EV'
-        },
-        { 
-            id: 'WO-9882', time: '09:45 AM', type: 'HARDWARE REPAIR', 
-            tech: 'Rahul M.', duration: '1h 10m', outcome: 'Pending Parts',
-            cost: '₹0', plate: 'GATE-B-CAM',
-            parts: ['24V Sensor Relay', 'CAT6 Cable 2m'],
-            before: 'https://placehold.co/600x400/111/444?text=BROKEN+CAMERA',
-            after: 'https://placehold.co/600x400/111/444?text=IN-PROGRESS'
-        },
-        { 
-            id: 'WO-9855', time: 'Yesterday', type: 'WASH & DETAIL', 
-            tech: 'Aman K.', duration: '35m', outcome: 'Resolved',
-            cost: '₹750', plate: 'KA-05-GT-8899',
-            parts: ['Quick Wax'],
-            before: 'https://placehold.co/600x400/111/444?text=PRE-SERVICE',
-            after: 'https://placehold.co/600x400/111/444?text=POST-SERVICE'
-        }
-    ];
 
     // UI COLORS
     const COLORS = {
@@ -136,6 +103,15 @@ const WorkOrderLogs = () => {
             </div>
         );
     };
+
+    if (isLoading) {
+        return (
+            <div style={{ height: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', color: '#888' }}>
+                <Loader2 size={40} className="animate-spin" />
+                <p style={{ fontWeight: 'bold', letterSpacing: '1px' }}>SYNCING SERVICE LEDGER...</p>
+            </div>
+        );
+    }
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', height: '100%' }}>

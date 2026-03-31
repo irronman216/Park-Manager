@@ -15,8 +15,11 @@ import {
     Crown,
     Lock
 } from 'lucide-react';
+import { useVehicles } from '../context/VehiclesContext';
 
-const UserSidebar = ({ isCollapsed, toggleSidebar, hasVehicle }) => {
+const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
+    const { vehicles } = useVehicles();
+    const hasVehicle = vehicles.length > 0;
     const location = useLocation();
     const navigate = useNavigate();
 

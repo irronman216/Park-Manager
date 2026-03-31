@@ -1,36 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-    Activity, ShieldAlert, Cpu, HardDrive, 
-    Terminal, Zap, AlertTriangle, ArrowRight,
-    RefreshCw, MapPin, Clock,
-    Search, Filter, ChevronRight, Play,
-    CheckCircle2, XCircle
+    Activity, Shield, AlertTriangle, Radio, 
+    Wifi, WifiOff, Zap, Camera, HardDrive, 
+    ChevronRight, ExternalLink, RefreshCcw as RefreshCw, 
+    ArrowRight, Terminal, X,
+    Loader2, MapPin, Clock, Filter, Cpu, Play
 } from 'lucide-react';
+import { useMaintenance } from '../../../context/MaintenanceContext';
 
 const HardwareAlerts = () => {
-    // MOCK DATA: Fleet Health
-    const [stats, setStats] = useState({
-        uptime: '99.2%',
-        anpr: { online: 12, total: 12, status: 'stable' },
-        barriers: { online: 3, total: 4, status: 'fault' },
-        sensors: { online: 418, total: 420, status: 'warning' }
-    });
-
-    // MOCK DATA: Fault Feed
-    const [faults, setFaults] = useState([
-        { id: 1, device: 'GATE-B-CAM', mac: '8A:B2:C4:DE:90:11', loc: 'North Exit Ramp', severity: 'CRITICAL', error: 'VIDEO_LOSS_TIMEOUT', timeDown: '14m', type: 'Camera' },
-        { id: 2, device: 'SNS-B2-045', mac: 'BC:88:E2:C4:44:90', loc: 'Level B2 • Slot 45', severity: 'WARNING', error: 'LOW_BATTERY', timeDown: '2h', type: 'Sensor' },
-        { id: 3, device: 'BARRIER-01', mac: '00:1A:2B:3C:4D:5E', loc: 'Main Entrance', severity: 'OFFLINE', error: 'NO_PING_TIMEOUT', timeDown: '5m', type: 'Barrier' },
-        { id: 4, device: 'SNS-A1-102', mac: 'CC:99:A1:B2:C3:D4', loc: 'Level A1 • Slot 102', severity: 'WARNING', error: 'SIGNAL_INTERFERENCE', timeDown: '31m', type: 'Sensor' },
-    ]);
-
-    const [selectedFault, setSelectedFault] = useState(faults[0]);
+    const { stats, faults, isLoading, resolveFault } = useMaintenance();
+    const [selectedFault, setSelectedFault] = useState(null);
     const [logs, setLogs] = useState([
         { id: 1, text: '> Initializing Diagnostic Terminal...', type: 'system' },
-        { id: 2, text: `> Target: ${selectedFault.device} [${selectedFault.mac}]`, type: 'info' },
     ]);
 
     const terminalEndRef = useRef(null);
+
+    // Default to first fault if none selected
+    const currentFault = selectedFault || faults[0];
 
     // AUTO-SCROLL TERMINAL
     useEffect(() => {
@@ -39,9 +27,10 @@ const HardwareAlerts = () => {
 
     // SIMULATED PING LOGIC
     const runPing = () => {
+        if (!currentFault) return;
         const newLogs = [
             ...logs,
-            { id: Date.now() + 1, text: `> Pinging ${selectedFault.device} [192.168.1.44]...`, type: 'info' },
+            { id: Date.now() + 1, text: `> Pinging ${currentFault.device} [${currentFault.mac}]...`, type: 'info' },
             { id: Date.now() + 2, text: '> Request timed out.', type: 'error' },
             { id: Date.now() + 3, text: '> Attempting remote power-cycle...', type: 'info' },
             { id: Date.now() + 4, text: '> [ERROR] FAILED. Physical intervention required.', type: 'error' },
@@ -155,8 +144,19 @@ const HardwareAlerts = () => {
         </div>
     );
 
+    if (isLoading) {
+        return (
+            <div style={{ height: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', color: '#888' }}>
+                <Loader2 size={40} className="animate-spin" />
+                <p style={{ fontWeight: 'bold', letterSpacing: '1px' }}>INITIALIZING IOT DIAGNOSTICS...</p>
+            </div>
+        );
+    }
+
+    const activeFault = currentFault;
+
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', paddingBottom: '2rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', height: '100%', padding: '0 1rem 1rem' }}>
             <FleetHealthRow />
 
             <div style={{ display: 'flex', gap: '2rem', flex: 1, minHeight: 0 }}>

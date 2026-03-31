@@ -56,22 +56,22 @@ import { ThemeProvider } from './context/ThemeContext';
 import { FacilityProvider } from './context/FacilityContext';
 import { BookingsProvider } from './context/BookingsContext';
 import { AdminProvider } from './context/AdminContext';
-
-import { MOCK_VEHICLES } from './data/user/vehiclesData';
+import { VehiclesProvider } from './context/VehiclesContext';
+import { MaintenanceProvider } from './context/MaintenanceContext';
 
 function App() {
-  const [hasVehicle, setHasVehicle] = useState(MOCK_VEHICLES.length > 0); // Initialize based on existing vehicles
-
   return (
     <ThemeProvider>
       <FacilityProvider>
-        <BookingsProvider>
-          <AdminProvider>
-            <Router>
-              <div className="app-container">
-                <Routes>
-                  {/* Secret Admin Route */}
-                  <Route path="/operator" element={<OperatorLogin />} />
+        <VehiclesProvider>
+          <BookingsProvider>
+            <MaintenanceProvider>
+              <AdminProvider>
+                <Router>
+                  <div className="app-container">
+                    <Routes>
+                      {/* Secret Admin Route */}
+                      <Route path="/operator" element={<OperatorLogin />} />
 
                   {/* Public Routes with Navbar */}
                   <Route element={<PublicLayout />}>
@@ -82,15 +82,15 @@ function App() {
                   </Route>
 
                   {/* User Routes with Sidebar */}
-                  <Route path="/user" element={<UserLayout hasVehicle={hasVehicle} />}>
+                  <Route path="/user" element={<UserLayout />}>
                     <Route index element={<Navigate to="home" replace />} />
                     <Route path="home" element={<UserHome />} />
-                    <Route path="find-parking" element={hasVehicle ? <FindParking /> : <Navigate to="/user/vehicles" replace />} />
-                    <Route path="bookings" element={hasVehicle ? <MyBookings /> : <Navigate to="/user/vehicles" replace />} />
-                    <Route path="parkpass" element={hasVehicle ? <ParkPass /> : <Navigate to="/user/vehicles" replace />} />
-                    <Route path="live" element={hasVehicle ? <LiveSession /> : <Navigate to="/user/vehicles" replace />} />
-                    <Route path="wallet" element={hasVehicle ? <Wallet /> : <Navigate to="/user/vehicles" replace />} />
-                    <Route path="vehicles" element={<MyVehicles setHasVehicle={setHasVehicle} />} />
+                    <Route path="find-parking" element={<FindParking />} />
+                    <Route path="bookings" element={<MyBookings />} />
+                    <Route path="parkpass" element={<ParkPass />} />
+                    <Route path="live" element={<LiveSession />} />
+                    <Route path="wallet" element={<Wallet />} />
+                    <Route path="vehicles" element={<MyVehicles />} />
                     <Route path="settings" element={<UserProfile />} />
                   </Route>
 
@@ -146,8 +146,10 @@ function App() {
                 </Routes>
               </div>
             </Router>
-          </AdminProvider>
-        </BookingsProvider>
+              </AdminProvider>
+            </MaintenanceProvider>
+          </BookingsProvider>
+        </VehiclesProvider>
       </FacilityProvider>
     </ThemeProvider>
   );

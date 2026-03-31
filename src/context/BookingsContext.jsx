@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { initialBookingsData } from '../data/user/bookingsData';
 
 const BookingsContext = createContext();
@@ -12,42 +12,70 @@ export const useBookings = () => {
 };
 
 export const BookingsProvider = ({ children }) => {
-    // Initialize state with data from the mock file
-    const [activeSession, setActiveSession] = useState(initialBookingsData.activeSession);
-    const [upcomingBookings, setUpcomingBookings] = useState(initialBookingsData.upcomingBookings);
-    const [pastBookings, setPastBookings] = useState(initialBookingsData.pastBookings);
+    const [activeSession, setActiveSession] = useState(null);
+    const [upcomingBookings, setUpcomingBookings] = useState([]);
+    const [pastBookings, setPastBookings] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    // SIMULATED DB FETCH
+    useEffect(() => {
+        const fetchBookings = async () => {
+            try {
+                setIsLoading(true);
+                // Artificial Latency for SIH/Demo Feel
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                
+                setActiveSession(initialBookingsData.activeSession);
+                setUpcomingBookings(initialBookingsData.upcomingBookings);
+                setPastBookings(initialBookingsData.pastBookings);
+            } catch (err) {
+                setError('Failed to sync booking data.');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        fetchBookings();
+    }, []);
 
     // Methods to operate on the state
-
-    // 1. Add a new booking 
     const addBooking = (newBooking) => {
         setUpcomingBookings((prev) => [newBooking, ...prev]);
     };
 
-    // 2. Remove a booking (e.g., cancel)
     const cancelBooking = (bookingId) => {
         setUpcomingBookings((prev) => prev.filter(b => b.id !== bookingId));
     };
 
-    // 3. Update the active session
     const updateActiveSession = (sessionData) => {
-        setActiveSession(sessionData);
+        setActiveSession(prev => ({ ...prev, ...sessionData }));
     };
 
-    // 4. Complete session (Move active -> past)
-    const completeSession = (sessionData, pastData) => {
+    const addServiceToSession = (serviceName, cost) => {
+        if (!activeSession) return;
+        const newService = { name: serviceName, status: 'In Progress', timeLeft: '15m' };
+        setActiveSession(prev => ({
+            ...prev,
+            services: [...prev.services, newService],
+            estCost: prev.estCost + cost
+        }));
+    };
+
+    const completeSession = (pastData) => {
         setActiveSession(null);
         setPastBookings(prev => [pastData, ...prev]);
     };
 
-    // Bundle state and functions
     const value = {
         activeSession,
         upcomingBookings,
         pastBookings,
+        isLoading,
+        error,
         addBooking,
         cancelBooking,
         updateActiveSession,
+        addServiceToSession,
         completeSession,
     };
 

@@ -1,53 +1,49 @@
-import React, { useState } from 'react';
-import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X } from 'lucide-react';
-import { MOCK_VEHICLES } from '../../../data/user/vehiclesData';
+import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X, Loader2 } from 'lucide-react';
+import { useVehicles } from '../../../context/VehiclesContext';
 
-const MyVehicles = ({ setHasVehicle }) => {
+const MyVehicles = () => {
+    const { vehicles, addVehicle, removeVehicle, isLoading } = useVehicles();
     const [selectedVehicle, setSelectedVehicle] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
     const [newVehicle, setNewVehicle] = useState({ plate: '', model: '', type: 'Petrol', color: '#ffffff' });
-
-    // Mock Data
-    const [vehicles, setVehicles] = useState(MOCK_VEHICLES);
 
     const handleAddSubmit = (e) => {
         e.preventDefault();
         if (!newVehicle.plate || !newVehicle.model) return;
 
         const vehicleToAdd = {
-            id: Date.now(),
             plate: newVehicle.plate.toUpperCase(),
             model: newVehicle.model,
             type: newVehicle.type,
             color: newVehicle.color,
-            sizeClass: newVehicle.type === 'EV' ? 'Crossover' : 'Sedan', // Auto-classify for demo
-            isPrimary: vehicles.length === 0, // Make primary if it's the first one
+            sizeClass: newVehicle.type === 'EV' ? 'Crossover' : 'Sedan',
+            isPrimary: vehicles.length === 0,
             fastag: { status: 'Pending' },
             anpr: { verified: false },
             valet: { notes: '', speedLimiter: false },
             ...(newVehicle.type === 'EV' ? { evDetails: { connectedApi: false, battery: 100, connector: 'Type 2', speed: '50kW' } } : {})
         };
 
-        setVehicles([...vehicles, vehicleToAdd]);
-        if (setHasVehicle) setHasVehicle(true);
+        addVehicle(vehicleToAdd);
         setShowAddModal(false);
-        setNewVehicle({ plate: '', model: '', type: 'Petrol', color: '#ffffff' }); // Reset
+        setNewVehicle({ plate: '', model: '', type: 'Petrol', color: '#ffffff' });
     };
 
     const handleDeleteVehicle = (id) => {
         if (window.confirm("Are you sure you want to remove this vehicle from your garage?")) {
-            const remaining = vehicles.filter(v => v.id !== id);
-            // If we deleted the primary vehicle and there are others, make the first one primary
-            if (remaining.length > 0 && vehicles.find(v => v.id === id)?.isPrimary) {
-                remaining[0].isPrimary = true;
-            }
-            setVehicles(remaining);
-            if (remaining.length === 0 && setHasVehicle) {
-                setHasVehicle(false);
-            }
+            removeVehicle(id);
             setSelectedVehicle(null);
         }
     };
+
+    if (isLoading) {
+        return (
+            <div style={{ height: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', color: '#888' }}>
+                <Loader2 size={40} className="animate-spin" />
+                <p style={{ fontWeight: 'bold', letterSpacing: '1px' }}>SYNCING GARAGE TELEMETRY...</p>
+            </div>
+        );
+    }
 
     return (
         <div>
