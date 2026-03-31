@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
     Search, Calendar, Download, Filter, 
     Clock, CreditCard, CheckCircle2, 
@@ -14,6 +14,25 @@ const WorkOrderLogs = () => {
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [filterDate, setFilterDate] = useState('Last 7 Days');
+    const [exportStatus, setExportStatus] = useState('idle'); // 'idle' | 'exporting' | 'success'
+
+    // OMNI-SEARCH LOGIC
+    const filteredLogs = useMemo(() => {
+        return logs.filter(log => 
+            log.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            log.tech.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            log.plate.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    }, [logs, searchQuery]);
+
+    // EXPORT HANDLER
+    const handleExport = () => {
+        setExportStatus('exporting');
+        setTimeout(() => {
+            setExportStatus('success');
+            setTimeout(() => setExportStatus('idle'), 3000);
+        }, 1500);
+    };
 
     // UI COLORS
     const COLORS = {
@@ -157,8 +176,24 @@ const WorkOrderLogs = () => {
                         <option>This Month</option>
                     </select>
                 </div>
-                <button style={{ background: 'transparent', border: `1px solid ${COLORS.ev}`, color: COLORS.ev, borderRadius: '12px', padding: '0 20px', fontSize: '0.75rem', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Download size={16} /> EXPORT SHIFT LEDGER
+                <button 
+                    onClick={handleExport}
+                    disabled={exportStatus !== 'idle'}
+                    style={{ 
+                        background: exportStatus === 'success' ? `${COLORS.resolved}22` : 'transparent', 
+                        border: `1px solid ${exportStatus === 'success' ? COLORS.resolved : COLORS.ev}`, 
+                        color: exportStatus === 'success' ? COLORS.resolved : COLORS.ev, 
+                        borderRadius: '12px', padding: '0 20px', fontSize: '0.75rem', fontWeight: '900', 
+                        cursor: exportStatus === 'idle' ? 'pointer' : 'default', 
+                        display: 'flex', alignItems: 'center', gap: '10px',
+                        transition: 'all 0.3s ease',
+                        minWidth: '180px',
+                        justifyContent: 'center'
+                    }}>
+                    {exportStatus === 'exporting' ? <Loader2 size={16} className="animate-spin" /> : 
+                     exportStatus === 'success' ? <CheckCircle2 size={16} /> : <Download size={16} />}
+                    {exportStatus === 'exporting' ? 'GENERATING...' : 
+                     exportStatus === 'success' ? 'FILES READY' : 'EXPORT SHIFT LEDGER'}
                 </button>
             </div>
 
@@ -173,7 +208,7 @@ const WorkOrderLogs = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {logs.map((log, i) => (
+                        {filteredLogs.map((log, i) => (
                             <tr 
                                 key={i} 
                                 onClick={() => setSelectedOrder(log)}
@@ -223,6 +258,11 @@ const WorkOrderLogs = () => {
 
             <style>{`
                 .ledger-row:hover { background: rgba(255,255,255,0.05) !important; }
+                .ledger-row { animation: staggerFadeIn 0.4s ease forwards; opacity: 0; }
+                @keyframes staggerFadeIn {
+                    from { transform: translateY(10px); opacity: 0; }
+                    to { transform: translateY(0); opacity: 1; }
+                }
                 @keyframes slideInRight {
                     from { transform: translateX(100%); opacity: 0; }
                     to { transform: translateX(0); opacity: 1; }
