@@ -15,6 +15,11 @@ const WashDetailing = () => {
         { id: 4, plate: 'MH-12-RR-0001', worker: 'Vikram J.', loc: 'L2 • A01', type: 'Premium Detailing', start: Date.now() - 40 * 60000, status: 'done' },
     ]);
 
+    const [completedLog, setCompletedLog] = useState([
+        { id: 101, plate: 'MH-14-GH-9911', type: 'Quick Wash', worker: 'Rohan S.', time: '14m', completedAt: new Date(Date.now() - 30 * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+        { id: 102, plate: 'KA-01-MQ-3042', type: 'Full Clean', worker: 'Vikram J.', time: '22m', completedAt: new Date(Date.now() - 120 * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+    ]);
+
     const [newPlate, setNewPlate] = useState('');
     const [newType, setNewType] = useState('Quick Wash');
     const [newWorker, setNewWorker] = useState('Auto-Assign');
@@ -62,13 +67,25 @@ const WashDetailing = () => {
     };
 
     const handlePing = (id) => {
-        alert(`🛎️ Valet pinged for ${queue.find(c => c.id === id).plate}`);
-        setQueue(prev => prev.filter(c => c.id !== id));
+        const car = queue.find(c => c.id === id);
+        if (car) {
+            alert(`🛎️ Valet pinged for ${car.plate}`);
+            setQueue(prev => prev.filter(c => c.id !== id));
+            const totalMinutes = Math.floor((Date.now() - car.start) / 60000);
+            setCompletedLog([{
+                id: car.id,
+                plate: car.plate,
+                type: car.type,
+                worker: car.worker,
+                time: `${totalMinutes}m`,
+                completedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            }, ...completedLog]);
+        }
     };
 
     const VehicleCard = ({ car }) => {
         const [elapsed, setElapsed] = useState(Math.floor((Date.now() - car.start) / 60000));
-        const isDelayed = elapsed > 20;
+        const isDelayed = elapsed > 20 && car.status !== 'done';
 
         useEffect(() => {
             const timer = setInterval(() => {
@@ -161,14 +178,14 @@ const WashDetailing = () => {
                     { label: 'AVG WASH TIME', val: '18m', icon: Clock, color: COLORS.safetyYellow },
                     { label: 'REVENUE TODAY', val: '₹12,450', icon: CreditCard, color: COLORS.neonGreen }
                 ].map((stat, i) => (
-                    <div key={i} style={{ background: COLORS.zinc900, padding: '1.25rem', borderRadius: '20px', border: `1px solid ${COLORS.border}`, display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                        <div style={{ background: `${stat.color}15`, padding: '10px', borderRadius: '12px' }}>
-                            <stat.icon size={18} color={stat.color} />
-                        </div>
-                        <div>
+                    <div key={i} style={{ background: COLORS.zinc900, padding: '1.25rem', borderRadius: '20px', border: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div style={{ fontSize: '0.65rem', color: '#555', fontWeight: 'bold' }}>{stat.label}</div>
-                            <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#fff' }}>{stat.val}</div>
+                            <div style={{ background: `${stat.color}15`, padding: '6px', borderRadius: '8px' }}>
+                                <stat.icon size={14} color={stat.color} />
+                            </div>
                         </div>
+                        <div style={{ fontSize: '1.5rem', fontWeight: '900', color: '#fff' }}>{stat.val}</div>
                     </div>
                 ))}
             </div>
@@ -223,7 +240,7 @@ const WashDetailing = () => {
                         boxShadow: isSuccess ? `0 0 20px ${COLORS.neonGreen}44` : 'none',
                         transform: isSuccess ? 'scale(1.05)' : 'scale(1)'
                     }}>
-                    {isSuccess ? '✅ ADDED' : 'ADD TO QUEUE'}
+                    {isSuccess ? '✅ Added' : 'Add to Queue'}
                 </button>
             </div>
 
@@ -246,6 +263,39 @@ const WashDetailing = () => {
                         </div>
                     </div>
                 ))}
+            </div>
+
+            {/* 5. RECENTLY COMPLETED */}
+            <div style={{ background: COLORS.zinc900, padding: '1.5rem', borderRadius: '24px', border: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div style={{ fontSize: '1rem', fontWeight: '900', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <History size={18} color={COLORS.electricBlue} /> Today's Completed
+                </div>
+                {completedLog.length > 0 ? (
+                    <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+                        <thead>
+                            <tr style={{ color: '#555', borderBottom: `1px solid ${COLORS.border}` }}>
+                                <th style={{ padding: '8px 12px', fontWeight: 'bold' }}>Plate</th>
+                                <th style={{ padding: '8px 12px', fontWeight: 'bold' }}>Service Type</th>
+                                <th style={{ padding: '8px 12px', fontWeight: 'bold' }}>Worker</th>
+                                <th style={{ padding: '8px 12px', fontWeight: 'bold' }}>Total Time</th>
+                                <th style={{ padding: '8px 12px', fontWeight: 'bold' }}>Completed At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {completedLog.map(log => (
+                                <tr key={log.id} style={{ borderBottom: `1px solid ${COLORS.border}` }}>
+                                    <td style={{ padding: '12px', color: '#fff', fontFamily: 'monospace', fontWeight: 'bold' }}>{log.plate}</td>
+                                    <td style={{ padding: '12px', color: '#aaa' }}>{log.type}</td>
+                                    <td style={{ padding: '12px', color: '#aaa' }}>{log.worker}</td>
+                                    <td style={{ padding: '12px', color: COLORS.safetyYellow, fontWeight: 'bold' }}>{log.time}</td>
+                                    <td style={{ padding: '12px', color: '#888' }}>{log.completedAt}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                ) : (
+                    <div style={{ color: '#555', fontSize: '0.85rem', padding: '1rem 0' }}>No completed orders today yet.</div>
+                )}
             </div>
 
             <style>{`
