@@ -9,7 +9,7 @@ import {
     AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell
 } from 'recharts';
-import { fetchUserData , addBalance} from '../../Routes/user';
+import { fetchUserData , addBalance} from '../../../Routes/user';
 
 const Wallet = () => {
     const [userData, setUserData] = useState(null)

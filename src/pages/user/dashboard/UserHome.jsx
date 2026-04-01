@@ -20,8 +20,8 @@ import { useNavigate, useOutletContext } from 'react-router-dom';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { FLOORS } from '../../../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../../../utils/mockData';
-import { fetchUserData, isNewUser } from '../../Routes/user';
-import { UserData } from './userData/userData';
+import { fetchUserData, isNewUser } from '../../../Routes/user';
+import { UserData } from '../userData/userData';
 import { useFacility } from '../../../context/FacilityContext';
 import { MOCK_VEHICLES } from '../../../data/user/vehiclesData';
 

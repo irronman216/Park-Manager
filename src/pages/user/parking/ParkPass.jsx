@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Crown, Check, X, Shield, Zap, Sparkles, Navigation } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { tierChange } from '../../Routes/user';
+import { tierChange } from '../../../Routes/user';
 
 const ParkPass = () => {
     const navigate = useNavigate();
