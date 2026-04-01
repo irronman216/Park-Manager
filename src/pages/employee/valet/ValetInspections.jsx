@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Camera, Search, Filter, Calendar, ChevronRight, ShieldCheck, AlertCircle, Maximize2, X, Plus, Share2, Eye, User, Clock, CheckCircle, XCircle, MoreHorizontal, AlertTriangle } from 'lucide-react';
-import { adminStore } from '../../../data/adminData';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const MOCK_INSPECTIONS = [

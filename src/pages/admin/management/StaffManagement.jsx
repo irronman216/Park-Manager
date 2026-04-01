@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Users, Search, Filter, Plus, Mail, Phone, Shield, DollarSign, Clock, TrendingUp, Briefcase, FileText, CheckCircle, Download, Award, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, PieChart, Pie } from 'recharts';
 import { formatCurrency } from '../../../utils/formatCurrency';
-import { adminStore } from '../../../data/adminData';
+import { useAdmin } from '../../../context/AdminContext';
 
 // --- MOCK DATA GENERATOR ---
 const generateMockStaff = () => {
@@ -49,16 +49,9 @@ const generateMockStaff = () => {
 
 const StaffManagement = () => {
     const [activeTab, setActiveTab] = useState('overview');
-    const [stats, setStats] = useState(adminStore.state);
+    const { data: stats, actions } = useAdmin();
     const [searchTerm, setSearchTerm] = useState('');
     const [shiftFilter, setShiftFilter] = useState('All');
-
-    React.useEffect(() => {
-        const unsubscribe = adminStore.subscribe(newStats => {
-            setStats({ ...newStats });
-        });
-        return unsubscribe;
-    }, []);
 
     const staff = stats.shiftRoster || [];
 
@@ -156,7 +149,7 @@ const StaffManagement = () => {
 
         if (editingId) {
             // EDIT MODE: Update existing staff member
-            adminStore.updateStaff(editingId, { ...staffForm, salary, ot, bonus });
+            actions.updateStaff(editingId, { ...staffForm, salary, ot, bonus });
         } else {
             // ADD MODE: Create new staff member
             const shiftMapping = {
@@ -165,7 +158,7 @@ const StaffManagement = () => {
                 'Both': '08:00 - 20:00'
             };
             
-            adminStore.addStaff({
+            actions.addStaff({
                 ...staffForm,
                 salary,
                 ot,
@@ -178,13 +171,13 @@ const StaffManagement = () => {
 
     const handleDeleteStaff = (id) => {
         if (window.confirm('Are you sure you want to remove this staff member?')) {
-            adminStore.deleteStaff(id);
+            actions.deleteStaff(id);
         }
     };
 
     const handlePaySalary = (id) => {
         if (window.confirm('Confirm salary payment for this employee?')) {
-            adminStore.updateStaff(id, { paymentStatus: 'Paid' });
+            actions.updateStaff(id, { paymentStatus: 'Paid' });
             // In a real app, this would trigger a payment gateway or API call
             alert('Salary payment processed successfully!');
         }

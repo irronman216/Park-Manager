@@ -1,19 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { IndianRupee, TrendingUp, TrendingDown, PieChart, Activity, Download, FileText, Zap, Users, AlertCircle, CreditCard, Smartphone, Banknote } from 'lucide-react';
-import { adminStore } from '../../../data/adminData';
+import { useAdmin } from '../../../context/AdminContext'; // Use context
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const Financials = () => {
     // SYNC STATE WITH LIVE STORE
-    const [data, setData] = useState(adminStore.state);
-
-    useEffect(() => {
-        // Subscribe to store updates
-        const unsubscribe = adminStore.subscribe((newState) => {
-            setData(newState);
-        });
-        return () => unsubscribe();
-    }, []);
+    const { data } = useAdmin();
 
     // 1. REVENUE STREAMS DATA (Dynamic from Live Store)
     const revenueStreams = [

@@ -1,18 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Car, Clock, Shield, Users, Key, Camera, MapPin, MessageSquare, Send, Package, Bell, Battery, Fuel, ChevronDown, X } from 'lucide-react';
 import { FLOORS } from '../../../config/constants';
-import { adminStore } from '../../../data/adminData'; // Synced Store
+import { useAdmin } from '../../../context/AdminContext'; // Synced Store
 
 const ValetHub = () => {
     // SYNC STATE WITH LIVE STORE
-    const [data, setData] = useState(adminStore.state);
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe((newState) => {
-            setData(newState);
-        });
-        return () => unsubscribe();
-    }, []);
+    const { data } = useAdmin();
 
     const requests = data.valetQueue; // Use global list
 

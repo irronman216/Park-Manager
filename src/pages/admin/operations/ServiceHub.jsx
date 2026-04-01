@@ -1,23 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Zap, Droplets, Car, BarChart3, Wrench, Battery, Clock, AlertTriangle, UserPlus, Power } from 'lucide-react';
 import { FLOORS, WASH_AREAS } from '../../../config/constants';
 import ValetHub from './ValetHub';
 import Financials from '../management/Financials';
 import Maintenance from './Maintenance';
-import { adminStore } from '../../../data/adminData'; // Synced Store
+import { useAdmin } from '../../../context/AdminContext'; // Synced Store
 
 const ServiceHub = () => {
     const [activeTab, setActiveTab] = useState('ev');
 
     // SYNC STATE WITH LIVE STORE
-    const [data, setData] = useState(adminStore.state);
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe((newState) => {
-            setData(newState);
-        });
-        return () => unsubscribe();
-    }, []);
+    const { data, actions } = useAdmin();
 
     const chargers = data.chargers; // Use global list
     const washQueue = data.washQueue; // Use global list
@@ -29,7 +22,7 @@ const ServiceHub = () => {
 
     const handleAddQueue = () => {
         if (!newItem.name || !newItem.car) return;
-        adminStore.joinSmartQueue(newItem);
+        actions.joinSmartQueue(newItem);
         setNewItem({ name: '', car: '', waitTime: '', timeUnit: 'min' });
         setIsAdding(false);
     };
@@ -212,7 +205,7 @@ const ServiceHub = () => {
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <span style={{ fontSize: '0.85rem', color: '#888' }}>{q.car}</span>
                                             <button
-                                                onClick={() => adminStore.completeSmartQueue(q.id)}
+                                                onClick={() => actions.completeSmartQueue(q.id)}
                                                 style={{ background: 'transparent', border: '1px solid currentColor', color: '#00E676', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', transition: '0.2s' }}
                                                 onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(0, 230, 118, 0.1)'}
                                                 onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}

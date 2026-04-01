@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { adminStore } from '../../../data/adminData';
+import { useAdmin } from '../../../context/AdminContext'; // Use context
 import { 
     Users, 
     AlertTriangle, 
@@ -48,7 +48,7 @@ import {
 import UnderConstruction from '../../../components/UnderConstruction';
 
 const ManagerDashboard = () => {
-    const [stats, setStats] = useState(adminStore.state);
+    const { data: stats, actions } = useAdmin();
     const [activeFloor, setActiveFloor] = useState('B1');
     const [mapZoom, setMapZoom] = useState(1);
     const [selectedEntity, setSelectedEntity] = useState(null);
@@ -69,13 +69,6 @@ const ManagerDashboard = () => {
         return () => clearInterval(timer);
     }, []);
 
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe(newStats => {
-            setStats({ ...newStats });
-        });
-        return unsubscribe;
-    }, []);
-
     const isShiftActive = (shiftRange) => {
         if (!shiftRange) return false;
         const currentHour = currentTime.getHours();
@@ -90,11 +83,11 @@ const ManagerDashboard = () => {
     };
 
     const handleInventory = (id, status) => {
-        adminStore.updateInventoryRequest(id, status);
+        actions.updateInventoryRequest(id, status);
     };
 
     const handleResolveEscalation = (id) => {
-        adminStore.resolveEscalation(id);
+        actions.resolveEscalation(id);
     };
 
     const location = useLocation();

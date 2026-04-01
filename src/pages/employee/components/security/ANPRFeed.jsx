@@ -1,15 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { adminStore } from '../../../../data/adminData';
+import { useAdmin } from '../../../../context/AdminContext'; // Use context
 import { Camera, AlertTriangle, ShieldCheck, Car } from 'lucide-react';
 
 const ANPRFeed = () => {
-    const [storeState, setStoreState] = useState(adminStore.state);
+    const { data: storeState } = useAdmin();
     const [flashRed, setFlashRed] = useState(false);
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe(setStoreState);
-        return () => unsubscribe();
-    }, []);
 
     const { anprStream = [] } = storeState;
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { bookingsStore } from '../../../data/user/bookingsData';
+import { useBookings } from '../../../context/BookingsContext';
 import DigitalTwin from '../components/live-session/DigitalTwin';
 import ActionDock from '../components/live-session/ActionDock';
 import LiveFeed from '../components/live-session/LiveFeed';
@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 
 const LiveSession = () => {
     // Access the mock active session
-    const session = bookingsStore.activeSession;
+    const { activeSession: session } = useBookings();
 
     const handleAction = (actionId) => {
         console.log(`Action triggered: ${actionId}`);

@@ -1,14 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { HardHat, Activity, Star } from 'lucide-react';
-import { adminStore } from '../../../../data/adminData'; // Import centralized store
+import { useAdmin } from '../../../../context/AdminContext'; // Import centralized store
 
 const ValetStats = () => {
-    const [data, setData] = useState(adminStore.state);
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe((newState) => setData(newState));
-        return () => unsubscribe();
-    }, []);
+    const { data } = useAdmin();
 
     const valetQueue = data.valetQueue;
     const parkedCount = valetQueue.filter(r => r.type === 'incoming').length + 40; // Base baseline + live incoming

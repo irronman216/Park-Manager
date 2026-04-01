@@ -1,15 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { adminStore } from '../../../data/adminData';
+import React, { useState } from 'react';
+import { useAdmin } from '../../../../context/AdminContext'; // Use context
 import { CheckCircle, Clock, MapPin, Search, Calendar, User } from 'lucide-react';
 
 const ResolvedHistory = () => {
-    const [storeState, setStoreState] = useState(adminStore.state);
+    const { data: storeState } = useAdmin();
     const [searchTerm, setSearchTerm] = useState('');
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe(setStoreState);
-        return () => unsubscribe();
-    }, []);
 
     const { incidents = [] } = storeState;
 

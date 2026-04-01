@@ -3,10 +3,13 @@ import { Outlet } from 'react-router-dom';
 import { MapPin, ChevronDown } from 'lucide-react';
 import UserSidebar from '../components/UserSidebar';
 import { useFacility } from '../context/FacilityContext';
+import { useVehicles } from '../context/VehiclesContext';
 import { FLOORS } from '../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../utils/mockData';
 
-const UserLayout = ({ hasVehicle }) => {
+const UserLayout = () => {
+    const { vehicles } = useVehicles();
+    const hasVehicle = vehicles.length > 0;
     const [isCollapsed, setIsCollapsed] = useState(false);
     const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots } = useFacility();
     const [showFacilityMenu, setShowFacilityMenu] = useState(false);
@@ -140,7 +143,7 @@ const UserLayout = ({ hasVehicle }) => {
                 </header>
 
                 <div className="animate-fade-in" style={{ padding: '2rem', flex: 1 }}>
-                    <Outlet context={{ hasVehicle }} />
+                    <Outlet />
                 </div>
             </main>
         </div>

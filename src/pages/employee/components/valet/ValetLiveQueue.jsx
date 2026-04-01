@@ -1,28 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Clock, Key, ArrowRight } from 'lucide-react';
 import SlideToAccept from './SlideToAccept';
-import { adminStore } from '../../../../data/adminData'; // Import centralized store
+import { useAdmin } from '../../../../context/AdminContext'; // Use context
 
 const ValetLiveQueue = () => {
-    const [data, setData] = useState(adminStore.state);
-
-    useEffect(() => {
-        const unsubscribe = adminStore.subscribe((newState) => setData(newState));
-        return () => unsubscribe();
-    }, []);
+    const { data, actions } = useAdmin();
 
     // Filter to only show outbound/retrieval ones to match initial UI logic
     const outboundRequests = data.valetQueue.filter(r => r.type === 'retrieval');
 
     const handleAcceptRetrieval = (id) => {
-        // Find index exactly
-        const requestIndex = adminStore.valetQueue.findIndex(req => req.id === id);
-        if (requestIndex > -1) {
-            // Temporarily flag it internally or simply remove it
-            adminStore.valetQueue.splice(requestIndex, 1);
-            adminStore.recalcStats();
-            adminStore.notify();
-        }
+        actions.acceptValetRetrieval(id);
     };
 
     return (

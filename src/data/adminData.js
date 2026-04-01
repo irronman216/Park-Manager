@@ -435,6 +435,23 @@ class LiveAdminStore {
         this.notify();
     }
 
+    removeValetRequest(id) {
+        this.valetQueue = this.valetQueue.filter(req => req.id !== id);
+        this.recalcStats();
+        this.notify();
+    }
+
+    addKeyHook(hookData) {
+        const existingIndex = this.keyHooks.findIndex(h => h.id === hookData.id);
+        if (existingIndex > -1) {
+            this.keyHooks[existingIndex] = { ...this.keyHooks[existingIndex], ...hookData };
+        } else {
+            this.keyHooks.push(hookData);
+        }
+        this.recalcStats();
+        this.notify();
+    }
+
     // --- SERVICE HUB MUTATIONS ---
 
     updateWashStatus(id, newStatus) {
