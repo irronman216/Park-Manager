@@ -46,6 +46,7 @@ import {
     CalendarClock
 } from 'lucide-react';
 import UnderConstruction from '../../../components/UnderConstruction';
+import IncidentCommand from './IncidentCommand';
 
 const ManagerDashboard = () => {
     const { data: stats, actions } = useAdmin();
@@ -527,7 +528,7 @@ const ManagerDashboard = () => {
             </div>
         );
     };
-    const renderIncidentCommand = () => renderUnderConstruction("Incident Command");
+    const renderIncidentCommand = () => <IncidentCommand />;
     const renderShiftRosterPage = () => {
         // 1. Top Metrics Bar calculations
         const activeStaff = stats.shiftRoster?.filter(s => s.status === 'Clocked In' && isShiftActive(s.shift)) || [];
