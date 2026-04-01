@@ -1,277 +1,291 @@
 import React, { useState, useEffect } from 'react';
-import { 
-    Clock, Shield, User, MapPin, Calendar, 
-    Award, TrendingUp, AlertTriangle, Camera, 
-    Fingerprint, Map, ChevronRight, CheckCircle2,
-    Coffee, LogOut, Info, Wrench, Smartphone,
-    HardHat, ShieldCheck, Zap, Droplets, ArrowRight,
-    Lock, Check, Loader2, X
+import {
+    Clock, Calendar, CheckCircle2, Circle, AlertTriangle,
+    ChevronDown, ChevronUp, FileText, Coffee, LogOut,
+    X, Check, TrendingUp, MapPin, Zap
 } from 'lucide-react';
 
+const WEEK_SCHEDULE = [
+    { day: 'Mon', date: '28', shift: '08:00 - 16:00', status: 'completed' },
+    { day: 'Tue', date: '29', shift: '08:00 - 16:00', status: 'completed' },
+    { day: 'Wed', date: '30', shift: '08:00 - 16:00', status: 'missed' },
+    { day: 'Thu', date: '31', shift: '08:00 - 16:00', status: 'today' },
+    { day: 'Fri', date: '01', shift: '08:00 - 16:00', status: 'upcoming' },
+    { day: 'Sat', date: '02', shift: 'Off', status: 'off' },
+    { day: 'Sun', date: '03', shift: 'Off', status: 'off' },
+];
+
+const INITIAL_TASKS = [
+    { id: 1, name: 'Inspect water pressure in Bay 2', priority: 'High', done: false },
+    { id: 2, name: 'Clean and restock detailing supplies', priority: 'Normal', done: false },
+    { id: 3, name: 'Run diagnostic on EV Charger #4', priority: 'High', done: false },
+    { id: 4, name: 'Update maintenance log for Bay 1 filters', priority: 'Normal', done: false },
+];
+
+const SHIFT_HISTORY_DATA = [
+    { id: 1, date: '30 Mar 2026', type: 'Morning', inTime: '08:02', outTime: '16:05', hours: '8h 03m', status: 'Completed', tasks: ['Replaced Bay 1 filter', 'Restocked supplies'] },
+    { id: 2, date: '29 Mar 2026', type: 'Morning', inTime: '08:00', outTime: '16:00', hours: '8h 00m', status: 'Completed', tasks: ['EV Charger diagnostic', 'Cleaned Bay 3'] },
+    { id: 3, date: '28 Mar 2026', type: 'Morning', inTime: '08:15', outTime: '16:00', hours: '7h 45m', status: 'Partial', tasks: ['Inspection only'] },
+    { id: 4, date: '27 Mar 2026', type: 'Evening', inTime: '--:--', outTime: '--:--', hours: '0h', status: 'Missed', tasks: [] },
+    { id: 5, date: '26 Mar 2026', type: 'Morning', inTime: '07:58', outTime: '16:02', hours: '8h 04m', status: 'Completed', tasks: ['Full bay service', 'Inventory count'] },
+];
+
+const C = { yellow: '#facc15', red: '#ef4444', green: '#22c55e', blue: '#3b82f6', orange: '#f97316', bg: '#050505', card: '#0a0a0a', border: '#1a1a1a', zinc800: '#27272a', zinc900: '#18181b' };
+
 const ServiceShifts = () => {
-    const [shiftState, setShiftState] = useState('PRE_FLIGHT'); 
-    const [currentTime, setCurrentTime] = useState(new Date());
-    const [elapsedSeconds, setElapsedSeconds] = useState(0);
-    const [ppeCheck, setPpeCheck] = useState({
-        vest: false,
-        tablet: false,
-        loto: false
-    });
-    const [showSignOff, setShowSignOff] = useState(false);
-    const [pinEntry, setPinEntry] = useState('');
+    const [isClockedIn, setIsClockedIn] = useState(false);
+    const [isOnBreak, setIsOnBreak] = useState(false);
+    const [elapsed, setElapsed] = useState(0);
+    const [tasks, setTasks] = useState(INITIAL_TASKS);
+    const [expandedRow, setExpandedRow] = useState(null);
+    const [showLeaveModal, setShowLeaveModal] = useState(false);
+    const [leaveDate, setLeaveDate] = useState('');
+    const [leaveReason, setLeaveReason] = useState('');
+    const [leaveSubmitted, setLeaveSubmitted] = useState(false);
+    const [showToast, setShowToast] = useState(false);
+    const [showEndConfirm, setShowEndConfirm] = useState(false);
+    const [visibleHistory, setVisibleHistory] = useState(5);
 
     useEffect(() => {
-        const timer = setInterval(() => {
-            setCurrentTime(new Date());
-            if (shiftState === 'ACTIVE') {
-                setElapsedSeconds(prev => prev + 1);
-            }
-        }, 1000);
-        return () => clearInterval(timer);
-    }, [shiftState]);
+        if (!isClockedIn || isOnBreak) return;
+        const t = setInterval(() => setElapsed(p => p + 1), 1000);
+        return () => clearInterval(t);
+    }, [isClockedIn, isOnBreak]);
 
-    const formatTime = (date) => {
-        return date.toLocaleTimeString('en-GB', { hour12: false }) + ' IST';
+    const fmt = (s) => {
+        const h = String(Math.floor(s / 3600)).padStart(2, '0');
+        const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const sec = String(s % 60).padStart(2, '0');
+        return `${h}:${m}:${sec}`;
     };
 
-    const formatElapsed = (totalSeconds) => {
-        const h = Math.floor(totalSeconds / 3600);
-        const m = Math.floor((totalSeconds % 3600) / 60);
-        const s = totalSeconds % 60;
-        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    const handleClockIn = () => { setIsClockedIn(true); setIsOnBreak(false); setElapsed(0); setTasks(INITIAL_TASKS); };
+    const handleEndShift = () => { setIsClockedIn(false); setIsOnBreak(false); setShowEndConfirm(false); setShowToast(true); setTimeout(() => setShowToast(false), 3000); };
+    const toggleTask = (id) => setTasks(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t));
+    const doneCount = tasks.filter(t => t.done).length;
+
+    const dotColor = (s) => {
+        if (s === 'completed') return C.green;
+        if (s === 'today') return C.yellow;
+        if (s === 'missed') return C.red;
+        return '#333';
     };
 
-    const COLORS = {
-        yellow: '#facc15',
-        orange: '#f97316',
-        red: '#ef4444',
-        green: '#00E676',
-        blue: '#3b82f6',
-        bg: '#050505',
-        card: '#0a0a0a',
-        zinc900: '#18181b',
-        border: '#1a1a1a'
+    const statusBadge = (s) => {
+        const map = { 'Completed': { bg: '#22c55e22', color: C.green }, 'Partial': { bg: '#f9731622', color: C.orange }, 'Missed': { bg: '#ef444422', color: C.red } };
+        const st = map[s] || map['Completed'];
+        return <span style={{ padding: '4px 12px', borderRadius: '8px', fontSize: '0.7rem', fontWeight: '800', background: st.bg, color: st.color }}>{s}</span>;
     };
 
-    const isUnlocked = Object.values(ppeCheck).every(Boolean);
-
-    const SignOffModal = () => {
-        const isPinValid = pinEntry === '1234';
-        return (
-            <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.95)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(10px)' }}>
-                <div style={{ width: '400px', background: COLORS.card, padding: '3rem', borderRadius: '32px', border: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', gap: '2rem', textAlign: 'center' }}>
-                    <div>
-                        <div style={{ fontSize: '0.7rem', color: COLORS.red, fontWeight: '900', letterSpacing: '2px', marginBottom: '10px' }}>SHIFT SUMMARY</div>
-                        <div style={{ fontSize: '2.5rem', fontWeight: '900', color: '#fff' }}>{formatElapsed(elapsedSeconds)}</div>
-                        <div style={{ fontSize: '0.8rem', color: '#444', marginTop: '4px' }}>Total Active Duty Logged</div>
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                        <div style={{ background: '#111', padding: '15px', borderRadius: '16px' }}>
-                            <div style={{ fontSize: '1.5rem', fontWeight: '900', color: COLORS.green }}>4</div>
-                            <div style={{ fontSize: '0.6rem', color: '#444' }}>TASKS DONE</div>
-                        </div>
-                        <div style={{ background: '#111', padding: '15px', borderRadius: '16px' }}>
-                            <div style={{ fontSize: '1.5rem', fontWeight: '900', color: COLORS.yellow }}>98%</div>
-                            <div style={{ fontSize: '0.6rem', color: '#444' }}>EFFICIENCY</div>
-                        </div>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                        <div style={{ fontSize: '0.65rem', color: '#666', textAlign: 'left', fontWeight: 'bold' }}>ENTER 4-DIGIT PIN TO SIGN OFF</div>
-                        <input 
-                            type="password" 
-                            maxLength="4"
-                            value={pinEntry}
-                            onChange={(e) => setPinEntry(e.target.value)}
-                            placeholder="****"
-                            style={{ width: '100%', background: '#000', border: `1px solid ${COLORS.border}`, padding: '15px', borderRadius: '12px', textAlign: 'center', fontSize: '1.5rem', letterSpacing: '15px', color: COLORS.yellow, outline: 'none' }}
-                        />
-                    </div>
-                    <div style={{ display: 'flex', gap: '1rem' }}>
-                        <button onClick={() => setShowSignOff(false)} style={{ flex: 1, padding: '15px', background: 'transparent', border: 'none', color: '#444', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}>CANCEL</button>
-                        <button 
-                            onClick={() => { if(isPinValid) { setShiftState('PRE_FLIGHT'); setShowSignOff(false); setElapsedSeconds(0); setPinEntry(''); setPpeCheck({ vest: false, tablet: false, loto: false }); } }}
-                            disabled={!isPinValid}
-                            style={{ flex: 2, padding: '15px', background: isPinValid ? COLORS.red : '#222', color: isPinValid ? '#fff' : '#444', border: 'none', borderRadius: '12px', fontSize: '0.8rem', fontWeight: '900', cursor: isPinValid ? 'pointer' : 'default' }}>
-                            CONFIRM CLOCK OUT
-                        </button>
-                    </div>
-                </div>
-            </div>
-        );
-    };
+    const inputStyle = { width: '100%', padding: '14px', background: '#111', border: `1px solid ${C.border}`, borderRadius: '12px', color: '#fff', fontSize: '0.9rem', outline: 'none' };
 
     return (
-        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: COLORS.bg, position: 'relative', overflow: 'hidden' }}>
-            {/* TOP BAR */}
-            <div style={{ padding: '1.5rem 3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${COLORS.border}` }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                    <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: shiftState === 'ACTIVE' ? COLORS.green : shiftState === 'BREAK' ? COLORS.orange : COLORS.red }} />
-                    <div style={{ fontSize: '0.8rem', fontWeight: '900', color: '#fff', letterSpacing: '1px' }}>KRISH S. • <span style={{ color: '#444' }}>TECH-04</span></div>
-                </div>
-                <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#444', letterSpacing: '1px' }}>
-                    {currentTime.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} • {formatTime(currentTime)}
-                </div>
-            </div>
+        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: C.bg, overflow: 'hidden' }}>
+            <div style={{ flex: 1, overflowY: 'auto', padding: '2rem 2.5rem' }} className="custom-scroll">
 
-            {/* MAIN CONTENT GRID */}
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
-                {shiftState === 'PRE_FLIGHT' ? (
-                    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1fr)', gap: '3rem', width: '1100px', maxWidth: '100%' }}>
-                        {/* LEFT: INTERACTIVE TERMINAL */}
-                        <div style={{ background: COLORS.card, borderRadius: '48px', padding: '3.5rem', border: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
-                            <div>
-                                <div style={{ fontSize: '0.8rem', color: COLORS.yellow, fontWeight: '900', letterSpacing: '3px', marginBottom: '8px' }}>INITIALIZING SHIFT</div>
-                                <h2 style={{ fontSize: '2.5rem', fontWeight: '900', color: '#fff', margin: 0 }}>Gear Verification</h2>
-                            </div>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                {[
-                                    { id: 'vest', label: 'High-Vis Vest Secured', icon: ShieldCheck },
-                                    { id: 'tablet', label: 'Diagnostic Tablet Paired', icon: Smartphone },
-                                    { id: 'loto', label: 'Lockout/Tagout Kit Equipped', icon: Wrench }
-                                ].map(item => (
-                                    <div 
-                                        key={item.id}
-                                        onClick={() => setPpeCheck(prev => ({ ...prev, [item.id]: !prev[item.id] }))}
-                                        style={{ 
-                                            padding: '1.5rem', background: ppeCheck[item.id] ? `${COLORS.zinc900}88` : '#080808',
-                                            borderRadius: '24px', border: `1px solid ${ppeCheck[item.id] ? 'rgba(250, 204, 21, 0.2)' : 'transparent'}`,
-                                            display: 'flex', alignItems: 'center', gap: '20px', cursor: 'pointer',
-                                            transition: 'all 0.3s ease'
-                                        }}>
-                                        <div style={{ 
-                                            width: '44px', height: '44px', borderRadius: '12px', background: ppeCheck[item.id] ? `${COLORS.yellow}22` : '#111',
-                                            display: 'flex', alignItems: 'center', justifyContent: 'center', color: ppeCheck[item.id] ? COLORS.yellow : '#333'
-                                        }}>
-                                            <item.icon size={22} />
-                                        </div>
-                                        <div style={{ flex: 1, fontSize: '1.1rem', fontWeight: 'bold', color: ppeCheck[item.id] ? '#fff' : '#444' }}>{item.label}</div>
-                                        {ppeCheck[item.id] && <CheckCircle2 size={24} color={COLORS.yellow} />}
-                                    </div>
-                                ))}
-                            </div>
-
-                            <button 
-                                onClick={() => isUnlocked && setShiftState('ACTIVE')}
-                                disabled={!isUnlocked}
-                                style={{ 
-                                    width: '100%', padding: '24px', borderRadius: '24px', 
-                                    background: isUnlocked ? COLORS.yellow : COLORS.zinc900,
-                                    color: isUnlocked ? '#000' : '#444',
-                                    border: 'none', fontSize: '1rem', fontWeight: '900', letterSpacing: '2px',
-                                    cursor: isUnlocked ? 'pointer' : 'not-allowed',
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px',
-                                    transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                                    boxShadow: isUnlocked ? `0 20px 40px ${COLORS.yellow}22` : 'none'
-                                }}>
-                                {isUnlocked ? <Zap size={20} /> : <Lock size={20} />}
-                                {isUnlocked ? 'INITIALIZE SHIFT' : 'COMPLETE GEAR CHECK TO UNLOCK'}
-                            </button>
-                        </div>
-
-                        {/* RIGHT: PRE-SHIFT INTELLIGENCE */}
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                            {/* Card 1: Today's Deployment */}
-                            <div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '32px', border: `1px solid ${COLORS.border}`, flex: 1 }}>
-                                <div style={{ fontSize: '0.7rem', color: '#444', fontWeight: '900', letterSpacing: '1px', marginBottom: '1.5rem' }}>TODAY'S DEPLOYMENT</div>
-                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '20px' }}>
-                                    <div style={{ background: `${COLORS.blue}11`, padding: '15px', borderRadius: '20px' }}>
-                                        <MapPin color={COLORS.blue} size={32} />
-                                    </div>
-                                    <div>
-                                        <div style={{ fontSize: '2.2rem', fontWeight: '900', color: '#fff', lineHeight: '1.1' }}>📍 SECTOR: WASH BAY 2</div>
-                                        <div style={{ fontSize: '0.9rem', color: '#666', marginTop: '8px', fontWeight: 'bold' }}>Level B1 • Premium Station</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Card 2: Supervisor Briefing */}
-                            <div style={{ background: 'rgba(250, 204, 21, 0.03)', padding: '2rem', borderRadius: '32px', border: `1px solid ${COLORS.yellow}11`, flex: 1.2 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: COLORS.yellow, fontSize: '0.75rem', fontWeight: '900', marginBottom: '1rem' }}>
-                                    <AlertTriangle size={16} /> SUPERVISOR BRIEFING
-                                </div>
-                                <p style={{ color: '#aaa', fontSize: '1rem', lineHeight: '1.6', margin: 0, fontWeight: '500' }}>
-                                    "Water pressure in Bay 1 is fluctuating. Use Bay 2 for premium details. Sign off all logs by 16:00."
-                                </p>
-                            </div>
-
-                            {/* Card 3: Shift Telemetry */}
-                            <div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '32px', border: `1px solid ${COLORS.border}`, flex: 1 }}>
-                                <div style={{ fontSize: '0.7rem', color: '#444', fontWeight: '900', letterSpacing: '1px', marginBottom: '1rem' }}>SHIFT TELEMETRY</div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                                    <div>
-                                        <div style={{ fontSize: '2.5rem', fontWeight: '900', color: '#fff' }}>38.2h</div>
-                                        <div style={{ fontSize: '0.7rem', color: COLORS.yellow, fontWeight: 'bold' }}>LOGGED THIS WEEK</div>
-                                    </div>
-                                    <div style={{ textAlign: 'right' }}>
-                                        <TrendingUp color={COLORS.green} size={24} style={{ marginBottom: '8px' }} />
-                                        <div style={{ fontSize: '0.7rem', color: COLORS.green, fontWeight: 'bold' }}>+2.4h vs AVG</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                {/* ── PAGE HEADER ── */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2.5rem' }}>
+                    <div>
+                        <h1 style={{ fontSize: '2rem', fontWeight: '900', color: '#fff', margin: 0 }}>My Shifts</h1>
+                        <p style={{ color: '#555', fontSize: '0.9rem', margin: '6px 0 0' }}>Your schedule, attendance & shift activity</p>
                     </div>
-                ) : (
-                    <div style={{ width: '600px', background: COLORS.card, borderRadius: '48px', padding: '3.5rem', border: `1px solid ${COLORS.border}`, position: 'relative', boxShadow: '0 40px 100px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', gap: '2.5rem', overflow: 'hidden' }}>
-                        {shiftState === 'BREAK' && <div style={{ position: 'absolute', inset: 0, opacity: 1, pointerEvents: 'none', background: `repeating-linear-gradient(45deg, transparent, transparent 10px, ${COLORS.orange}08 10px, ${COLORS.orange}08 20px)` }} />}
-                        <div style={{ textAlign: 'center', position: 'relative', zIndex: 2 }}>
-                            <div style={{ fontSize: '0.8rem', color: shiftState === 'BREAK' ? COLORS.orange : COLORS.green, fontWeight: '900', letterSpacing: '3px', marginBottom: '8px' }}>{shiftState === 'BREAK' ? 'ON APPROVED BREAK' : 'ACTIVE DUTY LOGGED'}</div>
-                            <div style={{ fontSize: '6rem', fontWeight: '900', color: '#fff', fontFamily: 'monospace', letterSpacing: '-4px', lineHeight: '1', textShadow: shiftState === 'ACTIVE' ? `0 0 40px ${COLORS.green}22` : 'none' }}>{formatElapsed(elapsedSeconds)}</div>
+                    <button onClick={() => { setShowLeaveModal(true); setLeaveSubmitted(false); setLeaveDate(''); setLeaveReason(''); }}
+                        style={{ padding: '12px 24px', background: 'transparent', border: `1px solid ${C.border}`, borderRadius: '14px', color: '#888', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer' }}>
+                        Request Leave
+                    </button>
+                </div>
+
+                {/* ── SECTION 1: CURRENT SHIFT STATUS ── */}
+                <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: '24px', padding: '2.5rem', marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', padding: '8px 20px', borderRadius: '12px', background: isOnBreak ? '#f9731618' : isClockedIn ? '#22c55e18' : '#27272a', marginBottom: '1rem' }}>
+                            <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: isOnBreak ? C.orange : isClockedIn ? C.green : '#555', boxShadow: isClockedIn ? `0 0 12px ${isOnBreak ? C.orange : C.green}` : 'none' }} />
+                            <span style={{ fontSize: '0.85rem', fontWeight: '900', color: isOnBreak ? C.orange : isClockedIn ? C.green : '#666', letterSpacing: '2px' }}>{isOnBreak ? 'ON BREAK' : isClockedIn ? 'ON DUTY' : 'OFF DUTY'}</span>
                         </div>
-                        <div style={{ background: '#080808', padding: '2rem', borderRadius: '32px', border: `1px solid ${COLORS.border}`, display: 'flex', alignItems: 'center', gap: '20px', position: 'relative', zIndex: 2 }}>
-                            <div style={{ background: `${COLORS.blue}11`, padding: '15px', borderRadius: '20px' }}><MapPin color={COLORS.blue} size={28} /></div>
-                            <div>
-                                <div style={{ fontSize: '0.65rem', color: '#444', fontWeight: '900', letterSpacing: '1px' }}>NEXT COMMAND</div>
-                                <div style={{ fontSize: '1.4rem', fontWeight: '900', color: '#fff' }}>📍 HEAD TO WASH BAY 2</div>
+                        <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#fff' }}>Morning Shift</div>
+                        <div style={{ fontSize: '0.9rem', color: '#555', marginTop: '4px' }}>08:00 AM — 04:00 PM</div>
+                        {isClockedIn && (
+                            <div style={{ fontSize: '2.5rem', fontWeight: '900', color: isOnBreak ? C.orange : '#fff', fontFamily: 'monospace', marginTop: '1rem', letterSpacing: '-2px' }}>
+                                {fmt(elapsed)} {isOnBreak && <span style={{ fontSize: '0.8rem', color: C.orange, verticalAlign: 'middle' }}>PAUSED</span>}
                             </div>
+                        )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'flex-end' }}>
+                        {!isClockedIn ? (
+                            <button onClick={handleClockIn} style={{ padding: '18px 40px', background: C.green, color: '#000', border: 'none', borderRadius: '18px', fontSize: '1rem', fontWeight: '900', cursor: 'pointer', letterSpacing: '1px', boxShadow: `0 10px 30px ${C.green}33` }}>
+                                Clock In
+                            </button>
+                        ) : (
+                            <>
+                                <button onClick={() => setIsOnBreak(!isOnBreak)} style={{ padding: '14px 32px', background: isOnBreak ? C.blue : 'transparent', color: isOnBreak ? '#fff' : C.orange, border: isOnBreak ? 'none' : `1px solid ${C.orange}`, borderRadius: '14px', fontSize: '0.85rem', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', minWidth: '180px', justifyContent: 'center' }}>
+                                    <Coffee size={16} /> {isOnBreak ? 'Resume Work' : 'Take Break'}
+                                </button>
+                                <button onClick={() => setShowEndConfirm(true)} style={{ padding: '14px 32px', background: C.red, color: '#fff', border: 'none', borderRadius: '14px', fontSize: '0.85rem', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', minWidth: '180px', justifyContent: 'center', boxShadow: `0 8px 24px ${C.red}33` }}>
+                                    <LogOut size={16} /> End My Shift
+                                </button>
+                            </>
+                        )}
+                    </div>
+                </div>
+
+                {/* ── SECTION 2: THIS WEEK'S SCHEDULE ── */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '12px', marginBottom: '2rem' }}>
+                    {WEEK_SCHEDULE.map((d, i) => (
+                        <div key={i} style={{ background: d.status === 'today' ? `${C.yellow}0a` : C.card, border: `1px solid ${d.status === 'today' ? `${C.yellow}33` : C.border}`, borderRadius: '16px', padding: '1.2rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ fontSize: '0.75rem', fontWeight: '800', color: d.status === 'today' ? C.yellow : '#666', letterSpacing: '1px' }}>{d.day}</div>
+                            <div style={{ fontSize: '1.2rem', fontWeight: '900', color: d.status === 'today' ? '#fff' : '#888' }}>{d.date}</div>
+                            <div style={{ fontSize: '0.65rem', color: '#555', fontWeight: '600' }}>{d.shift}</div>
+                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: dotColor(d.status), marginTop: '4px' }} />
                         </div>
-                        <div style={{ display: 'flex', gap: '1.25rem', position: 'relative', zIndex: 2 }}>
-                            {shiftState === 'ACTIVE' ? (
-                                <>
-                                    <button onClick={() => setShiftState('BREAK')} style={{ flex: 1, padding: '20px', background: 'transparent', border: `1px solid ${COLORS.orange}`, borderRadius: '24px', color: COLORS.orange, fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}><Coffee size={20} /> REQUEST BREAK</button>
-                                    <button onClick={() => setShowSignOff(true)} style={{ flex: 1, padding: '20px', background: COLORS.red, border: 'none', borderRadius: '24px', color: '#fff', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', boxShadow: `0 10px 30px ${COLORS.red}33` }}><LogOut size={20} /> END SHIFT</button>
-                                </>
-                            ) : (
-                                <button onClick={() => setShiftState('ACTIVE')} style={{ width: '100%', padding: '24px', background: COLORS.blue, border: 'none', borderRadius: '24px', color: '#fff', fontWeight: '900', cursor: 'pointer', fontSize: '1.1rem', letterSpacing: '1px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '15px', boxShadow: `0 10px 40px ${COLORS.blue}44` }}><Zap size={24} /> RESUME DUTY</button>
-                            )}
+                    ))}
+                </div>
+
+                {/* ── SECTION 3: ACTIVE SHIFT TASKS (only when clocked in) ── */}
+                {isClockedIn && (
+                    <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: '24px', padding: '2rem', marginBottom: '2rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                            <div style={{ fontSize: '1rem', fontWeight: '800', color: '#fff' }}>Active Shift Tasks</div>
+                            <div style={{ fontSize: '0.8rem', fontWeight: '700', color: C.yellow }}>{doneCount} / {tasks.length} completed</div>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                            {tasks.map(t => (
+                                <div key={t.id} onClick={() => toggleTask(t.id)} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', background: '#080808', borderRadius: '14px', cursor: 'pointer', border: `1px solid ${t.done ? `${C.green}22` : 'transparent'}`, transition: 'all 0.2s' }}>
+                                    {t.done ? <CheckCircle2 size={22} color={C.green} /> : <Circle size={22} color="#333" />}
+                                    <span style={{ flex: 1, fontSize: '0.95rem', fontWeight: '600', color: t.done ? '#555' : '#ccc', textDecoration: t.done ? 'line-through' : 'none' }}>{t.name}</span>
+                                    <span style={{ padding: '4px 12px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: '800', background: t.priority === 'High' ? '#ef444422' : '#3b82f622', color: t.priority === 'High' ? C.red : C.blue }}>{t.priority}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 )}
+
+                {/* ── SECTION 4: SHIFT HISTORY TABLE ── */}
+                <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: '24px', padding: '2rem', marginBottom: '2rem' }}>
+                    <div style={{ fontSize: '1rem', fontWeight: '800', color: '#fff', marginBottom: '1.5rem' }}>Shift History</div>
+                    <div style={{ overflowX: 'auto' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                            <thead>
+                                <tr style={{ borderBottom: `1px solid ${C.border}` }}>
+                                    {['Date', 'Shift Type', 'Clock In', 'Clock Out', 'Hours', 'Status', ''].map((h, i) => (
+                                        <th key={i} style={{ padding: '12px 16px', textAlign: 'left', fontSize: '0.7rem', fontWeight: '800', color: '#444', letterSpacing: '1px' }}>{h}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {SHIFT_HISTORY_DATA.slice(0, visibleHistory).map((row) => (
+                                    <React.Fragment key={row.id}>
+                                        <tr onClick={() => setExpandedRow(expandedRow === row.id ? null : row.id)} style={{ borderBottom: `1px solid ${C.border}`, cursor: 'pointer', background: expandedRow === row.id ? '#0d0d0d' : 'transparent' }}>
+                                            <td style={{ padding: '14px 16px', fontSize: '0.85rem', fontWeight: '600', color: '#ccc' }}>{row.date}</td>
+                                            <td style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#888' }}>{row.type}</td>
+                                            <td style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#888', fontFamily: 'monospace' }}>{row.inTime}</td>
+                                            <td style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#888', fontFamily: 'monospace' }}>{row.outTime}</td>
+                                            <td style={{ padding: '14px 16px', fontSize: '0.85rem', color: '#fff', fontWeight: '700' }}>{row.hours}</td>
+                                            <td style={{ padding: '14px 16px' }}>{statusBadge(row.status)}</td>
+                                            <td style={{ padding: '14px 16px', color: '#444' }}>{expandedRow === row.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}</td>
+                                        </tr>
+                                        {expandedRow === row.id && (
+                                            <tr><td colSpan="7" style={{ padding: '0 16px 16px 56px', background: '#0d0d0d' }}>
+                                                {row.tasks.length > 0 ? (
+                                                    <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                                        {row.tasks.map((t, i) => <li key={i} style={{ fontSize: '0.8rem', color: '#777', display: 'flex', alignItems: 'center', gap: '8px' }}><Check size={14} color={C.green} /> {t}</li>)}
+                                                    </ul>
+                                                ) : <span style={{ fontSize: '0.8rem', color: '#444' }}>No tasks recorded for this shift.</span>}
+                                            </td></tr>
+                                        )}
+                                    </React.Fragment>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    {visibleHistory < SHIFT_HISTORY_DATA.length && (
+                        <button onClick={() => setVisibleHistory(prev => prev + 5)} style={{ width: '100%', padding: '14px', marginTop: '1rem', background: '#111', border: `1px solid ${C.border}`, borderRadius: '12px', color: '#666', fontSize: '0.8rem', fontWeight: '700', cursor: 'pointer' }}>Load More</button>
+                    )}
+                </div>
+
+                {/* ── SECTION 5: SHIFT NOTES ── */}
+                <div style={{ background: `${C.yellow}06`, border: `1px solid ${C.yellow}15`, borderRadius: '24px', padding: '2rem', marginBottom: '2rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: C.yellow, fontSize: '0.8rem', fontWeight: '800', marginBottom: '1rem' }}>
+                        <FileText size={16} /> Manager Notes
+                    </div>
+                    <p style={{ color: '#999', fontSize: '0.95rem', lineHeight: '1.7', margin: 0 }}>
+                        "Water pressure in Bay 1 is fluctuating. Use Bay 2 for all premium washes until the maintenance crew clears it. Sign off all logs by 16:00. Reminder: PPE compliance audit this Friday."
+                    </p>
+                </div>
             </div>
 
-            {/* BOTTOM BAR PANEL (Optional Secondary Info) */}
-            <div style={{ padding: '2rem 3rem', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '2rem', borderTop: `1px solid ${COLORS.border}`, background: 'rgba(255,255,255,0.01)' }}>
-                <div style={{ display: 'flex', gap: '15px' }}>
-                    <Calendar color={COLORS.blue} size={18} />
-                    <div>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff' }}>TOMORROW</div>
-                        <div style={{ fontSize: '0.65rem', color: '#444', fontWeight: 'bold' }}>08:00 • WASH BAY 1</div>
-                    </div>
-                </div>
-                <div style={{ display: 'flex', gap: '15px' }}>
-                    <Award color={COLORS.green} size={18} />
-                    <div>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff' }}>98.4%</div>
-                        <div style={{ fontSize: '0.65rem', color: '#444', fontWeight: 'bold' }}>CSAT RATING</div>
-                    </div>
-                </div>
-                <div style={{ display: 'flex', gap: '15px' }}>
-                    <Smartphone color="#888" size={18} />
-                    <div>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff' }}>SYNCED</div>
-                        <div style={{ fontSize: '0.65rem', color: '#444', fontWeight: 'bold' }}>DB: MAIN_TERMINAL</div>
-                    </div>
-                </div>
-                <div style={{ display: 'flex', gap: '15px' }}>
-                    <Info color="#888" size={18} />
-                    <div>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff' }}>V2.1.0-STABLE</div>
-                        <div style={{ fontSize: '0.65rem', color: '#444', fontWeight: 'bold' }}>BUILD ID: EX-404</div>
-                    </div>
-                </div>
-            </div>
+            {/* ── END SHIFT CONFIRMATION MODAL ── */}
+            {showEndConfirm && (
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.9)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(8px)' }}>
+                    <div style={{ width: '420px', background: C.card, padding: '2.5rem', borderRadius: '28px', border: `1px solid ${C.border}`, textAlign: 'center' }}>
+                        <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: '#ef444418', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
+                            <LogOut size={28} color={C.red} />
+                        </div>
+                        <h3 style={{ color: '#fff', fontSize: '1.3rem', fontWeight: '800', margin: '0 0 8px' }}>End Your Shift?</h3>
+                        <p style={{ color: '#666', fontSize: '0.9rem', margin: '0 0 8px' }}>You've been on duty for <strong style={{ color: '#fff' }}>{fmt(elapsed)}</strong></p>
+                        <p style={{ color: '#555', fontSize: '0.8rem', margin: '0 0 2rem' }}>This action will log your shift and notify the admin for review.</p>
 
-            {showSignOff && <SignOffModal />}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
+                            <div style={{ background: '#111', padding: '12px', borderRadius: '12px' }}>
+                                <div style={{ fontSize: '1.2rem', fontWeight: '900', color: C.green }}>{doneCount}/{tasks.length}</div>
+                                <div style={{ fontSize: '0.6rem', color: '#444' }}>TASKS DONE</div>
+                            </div>
+                            <div style={{ background: '#111', padding: '12px', borderRadius: '12px' }}>
+                                <div style={{ fontSize: '1.2rem', fontWeight: '900', color: '#fff' }}>{fmt(elapsed)}</div>
+                                <div style={{ fontSize: '0.6rem', color: '#444' }}>TOTAL TIME</div>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '1rem' }}>
+                            <button onClick={() => setShowEndConfirm(false)} style={{ flex: 1, padding: '14px', background: 'transparent', border: `1px solid ${C.border}`, borderRadius: '14px', color: '#888', fontWeight: '700', cursor: 'pointer' }}>Cancel</button>
+                            <button onClick={handleEndShift} style={{ flex: 1, padding: '14px', background: C.red, border: 'none', borderRadius: '14px', color: '#fff', fontWeight: '800', cursor: 'pointer', boxShadow: `0 8px 24px ${C.red}33` }}>Confirm & End</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ── TOAST ── */}
+            {showToast && (
+                <div style={{ position: 'fixed', bottom: '2rem', right: '2rem', background: C.green, color: '#000', padding: '16px 28px', borderRadius: '16px', fontWeight: '800', fontSize: '0.9rem', boxShadow: `0 10px 30px ${C.green}44`, zIndex: 999, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <CheckCircle2 size={20} /> Shift logged — Admin will be notified
+                </div>
+            )}
+
+            {/* ── LEAVE MODAL ── */}
+            {showLeaveModal && (
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.9)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(8px)' }}>
+                    <div style={{ width: '420px', background: C.card, padding: '2.5rem', borderRadius: '28px', border: `1px solid ${C.border}` }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+                            <h3 style={{ color: '#fff', fontSize: '1.3rem', fontWeight: '800', margin: 0 }}>Request Leave</h3>
+                            <button onClick={() => setShowLeaveModal(false)} style={{ background: 'none', border: 'none', color: '#555', cursor: 'pointer' }}><X size={20} /></button>
+                        </div>
+                        {!leaveSubmitted ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+                                <div>
+                                    <label style={{ fontSize: '0.7rem', color: '#555', fontWeight: '700', marginBottom: '6px', display: 'block', letterSpacing: '1px' }}>DATE</label>
+                                    <input type="date" value={leaveDate} onChange={e => setLeaveDate(e.target.value)} style={inputStyle} />
+                                </div>
+                                <div>
+                                    <label style={{ fontSize: '0.7rem', color: '#555', fontWeight: '700', marginBottom: '6px', display: 'block', letterSpacing: '1px' }}>REASON</label>
+                                    <textarea value={leaveReason} onChange={e => setLeaveReason(e.target.value)} rows={3} placeholder="Briefly describe your reason..." style={{ ...inputStyle, resize: 'none' }} />
+                                </div>
+                                <button onClick={() => { if (leaveDate && leaveReason) setLeaveSubmitted(true); }}
+                                    disabled={!leaveDate || !leaveReason}
+                                    style={{ padding: '16px', background: leaveDate && leaveReason ? C.yellow : C.zinc900, color: leaveDate && leaveReason ? '#000' : '#444', border: 'none', borderRadius: '14px', fontSize: '0.9rem', fontWeight: '800', cursor: leaveDate && leaveReason ? 'pointer' : 'default' }}>
+                                    Submit Request
+                                </button>
+                            </div>
+                        ) : (
+                            <div style={{ textAlign: 'center', padding: '2rem 0' }}>
+                                <CheckCircle2 size={48} color={C.green} style={{ marginBottom: '1rem' }} />
+                                <div style={{ fontSize: '1.1rem', fontWeight: '800', color: '#fff' }}>Leave Request Submitted</div>
+                                <div style={{ fontSize: '0.85rem', color: '#555', marginTop: '6px' }}>Your manager will review it shortly.</div>
+                                <button onClick={() => setShowLeaveModal(false)} style={{ marginTop: '1.5rem', padding: '12px 30px', background: '#111', border: `1px solid ${C.border}`, borderRadius: '12px', color: '#888', cursor: 'pointer', fontWeight: '700' }}>Close</button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
             <style>{`
                 .custom-scroll::-webkit-scrollbar { width: 4px; }
                 .custom-scroll::-webkit-scrollbar-track { background: transparent; }
