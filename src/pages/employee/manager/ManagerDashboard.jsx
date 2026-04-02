@@ -47,6 +47,7 @@ import {
 } from 'lucide-react';
 import UnderConstruction from '../../../components/UnderConstruction';
 import IncidentCommand from './IncidentCommand';
+import InventoryOrders from './InventoryOrders';
 
 const ManagerDashboard = () => {
     const { data: stats, actions } = useAdmin();
@@ -819,7 +820,7 @@ const ManagerDashboard = () => {
             </div>
         );
     };
-    const renderInventoryOrders = () => renderUnderConstruction("Inventory & Supply Chain");
+    const renderInventoryOrders = () => <InventoryOrders />;
     const renderSafetyCompliance = () => renderUnderConstruction("Safety & Compliance");
     const renderBroadcastCenter = () => renderUnderConstruction("Broadcast Center");
 
