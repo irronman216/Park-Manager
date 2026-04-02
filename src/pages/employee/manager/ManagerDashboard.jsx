@@ -48,6 +48,7 @@ import {
 import UnderConstruction from '../../../components/UnderConstruction';
 import IncidentCommand from './IncidentCommand';
 import InventoryOrders from './InventoryOrders';
+import SafetyCompliance from './SafetyCompliance';
 
 const ManagerDashboard = () => {
     const { data: stats, actions } = useAdmin();
@@ -821,7 +822,7 @@ const ManagerDashboard = () => {
         );
     };
     const renderInventoryOrders = () => <InventoryOrders />;
-    const renderSafetyCompliance = () => renderUnderConstruction("Safety & Compliance");
+    const renderSafetyCompliance = () => <SafetyCompliance />;
     const renderBroadcastCenter = () => renderUnderConstruction("Broadcast Center");
 
     return (
