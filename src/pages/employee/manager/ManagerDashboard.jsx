@@ -50,6 +50,7 @@ import IncidentCommand from './IncidentCommand';
 import InventoryOrders from './InventoryOrders';
 import SafetyCompliance from './SafetyCompliance';
 import SentryView from './SentryView';
+import BroadcastCenter from './BroadcastCenter';
 
 const ManagerDashboard = () => {
     const { data: stats, actions } = useAdmin();
@@ -408,7 +409,7 @@ const ManagerDashboard = () => {
     };
     const renderInventoryOrders = () => <InventoryOrders />;
     const renderSafetyCompliance = () => <SafetyCompliance />;
-    const renderBroadcastCenter = () => renderUnderConstruction("Broadcast Center");
+    const renderBroadcastCenter = () => <BroadcastCenter />;
 
     return (
         <div style={{ color: '#fff', fontFamily: 'Inter, sans-serif' }}>
