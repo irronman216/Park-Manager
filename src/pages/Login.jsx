@@ -85,7 +85,7 @@ const Login = () => {
         <div style={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#050505', fontFamily: 'Inter, system-ui, sans-serif' }}>
 
             {/* ═══ LEFT HALF: BRAND SIDE ═══ */}
-            <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '4rem 5rem', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '4rem 5rem', overflow: 'hidden', minHeight: '100vh', boxSizing: 'border-box' }}>
                 {/* Blueprint pattern background */}
                 <div style={{ position: 'absolute', inset: 0, backgroundImage: `linear-gradient(${BRAND}06 1px, transparent 1px), linear-gradient(90deg, ${BRAND}06 1px, transparent 1px)`, backgroundSize: '40px 40px' }} />
                 {/* Glow orbs */}
@@ -132,14 +132,10 @@ const Login = () => {
             </div>
 
             {/* ═══ RIGHT HALF: FORM SIDE ═══ */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', borderLeft: '1px solid #111' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: '#080808', borderLeft: '1px solid #151515' }}>
                 <div style={{ width: '100%', maxWidth: '420px' }}>
 
-                    {/* Logo mark at top */}
-                    <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '56px', height: '56px', borderRadius: '16px', background: '#111', border: '1px solid #222', marginBottom: '1.2rem' }}>
-                            <Logo size={36} />
-                        </div>
+                    <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                         <h2 style={{ fontSize: '1.6rem', fontWeight: '800', color: '#fff', marginBottom: '0.4rem' }}>
                             {isRegister ? 'Create Profile' : 'Welcome Back'}
                         </h2>
@@ -157,10 +153,11 @@ const Login = () => {
                                         flex: 1, padding: '10px 0', borderRadius: '10px',
                                         background: role === r.id ? BRAND : 'transparent',
                                         border: 'none',
-                                        color: role === r.id ? '#000' : '#555',
-                                        fontSize: '0.78rem', fontWeight: '700', cursor: 'pointer',
+                                        color: role === r.id ? '#000' : '#666',
+                                        fontSize: '0.78rem', fontWeight: role === r.id ? '800' : '500', cursor: 'pointer',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-                                        transition: 'all 0.2s'
+                                        transition: 'all 0.2s',
+                                        opacity: role === r.id ? 1 : 0.6
                                     }}>
                                     {r.icon} {r.label}
                                 </button>
@@ -207,7 +204,8 @@ const Login = () => {
                         </button>
                     </form>
 
-                    {/* Create Profile / Login Toggle */}
+                    {/* Create Profile / Login Toggle — only for Driver role */}
+                    {(isRegister || role === 'driver') && (
                     <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
                         <span style={{ color: '#444', fontSize: '0.85rem' }}>
                             {isRegister ? 'Already registered?' : 'First time here?'}
@@ -224,15 +222,9 @@ const Login = () => {
                             {isRegister ? 'Login' : 'Create Profile'}
                         </button>
                     </div>
-
-                    {/* Credential hint */}
-                    {!isRegister && (
-                        <div style={{ textAlign: 'center', marginTop: '1.5rem', padding: '12px', background: '#0a0a0a', borderRadius: '10px', border: '1px solid #1a1a1a' }}>
-                            <p style={{ fontSize: '0.72rem', color: '#444', lineHeight: '1.5' }}>
-                                {role === 'employee' ? '👷 Use your assigned Employee ID & credentials.' : role === 'admin' ? '🔑 Use your Admin ID & master credentials.' : '🚗 Enter your registered phone number / email.'}
-                            </p>
-                        </div>
                     )}
+
+
 
                     {/* Reset password */}
                     {!isRegister && (
