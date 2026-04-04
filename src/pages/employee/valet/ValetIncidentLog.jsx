@@ -9,6 +9,10 @@ const ValetIncidentLog = () => {
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
     const [selectedIncident, setSelectedIncident] = useState(null);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const [filter, setFilter] = useState('All');
+    const [updatingStatusId, setUpdatingStatusId] = useState(null);
+    
+    const VALET_GREEN = '#00E676';
 
     // MOCK INCIDENTS DATA
     const [incidents, setIncidents] = useState([
@@ -94,9 +98,9 @@ const ValetIncidentLog = () => {
 
     const getStatusStyles = (status) => {
         switch(status) {
-            case 'Open': return { bg: 'rgba(239, 68, 68, 0.15)', color: '#ff4d4d', glow: '0 0 10px rgba(239, 68, 68, 0.3)' };
-            case 'Investigating': return { bg: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', glow: 'none' };
-            case 'Resolved': return { bg: 'rgba(16, 185, 129, 0.15)', color: '#10b981', glow: 'none' };
+            case 'Open': return { bg: 'rgba(239, 68, 68, 0.1)', color: '#ff4d4d', glow: '0 0 10px rgba(239, 68, 68, 0.15)' };
+            case 'Investigating': return { bg: 'rgba(255, 193, 7, 0.1)', color: '#ffc107', glow: 'none' };
+            case 'Resolved': return { bg: 'rgba(0, 230, 118, 0.1)', color: '#00e676', glow: 'none' };
             default: return { bg: 'rgba(255, 255, 255, 0.05)', color: '#888', glow: 'none' };
         }
     };
@@ -106,56 +110,107 @@ const ValetIncidentLog = () => {
         setIsDrawerOpen(true);
     };
 
+    const filteredIncidents = incidents.filter(i => 
+        filter === 'All' || i.status === filter
+    );
+
+    const unresolvedCount = incidents.filter(i => i.status !== 'Resolved').length;
+
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', height: '100%', color: '#fff', padding: '1rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', height: '100%', color: '#fff', padding: '1rem' }}>
             
             {/* HEADER & ACTION BAR */}
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                    <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '15px' }}>
-                        <AlertOctagon size={40} color="#ff6b00" /> Incident Command
+                    <h1 style={{ fontSize: '2.2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                        <AlertOctagon size={36} color={VALET_GREEN} /> Incident Command
                     </h1>
-                    <p style={{ color: '#888', fontSize: '1rem', marginTop: '5px' }}>
-                        Immutable emergency log • <span style={{ color: '#ff4d4d' }}>{incidents.filter(i => i.status === 'Open').length} Active Alerts</span>
+                    <p style={{ color: '#666', fontSize: '0.9rem', marginTop: '5px' }}>
+                        Immutable emergency log • {incidents.filter(i => i.status === 'Open').length} Active Alerts
                     </p>
                 </div>
 
                 <button 
                     onClick={() => setIsReportModalOpen(true)}
                     style={{ 
-                        padding: '16px 32px', 
-                        background: 'linear-gradient(135deg, #ff6b00 0%, #ff4d4d 100%)',
-                        border: 'none', color: '#fff', borderRadius: '12px',
-                        fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer',
-                        display: 'flex', alignItems: 'center', gap: '12px',
-                        boxShadow: '0 10px 20px rgba(255, 107, 0, 0.2)',
-                        transition: 'transform 0.2s'
+                        padding: '12px 24px', 
+                        background: 'rgba(0, 230, 118, 0.05)',
+                        border: `1px solid ${VALET_GREEN}`, color: VALET_GREEN, borderRadius: '12px',
+                        fontWeight: '800', fontSize: '0.9rem', cursor: 'pointer',
+                        display: 'flex', alignItems: 'center', gap: '10px',
+                        transition: 'all 0.2s',
+                        letterSpacing: '0.5px'
                     }}
-                    onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
-                    onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                    onMouseOver={(e) => {
+                        e.currentTarget.style.background = 'rgba(0, 230, 118, 0.1)';
+                        e.currentTarget.style.transform = 'translateY(-1px)';
+                    }}
+                    onMouseOut={(e) => {
+                        e.currentTarget.style.background = 'rgba(0, 230, 118, 0.05)';
+                        e.currentTarget.style.transform = 'translateY(0)';
+                    }}
                 >
-                    <AlertTriangle size={20} /> Report New Incident
+                    <AlertTriangle size={18} /> Report New Incident
                 </button>
             </header>
 
+            {/* ALERT BANNER */}
+            {unresolvedCount > 0 && (
+                <div style={{ 
+                    background: 'linear-gradient(90deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.05) 100%)',
+                    borderLeft: '4px solid #ef4444',
+                    padding: '12px 20px',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    animation: 'pulse 2s infinite'
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <AlertTriangle size={20} color="#ef4444" />
+                        <span style={{ fontWeight: 'bold', color: '#ff4d4d', fontSize: '0.9rem' }}>
+                            {unresolvedCount} incidents require your immediate attention
+                        </span>
+                    </div>
+                </div>
+            )}
+
             {/* QUICK STATS */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem' }}>
-                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: '4px solid #ff4d4d' }}>
-                    <div style={{ color: '#ff4d4d', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '1px' }}>UNRESOLVED</div>
-                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '5px' }}>02</div>
+                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: `4px solid ${VALET_GREEN}` }}>
+                    <div style={{ color: '#666', fontSize: '0.75rem', fontWeight: '500', letterSpacing: '0.5px' }}>Unresolved</div>
+                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '8px' }}>02</div>
                 </div>
-                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: '4px solid #3b82f6' }}>
-                    <div style={{ color: '#3b82f6', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '1px' }}>ITEMS RECOVERED</div>
-                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '5px' }}>14</div>
+                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: `4px solid ${VALET_GREEN}` }}>
+                    <div style={{ color: '#666', fontSize: '0.75rem', fontWeight: '500', letterSpacing: '0.5px' }}>Items recovered</div>
+                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '8px' }}>14</div>
                 </div>
-                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: '4px solid #f59e0b' }}>
-                    <div style={{ color: '#f59e0b', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '1px' }}>VEHICLE ASSISTS</div>
-                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '5px' }}>08</div>
+                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: `4px solid ${VALET_GREEN}` }}>
+                    <div style={{ color: '#666', fontSize: '0.75rem', fontWeight: '500', letterSpacing: '0.5px' }}>Vehicle assists</div>
+                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '8px' }}>08</div>
                 </div>
-                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: '4px solid #10b981' }}>
-                    <div style={{ color: '#10b981', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '1px' }}>SAFETY SCORE</div>
-                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '5px' }}>99.8%</div>
+                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: `4px solid ${VALET_GREEN}` }}>
+                    <div style={{ color: '#666', fontSize: '0.75rem', fontWeight: '500', letterSpacing: '0.5px' }}>Safety score</div>
+                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '8px' }}>99.8%</div>
                 </div>
+            </div>
+
+            {/* FILTER BAR */}
+            <div id="incident-table-section" style={{ display: 'flex', gap: '10px' }}>
+                {['All', 'Open', 'Investigating', 'Resolved'].map(tab => (
+                    <button 
+                        key={tab}
+                        onClick={() => setFilter(tab)}
+                        style={{ 
+                            padding: '8px 20px', borderRadius: '20px', fontSize: '0.8rem',
+                            background: filter === tab ? VALET_GREEN : 'rgba(255,255,255,0.05)',
+                            border: 'none', color: filter === tab ? '#000' : '#888',
+                            fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s'
+                        }}
+                    >
+                        {tab}
+                    </button>
+                ))}
             </div>
 
             {/* INCIDENT TABLE */}
@@ -163,16 +218,16 @@ const ValetIncidentLog = () => {
                 <div className="custom-scroll" style={{ overflowY: 'auto', flex: 1 }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                         <thead style={{ position: 'sticky', top: 0, background: '#111', zIndex: 10 }}>
-                            <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                <th style={{ padding: '20px', fontSize: '0.8rem', color: '#666' }}>ID & TICKET</th>
-                                <th style={{ padding: '20px', fontSize: '0.8rem', color: '#666' }}>CATEGORY</th>
-                                <th style={{ padding: '20px', fontSize: '0.8rem', color: '#666' }}>REPORTED BY</th>
-                                <th style={{ padding: '20px', fontSize: '0.8rem', color: '#666' }}>STATUS</th>
-                                <th style={{ padding: '20px', fontSize: '0.8rem', color: '#666' }}>ACTIONS</th>
+                            <tr style={{ borderBottom: '2px solid rgba(255,255,255,0.05)' }}>
+                                <th style={{ padding: '15px 20px', fontSize: '0.75rem', color: '#666', fontWeight: '900', letterSpacing: '1px' }}>ID & TICKET</th>
+                                <th style={{ padding: '15px 20px', fontSize: '0.75rem', color: '#666', fontWeight: '900', letterSpacing: '1px' }}>CATEGORY</th>
+                                <th style={{ padding: '15px 20px', fontSize: '0.75rem', color: '#666', fontWeight: '900', letterSpacing: '1px' }}>REPORTED BY</th>
+                                <th style={{ padding: '15px 20px', fontSize: '0.75rem', color: '#666', fontWeight: '900', letterSpacing: '1px' }}>STATUS</th>
+                                <th style={{ padding: '15px 20px', fontSize: '0.75rem', color: '#666', fontWeight: '900', letterSpacing: '1px' }}>ACTIONS</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {incidents.map((incident) => {
+                            {filteredIncidents.map((incident) => {
                                 const catStyle = getCategoryStyles(incident.category);
                                 const statusStyle = getStatusStyles(incident.status);
                                 return (
@@ -180,44 +235,105 @@ const ValetIncidentLog = () => {
                                         key={incident.id} 
                                         onClick={() => handleRowClick(incident)}
                                         style={{ 
-                                            borderBottom: '1px solid rgba(255,255,255,0.03)', 
+                                            borderBottom: '1px solid rgba(255,255,255,0.05)', 
                                             cursor: 'pointer',
                                             transition: 'background 0.2s'
                                         }}
                                         className="table-row-hover"
                                     >
-                                        <td style={{ padding: '20px' }}>
-                                            <div style={{ fontWeight: 'bold' }}>{incident.id}</div>
-                                            <div style={{ fontSize: '0.75rem', color: '#00E676', marginTop: '4px' }}>Ref: {incident.ticket}</div>
+                                        <td style={{ padding: '24px 20px' }}>
+                                            <div style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>{incident.id}</div>
+                                            <div style={{ fontSize: '0.7rem', color: VALET_GREEN, marginTop: '2px' }}>Ref: {incident.ticket}</div>
                                         </td>
-                                        <td style={{ padding: '20px' }}>
+                                        <td style={{ padding: '24px 20px' }}>
                                             <div style={{ 
                                                 display: 'flex', alignItems: 'center', gap: '8px', 
-                                                padding: '6px 12px', borderRadius: '20px',
+                                                padding: '4px 10px', borderRadius: '4px',
                                                 background: catStyle.bg, color: catStyle.color,
-                                                fontSize: '0.75rem', fontWeight: 'bold', width: 'fit-content'
+                                                fontSize: '0.7rem', fontWeight: 'bold', width: 'fit-content',
+                                                border: `1px solid ${catStyle.color}22`
                                             }}>
                                                 {catStyle.icon} {incident.category}
                                             </div>
                                         </td>
-                                        <td style={{ padding: '20px' }}>
-                                            <div style={{ fontSize: '0.9rem' }}>{incident.reportedBy}</div>
-                                            <div style={{ fontSize: '0.75rem', color: '#666' }}>{incident.time}</div>
+                                        <td style={{ padding: '24px 20px' }}>
+                                            <div style={{ fontSize: '0.85rem', fontWeight: '500' }}>{incident.reportedBy}</div>
+                                            <div style={{ fontSize: '0.7rem', color: '#555' }}>{incident.time}</div>
                                         </td>
-                                        <td style={{ padding: '20px' }}>
+                                        <td style={{ padding: '24px 20px' }}>
                                             <div style={{ 
                                                 padding: '4px 10px', borderRadius: '4px',
                                                 background: statusStyle.bg, color: statusStyle.color,
-                                                fontSize: '0.7rem', fontWeight: 'bold', width: 'fit-content',
-                                                boxShadow: statusStyle.glow, border: `1px solid ${statusStyle.color}33`
+                                                fontSize: '0.7rem', fontWeight: '900', width: 'fit-content',
+                                                boxShadow: statusStyle.glow, border: `1px solid ${statusStyle.color}44`
                                             }}>
                                                 {incident.status.toUpperCase()}
                                             </div>
                                         </td>
-                                        <td style={{ padding: '20px' }}>
-                                            <div style={{ display: 'flex', gap: '12px', color: '#666' }}>
-                                                <Eye size={18} />
-                                                {incident.hasAttachments && <Paperclip size={18} color="#aaa" />}
+                                        <td style={{ padding: '24px 20px' }} onClick={(e) => e.stopPropagation()}>
+                                            <div style={{ display: 'flex', gap: '15px', alignItems: 'center', position: 'relative' }}>
+                                                <button style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', padding: 0 }}>
+                                                    <Eye size={18} />
+                                                </button>
+                                                {incident.hasAttachments && <Paperclip size={16} color="#444" />}
+                                                
+                                                <div style={{ position: 'relative' }}>
+                                                    <button 
+                                                        onClick={() => setUpdatingStatusId(updatingStatusId === incident.id ? null : incident.id)}
+                                                        style={{ 
+                                                            fontSize: '0.7rem', fontWeight: 'bold', color: VALET_GREEN,
+                                                            background: 'rgba(0, 230, 118, 0.05)', border: `1px solid ${VALET_GREEN}44`,
+                                                            padding: '6px 10px', borderRadius: '6px', cursor: 'pointer',
+                                                            transition: 'all 0.2s'
+                                                        }}
+                                                    >
+                                                        Update Status
+                                                    </button>
+
+                                                    {updatingStatusId === incident.id && (
+                                                        <div className="glass-card animate-pop-in" style={{ 
+                                                            position: 'absolute', right: 0, top: 'calc(100% + 8px)', 
+                                                            zIndex: 50, width: '180px', padding: '6px',
+                                                            boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+                                                            border: '1px solid #333'
+                                                        }}>
+                                                            {[
+                                                                { label: 'Mark as Investigating', action: 'Investigating', color: '#ffc107' },
+                                                                { label: 'Mark as Resolved', action: 'Resolved', color: VALET_GREEN },
+                                                                { label: 'Escalate to Manager', action: 'Escalate', color: '#ff4d4d' }
+                                                            ].map(opt => (
+                                                                <button 
+                                                                    key={opt.action}
+                                                                    onClick={() => {
+                                                                        if(opt.action === 'Escalate') {
+                                                                            alert(`Incident ${incident.id} escalated to Manager.`);
+                                                                        } else {
+                                                                            setIncidents(prev => prev.map(i => i.id === incident.id ? {...i, status: opt.action} : i));
+                                                                        }
+                                                                        setUpdatingStatusId(null);
+                                                                    }}
+                                                                    style={{ 
+                                                                        width: '100%', textAlign: 'left', padding: '10px 12px',
+                                                                        background: 'transparent', border: 'none', borderRadius: '6px',
+                                                                        color: '#ccc', cursor: 'pointer', fontSize: '0.75rem',
+                                                                        transition: 'all 0.2s', display: 'flex', alignItems: 'center', gap: '8px'
+                                                                    }}
+                                                                    onMouseOver={(e) => {
+                                                                        e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+                                                                        e.currentTarget.style.color = opt.color;
+                                                                    }}
+                                                                    onMouseOut={(e) => {
+                                                                        e.currentTarget.style.background = 'transparent';
+                                                                        e.currentTarget.style.color = '#ccc';
+                                                                    }}
+                                                                >
+                                                                    <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: opt.color }} />
+                                                                    {opt.label}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>
@@ -273,7 +389,7 @@ const ValetIncidentLog = () => {
                                 <button style={{ flex: 1, padding: '12px', background: '#111', border: '1px solid #333', color: '#fff', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', fontWeight: 'bold' }}>
                                     <Camera size={18} /> Camera Snap
                                 </button>
-                                <button style={{ flex: 1, padding: '12px', background: '#ff6b00', border: 'none', color: '#fff', borderRadius: '8px', fontWeight: 'bold' }}>
+                                <button style={{ flex: 1, padding: '12px', background: VALET_GREEN, border: 'none', color: '#000', borderRadius: '8px', fontWeight: '900' }}>
                                     Submit Alert
                                 </button>
                             </div>
@@ -374,7 +490,19 @@ const ValetIncidentLog = () => {
                     border-radius: 20px;
                 }
                 .table-row-hover:hover {
-                    background: rgba(255, 107, 0, 0.05) !important;
+                    background: rgba(0, 230, 118, 0.03) !important;
+                }
+                .animate-pop-in {
+                    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                }
+                @keyframes popIn {
+                    from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+                    to { opacity: 1; transform: scale(1) translateY(0); }
+                }
+                @keyframes pulse {
+                    0% { opacity: 1; }
+                    50% { opacity: 0.8; }
+                    100% { opacity: 1; }
                 }
                 .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
                 .custom-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -387,8 +515,8 @@ const ValetIncidentLog = () => {
                 
                 input:focus, select:focus, textarea:focus {
                     outline: none;
-                    border-color: #ff6b00 !important;
-                    box-shadow: 0 0 10px rgba(255, 107, 0, 0.1);
+                    border-color: ${VALET_GREEN} !important;
+                    box-shadow: 0 0 10px rgba(0, 230, 118, 0.1);
                 }
             `}</style>
         </div>
