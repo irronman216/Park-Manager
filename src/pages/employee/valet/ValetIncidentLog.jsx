@@ -117,7 +117,7 @@ const ValetIncidentLog = () => {
     const unresolvedCount = incidents.filter(i => i.status !== 'Resolved').length;
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', height: '100%', color: '#fff', padding: '1rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', minHeight: '100%', color: '#fff', padding: '1.5rem' }}>
             
             {/* HEADER & ACTION BAR */}
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -214,8 +214,8 @@ const ValetIncidentLog = () => {
             </div>
 
             {/* INCIDENT TABLE */}
-            <div className="glass-card" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                <div className="custom-scroll" style={{ overflowY: 'auto', flex: 1 }}>
+            <div className="glass-card" style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ overflowX: 'auto', width: '100%' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                         <thead style={{ position: 'sticky', top: 0, background: '#111', zIndex: 10 }}>
                             <tr style={{ borderBottom: '2px solid rgba(255,255,255,0.05)' }}>
