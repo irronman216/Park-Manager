@@ -58,11 +58,13 @@ import { BookingsProvider } from './context/BookingsContext';
 import { AdminProvider } from './context/AdminContext';
 import { VehiclesProvider } from './context/VehiclesContext';
 import { MaintenanceProvider } from './context/MaintenanceContext';
+import { UserProvider } from './context/UserContext';
 
 function App() {
   return (
     <ThemeProvider>
-      <FacilityProvider>
+      <UserProvider>
+        <FacilityProvider>
         <VehiclesProvider>
           <BookingsProvider>
             <MaintenanceProvider>
@@ -151,7 +153,8 @@ function App() {
           </BookingsProvider>
         </VehiclesProvider>
       </FacilityProvider>
-    </ThemeProvider>
+    </UserProvider>
+  </ThemeProvider>
   );
 }
 

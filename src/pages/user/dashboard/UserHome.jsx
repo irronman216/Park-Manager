@@ -23,6 +23,7 @@ import { generateFloorData, getAvailableSlotsCount } from '../../../utils/mockDa
 import { useFacility } from '../../../context/FacilityContext';
 import { useVehicles } from '../../../context/VehiclesContext';
 import { useBookings } from '../../../context/BookingsContext';
+import { useUser } from '../../../context/UserContext';
 
 const UserHome = () => {
     const navigate = useNavigate();
@@ -30,6 +31,7 @@ const UserHome = () => {
     const { activeSession, startSession, endSession, isLoading: bookingsLoading } = useBookings();
     const hasVehicle = vehicles.length > 0;
     const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots } = useFacility();
+    const { user, isLoading: userLoading } = useUser();
     
     // Derived state from context
     const isParked = !!activeSession;
@@ -90,14 +92,14 @@ const UserHome = () => {
     };
 
     // Mock Data
-    const greeting = "Good Evening, Krish";
-    const tier = "Park Manager Member • Gold Tier";
+    const greeting = `Good Evening, ${user.name}`;
+    const tier = `Park Manager Member • ${user.tier} Tier`;
 
     // Stats Matrix Data
     const walletBalance = formatCurrency(450);
     const vehicle = primaryVehicle ? primaryVehicle.plate : "No Vehicle";
 
-    if (vehiclesLoading || bookingsLoading) {
+    if (vehiclesLoading || bookingsLoading || userLoading) {
         return <div style={{ height: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>Syncing...</div>;
     }
 
