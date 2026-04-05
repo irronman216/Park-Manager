@@ -26,7 +26,7 @@ export const BookingsProvider = ({ children }) => {
                 // Artificial Latency for SIH/Demo Feel
                 await new Promise(resolve => setTimeout(resolve, 1200));
                 
-                setActiveSession(initialBookingsData.activeSession);
+                setActiveSession(null); // Clean start by default
                 setUpcomingBookings(initialBookingsData.upcomingBookings);
                 setPastBookings(initialBookingsData.pastBookings);
             } catch (err) {
@@ -66,6 +66,14 @@ export const BookingsProvider = ({ children }) => {
         setPastBookings(prev => [pastData, ...prev]);
     };
 
+    const startSession = (session) => {
+        setActiveSession(session);
+    };
+
+    const endSession = () => {
+        setActiveSession(null);
+    };
+
     const value = {
         activeSession,
         upcomingBookings,
@@ -77,6 +85,8 @@ export const BookingsProvider = ({ children }) => {
         updateActiveSession,
         addServiceToSession,
         completeSession,
+        startSession,
+        endSession
     };
 
     return (

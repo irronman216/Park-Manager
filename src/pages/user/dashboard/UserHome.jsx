@@ -27,7 +27,7 @@ import { useBookings } from '../../../context/BookingsContext';
 const UserHome = () => {
     const navigate = useNavigate();
     const { vehicles, primaryVehicle, isLoading: vehiclesLoading } = useVehicles();
-    const { activeSession, isLoading: bookingsLoading } = useBookings();
+    const { activeSession, startSession, endSession, isLoading: bookingsLoading } = useBookings();
     const hasVehicle = vehicles.length > 0;
     const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots } = useFacility();
     
@@ -46,10 +46,18 @@ const UserHome = () => {
     const unreadCount = notifications.filter(n => n.unread).length;
 
     // Live Session Timer Logic
-    const [sessionStartTime, setSessionStartTime] = useState(null);
+    const [sessionStartTime, setSessionStartTime] = useState(activeSession ? new Date(activeSession.entryTime).getTime() : null);
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
     const HOURLY_RATE = 40; // ₹40 / hr
+
+    useEffect(() => {
+        if (activeSession && !sessionStartTime) {
+            setSessionStartTime(new Date(activeSession.entryTime).getTime());
+        } else if (!activeSession) {
+            setSessionStartTime(null);
+        }
+    }, [activeSession, sessionStartTime]);
 
     useEffect(() => {
         let interval;
@@ -59,7 +67,6 @@ const UserHome = () => {
             }, 1000);
         } else if (!isParked) {
             setElapsedSeconds(0);
-            setSessionStartTime(null);
             if (interval) clearInterval(interval);
         }
         return () => { if (interval) clearInterval(interval); };
@@ -589,10 +596,17 @@ const UserHome = () => {
                                 <button
                                     onClick={() => {
                                         if (!isParked) {
-                                            setIsParked(true);
-                                            setSessionStartTime(Date.now()); // Start fresh
+                                            const newSession = {
+                                                id: `TKT-${Math.floor(Math.random() * 9000) + 1000}`,
+                                                vehicle: primaryVehicle || { plate: 'MH-01-AB-1234', model: 'Guest Car', type: 'Petrol' },
+                                                slot: { id: 'B-45', floor: 'L2', type: 'Standard' },
+                                                entryTime: new Date(),
+                                                estCost: 40.00,
+                                            };
+                                            startSession(newSession);
+                                            setSessionStartTime(Date.now());
                                         } else {
-                                            setIsParked(false);
+                                            endSession();
                                         }
                                     }}
                                     className="animate-pop"

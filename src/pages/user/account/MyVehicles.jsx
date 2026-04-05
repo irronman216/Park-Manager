@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X, Loader2 } from 'lucide-react';
 import { useVehicles } from '../../../context/VehiclesContext';
 

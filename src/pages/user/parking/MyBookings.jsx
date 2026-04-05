@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { Search, Filter, Calendar, History, FileText, Loader2 } from 'lucide-react';
 import { useBookings } from '../../../context/BookingsContext';
 import ActiveTicketCard from '../components/ActiveTicketCard';
