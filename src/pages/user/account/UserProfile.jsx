@@ -284,4 +284,3 @@ const UserProfile = () => {
 };
 
 export default UserProfile;
-ile;
