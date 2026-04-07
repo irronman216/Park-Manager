@@ -13,14 +13,17 @@ import {
     User,
     MoreVertical,
     Crown,
-    Lock
+    Lock,
+    ArrowRight
 } from 'lucide-react';
 import { useVehicles } from '../context/VehiclesContext';
+import { useUser } from '../context/UserContext';
 
 const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
     const { vehicles } = useVehicles();
     const hasVehicle = vehicles.length > 0;
     const location = useLocation();
+    const { user } = useUser();
     const navigate = useNavigate();
 
     const handleLogout = () => {
@@ -155,6 +158,7 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                                         }
                                     }}
                                 >
+
                                     <div style={{ minWidth: '20px', display: 'flex', justifyContent: 'center' }}>
                                         {item.icon}
                                     </div>
@@ -220,8 +224,10 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                         marginLeft: isCollapsed ? 0 : '10px',
                         whiteSpace: 'nowrap'
                     }}>
-                        <p style={{ fontSize: '0.9rem', fontWeight: '500', color: '#fff', margin: 0 }}>Driver</p>
-                        <p style={{ fontSize: '0.75rem', color: '#888', margin: 0 }}>Basic Plan</p>
+                        <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#fff', margin: 0 }}>{user.name}</p>
+                        <Link to="/user/parkpass" style={{ fontSize: '0.75rem', color: '#FFD700', margin: 0, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            {user.tier} Tier <ArrowRight size={10} />
+                        </Link>
                     </div>
                 </div>
 

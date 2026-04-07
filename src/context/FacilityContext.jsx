@@ -4,7 +4,8 @@ const FacilityContext = createContext();
 
 export const mockFacilities = [
     { id: 'f1', name: 'TRP MALL', distance: '1.2 km', availableSlots: 45, rate: '₹40/hr' },
-    { id: 'f2', name: 'Paladium', distance: '3.5 km', availableSlots: 12, rate: '₹50/hr' }
+    { id: 'f2', name: 'Paladium', distance: '3.5 km', availableSlots: 12, rate: '₹50/hr' },
+    { id: 'f3', name: 'Nexus East', distance: '5.8 km', availableSlots: 28, rate: '₹35/hr' }
 ];
 
 export const FacilityProvider = ({ children }) => {

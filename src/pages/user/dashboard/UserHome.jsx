@@ -124,7 +124,7 @@ const UserHome = () => {
                         color: '#fff',
                         marginBottom: '4px'
                     }}>
-                        {selectedFacility ? greeting : "Select a Location"}
+                        {greeting}
                     </h1>
                     <p style={{
                         color: '#a0a0a0',
@@ -434,54 +434,87 @@ const UserHome = () => {
                     {/* Search Bar Area */}
                     <div className="glass-card" style={{
                         width: '100%',
-                        maxWidth: '800px',
-                        padding: '3rem 2rem',
+                        maxWidth: '850px',
+                        padding: '2.5rem 2rem',
                         textAlign: 'center',
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
-                        gap: '1.5rem',
-                        background: 'linear-gradient(145deg, rgba(20,20,20,0.9) 0%, rgba(10,10,10,0.95) 100%)',
+                        gap: '1.2rem',
+                        background: 'linear-gradient(145deg, rgba(20,20,20,0.95) 0%, rgba(10,10,10,0.98) 100%)',
                         border: '1px solid rgba(255,255,255,0.05)',
-                        marginBottom: '3rem'
+                        marginBottom: '3rem',
+                        position: 'relative',
+                        overflow: 'hidden'
                     }}>
+                        {/* Background Decoration */}
                         <div style={{
-                            width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(59, 130, 246, 0.1)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.5rem',
+                            position: 'absolute', top: '-50px', right: '-50px', width: '200px', height: '200px',
+                            background: 'radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%)',
+                            pointerEvents: 'none'
+                        }}></div>
+
+                        <div style={{
+                            width: '60px', height: '60px', borderRadius: '50%', background: 'rgba(59, 130, 246, 0.1)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.2rem',
                             border: '1px dashed rgba(59, 130, 246, 0.5)'
                         }}>
-                            <MapPin size={40} color="#60a5fa" />
+                            <MapPin size={30} color="#60a5fa" />
                         </div>
-                        <h2 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff', margin: 0, letterSpacing: '-1px' }}>
+                        <h2 style={{ fontSize: '2.2rem', fontWeight: 'bold', color: '#fff', margin: 0, letterSpacing: '-0.5px' }}>
                             Where are you parking today?
                         </h2>
 
-                        <div style={{ display: 'flex', width: '100%', maxWidth: '500px', gap: '10px', marginTop: '1rem' }}>
-                            <input
-                                type="text"
-                                placeholder="Search malls, airports, venues..."
-                                style={{
-                                    flex: 1, padding: '16px 20px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)',
-                                    background: 'rgba(255,255,255,0.03)', color: '#fff', fontSize: '1rem', outline: 'none'
+                        <div style={{ width: '100%', maxWidth: '600px' }}>
+                            <div style={{ display: 'flex', gap: '10px', marginBottom: '1rem' }}>
+                                <input
+                                    type="text"
+                                    placeholder="Search malls, airports, venues..."
+                                    style={{
+                                        flex: 1, padding: '14px 20px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)',
+                                        background: 'rgba(255,255,255,0.03)', color: '#fff', fontSize: '1rem', outline: 'none'
+                                    }}
+                                />
+                                <button style={{
+                                    padding: '14px 24px', background: 'rgba(59, 130, 246, 0.1)', color: '#60a5fa',
+                                    border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '12px', fontWeight: 'bold',
+                                    display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s'
                                 }}
-                            />
-                            <button style={{
-                                padding: '16px 24px', background: 'rgba(59, 130, 246, 0.1)', color: '#60a5fa',
-                                border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '12px', fontWeight: 'bold',
-                                display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', transition: 'all 0.2s'
-                            }}
-                                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.2)'}
-                                onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'}
-                            >
-                                <span style={{ fontSize: '1.2rem' }}>🎯</span> Locate Nearest
-                            </button>
+                                    onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.2)'}
+                                    onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'}
+                                >
+                                    <span style={{ fontSize: '1.2rem' }}>🎯</span> Locate
+                                </button>
+                            </div>
+
+                            {/* Recent Locations Chips */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                                <span style={{ color: '#666', fontSize: '0.85rem', fontWeight: 'bold' }}>RECENT:</span>
+                                {['TRP Mall', 'Paladium', 'Nexus East'].map(loc => (
+                                    <button
+                                        key={loc}
+                                        onClick={() => setSelectedFacility(mockFacilities.find(f => f.name.toLowerCase().includes(loc.toLowerCase())))}
+                                        style={{
+                                            padding: '6px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.05)',
+                                            border: '1px solid rgba(255,255,255,0.1)', color: '#a0a0a0', fontSize: '0.8rem',
+                                            cursor: 'pointer', transition: 'all 0.2s'
+                                        }}
+                                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = '#fff'; }}
+                                        onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.color = '#a0a0a0'; }}
+                                    >
+                                        {loc}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     </div>
 
                     {/* Quick Select Grid */}
-                    <div style={{ width: '100%', maxWidth: '800px' }}>
-                        <h3 className="animate-slide-up" style={{ color: '#888', marginBottom: '1.5rem', fontSize: '1.1rem', fontWeight: 'bold' }}>Recommended Near You</h3>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                    <div style={{ width: '100%', maxWidth: '900px' }}>
+                        <h3 className="animate-slide-up" style={{ color: '#888', marginBottom: '1.5rem', fontSize: '1.1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <span style={{ width: '20px', height: '1px', background: 'rgba(255,255,255,0.1)' }}></span> Recommended Near You
+                        </h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                             {mockFacilities.map((fac, idx) => {
                                 const facBookedSlots = bookedSlots?.[fac.id] || [];
                                 const dynamicSlots = getAvailableSlotsCount(generateFloorData(FLOORS, fac.id, facBookedSlots));
@@ -492,43 +525,57 @@ const UserHome = () => {
                                         onClick={() => setSelectedFacility(fac)}
                                         className="glass-card animate-slide-up"
                                         style={{
-                                            padding: '2rem',
+                                            padding: '1.2rem 2rem',
                                             cursor: 'pointer',
-                                            transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)', // Bouncy transition
+                                            transition: 'all 0.3s ease',
                                             border: '1px solid rgba(255,255,255,0.05)',
                                             display: 'flex',
-                                            flexDirection: 'column',
-                                            gap: '1rem',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            gap: '2rem',
                                             animationDelay: `${0.1 + (idx * 0.1)}s`
                                         }}
                                         onMouseEnter={(e) => {
-                                            e.currentTarget.style.transform = 'translateY(-8px) scale(1.02)';
-                                            e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.5)';
-                                            e.currentTarget.style.boxShadow = '0 15px 35px rgba(59, 130, 246, 0.15)';
+                                            e.currentTarget.style.transform = 'scale(1.01)';
+                                            e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.4)';
+                                            e.currentTarget.style.background = 'rgba(255,255,255,0.02)';
                                         }}
                                         onMouseLeave={(e) => {
-                                            e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                                            e.currentTarget.style.transform = 'scale(1)';
                                             e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)';
-                                            e.currentTarget.style.boxShadow = 'none';
+                                            e.currentTarget.style.background = 'var(--glass-card-bg)';
                                         }}
                                     >
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                            <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                                <MapPin size={24} color="#fff" />
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flex: 1 }}>
+                                            <div style={{ width: '45px', height: '45px', borderRadius: '10px', background: 'rgba(59, 130, 246, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                <MapPin size={22} color="#60a5fa" />
                                             </div>
-                                            <div style={{ background: 'rgba(0, 230, 118, 0.1)', color: '#00E676', padding: '6px 12px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                                                {dynamicSlots.totalEmpty} Slots Free
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <h4 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', margin: '0 0 8px 0' }}>{fac.name}</h4>
-                                            <div style={{ display: 'flex', gap: '15px', color: '#888', fontSize: '0.9rem' }}>
-                                                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>📍 {fac.distance}</span>
-                                                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>💳 {fac.rate}</span>
+                                            <div>
+                                                <h4 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', margin: 0 }}>{fac.name}</h4>
+                                                <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '2px' }}>Shopping Mall • Security Verified</div>
                                             </div>
                                         </div>
-                                        <div style={{ marginTop: 'auto', paddingTop: '1rem', borderTop: '1px dashed rgba(255,255,255,0.1)', color: '#60a5fa', fontSize: '0.9rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            Select Facility <ArrowRight size={16} />
+
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '30px' }}>
+                                            <div style={{ textAlign: 'right' }}>
+                                                <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '1rem' }}>{fac.distance}</div>
+                                                <div style={{ color: '#666', fontSize: '0.75rem' }}>Distance</div>
+                                            </div>
+                                            <div style={{ textAlign: 'right' }}>
+                                                <div style={{ color: '#FFD700', fontWeight: 'bold', fontSize: '1rem' }}>{fac.rate}</div>
+                                                <div style={{ color: '#666', fontSize: '0.75rem' }}>Pricing</div>
+                                            </div>
+                                            <div style={{ textAlign: 'right', minWidth: '100px' }}>
+                                                <div style={{ color: '#00E676', fontWeight: 'bold', fontSize: '1.1rem' }}>{dynamicSlots.totalEmpty}</div>
+                                                <div style={{ color: '#666', fontSize: '0.75rem' }}>Slots Free</div>
+                                            </div>
+                                            <button style={{
+                                                padding: '10px 20px', background: 'rgba(59, 130, 246, 0.1)', color: '#60a5fa',
+                                                border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '8px', fontWeight: 'bold',
+                                                fontSize: '0.85rem', cursor: 'pointer', transition: 'all 0.2s'
+                                            }}>
+                                                Select Facility
+                                            </button>
                                         </div>
                                     </div>
                                 )
@@ -549,12 +596,13 @@ const UserHome = () => {
                         animationDelay: '0.1s'
                     }}>
                         {/* Background Effect */}
-                        <div className={isParked ? 'animate-pulse' : ''} style={{
+                        <div style={{
                             position: 'absolute',
                             top: 0, right: 0, bottom: 0, left: 0,
-                            background: isParked
-                                ? 'radial-gradient(circle at 80% 50%, rgba(0, 230, 118, 0.05) 0%, transparent 60%)'
-                                : 'radial-gradient(circle at 80% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 60%)',
+                            background: `
+                                radial-gradient(circle at 80% 50%, ${isParked ? 'rgba(0, 230, 118, 0.05)' : 'rgba(255, 215, 0, 0.05)'} 0%, transparent 60%),
+                                url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23666' fill-opacity='0.05' fill-rule='evenodd'%3E%3Ccircle cx='3' cy='3' r='1'/%3E%3C/g%3E%3C/svg%3E")
+                            `,
                             pointerEvents: 'none'
                         }}></div>
 
@@ -563,30 +611,46 @@ const UserHome = () => {
                                 <div>
                                     <span className="animate-fade-in" style={{
                                         padding: '6px 12px',
-                                        background: isParked ? 'rgba(0, 230, 118, 0.1)' : 'rgba(59, 130, 246, 0.1)',
-                                        color: isParked ? '#00E676' : '#60a5fa',
+                                        background: isParked ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 215, 0, 0.1)',
+                                        color: isParked ? '#00E676' : '#FFD700',
                                         borderRadius: '20px',
                                         fontSize: '0.8rem',
                                         fontWeight: 'bold',
                                         marginBottom: '1rem',
-                                        display: 'inline-block'
+                                        display: 'inline-block',
+                                        border: isParked ? '1px solid rgba(0, 230, 118, 0.2)' : '1px solid rgba(255, 215, 0, 0.2)'
                                     }}>
-                                        {isParked ? '● LIVE SESSION' : 'READY TO BOOK'}
+                                        {isParked ? '● LIVE SESSION' : 'Ready to book'}
                                     </span>
 
-                                    <h2 className="animate-slide-up" style={{
-                                        fontSize: '2.5rem',
-                                        fontWeight: 'bold',
-                                        color: '#fff',
-                                        marginBottom: '0.5rem',
-                                        lineHeight: '1.2',
-                                        fontFamily: isParked ? "'Space Mono', monospace" : 'inherit',
-                                        animationDelay: '0.2s'
-                                    }}>
-                                        {isParked ? formatTime(elapsedSeconds) : 'Reserve Your Spot'}
-                                    </h2>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '0.5rem' }}>
+                                        <h2 className="animate-slide-up" style={{
+                                            fontSize: '2.5rem',
+                                            fontWeight: 'bold',
+                                            color: '#fff',
+                                            margin: 0,
+                                            lineHeight: '1.2',
+                                            fontFamily: isParked ? "'Space Mono', monospace" : 'inherit',
+                                            animationDelay: '0.2s'
+                                        }}>
+                                            {isParked ? formatTime(elapsedSeconds) : 'Reserve Your Spot'}
+                                        </h2>
+                                        {!isParked && (
+                                            <div style={{
+                                                background: 'rgba(255, 255, 255, 0.05)',
+                                                padding: '4px 10px',
+                                                borderRadius: '6px',
+                                                color: '#FFD700',
+                                                fontSize: '0.85rem',
+                                                fontWeight: 'bold',
+                                                border: '1px solid rgba(255, 215, 0, 0.3)'
+                                            }}>
+                                                Starts at {formatCurrency(40)}/hr
+                                            </div>
+                                        )}
+                                    </div>
 
-                                    <p className="animate-slide-up" style={{ color: '#a0a0a0', fontSize: '1rem', marginBottom: '2rem', maxWidth: '400px', animationDelay: '0.3s' }}>
+                                    <p className="animate-slide-up" style={{ color: '#a0a0a0', fontSize: '1rem', marginBottom: '2.5rem', maxWidth: '400px', animationDelay: '0.3s' }}>
                                         {isParked
                                             ? 'Floor L2 • Slot B-45'
                                             : 'Secure a premium slot near the elevator. Pre-booking saves 10%.'
@@ -646,8 +710,8 @@ const UserHome = () => {
                                 {!isParked && (
                                     <button onClick={() => navigate('/user/find-parking')} style={{
                                         padding: '14px 32px',
-                                        background: 'linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%)',
-                                        color: '#fff',
+                                        background: 'linear-gradient(90deg, #FFD700 0%, #FFB900 100%)',
+                                        color: '#000',
                                         border: 'none',
                                         borderRadius: '12px',
                                         fontWeight: 'bold',
@@ -656,11 +720,11 @@ const UserHome = () => {
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '10px',
-                                        boxShadow: '0 4px 15px rgba(37, 99, 235, 0.3)',
-                                        transition: 'transform 0.2s, box-shadow 0.2s'
+                                        boxShadow: '0 4px 15px rgba(255, 215, 0, 0.3)',
+                                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
                                     }}
-                                        onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(37, 99, 235, 0.5)'; }}
-                                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 15px rgba(37, 99, 235, 0.3)'; }}
+                                        onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 25px rgba(255, 215, 0, 0.5)'; }}
+                                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 15px rgba(255, 215, 0, 0.3)'; }}
                                     >
                                         Book Parking Now <ArrowRight size={18} />
                                     </button>
@@ -669,17 +733,22 @@ const UserHome = () => {
                                 {!isParked && (
                                     <button style={{
                                         background: 'transparent',
-                                        color: '#a0a0a0',
-                                        border: 'none',
+                                        color: '#fff',
+                                        border: '1px solid rgba(255,255,255,0.2)',
+                                        padding: '13px 24px',
+                                        borderRadius: '12px',
                                         cursor: 'pointer',
-                                        fontSize: '0.9rem',
-                                        textDecoration: 'underline',
-                                        transition: 'color 0.2s'
+                                        fontSize: '0.95rem',
+                                        fontWeight: '600',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        transition: 'all 0.2s'
                                     }}
-                                        onMouseEnter={(e) => e.currentTarget.style.color = '#fff'}
-                                        onMouseLeave={(e) => e.currentTarget.style.color = '#a0a0a0'}
+                                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.4)'; }}
+                                        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; }}
                                     >
-                                        Scan QR at Gate
+                                        <QrCode size={18} /> Scan QR at Gate
                                     </button>
                                 )}
 
@@ -690,21 +759,7 @@ const UserHome = () => {
                                     </div>
                                 )}
                             </div>
-                            {!isParked && (
-                                <div className="animate-fade-in" style={{
-                                    position: 'absolute',
-                                    bottom: '2rem',
-                                    right: '2rem',
-                                    background: 'rgba(255,255,255,0.05)',
-                                    padding: '6px 12px',
-                                    borderRadius: '8px',
-                                    color: '#fff',
-                                    fontSize: '0.8rem',
-                                    animationDelay: '0.6s'
-                                }}>
-                                    Starts at <span style={{ fontWeight: 'bold' }}>{formatCurrency(40)}/hr</span>
-                                </div>
-                            )}
+
                         </div>
                     </section>
 
@@ -764,7 +819,7 @@ const UserHome = () => {
                             <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
                                 {availableSlots.evEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
                             </h3>
-                            <p style={{ color: '#f59e0b', fontSize: '0.9rem' }}>Limited</p>
+                            <p style={{ color: '#f59e0b', fontSize: '0.9rem', fontWeight: 'bold' }}>Limited</p>
                         </div >
                     </section >
 
@@ -791,7 +846,7 @@ const UserHome = () => {
                             </div>
                             {/* Mini Visual Graph */}
                             <div style={{ height: '4px', width: '100%', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
-                                <div style={{ width: '60%', height: '100%', background: '#60a5fa' }}></div>
+                                <div style={{ width: '60%', height: '100%', background: '#FFD700' }}></div>
                             </div>
                         </div >
 
