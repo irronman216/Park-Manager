@@ -27,6 +27,7 @@ import {
     IndianRupee,
     ArrowUpRight
 } from 'lucide-react';
+import Logo from '../components/Logo';
 import { formatCurrency } from '../utils/formatCurrency';
 
 // --- COMPONENTS ---
@@ -195,24 +196,76 @@ const Home = () => {
                     zIndex: 0, animation: 'float 8s ease-in-out infinite reverse'
                 }}></div>
 
+                {/* Floating Stats Widget */}
+                <div className="stats-widget" style={{
+                    position: 'absolute',
+                    right: '8%',
+                    top: '40%',
+                    zIndex: 2,
+                    animation: 'float 5s ease-in-out infinite'
+                }}>
+                    <div className="glass-card" style={{
+                        padding: '1.5rem',
+                        borderRadius: '20px',
+                        background: 'rgba(20, 20, 20, 0.8)',
+                        backdropFilter: 'blur(15px)',
+                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        minWidth: '220px',
+                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+                    }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                            {[
+                                { label: 'Occupancy', value: '86%', color: '#00E676' },
+                                { label: 'Revenue', value: '₹1,55,230', color: '#FFD700' },
+                                { label: 'Active Alerts', value: '3 Alerts', color: '#FF5252' }
+                            ].map((stat, i) => (
+                                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <span style={{ fontSize: '0.85rem', color: '#888' }}>{stat.label}</span>
+                                    <span style={{ fontSize: '1rem', fontWeight: 'bold', color: stat.color }}>{stat.value}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
                 <div className="container animate-slide-up" style={{ position: 'relative', zIndex: 1 }}>
                     <h1 style={{ fontSize: 'clamp(3rem, 6vw, 6rem)', fontWeight: '800', lineHeight: '1.1', marginBottom: '1.5rem', letterSpacing: '-2px' }}>
                         Manage Your Park <br />
-                        <span style={{ background: 'linear-gradient(90deg, #fff 0%, #888 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Like a Pro</span>
+                        <span style={{ background: 'linear-gradient(90deg, #fff 0%, #888 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Like a </span>
+                        <span style={{ color: '#FFD700' }}>Pro</span>
                     </h1>
                     <p style={{ fontSize: '1.2rem', color: '#888', maxWidth: '600px', margin: '0 auto 3rem auto', lineHeight: '1.6' }}>
                         Experience the premium standard in park administration. Streamlined, efficient, and elegantly designed for modern needs.
                     </p>
-                    <Link to="/login">
-                        <button style={{ padding: '1rem 3rem', fontSize: '1rem', fontWeight: '600', color: '#000', background: '#fff', borderRadius: '50px', border: 'none', cursor: 'pointer', transition: 'all 0.3s ease', boxShadow: '0 0 20px rgba(255,255,255,0.2)', display: 'inline-flex', alignItems: 'center', gap: '10px' }}
-                            onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.boxShadow = '0 0 40px rgba(255,255,255,0.4)'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = '0 0 20px rgba(255,255,255,0.2)'; }}>
-                            Get Started <ArrowRight size={20} />
+                    <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', alignItems: 'center', marginBottom: '3rem' }}>
+                        <Link to="/login" style={{ textDecoration: 'none' }}>
+                            <button style={{
+                                padding: '1rem 2.5rem', fontSize: '1.1rem', fontWeight: 'bold', color: '#000',
+                                background: '#FFD700', borderRadius: '50px', border: 'none', cursor: 'pointer',
+                                transition: 'all 0.3s ease', boxShadow: '0 0 20px rgba(255,215,0,0.2)',
+                                display: 'inline-flex', alignItems: 'center', gap: '10px'
+                            }}
+                                onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.background = '#eab308'; e.currentTarget.style.boxShadow = '0 0 40px rgba(255,215,0,0.4)'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = '#FFD700'; e.currentTarget.style.boxShadow = '0 0 20px rgba(255,215,0,0.2)'; }}>
+                                Get Started <ArrowRight size={20} />
+                            </button>
+                        </Link>
+                        <button
+                            onClick={() => setIsDemoModalOpen(true)}
+                            style={{
+                                padding: '1rem 2.5rem', fontSize: '1.1rem', fontWeight: 'bold', color: '#fff',
+                                background: 'transparent', borderRadius: '50px', border: '1px solid rgba(255,255,255,0.3)',
+                                cursor: 'pointer', transition: 'all 0.3s ease', display: 'inline-flex', alignItems: 'center'
+                            }}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#000'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#fff'; }}
+                        >
+                            See Demo
                         </button>
-                    </Link>
+                    </div>
                 </div>
-                <div style={{ position: 'absolute', bottom: '40px', color: '#444', animation: 'bounce 2s infinite', cursor: 'pointer' }} onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}>
-                    <ChevronDown size={32} />
+                <div style={{ position: 'absolute', bottom: '40px', color: '#FFD700', animation: 'bounce 2.5s infinite', cursor: 'pointer', transition: 'transform 0.3s ease' }} onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}>
+                    <ChevronDown size={42} style={{ filter: 'drop-shadow(0 0 10px rgba(255,215,0,0.3))' }} />
                 </div>
             </section>
 
@@ -435,32 +488,79 @@ const Home = () => {
             </section>
 
             {/* --- SCROLL 6: FOOTER --- */}
-            <footer style={{ padding: '80px 20px', borderTop: '1px solid rgba(255,255,255,0.1)', background: '#000', textAlign: 'center' }}>
-                <h2 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '30px', color: '#fff' }}>Ready to Upgrade?</h2>
-                <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', marginBottom: '50px', flexWrap: 'wrap' }}>
-                    <AnimatedFooterButton variant="white" onClick={() => setIsDemoModalOpen(true)}>Request Demo</AnimatedFooterButton>
-                    <AnimatedFooterButton variant="transparent" onClick={() => setIsDownloadModalOpen(true)}>Download App</AnimatedFooterButton>
+            <footer style={{ padding: '100px 20px', borderTop: '2px solid rgba(255,255,255,0.05)', background: '#000', textAlign: 'center' }}>
+                <h2 style={{ fontSize: '3.5rem', fontWeight: '800', marginBottom: '10px', color: '#fff' }}>Ready to Upgrade?</h2>
+                <p style={{ color: '#888', fontSize: '1.2rem', marginBottom: '40px' }}>Join 500+ parking facilities already running on Park Manager</p>
+                <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', marginBottom: '80px', flexWrap: 'wrap' }}>
+                    <button
+                        onClick={() => setIsDemoModalOpen(true)}
+                        style={{
+                            padding: '16px 40px',
+                            borderRadius: '50px',
+                            fontWeight: 'bold',
+                            fontSize: '1.1rem',
+                            cursor: 'pointer',
+                            background: '#FFD700',
+                            color: '#000',
+                            border: 'none',
+                            transition: 'all 0.3s'
+                        }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = '#eab308'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = '#FFD700'; e.currentTarget.style.transform = 'translateY(0)'; }}
+                    >
+                        Request Demo
+                    </button>
+                    <button
+                        onClick={() => setIsDownloadModalOpen(true)}
+                        style={{
+                            padding: '16px 40px',
+                            borderRadius: '50px',
+                            fontWeight: 'bold',
+                            fontSize: '1.1rem',
+                            cursor: 'pointer',
+                            background: 'transparent',
+                            color: '#fff',
+                            border: '1px solid #fff',
+                            transition: 'all 0.3s'
+                        }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.transform = 'translateY(0)'; }}
+                    >
+                        Download App
+                    </button>
                 </div>
+                
+                {/* Horizontal Divider */}
+                <div style={{ width: '100%', maxWidth: '1200px', margin: '0 auto 40px auto', height: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
+                
                 <div style={{
-                    borderTop: '1px solid #222',
-                    paddingTop: '30px',
+                    maxWidth: '1200px',
+                    margin: '0 auto',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    gap: '15px'
+                    gap: '20px'
                 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                        <Logo size={32} />
+                        <span style={{ fontSize: '1.5rem', fontWeight: '800', letterSpacing: '1px' }}>PARK MANAGER</span>
+                    </div>
+                    <p style={{ color: '#666', fontSize: '0.9rem', margin: 0 }}>India's smartest multi-floor parking management platform</p>
                     <p style={{ color: '#444', fontSize: '0.9rem' }}>&copy; {new Date().getFullYear()} Park Manager. All rights reserved.</p>
-                    <div style={{ display: 'flex', gap: '20px' }}>
+                    <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', justifyContent: 'center' }}>
                         <Link to="/terms" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Terms & Policy</Link>
                         <Link to="/security" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Security</Link>
+                        <Link to="/contact" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Contact Us</Link>
                     </div>
                 </div>
             </footer>
 
             <style>{`
                  @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0px); } }
-                 @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 60% { transform: translateY(-5px); } }
+                 @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } 60% { transform: translateY(-6px); } }
                  .glass-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); }
+                 .stats-widget { display: block; }
+                 @media (max-width: 1024px) { .stats-widget { display: none; } }
              `}</style>
         </div>
     );

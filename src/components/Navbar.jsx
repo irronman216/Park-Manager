@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Logo from './Logo';
 
 const Navbar = () => {
     const location = useLocation();
 
-    const [userRole, setUserRole] = React.useState(sessionStorage.getItem('userRole'));
+    const [userRole, setUserRole] = useState(sessionStorage.getItem('userRole'));
     const navigate = useNavigate();
 
-    React.useEffect(() => {
+    useEffect(() => {
         // Simple event listener for storage changes (works across tabs, but also good for re-renders on mount)
         const checkUser = () => setUserRole(sessionStorage.getItem('userRole'));
         window.addEventListener('storage', checkUser);
@@ -29,26 +30,27 @@ const Navbar = () => {
         top: 0,
         left: 0,
         width: '100%',
-        padding: '1.5rem 2rem',
+        padding: '1.2rem 4%',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
         zIndex: 1000,
-        transition: 'all 0.3s ease',
-        background: 'rgba(5, 5, 5, 0.5)',
+        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+        background: 'rgba(0,0,0,0.6)',
         backdropFilter: 'blur(10px)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.05)'
+        borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
     };
 
     const logoStyle = {
-        fontSize: '1.5rem',
-        fontWeight: '700',
+        fontSize: '1.4rem',
+        fontWeight: '800',
         letterSpacing: '1px',
         color: '#fff',
         textTransform: 'uppercase',
-        background: 'linear-gradient(45deg, #fff, #888)',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent'
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px',
+        textDecoration: 'none'
     };
 
     const linkStyle = {
@@ -70,10 +72,11 @@ const Navbar = () => {
 
     return (
         <nav style={navStyle}>
-            <div style={logoStyle}>
-                Park Manager
-            </div>
-            <div>
+            <Link to="/" style={logoStyle}>
+                <Logo size={28} />
+                <span>Park Manager</span>
+            </Link>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
                 <Link
                     to="/"
                     style={location.pathname === '/' ? activeLinkStyle : linkStyle}
@@ -100,7 +103,21 @@ const Navbar = () => {
                 ) : (
                     <Link
                         to="/login"
-                        style={location.pathname === '/login' ? activeLinkStyle : linkStyle}
+                        style={{
+                            ...linkStyle,
+                            border: '1px solid #fff',
+                            padding: '8px 22px',
+                            borderRadius: '999px',
+                            transition: 'all 0.3s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                            e.currentTarget.style.background = '#fff';
+                            e.currentTarget.style.color = '#000';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'transparent';
+                            e.currentTarget.style.color = 'rgba(255,255,255,0.7)';
+                        }}
                     >
                         LOGIN
                     </Link>
