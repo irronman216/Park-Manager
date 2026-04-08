@@ -35,7 +35,12 @@ const MyBookings = () => {
             <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                 <div>
                     <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: '#fff', marginBottom: '0.5rem' }}>My Bookings</h1>
-                    <p style={{ color: '#888' }}>Manage your active sessions and trip history.</p>
+                    <p style={{ color: '#888', marginBottom: '0.4rem' }}>Manage your active sessions and trip history.</p>
+                    <div style={{ fontSize: '0.85rem', color: '#666', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ color: '#FFD700' }}>{upcomingBookings.length} upcoming</span>
+                        <span style={{ opacity: 0.3 }}>•</span>
+                        <span>{pastBookings.length} past bookings</span>
+                    </div>
                 </div>
                 <div style={{ display: 'flex', gap: '15px' }}>
                     <button style={{ 
@@ -62,7 +67,7 @@ const MyBookings = () => {
 
             {/* --- ACTIVE TICKET SECTION --- */}
             {activeSession && (
-                <section>
+                <section style={{ marginBottom: '4rem', marginTop: '1rem' }}>
                     <ActiveTicketCard session={activeSession} />
                 </section>
             )}
