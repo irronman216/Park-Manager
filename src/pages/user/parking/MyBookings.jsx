@@ -38,8 +38,24 @@ const MyBookings = () => {
                     <p style={{ color: '#888' }}>Manage your active sessions and trip history.</p>
                 </div>
                 <div style={{ display: 'flex', gap: '15px' }}>
-                    <button style={{ padding: '10px 20px', background: '#333', color: '#fff', border: 'none', borderRadius: '50px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <History size={16} /> Export History
+                    <button style={{ 
+                        padding: '10px 22px', 
+                        background: 'transparent', 
+                        color: '#fff', 
+                        border: '1px solid rgba(255,255,255,0.25)', 
+                        borderRadius: '50px', 
+                        cursor: 'pointer', 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: '8px',
+                        fontSize: '0.9rem',
+                        fontWeight: '600',
+                        transition: 'all 0.2s'
+                    }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.5)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)'; }}
+                    >
+                        <History size={18} /> Export History
                     </button>
                 </div>
             </header>

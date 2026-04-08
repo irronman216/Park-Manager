@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, Download, Repeat, AlertCircle, Star } from 'lucide-react';
+import { Calendar, Clock, Download, Repeat, AlertCircle, Star, MapPin } from 'lucide-react';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const PastBookingRow = ({ booking }) => {
     const [showCostDetails, setShowCostDetails] = useState(false);
+    const [isDownloadHovered, setIsDownloadHovered] = useState(false);
+
+    const hasRating = booking.rating > 0;
 
     return (
-        <div className="glass-card" style={{
-            padding: '1.5rem',
-            marginBottom: '1rem',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            background: 'rgba(255, 255, 255, 0.02)',
+        <div className="past-booking-row" style={{
+            padding: '1.2rem 1.5rem',
+            marginBottom: '0',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+            background: 'rgba(255, 255, 255, 0.01)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -19,22 +22,45 @@ const PastBookingRow = ({ booking }) => {
             transition: 'background 0.2s'
         }}
             onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)'}
-            onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.02)'}
+            onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.01)'}
         >
             {/* Left: Info */}
             <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-                <img src={booking.image} alt="Entry Snapshot" style={{ width: '60px', height: '60px', borderRadius: '8px', objectFit: 'cover', opacity: 0.8 }} />
+                {booking.image ? (
+                    <img src={booking.image} alt="Entry Snapshot" style={{ width: '64px', height: '64px', borderRadius: '12px', objectFit: 'cover', opacity: 0.8, border: '1px solid rgba(255,255,255,0.1)' }} />
+                ) : (
+                    <div style={{ 
+                        width: '64px', height: '64px', borderRadius: '12px', 
+                        background: 'rgba(68, 138, 255, 0.1)', 
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        color: '#448aff',
+                        border: '1px solid rgba(68, 138, 255, 0.2)'
+                    }}>
+                        <MapPin size={28} />
+                    </div>
+                )}
 
                 <div>
                     <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff', marginBottom: '4px' }}>{booking.location}</h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#888', fontSize: '0.9rem' }}>
                         {booking.date} • {booking.duration}
                     </div>
-                    {/* Stars */}
-                    <div style={{ display: 'flex', gap: '2px', marginTop: '6px' }}>
-                        {[...Array(5)].map((_, i) => (
-                            <Star key={i} size={12} fill={i < booking.rating ? '#ffbb33' : 'none'} color={i < booking.rating ? '#ffbb33' : '#444'} />
-                        ))}
+                    {/* Stars + Rate Link */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px' }}>
+                        <div style={{ display: 'flex', gap: '2px' }}>
+                            {[...Array(5)].map((_, i) => (
+                                <Star key={i} size={12} fill={i < booking.rating ? '#ffbb33' : 'none'} color={i < booking.rating ? '#ffbb33' : '#333'} />
+                            ))}
+                        </div>
+                        {!hasRating && (
+                            <button style={{ 
+                                background: 'transparent', border: 'none', color: '#448aff', 
+                                fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer',
+                                padding: '0', textDecoration: 'underline'
+                            }}>
+                                Rate your visit
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
@@ -48,7 +74,7 @@ const PastBookingRow = ({ booking }) => {
                     onMouseLeave={() => setShowCostDetails(false)}
                 >
                     <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', textAlign: 'right' }}>{formatCurrency(booking.cost.total)}</div>
-                    <div style={{ fontSize: '0.8rem', color: '#888', textAlign: 'right' }}>Total Paid</div>
+                    <div style={{ fontSize: '0.8rem', color: '#666', textAlign: 'right' }}>Total Paid</div>
 
                     {showCostDetails && (
                         <div style={{
@@ -56,25 +82,26 @@ const PastBookingRow = ({ booking }) => {
                             bottom: '100%',
                             right: '0',
                             marginBottom: '10px',
-                            background: '#000',
+                            background: '#111',
                             border: '1px solid #333',
-                            borderRadius: '8px',
-                            padding: '10px',
-                            width: '200px',
+                            borderRadius: '12px',
+                            padding: '15px',
+                            width: '220px',
+                            boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+                            zIndex: 10
                         }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#aaa', marginBottom: '4px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#888', marginBottom: '8px' }}>
                                 <span>Base Fare</span> <span>{formatCurrency(booking.cost.base)}</span>
                             </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#aaa', marginBottom: '4px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#888', marginBottom: '8px' }}>
                                 <span>Tax (GST)</span> <span>{formatCurrency(booking.cost.tax)}</span>
                             </div>
                             {booking.cost.services > 0 && (
-                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#448aff', marginBottom: '4px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#00E676', marginBottom: '8px' }}>
                                     <span>Services</span> <span>{formatCurrency(booking.cost.services)}</span>
                                 </div>
                             )}
-                            <hr style={{ borderColor: '#333', margin: '6px 0' }} />
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#fff', fontWeight: 'bold' }}>
+                            <div style={{ borderTop: '1px dashed #333', margin: '8px 0', paddingTop: '8px', display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#fff', fontWeight: 'bold' }}>
                                 <span>Total</span> <span>{formatCurrency(booking.cost.total)}</span>
                             </div>
                         </div>
@@ -82,15 +109,45 @@ const PastBookingRow = ({ booking }) => {
                 </div>
 
                 {/* Actions */}
-                <div style={{ display: 'flex', gap: '8px' }}>
-                    <button style={{ padding: '8px 12px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <button style={{ 
+                        padding: '8px 16px', background: 'rgba(255,255,255,0.05)', color: '#fff', 
+                        border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', 
+                        cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', 
+                        fontSize: '0.85rem', fontWeight: '600', transition: 'all 0.2s'
+                    }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
+                    >
                         <Repeat size={14} /> Re-book
                     </button>
-                    <button style={{ padding: '8px', background: 'transparent', color: '#888', border: 'none', cursor: 'pointer' }} title="Download Receipt">
-                        <Download size={18} />
-                    </button>
-                    <button style={{ padding: '8px', background: 'transparent', color: '#888', border: 'none', cursor: 'pointer' }} title="Report Issue">
-                        <AlertCircle size={18} />
+                    
+                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                        <button 
+                            style={{ padding: '8px', background: 'transparent', color: '#666', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }} 
+                            title="Download Receipt"
+                            onMouseEnter={() => { setIsDownloadHovered(true); }}
+                            onMouseLeave={() => { setIsDownloadHovered(false); }}
+                        >
+                            <Download size={20} />
+                        </button>
+                        {isDownloadHovered && (
+                            <div style={{ 
+                                position: 'absolute', bottom: '100%', left: '50%', transform: 'translateX(-50%)',
+                                background: '#333', color: '#fff', padding: '4px 8px', borderRadius: '4px',
+                                fontSize: '0.7rem', whiteSpace: 'nowrap', marginBottom: '5px', pointerEvents: 'none'
+                            }}>
+                                Download Receipt
+                            </div>
+                        )}
+                    </div>
+
+                    <button style={{ padding: '8px', background: 'transparent', color: '#666', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }} 
+                        title="Report Issue"
+                        onMouseEnter={(e) => e.currentTarget.style.color = '#ff4444'}
+                        onMouseLeave={(e) => e.currentTarget.style.color = '#666'}
+                    >
+                        <AlertCircle size={20} />
                     </button>
                 </div>
             </div>
