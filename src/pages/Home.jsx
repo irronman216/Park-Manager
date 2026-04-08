@@ -33,67 +33,39 @@ import { formatCurrency } from '../utils/formatCurrency';
 // --- COMPONENTS ---
 
 // 1. Feature Card (Reused for Service Hub)
-const FeatureCard = ({ icon: Icon, title, description, color }) => (
+const FeatureCard = ({ icon: Icon, title, description }) => (
     <div className="glass-card feature-card" style={{
-        padding: '2rem',
-        borderRadius: '20px',
-        background: 'rgba(255, 255, 255, 0.03)',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
-        backdropFilter: 'blur(10px)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-start',
-        gap: '1rem',
-        transition: 'all 0.3s ease',
+        padding: '2.5rem 2rem',
+        borderRadius: '24px',
+        background: '#0f0f0f',
+        border: '1px solid rgba(255,255,255,0.08)',
+        transition: 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
         cursor: 'default',
         position: 'relative',
-        overflow: 'hidden'
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.5rem'
     }}
-        onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-10px)';
-            e.currentTarget.style.boxShadow = `0 10px 30px -10px ${color}40`;
-            e.currentTarget.style.borderColor = `${color}40`;
-            const icon = e.currentTarget.querySelector('.feature-icon');
-            if (icon) {
-                icon.style.transform = 'scale(1.1) rotate(5deg)';
-                icon.style.color = color;
-            }
-        }}
-        onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = 'none';
-            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
-            const icon = e.currentTarget.querySelector('.feature-icon');
-            if (icon) {
-                icon.style.transform = 'scale(1) rotate(0deg)';
-                icon.style.color = 'rgba(255, 255, 255, 0.5)';
-            }
-        }}
-    >
-        <div className="feature-icon" style={{
-            padding: '12px',
-            borderRadius: '12px',
-            background: 'rgba(255, 255, 255, 0.05)',
-            color: 'rgba(255, 255, 255, 0.5)',
-            transition: 'all 0.3s ease'
-        }}>
-            <Icon size={32} />
-        </div>
-        <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff' }}>{title}</h3>
-        <p style={{ color: '#888', lineHeight: '1.6' }}>{description}</p>
-
-        {/* Glow Effect */}
+        onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-12px)'; e.currentTarget.style.borderColor = '#FFD700'; e.currentTarget.style.boxShadow = '0 20px 40px -15px rgba(0,0,0,0.4)'; }}
+        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.boxShadow = 'none'; }}>
         <div style={{
-            position: 'absolute',
-            top: '-50%',
-            left: '-50%',
-            width: '200%',
-            height: '200%',
-            background: `radial-gradient(circle, ${color}10 0%, transparent 70%)`,
-            opacity: 0,
-            transition: 'opacity 0.3s ease',
-            pointerEvents: 'none'
-        }} className="hover-glow" />
+            width: '60px',
+            height: '60px',
+            borderRadius: '16px',
+            background: 'rgba(255, 215, 0, 0.05)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#FFD700',
+            border: '1px solid rgba(255, 215, 0, 0.1)'
+        }}>
+            <Icon size={28} />
+        </div>
+        <div>
+            <h3 style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.8rem' }}>{title}</h3>
+            <p style={{ color: '#888', lineHeight: '1.6', fontSize: '0.95rem' }}>{description}</p>
+        </div>
     </div>
 );
 
@@ -183,19 +155,20 @@ const Home = () => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 textAlign: 'center',
-                paddingTop: '80px',
+                paddingTop: '100px',
+                paddingBottom: '80px',
                 position: 'relative',
                 overflow: 'hidden',
-                background: 'radial-gradient(circle at 50% 50%, #151515 0%, #050505 100%)'
+                background: '#000'
             }}>
                 <div style={{
                     position: 'absolute', top: '20%', left: '10%', width: '300px', height: '300px', borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(68, 138, 255, 0.1) 0%, transparent 70%)', filter: 'blur(60px)',
+                    background: 'radial-gradient(circle, rgba(255, 215, 0, 0.05) 0%, transparent 70%)', filter: 'blur(60px)',
                     zIndex: 0, animation: 'float 6s ease-in-out infinite'
                 }}></div>
                 <div style={{
                     position: 'absolute', bottom: '20%', right: '10%', width: '400px', height: '400px', borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(255, 152, 0, 0.05) 0%, transparent 70%)', filter: 'blur(80px)',
+                    background: 'radial-gradient(circle, rgba(255, 215, 0, 0.03) 0%, transparent 70%)', filter: 'blur(80px)',
                     zIndex: 0, animation: 'float 8s ease-in-out infinite reverse'
                 }}></div>
 
@@ -372,12 +345,12 @@ const Home = () => {
             </section>
 
             {/* --- SCROLL 2: DRIVER EXPERIENCE (Phone Mockup) --- */}
-            <section style={{ padding: '100px 20px', background: '#0a0a0a', position: 'relative' }}>
+            <section style={{ padding: '100px 20px', background: '#000', position: 'relative' }}>
                 <div className="container" style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap-reverse', gap: '60px' }}>
-
+                    
                     {/* Text Side */}
                     <div style={{ flex: 1, minWidth: '300px' }}>
-                        <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>Zero Friction. <br /><span style={{ color: '#00E676' }}>Zero Tickets.</span></h2>
+                        <h2 style={{ fontSize: '3.5rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>Zero Friction. <br /><span style={{ color: '#00E676' }}>Zero Tickets.</span></h2>
                         <p style={{ color: '#888', fontSize: '1.2rem', marginBottom: '2rem', lineHeight: '1.6' }}>
                             Your customers pre-book, drive in via FASTag, and leave without rolling down their window.
                         </p>
@@ -458,19 +431,28 @@ const Home = () => {
             </section>
 
             {/* --- SCROLL 3: HARDWARE ECOSYSTEM --- */}
-            <section style={{ padding: '100px 20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+            <section style={{ padding: '60px 20px', borderTop: '1px solid rgba(255,255,255,0.05)', background: '#0a0a0a' }}>
                 <div className="container" style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center' }}>
-                    <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>We Speak <span style={{ color: '#448aff' }}>Hardware.</span></h2>
+                    <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>We Speak <span style={{ color: '#FFD700' }}>Hardware.</span></h2>
                     <p style={{ color: '#888', marginBottom: '60px' }}>Compatible with 99% of existing barrier gates, sensors, and cameras.</p>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', flexWrap: 'wrap', gap: '40px', position: 'relative' }}>
-                        {/* Connecting Line */}
-                        <div style={{ position: 'absolute', top: '50%', left: '10%', right: '10%', height: '2px', background: 'dashed rgba(255,255,255,0.1) 2px', zIndex: 0, display: window.innerWidth < 768 ? 'none' : 'block' }}></div>
-
-                        {[{ icon: Eye, label: 'ANPR Cameras' }, { icon: Wifi, label: 'IoT Sensors' }, { icon: Server, label: 'Cloud Server' }, { icon: LayoutDashboard, label: 'Barrier Gates' }].map((item, i) => (
-                            <div key={i} style={{ position: 'relative', zIndex: 1, background: '#111', padding: '20px', borderRadius: '50%', border: '2px solid #333', width: '120px', height: '120px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 20px rgba(0,0,0,0.5)' }}>
-                                <item.icon size={32} color={i === 2 ? '#00E676' : '#fff'} />
-                                <span style={{ fontSize: '0.8rem', marginTop: '10px', color: '#888' }}>{item.label}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-start', flexWrap: 'wrap', gap: '40px', position: 'relative' }}>
+                        {[
+                            { icon: Eye, label: 'ANPR Cameras', desc: 'Auto license plate recognition' },
+                            { icon: Wifi, label: 'IoT Sensors', desc: 'Real-time slot occupancy detection' },
+                            { icon: Server, label: 'Cloud Server', desc: '99.9% uptime guaranteed' },
+                            { icon: LayoutDashboard, label: 'Barrier Gates', desc: 'Seamless entry and exit control' }
+                        ].map((item, i) => (
+                            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px', maxWidth: '180px' }}>
+                                <div style={{ position: 'relative', zIndex: 1, background: '#111', borderRadius: '50%', border: '2px solid #333', width: '100px', height: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 20px rgba(0,0,0,0.5)', transition: 'all 0.3s ease' }}
+                                    onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#FFD700'; e.currentTarget.style.transform = 'scale(1.1)'; }}
+                                    onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.transform = 'scale(1)'; }}>
+                                    <item.icon size={32} color={i === 2 ? '#00E676' : '#fff'} />
+                                </div>
+                                <div style={{ textAlign: 'center' }}>
+                                    <span style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff', display: 'block', marginBottom: '4px' }}>{item.label}</span>
+                                    <p style={{ fontSize: '0.75rem', color: '#666', lineHeight: '1.4', margin: 0 }}>{item.desc}</p>
+                                </div>
                             </div>
                         ))}
                     </div>
@@ -478,36 +460,37 @@ const Home = () => {
             </section>
 
             {/* --- SCROLL 4: SERVICE HUB (Reusing Features) --- */}
-            <section style={{ padding: '100px 20px', background: '#0a0a0a' }}>
+            <section style={{ padding: '100px 20px', background: '#000' }}>
                 <div className="container" style={{ maxWidth: '1200px', margin: '0 auto' }}>
                     <div style={{ textAlign: 'center', marginBottom: '60px' }}>
-                        <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>More Than Just Parking.</h2>
+                        <h2 style={{ fontSize: '3.5rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>More Than Just Parking.</h2>
                         <p style={{ color: '#888', fontSize: '1.2rem' }}>Turn your lot into a service destination. Upsell amenities directly through the app.</p>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '30px' }}>
-                        <FeatureCard icon={Zap} title="EV Charging" description="Manage kWh rates and charger health. Users can start/stop charging from the app." color="#00bcd4" />
-                        <FeatureCard icon={MapPin} title="Wash & Detail" description="Queuing system for on-site car washes. Auto-notify users when ready." color="#448aff" />
-                        <FeatureCard icon={Key} title="Valet Service" description="Digital valet requests with zero wait time. Ticketless handover." color="#ff9800" />
+                        <FeatureCard icon={Zap} title="EV Charging" description="Manage kWh rates and charger health. Users can start/stop charging from the app." />
+                        <FeatureCard icon={MapPin} title="Wash & Detail" description="Queuing system for on-site car washes. Auto-notify users when ready." />
+                        <FeatureCard icon={Key} title="Valet Service" description="Digital valet requests with zero wait time. Ticketless handover." />
                     </div>
                 </div>
             </section>
 
             {/* --- SCROLL 5: TRUST & SECURITY --- */}
-            <section style={{ padding: '100px 20px', textAlign: 'center' }}>
-                <div className="container" style={{ maxWidth: '800px', margin: '0 auto' }}>
-                    <div style={{ marginBottom: '40px', display: 'inline-block', padding: '20px', background: 'rgba(255,255,255,0.05)', borderRadius: '50%' }}>
-                        <ShieldCheck size={64} color="#00E676" />
+            <section style={{ padding: '100px 20px', textAlign: 'center', background: '#0a0a0a', position: 'relative' }}>
+                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.03) 0%, transparent 70%)' }}></div>
+                <div className="container" style={{ maxWidth: '800px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+                    <div style={{ marginBottom: '40px', display: 'inline-block', padding: '16px', background: 'rgba(34, 197, 94, 0.15)', borderRadius: '50%', width: '100px', height: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 30px auto' }}>
+                        <ShieldCheck size={48} color="#22c55e" />
                     </div>
                     <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '20px', color: '#fff' }}>Bank-Grade Security.</h2>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '30px', marginTop: '40px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '40px', marginTop: '60px' }}>
                         {[
                             { title: 'Data Privacy', desc: 'GDPR & DPDP Compliant. We wipe user data automatically.' },
                             { title: 'Fraud Detection', desc: 'AI detects revenue leakage and ticket swapping.' },
                             { title: '99.9% Uptime', desc: 'Reliable cloud infrastructure guaranteed.' }
                         ].map((item, i) => (
-                            <div key={i} style={{ padding: '20px', borderLeft: '2px solid #333', textAlign: 'left' }}>
-                                <h3 style={{ color: '#fff', marginBottom: '10px' }}>{item.title}</h3>
-                                <p style={{ color: '#888', fontSize: '0.9rem' }}>{item.desc}</p>
+                            <div key={i} style={{ padding: '0 20px', borderLeft: i === 0 ? 'none' : '1px solid rgba(255, 255, 255, 0.15)', textAlign: 'left' }}>
+                                <h3 style={{ color: '#fff', marginBottom: '12px', fontSize: '1.2rem' }}>{item.title}</h3>
+                                <p style={{ color: '#888', fontSize: '0.95rem', lineHeight: '1.6' }}>{item.desc}</p>
                             </div>
                         ))}
                     </div>
