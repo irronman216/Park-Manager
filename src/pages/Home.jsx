@@ -137,22 +137,25 @@ const AnimatedFooterButton = ({ children, onClick, variant = 'white' }) => {
 // 2. Mock Admin Card (For Dashboard)
 const AdminCard = ({ title, value, subtext, icon: Icon, color }) => (
     <div style={{
-        background: 'rgba(255,255,255,0.03)',
+        background: 'rgba(255,255,255,0.02)',
         borderRadius: '12px',
         padding: '1.2rem',
-        border: '1px solid rgba(255,255,255,0.05)',
+        border: '1px solid rgba(255,255,255,0.08)',
         display: 'flex',
         flexDirection: 'column',
+        boxShadow: '0 4px 10px rgba(0,0,0,0.2)'
     }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '0.8rem' }}>
-            <div style={{ padding: '8px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', color: color }}>
+            <div style={{ padding: '8px', borderRadius: '6px', background: 'rgba(255,255,255,0.03)', color: color }}>
                 <Icon size={18} />
             </div>
-            <span style={{ fontSize: '0.7rem', color: '#4caf50', display: 'flex', alignItems: 'center', gap: '2px' }}>+12% <ArrowUpRight size={12} /></span>
+            <span style={{ fontSize: '0.7rem', color: color === '#FF5252' ? '#FF5252' : '#00E676', display: 'flex', alignItems: 'center', gap: '2px' }}>
+                {color === '#FF5252' ? '-2%' : '+12%'} <ArrowUpRight size={12} />
+            </span>
         </div>
         <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '4px' }}>{value}</div>
         <div style={{ fontSize: '0.8rem', color: '#888' }}>{title}</div>
-        <div style={{ fontSize: '0.75rem', color: '#666', marginTop: 'auto', paddingTop: '8px' }}>{subtext}</div>
+        <div style={{ fontSize: '0.75rem', color: '#555', marginTop: 'auto', paddingTop: '8px' }}>{subtext}</div>
     </div>
 );
 
@@ -270,16 +273,11 @@ const Home = () => {
             </section>
 
             {/* --- SCROLL 1: COMMAND CENTER (God Mode) --- */}
-            <section style={{ padding: '100px 20px', position: 'relative', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+            <section style={{ padding: '100px 20px 180px 20px', position: 'relative', borderTop: '1px solid rgba(255,255,255,0.05)', minHeight: '100vh', display: 'flex', alignItems: 'center' }}>
                 <div className="container" style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <div style={{ textAlign: 'center', marginBottom: '60px' }}>
                         <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '1rem', color: '#fff' }}>
-                            <span style={{
-                                background: 'linear-gradient(90deg, #ff4444, #ff9800)',
-                                WebkitBackgroundClip: 'text',
-                                WebkitTextFillColor: 'transparent',
-                                display: 'inline-block'
-                            }}>God-Mode</span> for Your Parking Lot.
+                            <span style={{ color: '#FFD700', display: 'inline-block' }}>God-Mode</span> for Your Parking Lot.
                         </h2>
                         <p style={{ color: '#888', fontSize: '1.2rem', maxWidth: '700px', margin: '0 auto' }}>Ditch the paper tickets. Monitor occupancy, revenue, and security in real-time from a single glass pane.</p>
                     </div>
@@ -313,11 +311,12 @@ const Home = () => {
                                 <div key={item} style={{
                                     padding: '10px 15px',
                                     borderRadius: '8px',
-                                    background: i === 0 ? 'rgba(33, 150, 243, 0.1)' : 'transparent',
-                                    color: i === 0 ? '#2196f3' : '#666',
+                                    background: i === 0 ? 'rgba(255, 255, 255, 0.05)' : 'transparent',
+                                    color: i === 0 ? '#fff' : '#666',
                                     fontSize: '0.9rem',
                                     fontWeight: i === 0 ? '600' : '400',
-                                    display: 'flex', alignItems: 'center', gap: '10px'
+                                    display: 'flex', alignItems: 'center', gap: '10px',
+                                    border: i === 0 ? '1px solid rgba(255,255,255,0.1)' : '1px solid transparent'
                                 }}>
                                     {i === 0 && <LayoutDashboard size={14} />}
                                     {item}
@@ -335,9 +334,9 @@ const Home = () => {
 
                             {/* Stats Row */}
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
-                                <AdminCard title="Occupancy" value="87%" subtext="435/500 Slots" icon={Car} color="#fff" />
-                                <AdminCard title="Daily Revenue" value={formatCurrency(124500)} subtext={`v/s ${formatCurrency(110000)} yest.`} icon={IndianRupee} color="#4caf50" />
-                                <AdminCard title="Pending Alerts" value="3" subtext="Requires Attention" icon={AlertTriangle} color="#ff9800" />
+                                <AdminCard title="Occupancy" value="87%" subtext="435/500 Slots" icon={Car} color="#FFD700" />
+                                <AdminCard title="Daily Revenue" value={formatCurrency(124500)} subtext={`v/s ${formatCurrency(110000)} yest.`} icon={IndianRupee} color="#00E676" />
+                                <AdminCard title="Pending Alerts" value="3" subtext="Requires Attention" icon={AlertTriangle} color="#FF5252" />
                             </div>
 
                             {/* Bottom Row: Chart (Mock SVG) & Alerts */}
@@ -383,7 +382,12 @@ const Home = () => {
                             Your customers pre-book, drive in via FASTag, and leave without rolling down their window.
                         </p>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                            {['Pre-Booking: Reserve a spot before leaving home.', 'Find My Car: Never get lost in the basement again.', 'Digital Wallet: Auto-deduction via UPI or FASTag.'].map((feat, i) => (
+                            {[
+                                'Pre-Booking: Reserve a spot before leaving home.',
+                                'Find My Car: Never get lost in the basement again.',
+                                'Digital Wallet: Auto-deduction via UPI or FASTag.',
+                                'Live Session: Track your parking duration and cost in real time.'
+                            ].map((feat, i) => (
                                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                                     <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'rgba(0, 230, 118, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00E676' }}><CheckCircleIcon /></div>
                                     <span style={{ fontSize: '1.1rem', color: '#ccc' }}>{feat}</span>
@@ -401,7 +405,7 @@ const Home = () => {
                             borderRadius: '40px',
                             border: '8px solid #333',
                             position: 'relative',
-                            boxShadow: '0 0 50px rgba(0, 230, 118, 0.2)',
+                            boxShadow: '0 0 40px rgba(0, 230, 118, 0.08)',
                             overflow: 'hidden'
                         }}>
                             {/* Notch */}
@@ -419,10 +423,33 @@ const Home = () => {
                                     <div style={{ fontSize: '0.9rem' }}>Slot A-12 • Floor L1</div>
                                 </div>
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                                    <div style={{ height: '100px', background: '#222', borderRadius: '15px' }}></div>
-                                    <div style={{ height: '100px', background: '#222', borderRadius: '15px' }}></div>
-                                    <div style={{ height: '100px', background: '#222', borderRadius: '15px' }}></div>
-                                    <div style={{ height: '100px', background: '#222', borderRadius: '15px' }}></div>
+                                    {[
+                                        { label: 'Find My Car', icon: '📍', color: 'rgba(68, 138, 255, 0.1)', iconColor: '#448aff' },
+                                        { label: 'Wallet ₹450', icon: '💳', color: 'rgba(255, 215, 0, 0.1)', iconColor: '#FFD700' },
+                                        { label: 'My Bookings', icon: '📅', color: 'rgba(255, 255, 255, 0.05)', iconColor: '#fff' },
+                                        { label: 'Live Session', icon: '⚡', color: 'rgba(0, 230, 118, 0.1)', iconColor: '#00E676' }
+                                    ].map((card, i) => (
+                                        <div key={i} style={{
+                                            height: '100px',
+                                            background: 'rgba(255,255,255,0.03)',
+                                            borderRadius: '16px',
+                                            border: '1px solid rgba(255,255,255,0.05)',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: '8px'
+                                        }}>
+                                            <div style={{
+                                                width: '32px', height: '32px', borderRadius: '8px',
+                                                background: card.color, display: 'flex', alignItems: 'center',
+                                                justifyContent: 'center', fontSize: '1rem'
+                                            }}>
+                                                {card.icon}
+                                            </div>
+                                            <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#888' }}>{card.label}</span>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
                         </div>
