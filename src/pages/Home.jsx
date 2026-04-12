@@ -149,13 +149,13 @@ const Home = () => {
             <DownloadOptionsModal isOpen={isDownloadModalOpen} onClose={() => setIsDownloadModalOpen(false)} />
             {/* --- HERO SECTION --- */}
             <section style={{
-                height: '100vh',
+                minHeight: '100vh',
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'center',
+                justifyContent: 'flex-start',
                 alignItems: 'center',
                 textAlign: 'center',
-                paddingTop: '100px',
+                paddingTop: '160px',
                 paddingBottom: '80px',
                 position: 'relative',
                 overflow: 'hidden',
@@ -172,48 +172,18 @@ const Home = () => {
                     zIndex: 0, animation: 'float 8s ease-in-out infinite reverse'
                 }}></div>
 
-                {/* Floating Stats Widget */}
-                <div className="stats-widget" style={{
-                    position: 'absolute',
-                    right: '8%',
-                    top: '40%',
-                    zIndex: 2,
-                    animation: 'float 5s ease-in-out infinite'
-                }}>
-                    <div className="glass-card" style={{
-                        padding: '1.5rem',
-                        borderRadius: '20px',
-                        background: 'rgba(20, 20, 20, 0.8)',
-                        backdropFilter: 'blur(15px)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
-                        minWidth: '220px',
-                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
-                    }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                            {[
-                                { label: 'Occupancy', value: '86%', color: '#00E676' },
-                                { label: 'Revenue', value: '₹1,55,230', color: '#FFD700' },
-                                { label: 'Active Alerts', value: '3 Alerts', color: '#FF5252' }
-                            ].map((stat, i) => (
-                                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ fontSize: '0.85rem', color: '#888' }}>{stat.label}</span>
-                                    <span style={{ fontSize: '1rem', fontWeight: 'bold', color: stat.color }}>{stat.value}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+
 
                 <div className="container animate-slide-up" style={{ position: 'relative', zIndex: 1 }}>
-                    <h1 style={{ fontSize: 'clamp(3rem, 6vw, 6rem)', fontWeight: '800', lineHeight: '1.1', marginBottom: '1.5rem', letterSpacing: '-2px' }}>
+                    <h1 style={{ fontSize: 'clamp(3rem, 6vw, 6rem)', fontWeight: '800', lineHeight: '1.1', marginBottom: '1rem', letterSpacing: '-2px' }}>
                         Manage Your Park <br />
                         <span style={{ background: 'linear-gradient(90deg, #fff 0%, #888 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Like a </span>
                         <span style={{ color: '#FFD700' }}>Pro</span>
                     </h1>
-                    <p style={{ fontSize: '1.2rem', color: '#888', maxWidth: '600px', margin: '0 auto 3rem auto', lineHeight: '1.6' }}>
+                    <p style={{ fontSize: '1.2rem', color: '#888', maxWidth: '600px', margin: '0 auto 2.5rem auto', lineHeight: '1.6' }}>
                         Experience the premium standard in park administration. Streamlined, efficient, and elegantly designed for modern needs.
                     </p>
-                    <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', alignItems: 'center', marginBottom: '3rem' }}>
+                    <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', alignItems: 'center', marginBottom: '2.5rem' }}>
                         <Link to="/login" style={{ textDecoration: 'none' }}>
                             <button style={{
                                 padding: '1rem 2.5rem', fontSize: '1.1rem', fontWeight: 'bold', color: '#000',
@@ -238,6 +208,43 @@ const Home = () => {
                         >
                             See Demo
                         </button>
+                    </div>
+
+                    {/* Stats Strip */}
+                    <div style={{
+                        width: '100%',
+                        padding: '24px 0',
+                        borderTop: '1px solid rgba(255,255,255,0.1)',
+                        borderBottom: '1px solid rgba(255,255,255,0.1)',
+                        position: 'relative',
+                        zIndex: 1,
+                        marginBottom: '40px'
+                    }}>
+                        <div className="container" style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            maxWidth: '1200px',
+                            margin: '0 auto',
+                            padding: '0 20px'
+                        }}>
+                            {[
+                                { value: '500+', label: 'Parking Facilities' },
+                                { value: '1M+', label: 'Parkings Completed' },
+                                { value: '99.9%', label: 'Uptime Guaranteed' },
+                                { value: '4.8★', label: 'Average App Rating' }
+                            ].map((stat, i, arr) => (
+                                <React.Fragment key={i}>
+                                    <div style={{ textAlign: 'center', flex: 1 }}>
+                                        <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#fff' }}>{stat.value}</div>
+                                        <div style={{ fontSize: '13px', color: '#888', marginTop: '4px' }}>{stat.label}</div>
+                                    </div>
+                                    {i < arr.length - 1 && (
+                                        <div style={{ height: '40px', width: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
+                                    )}
+                                </React.Fragment>
+                            ))}
+                        </div>
                     </div>
                 </div>
                 <div style={{ position: 'absolute', bottom: '40px', color: '#FFD700', animation: 'bounce 2.5s infinite', cursor: 'pointer', transition: 'transform 0.3s ease' }} onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}>
@@ -569,8 +576,6 @@ const Home = () => {
                  @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0px); } }
                  @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } 60% { transform: translateY(-6px); } }
                  .glass-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); }
-                 .stats-widget { display: block; }
-                 @media (max-width: 1024px) { .stats-widget { display: none; } }
              `}</style>
         </div>
     );
