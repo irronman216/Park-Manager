@@ -281,3 +281,24 @@ select {
 ::-webkit-scrollbar-thumb:hover {
   background: #555;
 }
+
+/* Custom scrollbar for specific containers */
+.map-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.map-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+}
+
+.map-scrollbar::-webkit-scrollbar-thumb {
+  background: #222;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.map-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #333;
+}

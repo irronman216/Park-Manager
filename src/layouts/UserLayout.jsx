@@ -69,7 +69,7 @@ const UserLayout = () => {
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#fff' }}>
                                 <MapPin size={18} color="#FFD700" style={{ filter: 'drop-shadow(0 0 5px rgba(255, 215, 0, 0.4))' }} />
                                 <span style={{ fontWeight: '800', letterSpacing: '0.5px' }}>
-                                    {!selectedFacility ? 'SELECT LOCATION' : selectedFacility.name.toUpperCase()}
+                                    {!selectedFacility ? 'Select Location' : selectedFacility.name.toUpperCase()}
                                 </span>
                             </div>
                             <ChevronDown size={18} color="#FFD700" style={{ marginLeft: '4px', opacity: 0.8 }} />
