@@ -47,7 +47,7 @@ const MyBookings = () => {
                         padding: '10px 22px', 
                         background: 'transparent', 
                         color: '#fff', 
-                        border: '1px solid rgba(255,255,255,0.25)', 
+                        border: '1px solid rgba(255,255,255,0.4)', 
                         borderRadius: '50px', 
                         cursor: 'pointer', 
                         display: 'flex', 
@@ -57,8 +57,8 @@ const MyBookings = () => {
                         fontWeight: '600',
                         transition: 'all 0.2s'
                     }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.5)'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.7)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.4)'; }}
                     >
                         <History size={18} /> Export History
                     </button>

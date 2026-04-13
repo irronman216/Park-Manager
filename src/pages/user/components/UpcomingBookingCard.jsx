@@ -6,7 +6,7 @@ const UpcomingBookingCard = ({ booking }) => {
         <div className="upcoming-booking-card" style={{
             padding: '1.5rem',
             marginBottom: '0',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
             background: 'rgba(255, 255, 255, 0.01)',
             display: 'flex',
             justifyContent: 'space-between',
@@ -25,8 +25,8 @@ const UpcomingBookingCard = ({ booking }) => {
                     padding: '10px 15px', background: 'rgba(255, 215, 0, 0.05)', borderRadius: '12px', color: '#FFD700',
                     minWidth: '60px'
                 }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: '800' }}>{booking.date.toLocaleString('en-US', { month: 'short' }).toUpperCase()}</span>
-                    <span style={{ fontSize: '1.4rem', fontWeight: '900' }}>{booking.date.getDate()}</span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: '800', letterSpacing: '0.5px' }}>{booking.date.toLocaleString('en-US', { month: 'short' }).toUpperCase()}</span>
+                    <span style={{ fontSize: '1.45rem', fontWeight: '900', marginTop: '-2px' }}>{booking.date.getDate()}</span>
                 </div>
 
                 <div>
@@ -78,14 +78,14 @@ const UpcomingBookingCard = ({ booking }) => {
                     <Calendar size={16} /> Add to Calendar
                 </button>
                 
-                <div style={{ display: 'flex', gap: '5px' }}>
+                <div style={{ display: 'flex', gap: '8px' }}>
                     <button 
                         style={{ padding: '8px', background: 'transparent', color: '#666', border: 'none', cursor: 'pointer', transition: 'all 0.2s', borderRadius: '50%' }} 
                         title="Reschedule"
                         onMouseEnter={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.color = '#666'; e.currentTarget.style.background = 'transparent'; }}
                     >
-                        <Edit2 size={19} />
+                        <Edit2 size={22} />
                     </button>
                     <button 
                         style={{ padding: '8px', background: 'transparent', color: '#666', border: 'none', cursor: 'pointer', transition: 'all 0.2s', borderRadius: '50%' }} 
@@ -93,7 +93,7 @@ const UpcomingBookingCard = ({ booking }) => {
                         onMouseEnter={(e) => { e.currentTarget.style.color = '#ff4444'; e.currentTarget.style.background = 'rgba(255,68,68,0.05)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.color = '#666'; e.currentTarget.style.background = 'transparent'; }}
                     >
-                        <XCircle size={19} />
+                        <XCircle size={22} />
                     </button>
                 </div>
             </div>

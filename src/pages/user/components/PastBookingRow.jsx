@@ -12,7 +12,7 @@ const PastBookingRow = ({ booking }) => {
         <div className="past-booking-row" style={{
             padding: '1.2rem 1.5rem',
             marginBottom: '0',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
             background: 'rgba(255, 255, 255, 0.01)',
             display: 'flex',
             justifyContent: 'space-between',
@@ -31,12 +31,15 @@ const PastBookingRow = ({ booking }) => {
                 ) : (
                     <div style={{ 
                         width: '64px', height: '64px', borderRadius: '12px', 
-                        background: 'rgba(68, 138, 255, 0.1)', 
+                        background: 'rgba(255, 255, 255, 0.03)', 
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        color: '#448aff',
-                        border: '1px solid rgba(68, 138, 255, 0.2)'
+                        color: '#fff',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        fontSize: '1.8rem',
+                        fontWeight: '800',
+                        letterSpacing: '-1px'
                     }}>
-                        <MapPin size={28} />
+                        {booking.location.charAt(0).toUpperCase()}
                     </div>
                 )}
 
@@ -54,7 +57,7 @@ const PastBookingRow = ({ booking }) => {
                         </div>
                         {!hasRating && (
                             <button style={{ 
-                                background: 'transparent', border: 'none', color: '#448aff', 
+                                background: 'transparent', border: 'none', color: '#FFD700', 
                                 fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer',
                                 padding: '0', textDecoration: 'underline'
                             }}>
