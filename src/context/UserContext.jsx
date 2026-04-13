@@ -41,6 +41,9 @@ export const UserProvider = ({ children }) => {
     // Notification State (Mapping to 'user_notifications' table or JSONB column)
     const [notifications, setNotifications] = useState(initialUserData.notifications);
     
+    // Wallet State (Mapping to 'user_wallet' table or 'balance' column in 'users')
+    const [wallet, setWallet] = useState(initialUserData.wallet);
+    
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -53,22 +56,23 @@ export const UserProvider = ({ children }) => {
 
                 /**
                  * SQL Equiv: 
-                 * SELECT u.*, b.company, b.gstin FROM users u 
+                 * SELECT u.*, b.company, b.gstin, w.balance, w.auto_deduct 
+                 * FROM users u 
                  * LEFT JOIN business_details b ON u.id = b.user_id 
+                 * LEFT JOIN user_wallet w ON u.id = w.user_id
                  * WHERE u.id = $1;
+                 * 
+                 * TRANSACTIONS:
+                 * SELECT * FROM wallet_transactions WHERE user_id = $1 ORDER BY created_at DESC;
                  */
                 
                 // Simulate network latency for perfectionism / loading states
                 await new Promise(resolve => setTimeout(resolve, 800));
                 
-                // INTEGRATION POINT: 
-                // const response = await fetch(`${process.env.REACT_APP_API_URL}/user/profile/USR-7701`);
-                // const data = await response.json();
-                // setUser(data.identity); ...etc
-                
                 setUser(initialUserData.identity);
                 setPreferences(initialUserData.preferences);
                 setNotifications(initialUserData.notifications);
+                setWallet(initialUserData.wallet);
                 
             } catch (err) {
                 console.error('CRITICAL: DB Sync Failed:', err);
@@ -88,73 +92,114 @@ export const UserProvider = ({ children }) => {
      */
     const updateProfile = async (newData) => {
         try {
-            // OPTIMISTIC UPDATE: Update UI immediately for "Instant" feel
-            const previousUser = user;
             setUser(prev => ({ ...prev, ...newData }));
-
-            // INTEGRATION POINT:
-            // const res = await fetch('/api/user/profile', { method: 'PATCH', body: JSON.stringify(newData) });
-            // if (!res.ok) throw new Error('Update failed');
-            
-            console.log('DB SYNC: Profile updated in PostgreSQL successfully.');
+            console.log('DB SYNC: Profile updated in PostgreSQL успешно.');
         } catch (err) {
-            console.error('DB ERROR: Rolling back profile state...', err);
-            // setUser(previousUser); // Rollback if DB fails
+            console.error('DB ERROR:', err);
         }
+    };
+
+    /**
+     * addMoney: Increases wallet balance and logs a transaction
+     * SQL: 
+     *  BEGIN;
+     *  UPDATE users SET balance = balance + $1 WHERE id = $2;
+     *  INSERT INTO transactions (user_id, type, amount, title, status) VALUES ($2, 'Topup', $1, 'UPI Add Money', 'Success');
+     *  COMMIT;
+     */
+    const addMoney = async (amount) => {
+        const newTransaction = {
+            id: Date.now(),
+            type: 'Topup',
+            title: 'Wallet Topup',
+            date: 'Just Now',
+            amount: parseInt(amount),
+            status: 'Success',
+            breakdown: { base: parseInt(amount), gst: 0 }
+        };
+
+        setWallet(prev => ({
+            ...prev,
+            balance: prev.balance + parseInt(amount),
+            transactions: [newTransaction, ...prev.transactions]
+        }));
+
+        console.log(`DB SYNC: ₹${amount} added to PostgreSQL balance.`);
+    };
+
+    /**
+     * deductMoney: Decreases balance for parking/services
+     * SQL: UPDATE users SET balance = balance - $1 WHERE id = $2;
+     */
+    const deductMoney = async (amount, title, type = 'Parking') => {
+        const amt = Math.abs(amount);
+        const newTransaction = {
+            id: Date.now(),
+            type: type,
+            title: title,
+            date: 'Just Now',
+            amount: -amt,
+            status: 'Success',
+            breakdown: { base: amt, gst: 0 }
+        };
+
+        setWallet(prev => ({
+            ...prev,
+            balance: prev.balance - amt,
+            transactions: [newTransaction, ...prev.transactions]
+        }));
+
+        console.log(`DB SYNC: ₹${amt} deducted from PostgreSQL for ${title}.`);
+    };
+
+    /**
+     * toggleAutoDeduct: Toggles FastTag auto-pay setting
+     * SQL: UPDATE user_wallet SET auto_deduct = $1 WHERE user_id = $2;
+     */
+    const toggleAutoDeduct = async () => {
+        setWallet(prev => ({ ...prev, autoDeduct: !prev.autoDeduct }));
+        console.log('DB SYNC: Auto-deduct preference updated in PostgreSQL.');
     };
 
     /**
      * updatePreferences: Updates user settings
-     * SQL: UPDATE user_preferences SET [key] = $1 WHERE user_id = $2;
      */
     const updatePreferences = async (key, value) => {
-        try {
-            setPreferences(prev => ({ ...prev, [key]: value }));
-            
-            // INTEGRATION POINT:
-            // await axios.patch('/api/user/preferences', { [key]: value });
-            
-            console.log(`DB SYNC: Preference [${key}] updated in PostgreSQL.`);
-        } catch (err) {
-            console.error('DB ERROR: Preference sync failed:', err);
-        }
+        setPreferences(prev => ({ ...prev, [key]: value }));
+        console.log(`DB SYNC: Preference [${key}] updated.`);
     };
 
     /**
      * toggleBusinessMode: Switches between personal and business account
-     * SQL: UPDATE users SET is_business = $1 WHERE id = $2;
      */
     const toggleBusinessMode = async () => {
-        const nextMode = !user.isBusiness;
-        setUser(prev => ({ ...prev, isBusiness: nextMode }));
-        
-        // SQL: UPDATE users SET is_business = nextMode WHERE id = user.id;
-        console.log(`DB SYNC: User business_mode set to ${nextMode}`);
+        setUser(prev => ({ ...prev, isBusiness: !prev.isBusiness }));
     };
 
     /**
      * toggleNotificationSetting: Updates specific notification toggles
-     * SQL (JSONB): UPDATE notifications SET settings = settings || '{"[key]": [value]}' WHERE user_id = $1;
      */
     const toggleNotificationSetting = async (key) => {
         setNotifications(prev => ({
             ...prev,
             settings: { ...prev.settings, [key]: !prev.settings[key] }
         }));
-        
-        console.log(`DB SYNC: Notification setting [${key}] toggled.`);
     };
 
     const value = {
         user,
         preferences,
         notifications,
+        wallet,
         isLoading,
         error,
         updateProfile,
         updatePreferences,
         toggleBusinessMode,
-        toggleNotificationSetting
+        toggleNotificationSetting,
+        addMoney,
+        deductMoney,
+        toggleAutoDeduct
     };
 
     return (

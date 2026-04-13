@@ -31,7 +31,7 @@ const UserHome = () => {
     const { activeSession, startSession, endSession, isLoading: bookingsLoading } = useBookings();
     const hasVehicle = vehicles.length > 0;
     const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots } = useFacility();
-    const { user, isLoading: userLoading } = useUser();
+    const { user, wallet, isLoading: userLoading } = useUser();
     
     // Derived state from context
     const isParked = !!activeSession;
@@ -96,7 +96,7 @@ const UserHome = () => {
     const tier = `Park Manager Member • ${user.tier} Tier`;
 
     // Stats Matrix Data
-    const walletBalance = formatCurrency(450);
+    const walletBalance = formatCurrency(wallet.balance);
     const vehicle = primaryVehicle ? primaryVehicle.plate : "No Vehicle";
 
     if (vehiclesLoading || bookingsLoading || userLoading) {

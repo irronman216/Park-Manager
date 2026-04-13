@@ -2,18 +2,21 @@ import React, { useState } from 'react';
 import {
     Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Zap,
     CreditCard, Smartphone, Shield, Activity, Download, AlertTriangle,
-    ChevronDown, ChevronUp, Gift, Lock, Clock, DollarSign, TrendingUp
+    ChevronDown, ChevronUp, Gift, Lock, Clock, DollarSign, TrendingUp,
+    FileText
 } from 'lucide-react';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import {
     AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell
 } from 'recharts';
+import { useUser } from '../../../context/UserContext';
 
 const Wallet = () => {
-    const [balance, setBalance] = useState(1250);
+    const { wallet, addMoney, toggleAutoDeduct } = useUser();
+    const { balance, transactions, autoDeduct } = wallet;
+    
     const [activeTab, setActiveTab] = useState('transactions');
-    const [autoDeduct, setAutoDeduct] = useState(true);
     const [selectedPayment, setSelectedPayment] = useState('UPI');
 
     // Modals & Action State
@@ -24,13 +27,6 @@ const Wallet = () => {
     const [statementRange, setStatementRange] = useState('last_30_days');
 
     // --- MOCK DATA ---
-    const transactions = [
-        { id: 1, type: 'Parking', title: 'City Center Plaza', date: 'Today, 2:30 PM', amount: -85, status: 'Success', breakdown: { base: 70, gst: 15 } },
-        { id: 2, type: 'Topup', title: 'UPI Add Money', date: 'Jan 24, 2026', amount: 500, status: 'Success', breakdown: { base: 500, gst: 0 } },
-        { id: 3, type: 'EV', title: 'Fast Charging (22kWh)', date: 'Jan 22, 2026', amount: -120, status: 'Success', breakdown: { base: 110, gst: 10 } },
-        { id: 4, type: 'Fine', title: 'Overstay Penalty', date: 'Jan 20, 2026', amount: -200, status: 'Pending', breakdown: { base: 200, gst: 0 } },
-    ];
-
     const spendData = [
         { name: 'Jan', amount: 1200 },
         { name: 'Feb', amount: 1900 },
@@ -47,7 +43,6 @@ const Wallet = () => {
     ];
 
     // --- HELPERS ---
-    // --- HELPERS ---
     const openAddMoneyModal = (amount = '') => {
         setAddAmount(amount);
         setIsAddMoneyOpen(true);
@@ -56,22 +51,15 @@ const Wallet = () => {
     const handlePayment = () => {
         if (!addAmount) return;
         setIsProcessing(true);
+        
+        // Simulate Gateway
         setTimeout(() => {
-            setBalance(prev => prev + parseInt(addAmount));
-            transactions.unshift({
-                id: Date.now(),
-                type: 'Topup',
-                title: 'Wallet Topup',
-                date: 'Just Now',
-                amount: parseInt(addAmount),
-                status: 'Success',
-                breakdown: { base: parseInt(addAmount), gst: 0 }
-            });
+            addMoney(addAmount);
             setIsProcessing(false);
             setIsAddMoneyOpen(false);
             setAddAmount('');
-            alert('Payment Successful! Balance Updated.');
-        }, 2000);
+            // Toast / Alert would be better here in a real app
+        }, 1500);
     };
 
     const handleDownloadStatement = () => {
@@ -244,7 +232,7 @@ const Wallet = () => {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '10px 15px', borderRadius: '12px' }}>
                             <span style={{ fontSize: '0.9rem', color: '#ccc' }}>Auto-Deduct at Gates</span>
                             <div
-                                onClick={() => setAutoDeduct(!autoDeduct)}
+                                onClick={() => toggleAutoDeduct()}
                                 style={{ width: '40px', height: '24px', background: autoDeduct ? '#2979FF' : 'rgba(255,255,255,0.1)', borderRadius: '20px', position: 'relative', cursor: 'pointer', transition: 'background 0.3s' }}
                             >
                                 <div style={{ position: 'absolute', top: '2px', left: autoDeduct ? '18px' : '2px', width: '20px', height: '20px', background: '#fff', borderRadius: '50%', transition: 'all 0.3s' }}></div>
