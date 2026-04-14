@@ -17,7 +17,21 @@ const Wallet = () => {
     const { balance, transactions, autoDeduct } = wallet;
     
     const [activeTab, setActiveTab] = useState('transactions');
-    const [selectedPayment, setSelectedPayment] = useState('UPI');
+    const [selectedPayment, setSelectedPayment] = useState('Wallet');
+    const [filterType, setFilterType] = useState('All');
+
+    // Payment Methods State
+    const [paymentMethods, setPaymentMethods] = useState([
+        { id: 'Wallet', name: 'Park Wallet', sub: `Balance: ${formatCurrency(balance)}`, icon: WalletIcon, color: '#FFD700', type: 'Primary' },
+        { id: 'UPI', name: 'UPI Autopay', sub: 'Next: ₹500 on Low Bal', icon: Smartphone, color: '#FFD700' },
+        { id: 'HDFC', name: 'HDFC Regalia', sub: '•••• 4582', icon: CreditCard, color: '#FF9100' }
+    ]);
+
+    // Security & Limits State
+    const [securitySettings, setSecuritySettings] = useState({
+        pinEnabled: false,
+        dailyLimit: 2000
+    });
 
     // Modals & Action State
     const [isAddMoneyOpen, setIsAddMoneyOpen] = useState(false);
@@ -25,6 +39,60 @@ const Wallet = () => {
     const [isProcessing, setIsProcessing] = useState(false);
     const [isStatementOpen, setIsStatementOpen] = useState(false);
     const [statementRange, setStatementRange] = useState('last_30_days');
+    const [actionFeedback, setActionFeedback] = useState(null);
+
+    // --- LOGIC HANDLERS ---
+    const showFeedback = (msg) => {
+        setActionFeedback(msg);
+        setTimeout(() => setActionFeedback(null), 3000);
+    };
+
+    const handleCopyCode = () => {
+        navigator.clipboard.writeText('PARK50X');
+        showFeedback('Referral code copied to clipboard!');
+    };
+
+    const handleAddPaymentMethod = () => {
+        const newMethod = {
+            id: `CARD_${Date.now()}`,
+            name: 'Visa Primary',
+            sub: '•••• 1234',
+            icon: CreditCard,
+            color: '#fff'
+        };
+        setPaymentMethods([...paymentMethods, newMethod]);
+        showFeedback('New payment method added successfully!');
+    };
+
+    const handleDownload = (name) => {
+        showFeedback(`Downloading ${name}...`);
+        setTimeout(() => {
+            showFeedback(`${name} downloaded successfully!`);
+        }, 2000);
+    };
+
+    const togglePin = () => {
+        setSecuritySettings(prev => ({ ...prev, pinEnabled: !prev.pinEnabled }));
+        showFeedback(securitySettings.pinEnabled ? 'Payment PIN disabled' : 'Payment PIN enabled');
+    };
+
+    const editLimit = () => {
+        const newLimit = window.prompt('Enter new daily limit:', securitySettings.dailyLimit);
+        if (newLimit && !isNaN(newLimit)) {
+            setSecuritySettings(prev => ({ ...prev, dailyLimit: parseInt(newLimit) }));
+            showFeedback(`Daily limit updated to ${formatCurrency(newLimit)}`);
+        }
+    };
+
+    const cycleFilter = () => {
+        const filters = ['All', 'Parking', 'EV', 'Topup', 'Fine'];
+        const nextIdx = (filters.indexOf(filterType) + 1) % filters.length;
+        setFilterType(filters[nextIdx]);
+    };
+
+    const filteredTransactions = transactions.filter(t => 
+        filterType === 'All' || t.type === filterType
+    );
 
     // --- MOCK DATA ---
     const spendData = [
@@ -68,19 +136,21 @@ const Wallet = () => {
     };
 
     return (
-        <div className="animate-fade-in" style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '40px' }}>
+        <div className="animate-fade-in" style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '40px', position: 'relative' }}>
+            
+
 
             {/* HEADER */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
                 <div>
-                    <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', background: 'linear-gradient(90deg, #fff, #aaa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                    <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff' }}>
                         Park Wallet
                     </h1>
-                    <p style={{ color: '#888' }}>Digital Fintech Hub • Tier: <span style={{ color: '#FFD700', fontWeight: 'bold' }}>GOLD</span></p>
+                    <p style={{ color: '#888' }}>Digital Fintech Hub • Tier: <span style={{ color: '#FFD700', fontWeight: 'bold' }}>Gold</span></p>
                 </div>
                 <div style={{ display: 'flex', gap: '15px' }}>
                     <div className="glass-card" style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <Gift size={20} color="#FFD700" />
+                        <Gift size={20} color="#fff" />
                         <div>
                             <div style={{ fontSize: '0.8rem', color: '#aaa' }}>Park Points</div>
                             <div style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>2,450</div>
@@ -108,9 +178,10 @@ const Wallet = () => {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', position: 'relative', zIndex: 1 }}>
                         <div>
                             <p style={{ color: 'rgba(255,255,255,0.6)', marginBottom: '5px', letterSpacing: '1px', textTransform: 'uppercase', fontSize: '0.8rem' }}>Total Balance</p>
-                            <h2 style={{ fontSize: '3.5rem', fontWeight: 'bold', color: '#fff', textShadow: '0 0 20px rgba(255, 215, 0, 0.4)' }}>
+                            <h2 style={{ fontSize: '3.5rem', fontWeight: 'bold', color: '#fff', textShadow: '0 0 20px rgba(255, 215, 0, 0.4)', marginBottom: '4px' }}>
                                 {formatCurrency(balance)}
                             </h2>
+                            <p style={{ color: '#666', fontSize: '0.8rem' }}>Last topped up: Jan 24, 2026</p>
                         </div>
                         <WalletIcon size={40} color="rgba(255, 215, 0, 0.8)" />
                     </div>
@@ -231,12 +302,12 @@ const Wallet = () => {
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '10px 15px', borderRadius: '12px' }}>
                             <span style={{ fontSize: '0.9rem', color: '#ccc' }}>Auto-Deduct at Gates</span>
-                            <div
-                                onClick={() => toggleAutoDeduct()}
-                                style={{ width: '40px', height: '24px', background: autoDeduct ? '#2979FF' : 'rgba(255,255,255,0.1)', borderRadius: '20px', position: 'relative', cursor: 'pointer', transition: 'background 0.3s' }}
-                            >
-                                <div style={{ position: 'absolute', top: '2px', left: autoDeduct ? '18px' : '2px', width: '20px', height: '20px', background: '#fff', borderRadius: '50%', transition: 'all 0.3s' }}></div>
-                            </div>
+                                <div
+                                    onClick={() => toggleAutoDeduct()}
+                                    style={{ width: '40px', height: '24px', background: autoDeduct ? '#FFD700' : 'rgba(255,255,255,0.1)', borderRadius: '20px', position: 'relative', cursor: 'pointer', transition: 'background 0.3s' }}
+                                >
+                                    <div style={{ position: 'absolute', top: '2px', left: autoDeduct ? '18px' : '2px', width: '20px', height: '20px', background: '#fff', borderRadius: '50%', transition: 'all 0.3s' }}></div>
+                                </div>
                         </div>
                     </div>
 
@@ -244,32 +315,51 @@ const Wallet = () => {
                     <div className="glass-card" style={{ padding: '20px', flex: 1 }}>
                         <h3 style={{ marginBottom: '15px', fontSize: '1rem', fontWeight: 'bold', color: '#ccc' }}>Payment Methods</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                            <div
-                                onClick={() => setSelectedPayment('UPI')}
-                                style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: selectedPayment === 'UPI' ? 'rgba(41, 121, 255, 0.1)' : 'rgba(255,255,255,0.03)', borderRadius: '12px', cursor: 'pointer', border: selectedPayment === 'UPI' ? '1px solid #2979FF' : '1px solid transparent', transition: '0.2s', opacity: selectedPayment === 'UPI' ? 1 : 0.6 }}
-                            >
-                                <Smartphone size={20} color="#2979FF" />
-                                <div style={{ flex: 1 }}>
-                                    <div style={{ fontWeight: '500', color: '#fff' }}>UPI Autopay</div>
-                                    <div style={{ fontSize: '0.75rem', color: selectedPayment === 'UPI' ? '#2979FF' : '#666' }}>Next: ₹500 on Low Bal</div>
+                            {paymentMethods.map(method => (
+                                <div
+                                    key={method.id}
+                                    onClick={() => setSelectedPayment(method.id)}
+                                    style={{ 
+                                        display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', 
+                                        background: selectedPayment === method.id ? 'rgba(255, 215, 0, 0.1)' : 'rgba(255,255,255,0.03)', 
+                                        borderRadius: '12px', cursor: 'pointer', 
+                                        border: selectedPayment === method.id ? '1px solid #FFD700' : '1px solid transparent', 
+                                        transition: '0.2s', opacity: selectedPayment === method.id ? 1 : 0.6 
+                                    }}
+                                >
+                                    <method.icon size={20} color={method.color} />
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ fontWeight: '500', color: '#fff' }}>{method.name}</div>
+                                        <div style={{ fontSize: '0.75rem', color: selectedPayment === method.id ? '#FFD700' : '#666' }}>{method.sub}</div>
+                                    </div>
+                                    <div style={{ background: selectedPayment === method.id ? '#FFD700' : 'transparent', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: selectedPayment === method.id ? 'none' : '2px solid #666' }}>
+                                        {selectedPayment === method.id && <div style={{ width: '8px', height: '8px', background: '#000', borderRadius: '50%' }}></div>}
+                                    </div>
                                 </div>
-                                <div style={{ background: selectedPayment === 'UPI' ? '#2979FF' : 'transparent', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: selectedPayment === 'UPI' ? 'none' : '2px solid #666' }}>
-                                    {selectedPayment === 'UPI' && <div style={{ width: '8px', height: '8px', background: '#fff', borderRadius: '50%' }}></div>}
-                                </div>
-                            </div>
-                            <div
-                                onClick={() => setSelectedPayment('HDFC')}
-                                style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '12px', background: selectedPayment === 'HDFC' ? 'rgba(41, 121, 255, 0.1)' : 'rgba(255,255,255,0.03)', borderRadius: '12px', cursor: 'pointer', border: selectedPayment === 'HDFC' ? '1px solid #2979FF' : '1px solid transparent', transition: '0.2s', opacity: selectedPayment === 'HDFC' ? 1 : 0.6 }}
-                            >
-                                <CreditCard size={20} color="#FF9100" />
-                                <div style={{ flex: 1 }}>
-                                    <div style={{ fontWeight: '500', color: '#fff' }}>HDFC Regalia</div>
-                                    <div style={{ fontSize: '0.75rem', color: selectedPayment === 'HDFC' ? '#2979FF' : '#666' }}>•••• 4582</div>
-                                </div>
-                                <div style={{ background: selectedPayment === 'HDFC' ? '#2979FF' : 'transparent', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: selectedPayment === 'HDFC' ? 'none' : '2px solid #666' }}>
-                                    {selectedPayment === 'HDFC' && <div style={{ width: '8px', height: '8px', background: '#fff', borderRadius: '50%' }}></div>}
-                                </div>
-                            </div>
+                            ))}
+
+                            <button 
+                                onClick={handleAddPaymentMethod}
+                                style={{
+                                width: '100%',
+                                padding: '12px',
+                                borderRadius: '12px',
+                                background: 'transparent',
+                                border: '1px dashed rgba(255,255,255,0.2)',
+                                color: '#aaa',
+                                cursor: 'pointer',
+                                fontSize: '0.85rem',
+                                fontWeight: '500',
+                                transition: '0.2s',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px'
+                            }}
+                                onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#FFD700'; e.currentTarget.style.color = '#FFD700'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; e.currentTarget.style.color = '#aaa'; }}>
+                                <Plus size={16} /> Add Payment Method
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -277,28 +367,46 @@ const Wallet = () => {
 
             {/* 3. SMART HISTORY & ANALYTICS */}
             <div className="glass-card" style={{ padding: '20px', minHeight: '400px' }}>
-                <div style={{ display: 'flex', gap: '30px', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: '20px', paddingBottom: '15px' }}>
-                    <button
-                        onClick={() => setActiveTab('transactions')}
-                        style={{ background: 'none', border: 'none', color: activeTab === 'transactions' ? '#fff' : '#666', fontSize: '1.1rem', fontWeight: 'bold', cursor: 'pointer', position: 'relative' }}
-                    >
-                        Transactions
-                        {activeTab === 'transactions' && <div style={{ position: 'absolute', bottom: '-17px', left: 0, right: 0, height: '3px', background: '#2979FF', borderRadius: '2px' }} />}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('analytics')}
-                        style={{ background: 'none', border: 'none', color: activeTab === 'analytics' ? '#fff' : '#666', fontSize: '1.1rem', fontWeight: 'bold', cursor: 'pointer', position: 'relative' }}
-                    >
-                        Expense Analytics
-                        {activeTab === 'analytics' && <div style={{ position: 'absolute', bottom: '-17px', left: 0, right: 0, height: '3px', background: '#2979FF', borderRadius: '2px' }} />}
-                    </button>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: '20px', paddingBottom: '15px' }}>
+                    <div style={{ display: 'flex', gap: '30px' }}>
+                        <button
+                            onClick={() => setActiveTab('transactions')}
+                            style={{ background: 'none', border: 'none', color: activeTab === 'transactions' ? '#fff' : '#666', fontSize: '1.1rem', fontWeight: 'bold', cursor: 'pointer', position: 'relative' }}
+                        >
+                            Transactions
+                            {activeTab === 'transactions' && <div style={{ position: 'absolute', bottom: '-17px', left: 0, right: 0, height: '3px', background: '#FFD700', borderRadius: '2px' }} />}
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('analytics')}
+                            style={{ background: 'none', border: 'none', color: activeTab === 'analytics' ? '#fff' : '#666', fontSize: '1.1rem', fontWeight: 'bold', cursor: 'pointer', position: 'relative' }}
+                        >
+                            Expense Analytics
+                            {activeTab === 'analytics' && <div style={{ position: 'absolute', bottom: '-17px', left: 0, right: 0, height: '3px', background: '#FFD700', borderRadius: '2px' }} />}
+                        </button>
+                    </div>
+                    {activeTab === 'transactions' && (
+                        <button 
+                            onClick={cycleFilter}
+                            style={{
+                                display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px',
+                                background: filterType !== 'All' ? 'rgba(255, 215, 0, 0.1)' : 'rgba(255,255,255,0.05)', 
+                                borderRadius: '8px', border: `1px solid ${filterType !== 'All' ? '#FFD700' : 'rgba(255,255,255,0.1)'}`,
+                                color: filterType !== 'All' ? '#FFD700' : '#ccc', fontSize: '0.85rem', cursor: 'pointer',
+                                transition: '0.2s'
+                            }}>
+                            <Activity size={16} /> {filterType === 'All' ? 'Filter by type' : `Filter: ${filterType}`}
+                        </button>
+                    )}
                 </div>
 
                 {activeTab === 'transactions' ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                        {transactions.map(t => (
-                            <div key={t.id} style={{ background: 'rgba(255,255,255,0.03)', borderRadius: '12px', padding: '15px' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        {filteredTransactions.length > 0 ? filteredTransactions.map((t, idx) => (
+                            <div key={t.id} style={{
+                                padding: '20px 0',
+                                borderBottom: idx === filteredTransactions.length - 1 ? 'none' : '1px solid rgba(255,255,255,0.05)'
+                            }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                                         <div style={{
                                             width: '45px', height: '45px', borderRadius: '12px',
@@ -321,55 +429,85 @@ const Wallet = () => {
                                         <div style={{ fontWeight: 'bold', fontSize: '1.1rem', color: t.amount > 0 ? '#00E676' : '#fff' }}>
                                             {t.amount > 0 ? '+' : ''}{formatCurrency(t.amount)}
                                         </div>
-                                        <div style={{ fontSize: '0.75rem', color: t.status === 'Success' ? '#00E676' : '#FFC107' }}>
+                                        <div style={{ fontSize: '0.75rem', color: t.status === 'Success' ? '#00E676' : t.status === 'Pending' ? '#FFC107' : '#FF5252' }}>
                                             {t.status}
                                         </div>
                                     </div>
                                 </div>
                                 {/* Expandable Details */}
-                                <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', marginTop: '15px', paddingTop: '15px', display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#888' }}>
+                                <div style={{ marginTop: '15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.9rem', color: '#888', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px' }}>
                                     <div>Base Fare: {formatCurrency(t.breakdown.base)} | GST: {formatCurrency(t.breakdown.gst)}</div>
-                                    <div style={{ color: '#2979FF', cursor: 'pointer', fontWeight: '500' }}>Download Invoice</div>
+                                    <div 
+                                        onClick={() => handleDownload(`Invoice_${t.id}`)}
+                                        style={{ color: '#FFD700', cursor: 'pointer', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                    >
+                                        <Download size={14} /> Invoice
+                                    </div>
                                 </div>
                             </div>
-                        ))}
+                        )) : (
+                            <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+                                No transactions found for this category.
+                            </div>
+                        )}
                     </div>
                 ) : (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '30px' }}>
-                        <div style={{ height: '300px' }}>
-                            <h4 style={{ marginBottom: '20px', color: '#888' }}>Average Monthly Spend</h4>
-                            <ResponsiveContainer width="100%" height="100%">
-                                <AreaChart data={spendData}>
-                                    <defs>
-                                        <linearGradient id="colorSplit" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#2979FF" stopOpacity={0.3} />
-                                            <stop offset="95%" stopColor="#2979FF" stopOpacity={0} />
-                                        </linearGradient>
-                                    </defs>
-                                    <XAxis dataKey="name" stroke="#555" />
-                                    <YAxis stroke="#555" />
-                                    <Tooltip contentStyle={{ background: '#1a1a1a', borderRadius: '8px', border: '1px solid #333' }} />
-                                    <Area type="monotone" dataKey="amount" stroke="#2979FF" fillOpacity={1} fill="url(#colorSplit)" />
-                                </AreaChart>
-                            </ResponsiveContainer>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '40px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
+                            <div style={{ height: '240px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                    <h4 style={{ color: '#888', margin: 0 }}>Spending Trend</h4>
+                                    <div style={{ background: 'rgba(0,230,118,0.1)', color: '#00E676', padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold' }}>+12% vs last month</div>
+                                </div>
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={spendData}>
+                                        <defs>
+                                            <linearGradient id="colorSplit" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#FFD700" stopOpacity={0.3} />
+                                                <stop offset="95%" stopColor="#FFD700" stopOpacity={0} />
+                                            </linearGradient>
+                                        </defs>
+                                        <XAxis dataKey="name" stroke="#444" axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
+                                        <YAxis stroke="#444" axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
+                                        <Tooltip contentStyle={{ background: '#0a0a0a', borderRadius: '8px', border: '1px solid #333', fontSize: '0.8rem' }} />
+                                        <Area type="monotone" dataKey="amount" stroke="#FFD700" strokeWidth={3} fillOpacity={1} fill="url(#colorSplit)" />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                            
+                            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                    <div style={{ background: 'rgba(255, 215, 0, 0.1)', padding: '10px', borderRadius: '12px' }}><TrendingUp size={20} color="#FFD700" /></div>
+                                    <div>
+                                        <div style={{ fontSize: '0.8rem', color: '#666' }}>Most Expensive Category</div>
+                                        <div style={{ fontWeight: 'bold', color: '#fff' }}>Parking (60% of total spend)</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div style={{ height: '300px' }}>
-                            <h4 style={{ marginBottom: '20px', color: '#888' }}>Category Split</h4>
-                            <ResponsiveContainer width="100%" height="100%">
-                                <PieChart>
-                                    <Pie data={categoryData} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
-                                        {categoryData.map((entry, index) => (
-                                            <Cell key={`cell-${index}`} fill={entry.color} />
-                                        ))}
-                                    </Pie>
-                                    <Tooltip />
-                                </PieChart>
-                            </ResponsiveContainer>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '20px' }}>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                            <h4 style={{ marginBottom: '20px', color: '#888', alignSelf: 'flex-start' }}>Category Breakdown</h4>
+                            <div style={{ width: '100%', height: '200px' }}>
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <Pie data={categoryData} innerRadius={60} outerRadius={85} paddingAngle={5} dataKey="value" stroke="none">
+                                            {categoryData.map((entry, index) => (
+                                                <Cell key={`cell-${index}`} fill={entry.color} />
+                                            ))}
+                                        </Pie>
+                                        <Tooltip />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', marginTop: '30px' }}>
                                 {categoryData.map(c => (
-                                    <div key={c.name} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.9rem', color: '#ccc' }}>
-                                        <div style={{ width: '12px', height: '12px', borderRadius: '2px', background: c.color }}></div>
-                                        {c.name}: {c.value}%
+                                    <div key={c.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 15px', background: 'rgba(255,255,255,0.03)', borderRadius: '10px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: c.color }}></div>
+                                            <span style={{ fontSize: '0.85rem', color: '#ccc' }}>{c.name}</span>
+                                        </div>
+                                        <span style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#fff' }}>{c.value}%</span>
                                     </div>
                                 ))}
                             </div>
@@ -389,14 +527,17 @@ const Wallet = () => {
                         </div>
                         <span style={{ color: '#FFD700', fontSize: '0.9rem', fontWeight: 'bold' }}>View All</span>
                     </div>
-                    <div style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '12px', display: 'flex', gap: '15px', overflowX: 'auto' }}>
-                        <div style={{ minWidth: '150px', background: '#333', padding: '10px', borderRadius: '8px' }}>
-                            <div style={{ color: '#00E676', fontWeight: 'bold' }}>50% OFF</div>
-                            <div style={{ fontSize: '0.8rem', color: '#aaa' }}>Car Wash</div>
+                    <div style={{ background: 'rgba(255,255,255,0.05)', padding: '15px', borderRadius: '12px', display: 'flex', gap: '15px', overflowX: 'auto', scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                        <div style={{ minWidth: '180px', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div style={{ color: '#00E676', fontWeight: '800', fontSize: '1.2rem' }}>50% OFF</div>
+                            <div style={{ fontSize: '0.85rem', color: '#888', marginTop: '4px' }}>Car Wash & Detail</div>
                         </div>
-                        <div style={{ minWidth: '150px', background: '#333', padding: '10px', borderRadius: '8px' }}>
-                            <div style={{ color: '#2979FF', fontWeight: 'bold' }}>FREE</div>
-                            <div style={{ fontSize: '0.8rem', color: '#aaa' }}>1 Hr Parking</div>
+                        <div style={{ minWidth: '180px', background: '#222', padding: '15px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div style={{ color: '#FFD700', fontWeight: '800', fontSize: '1.2rem' }}>FREE</div>
+                            <div style={{ fontSize: '0.85rem', color: '#888', marginTop: '4px' }}>1 Hr Parking Slot</div>
+                        </div>
+                        <div style={{ minWidth: '180px', background: 'rgba(255,215,0,0.05)', padding: '15px', borderRadius: '12px', border: '1px solid rgba(255,215,0,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div style={{ color: '#FFD700', fontSize: '0.85rem', fontWeight: 'bold' }}>All Offers <ArrowUpRight size={14} style={{ display: 'inline' }} /></div>
                         </div>
                     </div>
                 </div>
@@ -408,20 +549,75 @@ const Wallet = () => {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ color: '#aaa' }}>Payment PIN for {'>'} ₹500</span>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                <span style={{ color: '#aaa' }}>Payment PIN for {'>'} ₹500</span>
+                                <span style={{ fontSize: '0.7rem', color: '#666' }}>Recommended to enable</span>
+                            </div>
                             <label className="switch" style={{ width: '36px', height: '20px', position: 'relative', display: 'inline-block' }}>
-                                <input type="checkbox" />
-                                <span className="slider round" style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#333', borderRadius: '34px' }}>
-                                    <span style={{ position: 'absolute', content: '""', height: '14px', width: '14px', left: '4px', bottom: '3px', backgroundColor: 'gray', borderRadius: '50%' }}></span>
+                                <input type="checkbox" checked={securitySettings.pinEnabled} onChange={togglePin} />
+                                <span className="slider round" style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: securitySettings.pinEnabled ? '#FFD700' : '#333', borderRadius: '34px', transition: '0.3s' }}>
+                                    <span style={{ 
+                                        position: 'absolute', content: '""', height: '14px', width: '14px', 
+                                        left: securitySettings.pinEnabled ? '18px' : '4px', bottom: '3px', 
+                                        backgroundColor: '#fff', borderRadius: '50%', transition: '0.3s' 
+                                    }}></span>
                                 </span>
                             </label>
                         </div>
 
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ color: '#aaa' }}>Daily Limit: ₹2,000</span>
-                            <span style={{ color: '#2979FF', fontSize: '0.9rem', cursor: 'pointer' }}>Edit</span>
+                            <span style={{ color: '#aaa' }}>Daily Limit: {formatCurrency(securitySettings.dailyLimit)}</span>
+                            <span 
+                                onClick={editLimit}
+                                style={{ color: '#FFD700', fontSize: '0.9rem', cursor: 'pointer', fontWeight: 'bold' }}
+                            >
+                                Edit
+                            </span>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            {/* REFER & EARN BANNER */}
+            <div className="glass-card" style={{
+                marginTop: '30px',
+                padding: '30px',
+                background: 'linear-gradient(90deg, #111 0%, #1a1a1a 100%)',
+                borderRadius: '24px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                border: '1px solid rgba(255, 215, 0, 0.1)',
+                position: 'relative',
+                overflow: 'hidden'
+            }}>
+                <div style={{ position: 'absolute', right: '-20px', top: '-10px', opacity: 0.1 }}>
+                    <Gift size={120} color="#FFD700" />
+                </div>
+                <div style={{ position: 'relative', zIndex: 1 }}>
+                    <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '8px' }}>Refer & Earn</h3>
+                    <p style={{ color: '#888', fontSize: '1rem' }}>Invite a friend to Park Manager, get <span style={{ color: '#FFD700', fontWeight: 'bold' }}>₹50</span> wallet credit.</p>
+                </div>
+                <div style={{ display: 'flex', gap: '15px', position: 'relative', zIndex: 1 }}>
+                    <div style={{ background: 'rgba(255,255,255,0.03)', padding: '12px 20px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', color: '#FFD700', fontWeight: 'bold', fontFamily: 'monospace', letterSpacing: '2px' }}>
+                        PARK50X
+                    </div>
+                        <button 
+                            onClick={handleCopyCode}
+                            style={{
+                                padding: '12px 24px',
+                                background: '#FFD700',
+                                color: '#000',
+                                fontWeight: 'bold',
+                                borderRadius: '12px',
+                                border: 'none',
+                                cursor: 'pointer',
+                                transition: '0.2s'
+                            }}
+                                onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}>
+                                Copy Code
+                        </button>
                 </div>
             </div>
 
@@ -499,7 +695,7 @@ const Wallet = () => {
                             onClick={handleDownloadStatement}
                             style={{
                                 width: '100%', padding: '15px', borderRadius: '12px', border: 'none',
-                                background: '#2979FF', color: '#fff',
+                                background: '#FFD700', color: '#000',
                                 fontWeight: 'bold', fontSize: '1.1rem', cursor: 'pointer',
                                 display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px'
                             }}
@@ -507,6 +703,31 @@ const Wallet = () => {
                             Download Statement <Download size={18} />
                         </button>
                     </div>
+                </div>
+            )}
+
+            {/* ACTION FEEDBACK TOAST */}
+            {actionFeedback && (
+                <div 
+                    className="animate-slide-in-right"
+                    style={{
+                        position: 'fixed', 
+                        top: '100px', 
+                        right: '25px', 
+                        background: '#FFD700', 
+                        color: '#000',
+                        padding: '14px 28px', 
+                        borderRadius: '16px', 
+                        fontWeight: '800', 
+                        zIndex: 100000,
+                        boxShadow: '0 15px 40px rgba(0,0,0,0.6)', 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: '12px',
+                        border: '1px solid rgba(255,255,255,0.2)'
+                    }}
+                >
+                    <Activity size={20} /> {actionFeedback}
                 </div>
             )}
 
