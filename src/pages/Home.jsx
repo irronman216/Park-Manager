@@ -485,7 +485,7 @@ const Home = () => {
             <section style={{ padding: '100px 20px', textAlign: 'center', background: '#0a0a0a', position: 'relative' }}>
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'radial-gradient(circle at 50% 50%, rgba(34, 197, 94, 0.03) 0%, transparent 70%)' }}></div>
                 <div className="container" style={{ maxWidth: '800px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
-                    <div style={{ marginBottom: '40px', display: 'inline-block', padding: '16px', background: 'rgba(34, 197, 94, 0.15)', borderRadius: '50%', width: '100px', height: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 30px auto' }}>
+                    <div style={{ marginBottom: '40px', padding: '16px', background: 'rgba(34, 197, 94, 0.15)', borderRadius: '50%', width: '100px', height: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 30px auto' }}>
                         <ShieldCheck size={48} color="#22c55e" />
                     </div>
                     <h2 style={{ fontSize: '3rem', fontWeight: '800', marginBottom: '20px', color: '#fff' }}>Bank-Grade Security.</h2>
