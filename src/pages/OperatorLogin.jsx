@@ -12,6 +12,7 @@ const OperatorLogin = () => {
 
         // Simulate strict Admin login
         if (identifier.includes('admin') || identifier === '0000') {
+            sessionStorage.setItem('userRole', 'admin');
             navigate('/admin/dashboard');
         } else {
             setErrorMsg("Unauthorized Access. Incident logged.");

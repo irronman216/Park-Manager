@@ -25,6 +25,7 @@ const Login = () => {
             }
 
         if (identifier.includes('admin') || identifier === '0000') {
+            sessionStorage.setItem('userRole', 'admin');
             navigate('/admin/dashboard');
         } else if (identifier.includes('valet')) {
             sessionStorage.setItem('userRole', 'staff');
