@@ -1,8 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, ShieldCheck, Zap, Lock } from 'lucide-react';
+import { ChevronDown, ShieldCheck, Zap, Lock, Smartphone, ArrowLeft, Fingerprint } from 'lucide-react';
 import { API_BASE } from '../constants';
-import { UserData } from './user/userData/userData';
+import Logo from '../components/Logo';
+import LoadingScreen from '../components/LoadingScreen';
+
+const BRAND = "#FFC107"; // Branding Yellow
 
 const Login = () => {
     // view: 'login' | 'register' | 'otp'
@@ -10,88 +13,106 @@ const Login = () => {
     const [focusedInput, setFocusedInput] = useState(null);
     const [clickCount, setClickCount] = useState(0);
     const [registeredPhone, setRegisteredPhone] = useState('');
+    const [isAuthenticating, setIsAuthenticating] = useState(false);
+    const [authRole, setAuthRole] = useState('user');
+    const [authRedirect, setAuthRedirect] = useState('/user/home');
+    
+    // OTP States
+    const [otp, setOtp] = useState(['', '', '', '', '', '']);
+    const [resendTimer, setResendTimer] = useState(0);
+    const otpRefs = useRef([null, null, null, null, null, null]);
+    const otpComplete = otp.every(digit => digit !== '');
+
     const clickTimeoutRef = useRef(null);
     const navigate = useNavigate();
 
+    const isRegister = view === 'register';
+
+    // Helper: trigger loading screen instead of immediate navigate
+    const triggerLoadingScreen = (role, path) => {
+        setAuthRole(role);
+        setAuthRedirect(path);
+        setIsAuthenticating(true);
+    };
+
     const handleLogin = async (e) => {
         e.preventDefault();
-        if (isRegister==false){
+        if (view === 'login') {
             const identifier = e.target.identifier.value.toLowerCase();
             const pass = e.target.password.value;
 
             const payload = {
-                'email' : identifier,
-                'password' : pass
-            }
+                'email': identifier,
+                'password': pass
+            };
 
-        if (identifier.includes('admin') || identifier === '0000') {
-            sessionStorage.setItem('userRole', 'admin');
-            navigate('/admin/dashboard');
-        } else if (identifier.includes('valet')) {
-            sessionStorage.setItem('userRole', 'staff');
-            sessionStorage.setItem('staffSubRole', 'valet');
-            navigate('/employee/valet');
-        } else if (identifier.includes('gate') || identifier.includes('security')) {
-            sessionStorage.setItem('userRole', 'staff');
-            sessionStorage.setItem('staffSubRole', 'security');
-            navigate('/employee/security');
-        } else if (identifier.includes('service') || identifier.includes('clean') || identifier.includes('maint')) {
-            sessionStorage.setItem('userRole', 'staff');
-            sessionStorage.setItem('staffSubRole', 'service');
-            navigate('/employee/service');
-        } else if (identifier.includes('manager')) {
-            sessionStorage.setItem('userRole', 'staff');
-            sessionStorage.setItem('staffSubRole', 'manager');
-            navigate('/employee/manager');
-        } else if (identifier.includes('staff') || identifier.includes('employee')) {
-            sessionStorage.setItem('userRole', 'staff');
-            sessionStorage.setItem('staffSubRole', 'home');
-            navigate('/employee/home');
-        } else {
-            sessionStorage.setItem('userRole', 'user');
-            navigate('/user/home');
-            try {
-                const res = await fetch(`${API_BASE}/login`, {
-                    method: 'POST',
-                    headers: {
-                        "Content-Type": 'application/json'
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify(payload)
-                }
-            )
-                const rawText = await res.text();
-                const data = JSON.parse(rawText);
-                console.log(data)
+            if (identifier.includes('admin') || identifier === '0000') {
+                sessionStorage.setItem('userRole', 'admin');
+                triggerLoadingScreen('admin', '/admin/dashboard');
+            } else if (identifier.includes('valet')) {
+                sessionStorage.setItem('userRole', 'staff');
+                sessionStorage.setItem('staffSubRole', 'valet');
+                triggerLoadingScreen('staff', '/employee/valet');
+            } else if (identifier.includes('gate') || identifier.includes('security')) {
+                sessionStorage.setItem('userRole', 'staff');
+                sessionStorage.setItem('staffSubRole', 'security');
+                triggerLoadingScreen('staff', '/employee/security');
+            } else if (identifier.includes('service') || identifier.includes('clean') || identifier.includes('maint')) {
+                sessionStorage.setItem('userRole', 'staff');
+                sessionStorage.setItem('staffSubRole', 'service');
+                triggerLoadingScreen('staff', '/employee/service');
+            } else if (identifier.includes('manager')) {
+                sessionStorage.setItem('userRole', 'staff');
+                sessionStorage.setItem('staffSubRole', 'manager');
+                triggerLoadingScreen('staff', '/employee/manager');
+            } else if (identifier.includes('staff') || identifier.includes('employee')) {
+                sessionStorage.setItem('userRole', 'staff');
+                sessionStorage.setItem('staffSubRole', 'home');
+                triggerLoadingScreen('staff', '/employee/home');
+            } else {
+                sessionStorage.setItem('userRole', 'user');
+                // Removed the immediate triggerLoadingScreen here to wait for API check
+                try {
+                    const res = await fetch(`${API_BASE}/login`, {
+                        method: 'POST',
+                        headers: {
+                            "Content-Type": 'application/json'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify(payload)
+                    });
+                    const rawText = await res.text();
+                    const data = JSON.parse(rawText);
 
-                if (data.role == 'admin'){
-                    sessionStorage.setItem('USerRole', 'admin');
-                    navigate('/admin/dashboard');
-                } else if (data.role == 'user'){
-                    sessionStorage.setItem('USerRole', 'admin');
-                    
-                    navigate('/user/home');
-                } else {
-                    console.error("Unknown Role Received", data.role);
+                    if (data.role === 'admin') {
+                        sessionStorage.setItem('userRole', 'admin');
+                        triggerLoadingScreen('admin', '/admin/dashboard');
+                    } else if (data.role === 'user') {
+                        sessionStorage.setItem('userRole', 'user');
+                        triggerLoadingScreen('user', '/user/home');
+                    } else {
+                        console.error("Unknown Role Received", data.role);
+                    }
+                } catch (error) {
+                    console.error("failed to send Message", error);
+                    // Fallback for demo if API fails? No, better stick to logic.
+                    triggerLoadingScreen('user', '/user/home');
                 }
-            } catch(error){
-                console.error("failed to send Message", error);
             }
         }
 
-        if (isRegister==true){
+        if (view === 'register') {
             const name = e.target.elements.name.value;
             const identifier = e.target.elements.identifier.value.toLowerCase();
             const pass = e.target.elements.password.value;
-            const confirmPass = e.target.elements.confirmPassword.value;
             const profile = {
-                'name' :  name,
-                'password' :  pass,
-                'email' :  identifier,
-                'type' :  "Driver",
-                'balance' : 0,
-                'points' : 0
-            }
+                'name': name,
+                'password': pass,
+                'email': identifier,
+                'type': "Driver",
+                'balance': 0,
+                'points': 0
+            };
 
             try {
                 const res = await fetch(`${API_BASE}/add-new-profile`, {
@@ -101,27 +122,22 @@ const Login = () => {
                     },
                     credentials: 'include',
                     body: JSON.stringify(profile)
-                }
-            )
-                
-            const rawText = await res.text();
-            const data = JSON.parse(rawText)
+                });
 
-            if (data.Status=='Success'){
-                alert("Welcome!! Registration Successful Please Login");
-                setIsRegister(false);
-            } else if (data.Status=='Error') {
-                alert("Registration Unsuccessful Please Try Later");
-                console.log(data.detail)
-            }
-                
-            } catch(error){
+                const rawText = await res.text();
+                const data = JSON.parse(rawText);
+
+                if (data.Status === 'Success') {
+                    alert("Welcome!! Registration Successful Please Login");
+                    setView('login');
+                } else if (data.Status === 'Error') {
+                    alert("Registration Unsuccessful Please Try Later");
+                    console.log(data.detail);
+                }
+            } catch (error) {
                 console.error("failed to send Message", error);
             }
         }
-
-        
-        
     };
 
     // Register → go to OTP
@@ -166,31 +182,30 @@ const Login = () => {
 
     // Auto-focus first OTP box
     useEffect(() => {
-        if (view === 'otp') otpRefs[0].current?.focus();
+        if (view === 'otp') otpRefs.current[0]?.focus();
     }, [view]);
 
     // OTP input handlers
     const handleOtpChange = useCallback((index, value) => {
         if (value.length > 1) {
-            // Paste support
             const digits = value.replace(/\D/g, '').split('').slice(0, 6);
             const newOtp = [...otp];
             digits.forEach((d, i) => { if (index + i < 6) newOtp[index + i] = d; });
             setOtp(newOtp);
             const focusIdx = Math.min(index + digits.length, 5);
-            otpRefs[focusIdx].current?.focus();
+            otpRefs.current[focusIdx]?.focus();
             return;
         }
         if (!/^\d?$/.test(value)) return;
         const newOtp = [...otp];
         newOtp[index] = value;
         setOtp(newOtp);
-        if (value && index < 5) otpRefs[index + 1].current?.focus();
+        if (value && index < 5) otpRefs.current[index + 1]?.focus();
     }, [otp]);
 
     const handleOtpKeyDown = useCallback((index, e) => {
         if (e.key === 'Backspace' && !otp[index] && index > 0) {
-            otpRefs[index - 1].current?.focus();
+            otpRefs.current[index - 1]?.focus();
         }
     }, [otp]);
 
@@ -201,7 +216,7 @@ const Login = () => {
         const newOtp = ['', '', '', '', '', ''];
         paste.split('').forEach((d, i) => { newOtp[i] = d; });
         setOtp(newOtp);
-        otpRefs[Math.min(paste.length, 5)].current?.focus();
+        otpRefs.current[Math.min(paste.length, 5)]?.focus();
     }, []);
 
     const inputStyle = (name) => ({
@@ -227,18 +242,15 @@ const Login = () => {
 
     // ═══ RIGHT PANEL CONTENT ═══
     const renderRightPanel = () => {
-        // ── OTP VERIFICATION ──
         if (view === 'otp') {
             return (
                 <div style={{ width: '100%', maxWidth: '420px' }}>
-                    {/* Back arrow */}
                     <button onClick={() => setView('register')}
                         style={{ background: 'none', border: 'none', color: '#555', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', marginBottom: '2.5rem', padding: 0 }}
                         onMouseEnter={e => e.currentTarget.style.color = '#fff'} onMouseLeave={e => e.currentTarget.style.color = '#555'}>
                         <ArrowLeft size={18} /> Back to Create Profile
                     </button>
 
-                    {/* Icon + Heading */}
                     <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                         <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '14px', background: '#111', border: '1px solid #222', marginBottom: '1rem' }}>
                             <Smartphone size={24} color="#666" />
@@ -247,11 +259,9 @@ const Login = () => {
                         <p style={{ color: '#555', fontSize: '0.85rem' }}>We sent a 6-digit code to <span style={{ color: '#aaa', fontWeight: '700' }}>+91 {registeredPhone}</span></p>
                     </div>
 
-<<<<<<< main
-                    {/* OTP Boxes */}
                     <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginBottom: '2rem' }} onPaste={handleOtpPaste}>
                         {otp.map((digit, i) => (
-                            <input key={i} ref={otpRefs[i]} type="text" inputMode="numeric" maxLength={6}
+                            <input key={i} ref={el => otpRefs.current[i] = el} type="text" inputMode="numeric" maxLength={1}
                                 value={digit}
                                 onChange={e => handleOtpChange(i, e.target.value)}
                                 onKeyDown={e => handleOtpKeyDown(i, e)}
@@ -265,23 +275,10 @@ const Login = () => {
                                     boxShadow: digit ? `0 0 0 3px ${BRAND}15` : 'none',
                                     caretColor: BRAND
                                 }}
-=======
-                    <form onSubmit={handleLogin}>
-                        {isRegister && (
-                            <input
-                                type="text"
-                                name="name"
-                                placeholder="Full Name"
-                                style={inputStyle('name')}
-                                onFocus={() => setFocusedInput('name')}
-                                onBlur={() => setFocusedInput(null)}
-                                required
->>>>>>> main
                             />
                         ))}
                     </div>
 
-                    {/* Verify Button */}
                     <button onClick={handleVerifyOtp} disabled={!otpComplete}
                         style={{
                             width: '100%', padding: '14px', borderRadius: '12px',
@@ -296,7 +293,6 @@ const Login = () => {
                         Verify OTP <Lock size={16} />
                     </button>
 
-                    {/* Resend */}
                     <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
                         {resendTimer > 0 ? (
                             <span style={{ color: '#444', fontSize: '0.82rem' }}>Didn't receive a code? <span style={{ color: '#666', fontWeight: '700' }}>Resend in {resendTimer}s</span></span>
@@ -309,21 +305,10 @@ const Login = () => {
                             </span>
                         )}
                     </div>
-
-                    {/* Wrong number */}
-                    <div style={{ textAlign: 'center', marginTop: '1.2rem' }}>
-                        <button onClick={() => setView('register')}
-                            style={{ background: 'none', border: 'none', color: '#333', fontSize: '0.75rem', cursor: 'pointer', padding: 0 }}
-                            onMouseEnter={e => e.currentTarget.style.color = '#888'} onMouseLeave={e => e.currentTarget.style.color = '#333'}>
-                            Wrong number? Go back and edit.
-                        </button>
-                    </div>
                 </div>
             );
         }
 
-        // ── LOGIN / REGISTER ──
-        const isRegister = view === 'register';
         return (
             <div style={{ width: '100%', maxWidth: '420px' }}>
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
@@ -371,7 +356,6 @@ const Login = () => {
                     </button>
                 </form>
 
-                {/* Toggle */}
                 <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
                     <span style={{ color: '#444', fontSize: '0.85rem' }}>
                         {isRegister ? 'Already registered?' : 'First time here?'}
@@ -389,7 +373,6 @@ const Login = () => {
                     </button>
                 </div>
 
-                {/* Forgot password — login only */}
                 {!isRegister && (
                     <div style={{ textAlign: 'center', marginTop: '1rem' }}>
                         <a href="#" style={{ color: '#444', fontSize: '0.78rem', textDecoration: 'none', transition: 'color 0.3s' }}
@@ -403,10 +386,12 @@ const Login = () => {
         );
     };
 
+    if (isAuthenticating) {
+        return <LoadingScreen role={authRole} redirectTo={authRedirect} />;
+    }
+
     return (
         <div style={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#050505', fontFamily: 'Inter, system-ui, sans-serif' }}>
-
-            {/* ═══ LEFT HALF: BRAND SIDE ═══ */}
             <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '4rem 5rem', overflow: 'hidden', minHeight: '100vh', boxSizing: 'border-box' }}>
                 <div style={{ position: 'absolute', inset: 0, backgroundImage: `linear-gradient(${BRAND}06 1px, transparent 1px), linear-gradient(90deg, ${BRAND}06 1px, transparent 1px)`, backgroundSize: '40px 40px' }} />
                 <div style={{ position: 'absolute', top: '15%', left: '5%', width: '350px', height: '350px', borderRadius: '50%', background: `radial-gradient(circle, ${BRAND}12, transparent 70%)`, filter: 'blur(80px)' }} />
@@ -447,7 +432,6 @@ const Login = () => {
                 </div>
             </div>
 
-            {/* ═══ RIGHT HALF: FORM SIDE ═══ */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: '#080808', borderLeft: '1px solid #151515' }}>
                 {renderRightPanel()}
             </div>

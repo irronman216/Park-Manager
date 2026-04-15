@@ -48,7 +48,7 @@ export const VehiclesProvider = ({ children }) => {
         ));
     };
 
-    const value = {
+    const value = React.useMemo(() => ({
         vehicles,
         isLoading,
         error,
@@ -56,7 +56,7 @@ export const VehiclesProvider = ({ children }) => {
         removeVehicle,
         updateEVStats,
         primaryVehicle: vehicles.find(v => v.isPrimary) || vehicles[0]
-    };
+    }), [vehicles, isLoading, error]);
 
     return (
         <VehiclesContext.Provider value={value}>

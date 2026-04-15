@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import LoadingScreen from '../components/LoadingScreen';
 
 const OperatorLogin = () => {
     const [focusedInput, setFocusedInput] = useState(null);
     const [errorMsg, setErrorMsg] = useState("");
+    const [isAuthenticating, setIsAuthenticating] = useState(false);
     const navigate = useNavigate();
+
+    const triggerLoadingScreen = (path) => {
+        sessionStorage.setItem('userRole', 'admin');
+        setIsAuthenticating(true);
+    };
 
     const handleLogin = (e) => {
         e.preventDefault();
@@ -13,7 +20,7 @@ const OperatorLogin = () => {
         // Simulate strict Admin login
         if (identifier.includes('admin') || identifier === '0000') {
             sessionStorage.setItem('userRole', 'admin');
-            navigate('/admin/dashboard');
+            setIsAuthenticating(true);
         } else {
             setErrorMsg("Unauthorized Access. Incident logged.");
         }
@@ -32,6 +39,10 @@ const OperatorLogin = () => {
         transition: 'border-color 0.3s, box-shadow 0.3s',
         boxShadow: focusedInput === name ? '0 0 10px rgba(255, 50, 50, 0.3)' : 'none'
     });
+
+    if (isAuthenticating) {
+        return <LoadingScreen role="admin" redirectTo="/admin/dashboard" />;
+    }
 
     return (
         <div style={{

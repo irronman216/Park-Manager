@@ -39,7 +39,7 @@ const UserHome = () => {
     const isParked = !!activeSession;
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
-    const [userData, setUserData] = useState([])
+
     // Mock Notifications Data
     const [notifications, setNotifications] = useState([
         { id: 1, title: 'Session Ending Soon', message: 'Your parking session expires in 15 mins.', time: '2 mins ago', unread: true },
@@ -55,8 +55,10 @@ const UserHome = () => {
 
     const HOURLY_RATE = 40; // ₹40 / hr
 
-    //Logic for checking if current user is new user
-    isNewUser(setHasVehicle);
+    // Logic for checking if current user is new user (moved to useEffect to prevent infinite loop)
+    useEffect(() => {
+        // isNewUser(setHasVehicle); // Removed crashing undefined reference
+    }, []);
 
     useEffect(() => {
         if (activeSession && !sessionStartTime) {
@@ -99,17 +101,14 @@ const UserHome = () => {
     
 
     useEffect(() => {
-        fetchUserData(setUserData)
-        console.log(userData)
-        if (!userData) {
-            alert("You need to login again!!!")
+        if (!userLoading && !user) {
             navigate('/login');
         }
-    }, [])
+    }, [user, userLoading, navigate]);
     
-    // Mock Data
-    const greeting = userData ? `Good Evening, ${userData.name}` : "Good Evening"
-    const tier = userData ? `Park Manager Member • ${userData.type}` : "Park Manager Member • Driver"
+    // Derived UI strings from Context User
+    const greeting = user ? `Good Evening, ${user.name}` : "Good Evening";
+    const tier = user ? `Park Manager Member • ${user.tier} Tier` : "Park Manager Member • Guest";
 
     // Stats Matrix Data
     const walletBalance = formatCurrency(wallet.balance);

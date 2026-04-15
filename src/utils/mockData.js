@@ -80,5 +80,6 @@ export const getAvailableSlotsCount = (floorData) => {
         });
     });
 
-    return { carEmpty, bikeEmpty, evEmpty };
+    const totalEmpty = carEmpty + bikeEmpty + evEmpty;
+    return { carEmpty, bikeEmpty, evEmpty, totalEmpty };
 };

@@ -186,7 +186,7 @@ export const UserProvider = ({ children }) => {
         }));
     };
 
-    const value = {
+    const value = React.useMemo(() => ({
         user,
         preferences,
         notifications,
@@ -200,7 +200,7 @@ export const UserProvider = ({ children }) => {
         addMoney,
         deductMoney,
         toggleAutoDeduct
-    };
+    }), [user, preferences, notifications, wallet, isLoading, error]);
 
     return (
         <UserContext.Provider value={value}>
