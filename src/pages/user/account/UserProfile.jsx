@@ -1,18 +1,19 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { User, Lock, Bell, LogOut, ShieldAlert, MonitorSmartphone, Key, Smartphone, FileText, Database, Phone, MessageSquare, CreditCard, MapPin, ParkingCircle, CarFront, DownloadCloud, Trash2, HelpCircle, Settings } from 'lucide-react';
-import { useUser } from '../../../context/UserContext';
+import { fetchUserData } from '../../../Routes/user';
+
 
 const UserProfile = () => {
-    const { 
-        user, 
-        preferences, 
-        notifications, 
-        updateProfile, 
-        updatePreferences, 
-        toggleBusinessMode,
-        updateNotificationChannel,
-        toggleNotificationSetting
-    } = useUser();
+    // 1. Identity State
+    const [isBusiness, setIsBusiness] = useState(false);
+    const [tier, setTier] = useState('Gold'); // Gold, Basic
+
+    // 2. Toggles State
+    const [accessibility, setAccessibility] = useState(false);
+    const [biometrics, setBiometrics] = useState(true);
+    const [twoFactor, setTwoFactor] = useState(false);
+    const [anprConsent, setAnprConsent] = useState(true);
+    const [userData, setUserData] = useState([])
 
     const inputStyle = {
         width: '100%',
@@ -46,49 +47,39 @@ const UserProfile = () => {
         </label>
     );
 
+    useEffect(()=> {
+        fetchUserData(setUserData);
+    }, [])
     return (
         <div style={{ maxWidth: '800px', margin: '0 auto', paddingBottom: '4rem' }}>
             <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>User Command Center</h1>
             <p style={{ color: '#888', marginBottom: '2rem' }}>Manage your identity, security, and global parking preferences.</p>
 
             {/* 1. Identity & Account Details */}
+            
             <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                    <div style={{
-                        position: 'relative', width: '100px', height: '100px', borderRadius: '50%',
-                        background: `url(${user.avatar}) center/cover`,
-                        border: `3px solid ${user.tier === 'Gold' ? '#FFD700' : '#3b82f6'}`,
-                        boxShadow: `0 0 20px ${user.tier === 'Gold' ? '#FFD70080' : '#3b82f680'}`
-                    }}>
-                        <div style={{ position: 'absolute', bottom: '-10px', left: '50%', transform: 'translateX(-50%)', background: user.tier === 'Gold' ? '#FFD700' : '#3b82f6', color: '#000', padding: '2px 10px', borderRadius: '10px', fontSize: '0.7rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
-                            {user.tier} Tier
+                {userData && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                        <div style={{
+                            position: 'relative', width: '100px', height: '100px', borderRadius: '50%',
+                            background: 'url(https://i.pravatar.cc/150?u=krish) center/cover',
+                            border: `3px solid ${tier === 'Gold' ? '#FFD700' : '#3b82f6'}`,
+                            boxShadow: `0 0 20px ${tier === 'Gold' ? '#FFD70080' : '#3b82f680'}`
+                        }}>
+                            <div style={{ position: 'absolute', bottom: '-10px', left: '50%', transform: 'translateX(-50%)', background: tier === 'Gold' ? '#FFD700' : '#3b82f6', color: '#000', padding: '2px 10px', borderRadius: '10px', fontSize: '0.7rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+                                {userData.type} 
+                            </div>
+                        </div>
+                        <div style={{ flex: 1 }}>
+                            <h2 style={{ fontSize: '1.8rem', color: '#fff', margin: '0 0 5px 0' }}>{userData.name}</h2>
+                            <p style={{ color: '#888', margin: 0 }}>{userData.email}</p>
                         </div>
                     </div>
-                    <div style={{ flex: 1 }}>
-                        <h2 style={{ fontSize: '1.8rem', color: '#fff', margin: '0 0 5px 0' }}>{user.name}</h2>
-                        <p style={{ color: '#888', margin: 0 }}>{user.email}</p>
-                    </div>
-                </div>
+                )}
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                    <div>
-                        <label style={labelStyle}>Full Name</label>
-                        <input 
-                            type="text" 
-                            value={user.name} 
-                            onChange={(e) => updateProfile({ name: e.target.value })}
-                            style={inputStyle} 
-                        />
-                    </div>
-                    <div>
-                        <label style={labelStyle}>Phone Number</label>
-                        <input 
-                            type="tel" 
-                            value={user.phone} 
-                            onChange={(e) => updateProfile({ phone: e.target.value })}
-                            style={inputStyle} 
-                        />
-                    </div>
+                    <div><label style={labelStyle}>Full Name</label><input type="text" defaultValue={userData.name} style={inputStyle} /></div>
+                    <div><label style={labelStyle}>Phone Number</label><input type="tel" defaultValue="+91 98765 43210" style={inputStyle} /></div>
                 </div>
 
                 <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '12px' }}>
@@ -120,6 +111,7 @@ const UserProfile = () => {
                     )}
                 </div>
             </div>
+            
 
             {/* 2. System & Parking Preferences */}
             <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem' }}>
@@ -280,6 +272,7 @@ const UserProfile = () => {
             </div>
 
         </div>
+        
     );
 };
 

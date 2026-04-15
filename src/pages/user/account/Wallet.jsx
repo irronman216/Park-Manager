@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Zap,
     CreditCard, Smartphone, Shield, Activity, Download, AlertTriangle,
@@ -110,30 +110,87 @@ const Wallet = () => {
         { name: 'Services', value: 10, color: '#00E676' },
     ];
 
+    useEffect(()=> {
+        fetchUserData(setUserData);
+    }, [])
+
+    useEffect(() => {
+        if (userData && userData.balance !== undefined){
+            setBalance(userData.balance)
+        }
+    }, [userData])
+
+    console.log(userData)
+
+    console.log(balance)
+
     // --- HELPERS ---
     const openAddMoneyModal = (amount = '') => {
         setAddAmount(amount);
         setIsAddMoneyOpen(true);
     };
 
-    const handlePayment = () => {
+    const handlePayment = async () => {
         if (!addAmount) return;
         setIsProcessing(true);
-        
-        // Simulate Gateway
-        setTimeout(() => {
-            addMoney(addAmount);
-            setIsProcessing(false);
+
+        const payload = {
+                type: "Topup",
+                amount: parseInt(addAmount)
+            }
+
+        try {
+            await addBalance(payload)
+
+            await fetchUserData(setUserData)
+
+
+            transactions.unshift({
+                id: Date.now(),
+                type: 'Topup',
+                title: 'Wallet Topup',
+                date: 'Just Now',
+                amount: parseInt(addAmount),
+                status: 'Success',
+                breakdown: { base: parseInt(addAmount), gst: 0 }
+            });
+
             setIsAddMoneyOpen(false);
             setAddAmount('');
-            // Toast / Alert would be better here in a real app
-        }, 1500);
+
+
+        } catch(error){
+            console.error("Detail", error)
+        } finally {
+            setIsProcessing(false);
+        }
+        
+            // setBalance(prev => prev + parseInt(addAmount));
+            
+            
+            
+            
+            
+            // alert('Payment Successful! Balance Updated.');
+        
+
+        // await fetchUserData(setUserData);
+        
     };
 
     const handleDownloadStatement = () => {
         setIsStatementOpen(false);
         alert(`Statement for ${statementRange.replace(/_/g, ' ')} downloaded successfully!`);
     };
+
+    // Below Code is to prevent react death screen while user data is being fetched
+    if (!userData) {
+        return (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+                <h2 style={{ color: '#888' }}>Loading Wallet Data...</h2>
+            </div>
+        );
+    }
 
     return (
         <div className="animate-fade-in" style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '40px', position: 'relative' }}>
@@ -146,14 +203,14 @@ const Wallet = () => {
                     <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff' }}>
                         Park Wallet
                     </h1>
-                    <p style={{ color: '#888' }}>Digital Fintech Hub • Tier: <span style={{ color: '#FFD700', fontWeight: 'bold' }}>Gold</span></p>
+                    <p style={{ color: '#888' }}>Digital Fintech Hub • Tier: <span style={{ color: '#FFD700', fontWeight: 'bold' }}>{userData.type}</span></p>
                 </div>
                 <div style={{ display: 'flex', gap: '15px' }}>
                     <div className="glass-card" style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <Gift size={20} color="#fff" />
                         <div>
                             <div style={{ fontSize: '0.8rem', color: '#aaa' }}>Park Points</div>
-                            <div style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>2,450</div>
+                            <div style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>{userData.points}</div>
                         </div>
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -53,6 +53,7 @@ import ServiceShifts from './pages/employee/service/ServiceShifts';
 import ManagerDashboard from './pages/employee/manager/ManagerDashboard';
 
 import { ThemeProvider } from './context/ThemeContext';
+import { isNewUser } from './Routes/user';
 import { FacilityProvider } from './context/FacilityContext';
 import { BookingsProvider } from './context/BookingsContext';
 import { AdminProvider } from './context/AdminContext';
@@ -61,6 +62,11 @@ import { MaintenanceProvider } from './context/MaintenanceContext';
 import { UserProvider } from './context/UserContext';
 
 function App() {
+  const [hasVehicle, setHasVehicle] = useState(false); // Toggle to true to test unlocked state
+  useEffect(() => {
+    isNewUser(setHasVehicle)
+  }, [])
+  
   return (
     <ThemeProvider>
       <UserProvider>

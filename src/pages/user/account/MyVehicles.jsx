@@ -8,7 +8,10 @@ const MyVehicles = () => {
     const [showAddModal, setShowAddModal] = useState(false);
     const [newVehicle, setNewVehicle] = useState({ plate: '', model: '', type: 'Petrol', color: '#ffffff' });
 
-    const handleAddSubmit = (e) => {
+    // Mock Data
+    const [vehicles, setVehicles] = useState(MOCK_VEHICLES);
+
+    const handleAddSubmit = async (e) => {
         e.preventDefault();
         if (!newVehicle.plate || !newVehicle.model) return;
 
@@ -74,18 +77,18 @@ const MyVehicles = () => {
                         key={v.id}
                         className="glass-card"
                         onClick={() => setSelectedVehicle(v)}
-                        style={{ padding: '2rem', position: 'relative', overflow: 'hidden', cursor: 'pointer', transition: 'transform 0.2s', border: v.isPrimary ? '1px solid rgba(255, 215, 0, 0.3)' : '1px solid rgba(255,255,255,0.05)' }}
+                        style={{ padding: '2rem', position: 'relative', overflow: 'hidden', cursor: 'pointer', transition: 'transform 0.2s', border: v.is_primary ? '1px solid rgba(255, 215, 0, 0.3)' : '1px solid rgba(255,255,255,0.05)' }}
                         onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-5px)'}
                         onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
                     >
                         {/* Primary Star Indicator */}
-                        {v.isPrimary && (
+                        {v.is_primary && (
                             <div style={{ position: 'absolute', top: '15px', left: '15px', color: '#FFD700', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem', fontWeight: 'bold' }}>
                                 <Star size={16} fill="#FFD700" /> Primary
                             </div>
                         )}
 
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem', marginTop: v.isPrimary ? '10px' : '0' }}>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem', marginTop: v.is_primary ? '10px' : '0' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                 {/* Small Color Dot Instead of huge blur */}
                                 <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: v.color, border: '2px solid rgba(255,255,255,0.2)', boxShadow: `0 0 10px ${v.color}` }}></div>
@@ -97,7 +100,7 @@ const MyVehicles = () => {
                                     fontSize: '0.8rem',
                                     fontWeight: 'bold',
                                 }}>
-                                    {v.type} ({v.sizeClass})
+                                    {v.type} ({v.size_class})
                                 </span>
                             </div>
                         </div>
@@ -191,7 +194,7 @@ const MyVehicles = () => {
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                                     <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Size Classification</p>
-                                    <p style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.sizeClass}</p>
+                                    <p style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.size_class}</p>
                                 </div>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                                     <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Registered Color</p>

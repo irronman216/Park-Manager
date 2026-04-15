@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Crown, Check, X, Shield, Zap, Sparkles, Navigation, Clock, ChevronDown, Plus, Minus, MessageCircle, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { tierChange } from '../../../Routes/user';
 
 const ParkPass = () => {
     const navigate = useNavigate();
@@ -8,7 +9,8 @@ const ParkPass = () => {
     const [openFaq, setOpenFaq] = useState(null);
 
     const handleUpgrade = (tierName) => {
-        alert(`Upgraded to ${tierName} plan successfully!`);
+        tierChange(tierName)
+        // In a real app, this would process payment and update the user context mapping
     };
 
     const faqs = [

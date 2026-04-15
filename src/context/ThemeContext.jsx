@@ -4,7 +4,6 @@ const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
     // 'dark', 'light', or 'system'
-    // 'dark', 'light', or 'system'
     const [theme, setTheme] = useState(() => {
         // Strict Black Mode: Default to dark, override any previous light setting
         const stored = localStorage.getItem('theme');

@@ -1,9 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, ShieldCheck, Zap, Fingerprint, ArrowLeft, Smartphone } from 'lucide-react';
-import Logo from '../components/Logo';
-
-const BRAND = '#FFC107';
+import { ChevronDown, ShieldCheck, Zap, Lock } from 'lucide-react';
+import { API_BASE } from '../constants';
+import { UserData } from './user/userData/userData';
 
 const Login = () => {
     // view: 'login' | 'register' | 'otp'
@@ -14,17 +13,16 @@ const Login = () => {
     const clickTimeoutRef = useRef(null);
     const navigate = useNavigate();
 
-    // OTP State
-    const [otp, setOtp] = useState(['', '', '', '', '', '']);
-    const [resendTimer, setResendTimer] = useState(30);
-    const otpRefs = [useRef(), useRef(), useRef(), useRef(), useRef(), useRef()];
-
-    const otpComplete = otp.every(d => d !== '');
-
-    // Login handler — keyword-based routing
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
-        const identifier = e.target.identifier.value.toLowerCase();
+        if (isRegister==false){
+            const identifier = e.target.identifier.value.toLowerCase();
+            const pass = e.target.password.value;
+
+            const payload = {
+                'email' : identifier,
+                'password' : pass
+            }
 
         if (identifier.includes('admin') || identifier === '0000') {
             navigate('/admin/dashboard');
@@ -51,7 +49,78 @@ const Login = () => {
         } else {
             sessionStorage.setItem('userRole', 'user');
             navigate('/user/home');
+            try {
+                const res = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        "Content-Type": 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                }
+            )
+                const rawText = await res.text();
+                const data = JSON.parse(rawText);
+                console.log(data)
+
+                if (data.role == 'admin'){
+                    sessionStorage.setItem('USerRole', 'admin');
+                    navigate('/admin/dashboard');
+                } else if (data.role == 'user'){
+                    sessionStorage.setItem('USerRole', 'admin');
+                    
+                    navigate('/user/home');
+                } else {
+                    console.error("Unknown Role Received", data.role);
+                }
+            } catch(error){
+                console.error("failed to send Message", error);
+            }
         }
+
+        if (isRegister==true){
+            const name = e.target.elements.name.value;
+            const identifier = e.target.elements.identifier.value.toLowerCase();
+            const pass = e.target.elements.password.value;
+            const confirmPass = e.target.elements.confirmPassword.value;
+            const profile = {
+                'name' :  name,
+                'password' :  pass,
+                'email' :  identifier,
+                'type' :  "Driver",
+                'balance' : 0,
+                'points' : 0
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/add-new-profile`, {
+                    method: 'POST',
+                    headers: {
+                        "Content-Type": 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(profile)
+                }
+            )
+                
+            const rawText = await res.text();
+            const data = JSON.parse(rawText)
+
+            if (data.Status=='Success'){
+                alert("Welcome!! Registration Successful Please Login");
+                setIsRegister(false);
+            } else if (data.Status=='Error') {
+                alert("Registration Unsuccessful Please Try Later");
+                console.log(data.detail)
+            }
+                
+            } catch(error){
+                console.error("failed to send Message", error);
+            }
+        }
+
+        
+        
     };
 
     // Register → go to OTP
@@ -177,6 +246,7 @@ const Login = () => {
                         <p style={{ color: '#555', fontSize: '0.85rem' }}>We sent a 6-digit code to <span style={{ color: '#aaa', fontWeight: '700' }}>+91 {registeredPhone}</span></p>
                     </div>
 
+<<<<<<< main
                     {/* OTP Boxes */}
                     <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginBottom: '2rem' }} onPaste={handleOtpPaste}>
                         {otp.map((digit, i) => (
@@ -194,6 +264,18 @@ const Login = () => {
                                     boxShadow: digit ? `0 0 0 3px ${BRAND}15` : 'none',
                                     caretColor: BRAND
                                 }}
+=======
+                    <form onSubmit={handleLogin}>
+                        {isRegister && (
+                            <input
+                                type="text"
+                                name="name"
+                                placeholder="Full Name"
+                                style={inputStyle('name')}
+                                onFocus={() => setFocusedInput('name')}
+                                onBlur={() => setFocusedInput(null)}
+                                required
+>>>>>>> main
                             />
                         ))}
                     </div>

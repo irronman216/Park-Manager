@@ -20,6 +20,8 @@ import { useNavigate, useOutletContext } from 'react-router-dom';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { FLOORS } from '../../../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../../../utils/mockData';
+import { fetchUserData, isNewUser } from '../../../Routes/user';
+import { UserData } from '../userData/userData';
 import { useFacility } from '../../../context/FacilityContext';
 import { useVehicles } from '../../../context/VehiclesContext';
 import { useBookings } from '../../../context/BookingsContext';
@@ -37,14 +39,14 @@ const UserHome = () => {
     const isParked = !!activeSession;
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
-
+    const [userData, setUserData] = useState([])
     // Mock Notifications Data
     const [notifications, setNotifications] = useState([
         { id: 1, title: 'Session Ending Soon', message: 'Your parking session expires in 15 mins.', time: '2 mins ago', unread: true },
         { id: 2, title: 'Payment Successful', message: '₹40 deducted from your wallet.', time: '1 hour ago', unread: true },
         { id: 3, title: 'Welcome to Park Manager', message: 'Manage your parking efficiently!', time: '1 day ago', unread: false }
     ]);
-
+    
     const unreadCount = notifications.filter(n => n.unread).length;
 
     // Live Session Timer Logic
@@ -52,6 +54,9 @@ const UserHome = () => {
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
     const HOURLY_RATE = 40; // ₹40 / hr
+
+    //Logic for checking if current user is new user
+    isNewUser(setHasVehicle);
 
     useEffect(() => {
         if (activeSession && !sessionStartTime) {
@@ -90,10 +95,21 @@ const UserHome = () => {
         sessionStorage.removeItem('userRole');
         navigate('/login');
     };
+    
+    
 
+    useEffect(() => {
+        fetchUserData(setUserData)
+        console.log(userData)
+        if (!userData) {
+            alert("You need to login again!!!")
+            navigate('/login');
+        }
+    }, [])
+    
     // Mock Data
-    const greeting = `Good Evening, ${user.name}`;
-    const tier = `Park Manager Member • ${user.tier} Tier`;
+    const greeting = userData ? `Good Evening, ${userData.name}` : "Good Evening"
+    const tier = userData ? `Park Manager Member • ${userData.type}` : "Park Manager Member • Driver"
 
     // Stats Matrix Data
     const walletBalance = formatCurrency(wallet.balance);
@@ -340,7 +356,7 @@ const UserHome = () => {
                 </div>
             </header>
 
-            {!hasVehicle ? (
+            {!hasVehicle? (
                 <div style={{
                     display: 'flex',
                     flexDirection: 'column',
