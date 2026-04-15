@@ -8,8 +8,8 @@ const MyVehicles = () => {
     const [showAddModal, setShowAddModal] = useState(false);
     const [newVehicle, setNewVehicle] = useState({ plate: '', model: '', type: 'Petrol', color: '#ffffff' });
 
-    // Mock Data
-    const [vehicles, setVehicles] = useState(MOCK_VEHICLES);
+
+    // State for UI interactions
 
     const handleAddSubmit = async (e) => {
         e.preventDefault();
