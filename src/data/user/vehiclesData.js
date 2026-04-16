@@ -10,7 +10,9 @@ export const MOCK_VEHICLES = [
         fastag: { status: 'Active' },
         anpr: { verified: true },
         evDetails: { connectedApi: true, battery: 82, connector: 'Type 2', speed: '150kW' },
-        valet: { notes: 'Do not adjust driver seat.', speedLimiter: true }
+        valet: { notes: 'Do not adjust driver seat.', speedLimiter: true },
+        lastParked: '14 Apr 2026',
+        historyCount: 24
     },
     {
         id: 2,
@@ -22,6 +24,8 @@ export const MOCK_VEHICLES = [
         isPrimary: false,
         fastag: { status: 'Low Balance' },
         anpr: { verified: false },
-        valet: { notes: '', speedLimiter: false }
+        valet: { notes: '', speedLimiter: false },
+        lastParked: '10 Mar 2026',
+        historyCount: 12
     },
 ];

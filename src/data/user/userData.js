@@ -6,6 +6,7 @@ export const initialUserData = {
         phone: '+91 98765 43210',
         avatar: 'https://i.pravatar.cc/150?u=krish',
         tier: 'Gold',
+        points: 450,
         isBusiness: false,
         businessDetails: {
             company: '',

@@ -13,19 +13,19 @@ import {
 import { useUser } from '../../../context/UserContext';
 
 const Wallet = () => {
-    const { wallet, addMoney, toggleAutoDeduct } = useUser();
+    const { user, wallet, addMoney, toggleAutoDeduct, isLoading } = useUser();
     const { balance, transactions, autoDeduct } = wallet;
     
     const [activeTab, setActiveTab] = useState('transactions');
     const [selectedPayment, setSelectedPayment] = useState('Wallet');
     const [filterType, setFilterType] = useState('All');
 
-    // Payment Methods State
-    const [paymentMethods, setPaymentMethods] = useState([
+    // Payment Methods State (Dynamic balance sub-label)
+    const paymentMethods = [
         { id: 'Wallet', name: 'Park Wallet', sub: `Balance: ${formatCurrency(balance)}`, icon: WalletIcon, color: '#FFD700', type: 'Primary' },
         { id: 'UPI', name: 'UPI Autopay', sub: 'Next: ₹500 on Low Bal', icon: Smartphone, color: '#FFD700' },
         { id: 'HDFC', name: 'HDFC Regalia', sub: '•••• 4582', icon: CreditCard, color: '#FF9100' }
-    ]);
+    ];
 
     // Security & Limits State
     const [securitySettings, setSecuritySettings] = useState({
@@ -110,20 +110,6 @@ const Wallet = () => {
         { name: 'Services', value: 10, color: '#00E676' },
     ];
 
-    useEffect(()=> {
-        fetchUserData(setUserData);
-    }, [])
-
-    useEffect(() => {
-        if (userData && userData.balance !== undefined){
-            setBalance(userData.balance)
-        }
-    }, [userData])
-
-    console.log(userData)
-
-    console.log(balance)
-
     // --- HELPERS ---
     const openAddMoneyModal = (amount = '') => {
         setAddAmount(amount);
@@ -134,48 +120,22 @@ const Wallet = () => {
         if (!addAmount) return;
         setIsProcessing(true);
 
-        const payload = {
-                type: "Topup",
-                amount: parseInt(addAmount)
-            }
-
         try {
-            await addBalance(payload)
-
-            await fetchUserData(setUserData)
-
-
-            transactions.unshift({
-                id: Date.now(),
-                type: 'Topup',
-                title: 'Wallet Topup',
-                date: 'Just Now',
-                amount: parseInt(addAmount),
-                status: 'Success',
-                breakdown: { base: parseInt(addAmount), gst: 0 }
-            });
+            // Simulate processing delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // Call context method
+            await addMoney(parseInt(addAmount));
 
             setIsAddMoneyOpen(false);
             setAddAmount('');
-
-
+            showFeedback(`Successfully added ${formatCurrency(addAmount)} to your wallet!`);
         } catch(error){
-            console.error("Detail", error)
+            console.error("Payment failed:", error);
+            showFeedback("Payment processing failed. Please try again.");
         } finally {
             setIsProcessing(false);
         }
-        
-            // setBalance(prev => prev + parseInt(addAmount));
-            
-            
-            
-            
-            
-            // alert('Payment Successful! Balance Updated.');
-        
-
-        // await fetchUserData(setUserData);
-        
     };
 
     const handleDownloadStatement = () => {
@@ -183,11 +143,12 @@ const Wallet = () => {
         alert(`Statement for ${statementRange.replace(/_/g, ' ')} downloaded successfully!`);
     };
 
-    // Below Code is to prevent react death screen while user data is being fetched
-    if (!userData) {
+    if (isLoading) {
         return (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-                <h2 style={{ color: '#888' }}>Loading Wallet Data...</h2>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ width: '40px', height: '40px', border: '3px solid rgba(255, 215, 0, 0.2)', borderTop: '3px solid #FFD700', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+                <h2 style={{ color: '#888', fontSize: '1rem', letterSpacing: '1px' }}>SYNCING WALLET...</h2>
+                <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
             </div>
         );
     }
@@ -203,14 +164,14 @@ const Wallet = () => {
                     <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff' }}>
                         Park Wallet
                     </h1>
-                    <p style={{ color: '#888' }}>Digital Fintech Hub • Tier: <span style={{ color: '#FFD700', fontWeight: 'bold' }}>{userData.type}</span></p>
+                    <p style={{ color: '#888' }}>Digital Fintech Hub • Tier: <span style={{ color: '#FFD700', fontWeight: 'bold' }}>{user.tier}</span></p>
                 </div>
                 <div style={{ display: 'flex', gap: '15px' }}>
                     <div className="glass-card" style={{ padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <Gift size={20} color="#fff" />
                         <div>
                             <div style={{ fontSize: '0.8rem', color: '#aaa' }}>Park Points</div>
-                            <div style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>{userData.points}</div>
+                            <div style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>{user.points}</div>
                         </div>
                     </div>
                 </div>

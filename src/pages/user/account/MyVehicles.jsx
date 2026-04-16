@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X, Loader2 } from 'lucide-react';
+import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X, Loader2, ArrowRight } from 'lucide-react';
 import { useVehicles } from '../../../context/VehiclesContext';
 
 const MyVehicles = () => {
@@ -71,85 +71,180 @@ const MyVehicles = () => {
                 </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '2rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '2.5rem', width: '100%', maxWidth: '1200px' }}>
                 {vehicles.map(v => (
                     <div
                         key={v.id}
                         className="glass-card"
                         onClick={() => setSelectedVehicle(v)}
-                        style={{ padding: '2rem', position: 'relative', overflow: 'hidden', cursor: 'pointer', transition: 'transform 0.2s', border: v.is_primary ? '1px solid rgba(255, 215, 0, 0.3)' : '1px solid rgba(255,255,255,0.05)' }}
-                        onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-5px)'}
-                        onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                        style={{ 
+                            padding: '1.75rem', 
+                            position: 'relative', 
+                            overflow: 'hidden', 
+                            cursor: 'pointer', 
+                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', 
+                            border: v.isPrimary ? '1px solid rgba(0, 230, 118, 0.4)' : '1px solid rgba(255,255,255,0.05)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            minHeight: '320px',
+                            justifyContent: 'space-between',
+                            background: v.isPrimary ? 'rgba(0, 230, 118, 0.02)' : 'rgba(255,255,255,0.02)'
+                        }}
+                        onMouseEnter={(e) => {
+                            e.currentTarget.style.transform = 'translateY(-6px)';
+                            e.currentTarget.style.borderColor = v.isPrimary ? '#00E676' : 'rgba(255,255,255,0.1)';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.transform = 'translateY(0)';
+                            e.currentTarget.style.borderColor = v.isPrimary ? 'rgba(0, 230, 118, 0.4)' : 'rgba(255,255,255,0.05)';
+                        }}
                     >
-                        {/* Primary Star Indicator */}
-                        {v.is_primary && (
-                            <div style={{ position: 'absolute', top: '15px', left: '15px', color: '#FFD700', display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                                <Star size={16} fill="#FFD700" /> Primary
-                            </div>
-                        )}
-
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.5rem', marginTop: v.is_primary ? '10px' : '0' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                {/* Small Color Dot Instead of huge blur */}
-                                <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: v.color, border: '2px solid rgba(255,255,255,0.2)', boxShadow: `0 0 10px ${v.color}` }}></div>
-                                <span style={{
-                                    padding: '4px 10px',
-                                    borderRadius: '20px',
-                                    background: v.type === 'EV' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255,255,255,0.1)',
-                                    color: v.type === 'EV' ? '#00E676' : '#888',
-                                    fontSize: '0.8rem',
-                                    fontWeight: 'bold',
-                                }}>
-                                    {v.type} ({v.size_class})
+                        {/* Status Header */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <div style={{ 
+                                    width: '8px', 
+                                    height: '8px', 
+                                    borderRadius: '50%', 
+                                    background: v.color, 
+                                    boxShadow: `0 0 8px ${v.color}` 
+                                }}></div>
+                                <span style={{ color: '#fff', fontSize: '0.7rem', fontWeight: '500', opacity: 0.6 }}>
+                                    {v.plate === 'GJ-01-AB-1234' ? 'Currently Parked' : 'Inactive'}
                                 </span>
                             </div>
+                            
+                            <span style={{
+                                color: v.type === 'EV' ? '#00E676' : '#888',
+                                fontSize: '0.75rem',
+                                fontWeight: '600',
+                            }}>
+                                {v.type} · {v.sizeClass.charAt(0).toUpperCase() + v.sizeClass.slice(1).toLowerCase()}
+                            </span>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '1rem' }}>
-                            <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <CarFront size={24} color="#fff" />
+                        {/* Identity Section */}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                            <div style={{ 
+                                width: '54px', 
+                                height: '54px', 
+                                borderRadius: '14px', 
+                                background: 'rgba(255,255,255,0.03)', 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                justifyContent: 'center',
+                                border: '1px solid rgba(255,255,255,0.05)'
+                            }}>
+                                {v.type === 'EV' ? <Zap size={24} color="#00E676" /> : <CarFront size={24} color="#fff" style={{ opacity: 0.5 }} />}
                             </div>
-                            <div>
-                                <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '4px', fontFamily: 'monospace' }}>{v.plate}</h2>
-                                <p style={{ color: '#888', margin: 0 }}>{v.model}</p>
+                            <div style={{ flex: 1 }}>
+                                <div style={{ 
+                                    color: '#fff', 
+                                    fontWeight: '800',
+                                    fontFamily: 'monospace',
+                                    fontSize: '1.75rem',
+                                    letterSpacing: '1.5px',
+                                    lineHeight: 1
+                                }}>
+                                    {v.plate}
+                                </div>
+                                <p style={{ color: '#666', margin: '4px 0 0 0', fontSize: '0.9rem', fontWeight: '500' }}>{v.model}</p>
                             </div>
                         </div>
 
-                        {/* Integration Badges / Cyber Layer */}
-                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem' }}>
-                            {v.fastag && (
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 8px', borderRadius: '4px', background: v.fastag.status === 'Active' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 152, 0, 0.1)', color: v.fastag.status === 'Active' ? '#00E676' : '#ff9800', fontSize: '0.75rem', fontWeight: 'bold' }}>
-                                    {v.fastag.status === 'Active' ? <CheckCircle size={12} /> : <AlertTriangle size={12} />}
-                                    FASTag: {v.fastag.status}
-                                </div>
-                            )}
-                            {v.anpr && (
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 8px', borderRadius: '4px', background: v.anpr.verified ? 'rgba(59, 130, 246, 0.1)' : 'rgba(255,255,255,0.05)', color: v.anpr.verified ? '#60a5fa' : '#888', fontSize: '0.75rem', fontWeight: 'bold' }}>
-                                    <ShieldCheck size={12} />
-                                    ANPR: {v.anpr.verified ? 'Verified' : 'Pending'}
-                                </div>
-                            )}
+                        {/* Mid-Card Metadata (New History Rows) */}
+                        <div style={{ 
+                            background: 'rgba(255,255,255,0.01)', 
+                            borderRadius: '12px', 
+                            padding: '1rem', 
+                            marginBottom: '1.5rem',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '8px'
+                        }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
+                                <span style={{ color: '#666' }}>Last Parked</span>
+                                <span style={{ color: '#999', fontWeight: 'bold' }}>{v.lastParked || 'N/A'}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
+                                <span style={{ color: '#666' }}>Total Sessions</span>
+                                <span style={{ color: '#999', fontWeight: 'bold' }}>{v.historyCount || 0}</span>
+                            </div>
                         </div>
+
+                        {/* Actions Row */}
+                        <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'center',
+                            marginTop: 'auto'
+                        }}>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                {v.fastag && (
+                                    <div className={v.fastag.status === 'Low Balance' ? 'pulse-badge' : ''} style={{ 
+                                        display: 'flex', 
+                                        alignItems: 'center', 
+                                        gap: '6px', 
+                                        padding: '4px 10px', 
+                                        borderRadius: '8px', 
+                                        background: v.fastag.status === 'Active' ? 'rgba(0, 230, 118, 0.05)' : 'rgba(255, 82, 82, 0.1)', 
+                                        color: v.fastag.status === 'Active' ? '#00E676' : '#ff5252', 
+                                        fontSize: '0.7rem', 
+                                        fontWeight: '700',
+                                        border: v.fastag.status === 'Active' ? '1px solid rgba(0, 230, 118, 0.1)' : '1px solid rgba(255, 82, 82, 0.2)'
+                                    }}>
+                                        FASTag: {v.fastag.status}
+                                    </div>
+                                )}
+                            </div>
+                            
+                            <button style={{
+                                background: v.plate === 'GJ-01-AB-1234' ? 'rgba(0, 230, 118, 0.1)' : 'transparent',
+                                border: v.plate === 'GJ-01-AB-1234' ? '1px solid #00E676' : '1px solid rgba(255,255,255,0.1)',
+                                color: v.plate === 'GJ-01-AB-1234' ? '#00E676' : '#888',
+                                padding: '8px 16px',
+                                borderRadius: '10px',
+                                fontSize: '0.75rem',
+                                fontWeight: 'bold',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                cursor: 'pointer',
+                                transition: '0.2s'
+                            }}
+                            onMouseEnter={(e) => { 
+                                e.currentTarget.style.background = v.plate === 'GJ-01-AB-1234' ? 'rgba(0, 230, 118, 0.2)' : 'rgba(255,255,255,0.05)';
+                                if(v.plate !== 'GJ-01-AB-1234') e.currentTarget.style.color = '#fff';
+                            }}
+                            onMouseLeave={(e) => { 
+                                e.currentTarget.style.background = v.plate === 'GJ-01-AB-1234' ? 'rgba(0, 230, 118, 0.1)' : 'transparent';
+                                if(v.plate !== 'GJ-01-AB-1234') e.currentTarget.style.color = '#888';
+                            }}
+                            >
+                                {v.plate === 'GJ-01-AB-1234' ? 'View Session' : 'Manage'} <ArrowRight size={14} />
+                            </button>
+                        </div>
+
+                        {/* Outlined Primary Badge */}
+                        {v.isPrimary && (
+                            <div style={{ 
+                                position: 'absolute', 
+                                top: '40px', 
+                                right: '-30px', 
+                                background: 'transparent', 
+                                border: '1px solid rgba(0, 230, 118, 0.4)',
+                                color: '#00E676', 
+                                padding: '4px 35px', 
+                                transform: 'rotate(45deg)',
+                                fontSize: '0.6rem', 
+                                fontWeight: '900', 
+                                letterSpacing: '1px' 
+                            }}>
+                                PRIMARY
+                            </div>
+                        )}
                     </div>
                 ))}
-
-                <div
-                    onClick={() => setShowAddModal(true)}
-                    style={{
-                        border: '2px dashed rgba(255,255,255,0.1)',
-                        borderRadius: '16px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        minHeight: '250px',
-                        cursor: 'pointer',
-                        color: '#888',
-                        transition: 'all 0.3s'
-                    }} className="hover:bg-white/5">
-                    <Plus size={40} style={{ marginBottom: '1rem', opacity: 0.5 }} />
-                    <span>Register Another Vehicle</span>
-                </div>
             </div>
 
             {/* Garage Drawer / Details Modal */}
@@ -194,7 +289,7 @@ const MyVehicles = () => {
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                                     <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Size Classification</p>
-                                    <p style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.size_class}</p>
+                                    <p style={{ color: '#fff', fontWeight: 'bold' }}>{selectedVehicle.sizeClass}</p>
                                 </div>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                                     <p style={{ color: '#888', fontSize: '0.8rem', marginBottom: '4px' }}>Registered Color</p>
@@ -376,6 +471,16 @@ const MyVehicles = () => {
                     </div>
                 </div>
             )}
+            <style>{`
+                @keyframes pulse-red {
+                    0% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.7); }
+                    70% { box-shadow: 0 0 0 10px rgba(255, 82, 82, 0); }
+                    100% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0); }
+                }
+                .pulse-badge {
+                    animation: pulse-red 2s infinite;
+                }
+            `}</style>
         </div>
     );
 };
