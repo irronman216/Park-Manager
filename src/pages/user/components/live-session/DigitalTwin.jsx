@@ -71,7 +71,7 @@ const DigitalTwin = ({ session }) => {
                     position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
                     width: '200px', height: '380px',
                     border: '1px solid rgba(0, 230, 118, 0.2)',
-                    borderRadius: '20px',
+                    borderRadius: '16px',
                     boxShadow: 'inset 0 0 30px rgba(0, 230, 118, 0.05)',
                     zIndex: -1
                 }}></div>
@@ -80,7 +80,7 @@ const DigitalTwin = ({ session }) => {
             {/* --- FLOATING HUD BADGES --- */}
 
             {/* 1. Security (Top Left) */}
-            <div className="glass-card" style={{ position: 'absolute', top: '20px', left: '0', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderLeft: '3px solid #00E676', animation: 'float 4s ease-in-out infinite' }}>
+            <div className="glass-card" style={{ position: 'absolute', top: '20px', left: '0', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderLeft: '3px solid #00E676', borderRadius: '16px', animation: 'float 4s ease-in-out infinite' }}>
                 <div style={{ padding: '8px', background: 'rgba(0, 230, 118, 0.15)', borderRadius: '50%' }}>
                     {session.security?.doors === 'locked' ? <Lock size={18} color="#00E676" /> : <Unlock size={18} color="#ff4444" />}
                 </div>
@@ -91,7 +91,7 @@ const DigitalTwin = ({ session }) => {
             </div>
 
             {/* 2. Battery (Top Right) */}
-            <div className="glass-card" style={{ position: 'absolute', top: '40px', right: '0', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderRight: '3px solid #2979FF', animation: 'float 5s ease-in-out infinite reverse' }}>
+            <div className="glass-card" style={{ position: 'absolute', top: '40px', right: '0', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderRight: '3px solid #2979FF', borderRadius: '16px', animation: 'float 5s ease-in-out infinite reverse' }}>
                 <div style={{ textAlign: 'right' }}>
                     <div style={{ color: '#888', fontSize: '0.75rem', letterSpacing: '1px' }}>BATTERY</div>
                     <div style={{ color: '#2979FF', fontWeight: '900', fontSize: '1.2rem' }}>{session.battery?.current || 0}%</div>
@@ -102,7 +102,7 @@ const DigitalTwin = ({ session }) => {
             </div>
 
             {/* 3. Location (Bottom Left) */}
-            <div className="glass-card" style={{ position: 'absolute', bottom: '60px', left: '10%', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '2px solid rgba(255,255,255,0.1)', animation: 'float 6s ease-in-out infinite' }}>
+            <div className="glass-card" style={{ position: 'absolute', bottom: '60px', left: '10%', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '2px solid rgba(255,255,255,0.1)', borderRadius: '16px', animation: 'float 6s ease-in-out infinite' }}>
                 <Compass size={20} color="#FFC107" />
                 <div>
                     <div style={{ color: '#888', fontSize: '0.75rem' }}>LOCATION</div>
@@ -111,13 +111,19 @@ const DigitalTwin = ({ session }) => {
             </div>
 
             {/* 4. Timer & Cost (Bottom Right) */}
-            <div style={{ position: 'absolute', bottom: '20px', right: '0', textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                <div style={{ color: '#888', fontSize: '0.8rem', letterSpacing: '2px' }}>ELAPSED</div>
-                <div style={{ fontSize: '2.8rem', fontWeight: '900', color: '#fff', fontFamily: 'monospace', textShadow: '0 0 20px rgba(0, 230, 118, 0.3)', lineHeight: '1' }}>
-                    {elapsed}
+            {/* 4. Timer & Cost (Bottom Right) */}
+            <div style={{ position: 'absolute', bottom: '20px', right: '0', textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                <div>
+                    <div style={{ color: '#888', fontSize: '0.7rem', letterSpacing: '2px', marginBottom: '4px' }}>ELAPSED</div>
+                    <div style={{ fontSize: '2.2rem', fontWeight: '900', color: '#fff', fontFamily: 'monospace', textShadow: '0 0 20px rgba(0, 230, 118, 0.2)', lineHeight: '1' }}>
+                        {elapsed}
+                    </div>
                 </div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#00E676', fontFamily: 'monospace' }}>
-                    {formatCurrency(cost)}
+                <div>
+                    <div style={{ color: '#888', fontSize: '0.7rem', letterSpacing: '2px', marginBottom: '4px' }}>CURRENT BILLING</div>
+                    <div style={{ fontSize: '2.2rem', fontWeight: '900', color: '#00E676', fontFamily: 'monospace', lineHeight: '1' }}>
+                        {formatCurrency(cost)}
+                    </div>
                 </div>
             </div>
 

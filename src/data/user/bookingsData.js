@@ -4,6 +4,9 @@ export const initialBookingsData = {
         vehicle: { plate: 'GJ-01-AB-1234', model: 'Tesla Model 3', type: 'EV' },
         slot: { id: 'B2-A12', floor: 'L1', type: 'EV' },
         entryTime: new Date(Date.now() - 1000 * 60 * 102), // 1h 42m ago
+        parkedSince: '10:30 AM',
+        expectedExit: '01:30 PM',
+        reservedUntil: '02:00 PM',
         estCost: 40.00,
         services: [{ name: 'Car Wash', status: 'In Progress', timeLeft: '10m' }],
         geofence: { nearExit: true }, // Mock: User is near exit

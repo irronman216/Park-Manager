@@ -26,7 +26,7 @@ export const BookingsProvider = ({ children }) => {
                 // Artificial Latency for SIH/Demo Feel
                 await new Promise(resolve => setTimeout(resolve, 1200));
                 
-                setActiveSession(null); // Clean start by default
+                setActiveSession(initialBookingsData.activeSession); // Enable mock data for demo
                 setUpcomingBookings(initialBookingsData.upcomingBookings);
                 setPastBookings(initialBookingsData.pastBookings);
             } catch (err) {
