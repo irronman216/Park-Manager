@@ -13,7 +13,16 @@ import {
 import { useUser } from '../../../context/UserContext';
 
 const Wallet = () => {
-    const { user, wallet, addMoney, toggleAutoDeduct, isLoading } = useUser();
+    const { 
+        user, 
+        wallet, 
+        security,
+        addMoney, 
+        toggleAutoDeduct, 
+        updateSecuritySettings,
+        isLoading 
+    } = useUser();
+
     const { balance, transactions, autoDeduct } = wallet;
     
     const [activeTab, setActiveTab] = useState('transactions');
@@ -21,17 +30,11 @@ const Wallet = () => {
     const [filterType, setFilterType] = useState('All');
 
     // Payment Methods State (Dynamic balance sub-label)
-    const paymentMethods = [
+    const [paymentMethods, setPaymentMethods] = useState([
         { id: 'Wallet', name: 'Park Wallet', sub: `Balance: ${formatCurrency(balance)}`, icon: WalletIcon, color: '#FFD700', type: 'Primary' },
         { id: 'UPI', name: 'UPI Autopay', sub: 'Next: ₹500 on Low Bal', icon: Smartphone, color: '#FFD700' },
         { id: 'HDFC', name: 'HDFC Regalia', sub: '•••• 4582', icon: CreditCard, color: '#FF9100' }
-    ];
-
-    // Security & Limits State
-    const [securitySettings, setSecuritySettings] = useState({
-        pinEnabled: false,
-        dailyLimit: 2000
-    });
+    ]);
 
     // Modals & Action State
     const [isAddMoneyOpen, setIsAddMoneyOpen] = useState(false);
@@ -53,34 +56,38 @@ const Wallet = () => {
     };
 
     const handleAddPaymentMethod = () => {
-        const newMethod = {
-            id: `CARD_${Date.now()}`,
-            name: 'Visa Primary',
-            sub: '•••• 1234',
-            icon: CreditCard,
-            color: '#fff'
-        };
-        setPaymentMethods([...paymentMethods, newMethod]);
-        showFeedback('New payment method added successfully!');
+        showFeedback('Redirecting to secure gateway...');
+        setTimeout(() => {
+            const newMethod = {
+                id: `CARD_${Date.now()}`,
+                name: 'Visa Primary',
+                sub: '•••• 1234',
+                icon: CreditCard,
+                color: '#fff'
+            };
+            setPaymentMethods([...paymentMethods, newMethod]);
+            showFeedback('New payment method added!');
+        }, 1500);
     };
 
     const handleDownload = (name) => {
-        showFeedback(`Downloading ${name}...`);
+        showFeedback(`Generating Secure ${name}...`);
         setTimeout(() => {
-            showFeedback(`${name} downloaded successfully!`);
+            showFeedback(`${name} ready for download.`);
         }, 2000);
     };
 
     const togglePin = () => {
-        setSecuritySettings(prev => ({ ...prev, pinEnabled: !prev.pinEnabled }));
-        showFeedback(securitySettings.pinEnabled ? 'Payment PIN disabled' : 'Payment PIN enabled');
+        const newState = !security.pinEnabled;
+        updateSecuritySettings('pinEnabled', newState);
+        showFeedback(newState ? 'Payment PIN enabled' : 'Payment PIN disabled');
     };
 
     const editLimit = () => {
-        const newLimit = window.prompt('Enter new daily limit:', securitySettings.dailyLimit);
+        const newLimit = window.prompt('Enter new daily limit (₹):', security.dailyLimit);
         if (newLimit && !isNaN(newLimit)) {
-            setSecuritySettings(prev => ({ ...prev, dailyLimit: parseInt(newLimit) }));
-            showFeedback(`Daily limit updated to ${formatCurrency(newLimit)}`);
+            updateSecuritySettings('dailyLimit', parseInt(newLimit));
+            showFeedback(`Daily limit updated`);
         }
     };
 
@@ -121,18 +128,15 @@ const Wallet = () => {
         setIsProcessing(true);
 
         try {
-            // Simulate processing delay
             await new Promise(resolve => setTimeout(resolve, 1500));
-            
-            // Call context method
             await addMoney(parseInt(addAmount));
 
             setIsAddMoneyOpen(false);
             setAddAmount('');
-            showFeedback(`Successfully added ${formatCurrency(addAmount)} to your wallet!`);
+            showFeedback(`Added ${formatCurrency(addAmount)} successfully`);
         } catch(error){
             console.error("Payment failed:", error);
-            showFeedback("Payment processing failed. Please try again.");
+            showFeedback("Gateway Timeout. Try again.");
         } finally {
             setIsProcessing(false);
         }
@@ -140,14 +144,17 @@ const Wallet = () => {
 
     const handleDownloadStatement = () => {
         setIsStatementOpen(false);
-        alert(`Statement for ${statementRange.replace(/_/g, ' ')} downloaded successfully!`);
+        showFeedback('Preparing statement package...');
+        setTimeout(() => {
+            alert(`Statement for ${statementRange.replace(/_/g, ' ')} downloaded.`);
+        }, 1000);
     };
 
     if (isLoading) {
         return (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', flexDirection: 'column', gap: '20px' }}>
                 <div style={{ width: '40px', height: '40px', border: '3px solid rgba(255, 215, 0, 0.2)', borderTop: '3px solid #FFD700', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-                <h2 style={{ color: '#888', fontSize: '1rem', letterSpacing: '1px' }}>SYNCING WALLET...</h2>
+                <h2 style={{ color: '#FFD700', fontSize: '0.8rem', letterSpacing: '2px', fontWeight: 'bold' }}>SYNCING COIN CORE...</h2>
                 <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
             </div>
         );
@@ -156,14 +163,10 @@ const Wallet = () => {
     return (
         <div className="animate-fade-in" style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '40px', position: 'relative' }}>
             
-
-
             {/* HEADER */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
                 <div>
-                    <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff' }}>
-                        Park Wallet
-                    </h1>
+                    <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff' }}>Park Wallet</h1>
                     <p style={{ color: '#888' }}>Digital Fintech Hub • Tier: <span style={{ color: '#FFD700', fontWeight: 'bold' }}>{user.tier}</span></p>
                 </div>
                 <div style={{ display: 'flex', gap: '15px' }}>
@@ -199,7 +202,7 @@ const Wallet = () => {
                             <h2 style={{ fontSize: '3.5rem', fontWeight: 'bold', color: '#fff', textShadow: '0 0 20px rgba(255, 215, 0, 0.4)', marginBottom: '4px' }}>
                                 {formatCurrency(balance)}
                             </h2>
-                            <p style={{ color: '#666', fontSize: '0.8rem' }}>Last topped up: Jan 24, 2026</p>
+                            <p style={{ color: '#666', fontSize: '0.8rem' }}>Managed Securely via SSL-256</p>
                         </div>
                         <WalletIcon size={40} color="rgba(255, 215, 0, 0.8)" />
                     </div>
@@ -568,28 +571,24 @@ const Wallet = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                <span style={{ color: '#aaa' }}>Payment PIN for {'>'} ₹500</span>
-                                <span style={{ fontSize: '0.7rem', color: '#666' }}>Recommended to enable</span>
+                                <span style={{ color: '#aaa', fontWeight: 'bold' }}>Payment PIN for {'>'} ₹500</span>
+                                <span style={{ fontSize: '0.7rem', color: '#666' }}>Recommended for high-value wallet deductions</span>
                             </div>
-                            <label className="switch" style={{ width: '36px', height: '20px', position: 'relative', display: 'inline-block' }}>
-                                <input type="checkbox" checked={securitySettings.pinEnabled} onChange={togglePin} />
-                                <span className="slider round" style={{ position: 'absolute', cursor: 'pointer', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: securitySettings.pinEnabled ? '#FFD700' : '#333', borderRadius: '34px', transition: '0.3s' }}>
-                                    <span style={{ 
-                                        position: 'absolute', content: '""', height: '14px', width: '14px', 
-                                        left: securitySettings.pinEnabled ? '18px' : '4px', bottom: '3px', 
-                                        backgroundColor: '#fff', borderRadius: '50%', transition: '0.3s' 
-                                    }}></span>
-                                </span>
-                            </label>
+                                <div
+                                    onClick={togglePin}
+                                    style={{ width: '40px', height: '22px', background: security.pinEnabled ? '#FFD700' : 'rgba(255,255,255,0.1)', borderRadius: '20px', position: 'relative', cursor: 'pointer', transition: 'background 0.3s' }}
+                                >
+                                    <div style={{ position: 'absolute', top: '2px', left: security.pinEnabled ? '20px' : '2px', width: '18px', height: '18px', background: '#fff', borderRadius: '50%', transition: 'all 0.3s' }}></div>
+                                </div>
                         </div>
 
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ color: '#aaa' }}>Daily Limit: {formatCurrency(securitySettings.dailyLimit)}</span>
+                            <span style={{ color: '#aaa' }}>Daily Wallet Limit: <span style={{ color: '#fff', fontWeight: 'bold' }}>{formatCurrency(security.dailyLimit)}</span></span>
                             <span 
                                 onClick={editLimit}
-                                style={{ color: '#FFD700', fontSize: '0.9rem', cursor: 'pointer', fontWeight: 'bold' }}
+                                style={{ color: '#FFD700', fontSize: '0.9rem', cursor: 'pointer', fontWeight: 'bold', padding: '4px 10px', borderRadius: '6px', background: 'rgba(255, 215, 0, 0.1)' }}
                             >
-                                Edit
+                                Edit Limit
                             </span>
                         </div>
                     </div>

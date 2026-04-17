@@ -1,5 +1,11 @@
+import React, { useState } from 'react';
+import { 
+    Settings, Bell, CreditCard, Smartphone, MonitorSmartphone, 
+    ShieldAlert, Database, DownloadCloud, Trash2, MessageSquare, 
+    Phone, User, ShieldCheck, ChevronRight, Camera, LogOut,
+    Moon, Sun, Monitor
+} from 'lucide-react';
 import { useUser } from '../../../context/UserContext';
-
 
 const UserProfile = () => {
     const { 
@@ -8,273 +14,365 @@ const UserProfile = () => {
         notifications, 
         isLoading,
         updateProfile, 
+        updateAvatar,
         updatePreferences, 
         toggleBusinessMode, 
-        toggleNotificationSetting 
+        toggleNotificationSetting,
+        updateNotificationChannel,
+        logout,
+        deleteAccount
     } = useUser();
 
+    const [activeSection, setActiveSection] = useState('account');
+
+    // MOCK DATA FOR SELECTS
+    const LOCATIONS = [
+        { id: 'TRP MALL', label: 'Phoenix Palladium' },
+        { id: 'ALPHA-TECH', label: 'Tech Park Alpha' },
+        { id: 'WEST-END', label: 'West End Square' }
+    ];
+
+    const VEHICLES = [
+        { id: 'GJ-01-AB-1234', label: 'Tesla Model 3' },
+        { id: 'MH-02-CP-9999', label: 'Honda City' }
+    ];
+
+    // UI Utility Styles
     const inputStyle = {
         width: '100%',
         padding: '12px',
-        background: 'rgba(0,0,0,0.3)',
-        border: '1px solid rgba(255,255,255,0.1)',
+        background: 'var(--input-bg)',
+        border: '1px solid var(--input-border)',
         borderRadius: '8px',
-        color: '#fff',
+        color: 'var(--text-primary)',
         outline: 'none',
         marginTop: '8px',
-        transition: 'border-color 0.3s'
+        fontSize: '0.9rem',
+        transition: '0.3s'
     };
 
-    const labelStyle = { color: '#888', fontSize: '0.85rem' };
-    const sectionTitleStyle = { color: '#fff', fontSize: '1.2rem', fontWeight: 'bold', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '10px' };
+    const sectionLinkStyle = (id) => ({
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px',
+        padding: '12px 16px',
+        borderRadius: '12px',
+        cursor: 'pointer',
+        transition: '0.2s',
+        color: activeSection === id ? '#00E676' : 'var(--text-secondary)',
+        background: activeSection === id ? 'rgba(0, 230, 118, 0.05)' : 'transparent',
+        fontWeight: activeSection === id ? 'bold' : '500',
+        borderLeft: activeSection === id ? '3px solid #00E676' : '3px solid transparent',
+        marginBottom: '4px'
+    });
 
-    // Custom Generic Toggle Component
+    // Custom Brand Toggle
     const CyberToggle = ({ checked, onChange }) => (
-        <label style={{ position: 'relative', display: 'inline-block', width: '44px', height: '24px', cursor: 'pointer' }}>
+        <label style={{ position: 'relative', display: 'inline-block', width: '40px', height: '22px', cursor: 'pointer' }}>
             <input type="checkbox" checked={checked} onChange={onChange} style={{ opacity: 0, width: 0, height: 0 }} />
             <span style={{
                 position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-                backgroundColor: checked ? '#3b82f6' : 'rgba(255,255,255,0.1)',
+                backgroundColor: checked ? '#00E676' : 'var(--glass-border)',
                 borderRadius: '34px', transition: '0.4s'
             }}>
                 <span style={{
-                    position: 'absolute', height: '18px', width: '18px', left: checked ? '22px' : '3px', bottom: '3px',
+                    position: 'absolute', height: '16px', width: '16px', left: checked ? '21px' : '3px', bottom: '3px',
                     backgroundColor: 'white', borderRadius: '50%', transition: '0.4s'
                 }}></span>
             </span>
         </label>
     );
 
+    const SettingsRow = ({ title, subtitle, action }) => (
+        <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            padding: '1.25rem 0',
+            borderBottom: '1px solid var(--glass-border)'
+        }}>
+            <div style={{ flex: 1 }}>
+                <div style={{ color: 'var(--text-primary)', fontWeight: '500', fontSize: '0.95rem' }}>{title}</div>
+                {subtitle && <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginTop: '2px' }}>{subtitle}</div>}
+            </div>
+            <div>{action}</div>
+        </div>
+    );
+
+    const handleAvatarClick = () => {
+        const url = window.prompt("Enter new avatar URL:", user.avatar);
+        if (url) updateAvatar(url);
+    };
+
     if (isLoading) {
         return (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh', flexDirection: 'column', gap: '20px' }}>
-                <div style={{ width: '40px', height: '40px', border: '3px solid rgba(59, 130, 246, 0.2)', borderTop: '3px solid #3b82f6', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-                <h2 style={{ color: '#888', fontSize: '1rem', letterSpacing: '1px' }}>LOADING PROFILE...</h2>
+                <div style={{ width: '40px', height: '40px', border: '3px solid rgba(0, 230, 118, 0.2)', borderTop: '3px solid #00E676', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+                <h2 style={{ color: '#00E676', fontSize: '0.8rem', letterSpacing: '2px', fontWeight: 'bold' }}>INITIALIZING COMMAND CENTER...</h2>
                 <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
             </div>
         );
     }
-    return (
-        <div style={{ maxWidth: '800px', margin: '0 auto', paddingBottom: '4rem' }}>
-            <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem' }}>User Command Center</h1>
-            <p style={{ color: '#888', marginBottom: '2rem' }}>Manage your identity, security, and global parking preferences.</p>
 
-            {/* 1. Identity & Account Details */}
+    return (
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', gap: '3rem', paddingBottom: '4rem' }}>
             
-            <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                    <div style={{
-                        position: 'relative', width: '100px', height: '100px', borderRadius: '50%',
-                        background: `url(${user.avatar}) center/cover`,
-                        border: `3px solid ${user.tier === 'Gold' ? '#FFD700' : '#3b82f6'}`,
-                        boxShadow: `0 0 20px ${user.tier === 'Gold' ? '#FFD70080' : '#3b82f680'}`
-                    }}>
-                        <div style={{ position: 'absolute', bottom: '-10px', left: '50%', transform: 'translateX(-50%)', background: user.tier === 'Gold' ? '#FFD700' : '#3b82f6', color: '#000', padding: '2px 10px', borderRadius: '10px', fontSize: '0.7rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
-                            {user.tier} TIER
+            {/* --- LEFT SIDEBAR NAV --- */}
+            <div style={{ width: '280px', flexShrink: 0 }}>
+                {/* Profile Identity Card */}
+                <div style={{ marginBottom: '2.5rem', textAlign: 'center' }}>
+                    <div style={{ position: 'relative', width: '100px', height: '100px', margin: '0 auto 1.5rem auto' }} onClick={handleAvatarClick}>
+                        <div style={{
+                            width: '100%', height: '100%', borderRadius: '50%',
+                            background: `url(${user.avatar}) center/cover`,
+                            border: `3px solid ${user.tier === 'Gold' ? '#FFD700' : '#00E676'}`,
+                            boxShadow: `0 0 20px ${user.tier === 'Gold' ? '#FFD70040' : '#00E67640'}`
+                        }} />
+                        <div style={{
+                            position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', 
+                            borderRadius: '50%', background: 'rgba(0,0,0,0.5)', display: 'flex', 
+                            alignItems: 'center', justifyContent: 'center', opacity: 0, transition: '0.3s',
+                            cursor: 'pointer'
+                        }} onMouseEnter={e => e.currentTarget.style.opacity = 1} onMouseLeave={e => e.currentTarget.style.opacity = 0}>
+                            <Camera color="#fff" size={24} />
                         </div>
                     </div>
-                    <div style={{ flex: 1 }}>
-                        <h2 style={{ fontSize: '1.8rem', color: '#fff', margin: '0 0 5px 0' }}>{user.name}</h2>
-                        <p style={{ color: '#888', margin: 0 }}>{user.email}</p>
+                    <h2 style={{ color: 'var(--text-primary)', fontSize: '1.5rem', fontWeight: '800', margin: '0 0 4px 0' }}>{user.name}</h2>
+                    <div style={{ display: 'flex', justifyContent: 'center' }}>
+                        <span style={{ 
+                            background: user.tier === 'Gold' ? '#FFD700' : '#00E676', 
+                            color: '#000', padding: '2px 10px', borderRadius: '12px', 
+                            fontSize: '0.65rem', fontWeight: '900', letterSpacing: '1px' 
+                        }}>
+                             {user.tier.toUpperCase()} MEMBER
+                        </span>
                     </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                    <div><label style={labelStyle}>Full Name</label><input type="text" value={user.name} onChange={(e) => updateProfile({ name: e.target.value })} style={inputStyle} /></div>
-                    <div><label style={labelStyle}>Phone Number</label><input type="tel" value={user.phone} onChange={(e) => updateProfile({ phone: e.target.value })} style={inputStyle} /></div>
-                </div>
-
-                <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '12px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: user.isBusiness ? '1rem' : 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><CreditCard color="#a855f7" /> <div style={{ color: '#fff' }}>Enable Business Profile</div></div>
-                        <CyberToggle checked={user.isBusiness} onChange={toggleBusinessMode} />
+                {/* Nav Links */}
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div style={sectionLinkStyle('account')} onClick={() => setActiveSection('account')}>
+                        <User size={18} /> Account
                     </div>
-                    {user.isBusiness && (
-                        <div className="animate-slide-down" style={{ display: 'flex', gap: '1rem' }}>
-                            <div style={{ flex: 1 }}>
-                                <input 
-                                    type="text" 
-                                    placeholder="Company Name" 
-                                    value={user.businessDetails?.company || ''}
-                                    onChange={(e) => updateProfile({ businessDetails: { ...user.businessDetails, company: e.target.value } })}
-                                    style={inputStyle} 
-                                />
+                    <div style={sectionLinkStyle('preferences')} onClick={() => setActiveSection('preferences')}>
+                        <Settings size={18} /> Preferences
+                    </div>
+                    <div style={sectionLinkStyle('notifications')} onClick={() => setActiveSection('notifications')}>
+                        <Bell size={18} /> Notifications
+                    </div>
+                    <div style={sectionLinkStyle('security')} onClick={() => setActiveSection('security')}>
+                        <ShieldCheck size={18} /> Security & Privacy
+                    </div>
+                </div>
+            </div>
+
+            {/* --- RIGHT CONTENT AREA --- */}
+            <div style={{ flex: 1 }}>
+                <header style={{ marginBottom: '2.5rem' }}>
+                    <h1 style={{ color: 'var(--text-primary)', fontSize: '2.2rem', fontWeight: 'bold', margin: '0 0 4px 0' }}>
+                        {activeSection.charAt(0).toUpperCase() + activeSection.slice(1)} Settings
+                    </h1>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>Manage your account security and global parking preferences.</p>
+                </header>
+
+                <div className="glass-card" style={{ padding: '2.5rem', minHeight: '500px' }}>
+                    {/* SECTION: ACCOUNT */}
+                    {activeSection === 'account' && (
+                        <div className="animate-fade-in">
+                            <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>CORE IDENTITY</h4>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
+                                <div><label style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>FULL NAME</label><input type="text" value={user.name} onChange={(e) => updateProfile({ name: e.target.value })} style={inputStyle} /></div>
+                                <div><label style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>PHONE NUMBER</label><input type="text" value={user.phone} onChange={(e) => updateProfile({ phone: e.target.value })} style={inputStyle} /></div>
                             </div>
-                            <div style={{ flex: 1 }}>
-                                <input 
-                                    type="text" 
-                                    placeholder="GSTIN (Optional)" 
-                                    value={user.businessDetails?.gstin || ''}
-                                    onChange={(e) => updateProfile({ businessDetails: { ...user.businessDetails, gstin: e.target.value } })}
-                                    style={inputStyle} 
-                                />
+                            
+                            <SettingsRow 
+                                title="Business Profile" 
+                                subtitle="Switch to GST-enabled invoicing" 
+                                action={<CyberToggle checked={user.isBusiness} onChange={toggleBusinessMode} />} 
+                            />
+                            {user.isBusiness && (
+                                <div style={{ background: 'var(--glass-bg)', padding: '1rem', borderRadius: '12px', marginTop: '1rem', display: 'flex', gap: '1rem' }}>
+                                    <input 
+                                        placeholder="Company Name" 
+                                        value={user.businessDetails?.company} 
+                                        onChange={(e) => updateProfile({ businessDetails: { company: e.target.value } })}
+                                        style={{ ...inputStyle, marginTop: 0 }} 
+                                    />
+                                    <input 
+                                        placeholder="GSTIN" 
+                                        value={user.businessDetails?.gstin} 
+                                        onChange={(e) => updateProfile({ businessDetails: { gstin: e.target.value } })}
+                                        style={{ ...inputStyle, marginTop: 0 }} 
+                                    />
+                                </div>
+                            )}
+                            <SettingsRow title="Primary Email" subtitle={user.email} action={<ChevronRight color="#444" />} />
+                        </div>
+                    )}
+
+                    {/* SECTION: PREFERENCES */}
+                    {activeSection === 'preferences' && (
+                        <div className="animate-fade-in">
+                            <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>SYSTEM THEME</h4>
+                            
+                            {/* Theme Selector Pills */}
+                            <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
+                                {[
+                                    { id: 'dark', label: 'Dark', icon: Moon },
+                                    { id: 'light', label: 'Light', icon: Sun },
+                                    { id: 'system', label: 'System', icon: Monitor }
+                                ].map(t => (
+                                    <div 
+                                        key={t.id}
+                                        onClick={() => updatePreferences('theme', t.id)}
+                                        style={{
+                                            flex: 1,
+                                            padding: '12px',
+                                            borderRadius: '12px',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            gap: '6px',
+                                            transition: '0.2s',
+                                            border: preferences.theme === t.id ? '1px solid #00E676' : '1px solid var(--glass-border)',
+                                            background: preferences.theme === t.id ? 'rgba(0, 230, 118, 0.05)' : 'var(--sidebar-active-bg)',
+                                            color: preferences.theme === t.id ? '#00E676' : 'var(--text-secondary)'
+                                        }}
+                                        onMouseEnter={e => !preferences.theme === t.id && (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)')}
+                                        onMouseLeave={e => !preferences.theme === t.id && (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)')}
+                                    >
+                                        <t.icon size={18} />
+                                        <span style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>{t.id.toUpperCase()}</span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Live Preview Strip */}
+                            <div style={{ 
+                                width: '100%', 
+                                height: '24px', 
+                                background: preferences.theme === 'light' ? '#eee' : '#111', 
+                                borderRadius: '6px', 
+                                marginBottom: '2.5rem',
+                                display: 'flex',
+                                alignItems: 'center',
+                                padding: '0 8px',
+                                gap: '8px',
+                                border: '1px solid rgba(255,255,255,0.05)',
+                                transition: '0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                            }}>
+                                <div style={{ width: '12px', height: '4px', background: '#00E676', borderRadius: '2px' }} />
+                                <div style={{ width: '40px', height: '4px', background: preferences.theme === 'light' ? '#ccc' : '#333', borderRadius: '2px' }} />
+                                <div style={{ marginLeft: 'auto', width: '8px', height: '8px', borderRadius: '50%', background: '#00E676' }} />
+                            </div>
+
+                            <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>AUTOPILOT & ALGORITHMS</h4>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
+                                <div>
+                                    <label style={{ color: '#666', fontSize: '0.75rem' }}>BASE LOCATION</label>
+                                    <select 
+                                        value={preferences.defaultLocation} 
+                                        onChange={(e) => updatePreferences('defaultLocation', e.target.value)}
+                                        style={inputStyle}
+                                    >
+                                        {LOCATIONS.map(loc => <option key={loc.id} value={loc.id} style={{ background: '#1a1a1a' }}>{loc.label}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style={{ color: '#666', fontSize: '0.75rem' }}>DEFAULT VEHICLE</label>
+                                    <select 
+                                        value={preferences.defaultVehicle} 
+                                        onChange={(e) => updatePreferences('defaultVehicle', e.target.value)}
+                                        style={inputStyle}
+                                    >
+                                        {VEHICLES.map(v => <option key={v.id} value={v.id} style={{ background: '#1a1a1a' }}>{v.label}</option>)}
+                                    </select>
+                                </div>
+                            </div>
+                            <SettingsRow title="Accessible Parking" subtitle="Prioritize Blue slots near elevators" action={<CyberToggle checked={preferences.accessibility} onChange={() => updatePreferences('accessibility', !preferences.accessibility)} />} />
+                            <SettingsRow title="ANPR Direct Entry" subtitle="Speed up entry via camera recognition" action={<CyberToggle checked={preferences.anprConsent} onChange={() => updatePreferences('anprConsent', !preferences.anprConsent)} />} />
+                        </div>
+                    )}
+
+                    {/* SECTION: NOTIFICATIONS */}
+                    {activeSection === 'notifications' && (
+                        <div className="animate-fade-in">
+                            <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1rem' }}>CHANNELS</h4>
+                            <div style={{ display: 'flex', gap: '10px', marginBottom: '2.5rem' }}>
+                                {['Push', 'SMS', 'WhatsApp'].map(ch => (
+                                    <button 
+                                        key={ch} 
+                                        onClick={() => updateNotificationChannel(ch)}
+                                        style={{ 
+                                            padding: '8px 20px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 'BOLD',
+                                            background: notifications.channels.includes(ch) ? '#00E676' : 'rgba(255,255,255,0.05)',
+                                            color: notifications.channels.includes(ch) ? '#000' : '#888', border: 'none', cursor: 'pointer'
+                                        }}
+                                    >
+                                        {ch}
+                                    </button>
+                                ))}
+                            </div>
+                            <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1rem' }}>ALERTS</h4>
+                            <SettingsRow title="Session Expiry" subtitle="15-min warning before expiry" action={<CyberToggle checked={notifications.settings.timeWarnings} onChange={() => toggleNotificationSetting('timeWarnings')} />} />
+                            <SettingsRow title="Wallet Threshold" subtitle="Alert when balance drops below ₹100" action={<CyberToggle checked={notifications.settings.walletHealth} onChange={() => toggleNotificationSetting('walletHealth')} />} />
+                            <SettingsRow title="Gate Events" subtitle="Notify on Entry/Exit events" action={<CyberToggle checked={notifications.settings.securityAlerts} onChange={() => toggleNotificationSetting('securityAlerts')} />} />
+                        </div>
+                    )}
+
+                    {/* SECTION: SECURITY */}
+                    {activeSection === 'security' && (
+                        <div className="animate-fade-in">
+                            <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>BIOMETRIC & FA</h4>
+                            <SettingsRow title="Biometric Lock" subtitle="Require FaceID for app entry" action={<CyberToggle checked={preferences.biometrics} onChange={() => updatePreferences('biometrics', !preferences.biometrics)} />} />
+                            <SettingsRow title="Two-Factor (2FA)" subtitle="OTP required for wallet deductions" action={<CyberToggle checked={preferences.twoFactor} onChange={() => updatePreferences('twoFactor', !preferences.twoFactor)} />} />
+                            
+                            <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', margin: '2rem 0 1rem 0' }}>SESSIONS</h4>
+                            <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1.25rem', borderRadius: '12px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1rem' }}>
+                                    <Smartphone size={20} color="#00E676" />
+                                    <div>
+                                        <div style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 'bold' }}>iPhone 12 Pro (iOS 18)</div>
+                                        <div style={{ color: '#444', fontSize: '0.7rem' }}>Active Now • Mumbai, India</div>
+                                    </div>
+                                </div>
+                                <button style={{ width: '100%', padding: '10px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: '#888', borderRadius: '8px', fontSize: '0.8rem', cursor: 'pointer' }}>
+                                    Session Management <ChevronRight size={14} />
+                                </button>
                             </div>
                         </div>
                     )}
                 </div>
-            </div>
-            
 
-            {/* 2. System & Parking Preferences */}
-            <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem' }}>
-                <h3 style={sectionTitleStyle}><Settings color="#60a5fa" /> System Preferences</h3>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
-                    <div>
-                        <label style={labelStyle}>Default Base Location</label>
-                        <select 
-                            value={preferences.defaultLocation}
-                            onChange={(e) => updatePreferences('defaultLocation', e.target.value)}
-                            style={{ ...inputStyle, appearance: 'none', backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right .7em top 50%', backgroundSize: '.65em auto' }}
+                {/* --- DANGER ZONE (DETERMINISTIC AT BOTTOM) --- */}
+                <div style={{ marginTop: '2.5rem', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '2.5rem' }}>
+                     <h4 style={{ color: '#ff5252', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>DANGER ZONE</h4>
+                     <div style={{ display: 'flex', gap: '1.5rem' }}>
+                        <div 
+                            style={{ flex: 1, padding: '1.25rem', background: 'rgba(239, 68, 68, 0.03)', border: '1px solid rgba(239, 68, 68, 0.1)', borderRadius: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+                            onClick={() => deleteAccount()}
                         >
-                            <option value="TRP MALL">Phoenix Palladium Mall</option>
-                            <option value="ALPHA-TECH">Tech Park Alpha</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label style={labelStyle}>Default Vehicle Link</label>
-                        <select 
-                            value={preferences.defaultVehicle}
-                            onChange={(e) => updatePreferences('defaultVehicle', e.target.value)}
-                            style={{ ...inputStyle, appearance: 'none', backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right .7em top 50%', backgroundSize: '.65em auto' }}
-                        >
-                            <option value="GJ-01-AB-1234">GJ-01-AB-1234 (Tesla)</option>
-                            <option value="MH-02-CP-9999">MH-02-CP-9999 (Honda)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div style={{ background: preferences.accessibility ? 'rgba(59, 130, 246, 0.1)' : 'rgba(255,255,255,0.02)', border: preferences.accessibility ? '1px solid #3b82f6' : '1px solid rgba(255,255,255,0.05)', padding: '1.5rem', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', transition: 'all 0.3s' }}>
-                    <div>
-                        <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '1.1rem' }}>Require Accessible Parking</div>
-                        <div style={{ color: '#888', fontSize: '0.85rem' }}>Algorithm will prioritize Blue slots near elevators</div>
-                    </div>
-                    <CyberToggle checked={preferences.accessibility} onChange={() => updatePreferences('accessibility', !preferences.accessibility)} />
-                </div>
-            </div>
-
-            {/* 3. Notification Matrix */}
-            <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem' }}>
-                <h3 style={sectionTitleStyle}><Bell color="#f59e0b" /> Notification Matrix</h3>
-
-                <div style={{ marginBottom: '2rem' }}>
-                    <p style={labelStyle}>Channel Preferences</p>
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                        {['Push', 'SMS', 'WhatsApp'].map((ch) => (
-                            <button 
-                                key={ch} 
-                                onClick={() => updateNotificationChannel(ch)}
-                                style={{ 
-                                    padding: '6px 16px', 
-                                    borderRadius: '20px', 
-                                    background: notifications.channels.includes(ch) ? '#f59e0b' : 'rgba(255,255,255,0.05)', 
-                                    color: notifications.channels.includes(ch) ? '#000' : '#888', 
-                                    border: 'none', 
-                                    fontWeight: 'bold', 
-                                    cursor: 'pointer',
-                                    transition: 'all 0.2s'
-                                }}
-                            >
-                                {ch}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                    {[
-                        { id: 'timeWarnings', label: 'Time Warnings', desc: 'Alert me 15 minutes before session expiry' },
-                        { id: 'walletHealth', label: 'Wallet Health', desc: 'Notify when balance drops below ₹100' },
-                        { id: 'serviceHub', label: 'Service Hub', desc: 'Ping when Car Wash is finished or EV is charged' },
-                        { id: 'securityAlerts', label: 'Security Alerts', desc: 'Notify if vehicle exits the lot unexpectedly' }
-                    ].map((item) => (
-                        <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div>
-                                <div style={{ color: '#fff', fontWeight: 'bold' }}>{item.label}</div>
-                                <div style={{ color: '#888', fontSize: '0.85rem' }}>{item.desc}</div>
+                                <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.95rem' }}>Delete Account</div>
+                                <div style={{ color: '#666', fontSize: '0.75rem' }}>Permanently erase all data</div>
                             </div>
-                            <CyberToggle checked={notifications.settings[item.id]} onChange={() => toggleNotificationSetting(item.id)} />
+                            <Trash2 color="#ff5252" size={20} />
                         </div>
-                    ))}
-                </div>
-            </div>
-
-            {/* 4. Security & Access */}
-            <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem' }}>
-                <h3 style={sectionTitleStyle}><ShieldAlert color="#ef4444" /> Security & Access</h3>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '2rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div><div style={{ color: '#fff', fontWeight: 'bold' }}>Biometric Lock</div><div style={{ color: '#888', fontSize: '0.85rem' }}>Require Face ID / Fingerprint for app entry</div></div>
-                        <CyberToggle checked={preferences.biometrics} onChange={() => updatePreferences('biometrics', !preferences.biometrics)} />
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div><div style={{ color: '#fff', fontWeight: 'bold' }}>Two-Factor Authentication (2FA)</div><div style={{ color: '#888', fontSize: '0.85rem' }}>Require OTP for wallet changes</div></div>
-                        <CyberToggle checked={preferences.twoFactor} onChange={() => updatePreferences('twoFactor', !preferences.twoFactor)} />
-                    </div>
-                </div>
-
-                <div style={{ background: 'rgba(255,255,255,0.02)', padding: '1.5rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                    <p style={{ color: '#fff', fontWeight: 'bold', marginBottom: '1rem' }}>Active Devices</p>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '1rem' }}>
-                        <Smartphone color="#10b981" />
-                        <div style={{ flex: 1 }}>
-                            <div style={{ color: '#fff' }}>iPhone 12 Pro (iOS 18)</div>
-                            <div style={{ color: '#10b981', fontSize: '0.75rem' }}>Active Now • Mumbai, India</div>
+                        <div 
+                            style={{ flex: 1, padding: '1.25rem', background: 'rgba(255,255,255,0.01)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+                            onClick={() => logout()}
+                        >
+                            <div>
+                                <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.95rem' }}>Account Logout</div>
+                                <div style={{ color: '#666', fontSize: '0.75rem' }}>Sign out of this session</div>
+                            </div>
+                            <LogOut color="#888" size={20} />
                         </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '1.5rem', opacity: 0.6 }}>
-                        <MonitorSmartphone color="#888" />
-                        <div style={{ flex: 1 }}>
-                            <div style={{ color: '#fff' }}>Windows 11 HP Envy</div>
-                            <div style={{ color: '#888', fontSize: '0.75rem' }}>Last seen 2 hours ago</div>
-                        </div>
-                    </div>
-                    <button style={{ width: '100%', padding: '10px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>
-                        Log Out of All Other Devices
-                    </button>
+                     </div>
                 </div>
             </div>
-
-            {/* 5. Privacy & Data Control */}
-            <div className="glass-card" style={{ padding: '2rem', marginBottom: '2rem' }}>
-                <h3 style={sectionTitleStyle}><Database color="#a855f7" /> Privacy & Data Control</h3>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '1.5rem', marginBottom: '1.5rem' }}>
-                    <div>
-                        <div style={{ color: '#fff', fontWeight: 'bold' }}>ANPR Data Consent</div>
-                        <div style={{ color: '#888', fontSize: '0.85rem', maxWidth: '400px' }}>Allow cameras to store license plate data for 30 days for faster barrier entry.</div>
-                    </div>
-                    <CyberToggle checked={preferences.anprConsent} onChange={() => updatePreferences('anprConsent', !preferences.anprConsent)} />
-                </div>
-
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                    <button style={{ flex: 1, padding: '12px', background: 'transparent', border: '1px solid #60a5fa', color: '#60a5fa', borderRadius: '8px', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', fontWeight: 'bold' }}>
-                        <DownloadCloud size={18} /> Download My Data
-                    </button>
-                    <button style={{ flex: 1, padding: '12px', background: '#ef4444', border: 'none', color: '#fff', borderRadius: '8px', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', fontWeight: 'bold', boxShadow: '0 0 15px rgba(239, 68, 68, 0.4)' }}>
-                        <Trash2 size={18} /> Delete Account
-                    </button>
-                </div>
-            </div>
-
-            {/* 6. Support & App Info */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                    <button style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <MessageSquare size={16} /> Chat with Support
-                    </button>
-                    <button style={{ padding: '10px 20px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Phone size={16} /> Call Mall Security
-                    </button>
-                </div>
-                <div style={{ color: '#666', fontSize: '0.8rem', fontFamily: 'monospace', letterSpacing: '1px' }}>
-                    PARK MANAGER V1.0.4 (BUILD 2026)
-                </div>
-            </div>
-
         </div>
-        
     );
 };
 

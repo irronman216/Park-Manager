@@ -55,11 +55,11 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
         <aside style={{
             width: isCollapsed ? '80px' : '260px',
             padding: '2rem 1rem',
-            background: '#0a0a0a',
-            borderRight: '1px solid rgba(255,255,255,0.05)',
+            background: 'var(--bg-secondary)',
+            borderRight: '1px solid var(--glass-border)',
             display: 'flex',
             flexDirection: 'column',
-            transition: 'width 0.3s ease',
+            transition: 'width 0.3s ease, background 0.3s ease',
             overflow: 'hidden',
             whiteSpace: 'nowrap',
             height: '100vh',
@@ -88,7 +88,7 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                         overflow: 'hidden',
                         whiteSpace: 'nowrap'
                     }}>
-                        <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>Park Manager</h2>
+                        <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>Park Manager</h2>
                     </div>
                 </div>
 
@@ -219,14 +219,14 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                         width: '36px',
                         height: '36px',
                         borderRadius: '50%',
-                        background: 'rgba(255,255,255,0.1)',
+                        background: 'var(--sidebar-active-bg)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexShrink: 0,
-                        border: '1px solid rgba(255,255,255,0.2)'
+                        border: '1px solid var(--glass-border)'
                     }}>
-                        <User size={18} color="#fff" />
+                        <User size={18} color="var(--text-primary)" />
                     </div>
 
                     {/* User Info - Hides on Collapse */}
@@ -238,7 +238,7 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                         marginLeft: isCollapsed ? 0 : '10px',
                         whiteSpace: 'nowrap'
                     }}>
-                        <p style={{ fontSize: '0.9rem', fontWeight: '600', color: '#fff', margin: 0 }}>{user?.name || 'Loading...'}</p>
+                        <p style={{ fontSize: '0.9rem', fontWeight: '600', color: 'var(--text-primary)', margin: 0 }}>{user?.name || 'Loading...'}</p>
                         <Link to="/user/parkpass" style={{ fontSize: '0.75rem', color: '#FFD700', margin: 0, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
                             {user?.tier || '...'} Tier <ArrowRight size={10} />
                         </Link>

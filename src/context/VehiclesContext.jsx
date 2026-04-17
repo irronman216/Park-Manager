@@ -40,6 +40,23 @@ export const VehiclesProvider = ({ children }) => {
 
     const removeVehicle = (id) => {
         setVehicles(prev => prev.filter(v => v.id !== id));
+        console.log(`SQL: DELETE FROM user_vehicles WHERE id = ${id}`);
+    };
+
+    /**
+     * setPrimaryVehicle: Swaps the primary flag between vehicles
+     * SQL:
+     *  BEGIN;
+     *  UPDATE user_vehicles SET is_primary = false WHERE user_id = $1;
+     *  UPDATE user_vehicles SET is_primary = true WHERE id = $2;
+     *  COMMIT;
+     */
+    const setPrimaryVehicle = (id) => {
+        setVehicles(prev => prev.map(v => ({
+            ...v,
+            isPrimary: v.id === id
+        })));
+        console.log(`DB SYNC: Vehicle [${id}] set as primary.`);
     };
 
     const updateEVStats = (id, stats) => {
@@ -54,6 +71,7 @@ export const VehiclesProvider = ({ children }) => {
         error,
         addVehicle,
         removeVehicle,
+        setPrimaryVehicle,
         updateEVStats,
         primaryVehicle: vehicles.find(v => v.isPrimary) || vehicles[0]
     }), [vehicles, isLoading, error]);

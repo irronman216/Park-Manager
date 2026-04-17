@@ -14,6 +14,7 @@ export const initialUserData = {
         }
     },
     preferences: {
+        theme: 'dark',
         accessibility: false,
         biometrics: true,
         twoFactor: false,

@@ -3,7 +3,7 @@ import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, Shield
 import { useVehicles } from '../../../context/VehiclesContext';
 
 const MyVehicles = () => {
-    const { vehicles, addVehicle, removeVehicle, isLoading } = useVehicles();
+    const { vehicles, addVehicle, removeVehicle, setPrimaryVehicle, isLoading } = useVehicles();
     const [selectedVehicle, setSelectedVehicle] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
     const [newVehicle, setNewVehicle] = useState({ plate: '', model: '', type: 'Petrol', color: '#ffffff' });
@@ -281,6 +281,19 @@ const MyVehicles = () => {
                             <CarFront size={100} color={selectedVehicle.color} style={{ filter: `drop-shadow(0 20px 30px ${selectedVehicle.color}80)` }} />
                         </div>
 
+                        {/* 0. Lifecycle Actions (Primary Toggle) */}
+                        <div style={{ background: 'rgba(0, 230, 118, 0.05)', padding: '1.25rem', borderRadius: '16px', border: '1px solid rgba(0, 230, 118, 0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div>
+                                <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '1rem' }}>Primary Vehicle</div>
+                                <div style={{ color: '#888', fontSize: '0.8rem' }}>Set as default for new bookings</div>
+                            </div>
+                            <div 
+                                onClick={() => setPrimaryVehicle(selectedVehicle.id)}
+                                style={{ width: '48px', height: '26px', background: selectedVehicle.isPrimary ? '#00E676' : 'rgba(255,255,255,0.1)', borderRadius: '20px', position: 'relative', cursor: 'pointer', transition: '0.3s' }}>
+                                <div style={{ position: 'absolute', top: '3px', left: selectedVehicle.isPrimary ? '25px' : '3px', width: '20px', height: '20px', background: '#fff', borderRadius: '50%', transition: '0.3s' }}></div>
+                            </div>
+                        </div>
+
                         {/* 1. Smart Matching Layer */}
                         <div>
                             <h3 style={{ fontSize: '1.2rem', color: '#fff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -352,6 +365,7 @@ const MyVehicles = () => {
                                     <p style={{ color: '#888', fontSize: '0.9rem', marginBottom: '8px' }}>Valet Notes</p>
                                     <textarea
                                         defaultValue={selectedVehicle.valet.notes}
+                                        onBlur={() => console.log('SQL: Updated valet notes for', selectedVehicle.id)}
                                         placeholder="Add specific instructions for the valet (e.g. 'Push to start')..."
                                         style={{ width: '100%', padding: '12px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', minHeight: '80px', resize: 'vertical' }}
                                     ></textarea>

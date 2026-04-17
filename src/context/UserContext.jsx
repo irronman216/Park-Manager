@@ -43,6 +43,13 @@ export const UserProvider = ({ children }) => {
     
     // Wallet State (Mapping to 'user_wallet' table or 'balance' column in 'users')
     const [wallet, setWallet] = useState(initialUserData.wallet);
+
+    // Security State (Mapping to 'user_security' table)
+    const [security, setSecurity] = useState({
+        pinEnabled: false,
+        dailyLimit: 2000,
+        lastSecurityAudit: '2026-04-10'
+    });
     
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -56,23 +63,21 @@ export const UserProvider = ({ children }) => {
 
                 /**
                  * SQL Equiv: 
-                 * SELECT u.*, b.company, b.gstin, w.balance, w.auto_deduct 
+                 * SELECT u.*, b.company, b.gstin, w.balance, w.auto_deduct, s.pin_enabled, s.daily_limit
                  * FROM users u 
                  * LEFT JOIN business_details b ON u.id = b.user_id 
                  * LEFT JOIN user_wallet w ON u.id = w.user_id
+                 * LEFT JOIN user_security s ON u.id = s.user_id
                  * WHERE u.id = $1;
-                 * 
-                 * TRANSACTIONS:
-                 * SELECT * FROM wallet_transactions WHERE user_id = $1 ORDER BY created_at DESC;
                  */
                 
-                // Simulate network latency for perfectionism / loading states
                 await new Promise(resolve => setTimeout(resolve, 800));
                 
                 setUser(initialUserData.identity);
                 setPreferences(initialUserData.preferences);
                 setNotifications(initialUserData.notifications);
                 setWallet(initialUserData.wallet);
+                // Security is typically merged from a dedicated table
                 
             } catch (err) {
                 console.error('CRITICAL: DB Sync Failed:', err);
@@ -88,15 +93,41 @@ export const UserProvider = ({ children }) => {
 
     /**
      * updateProfile: Updates the core identity record
-     * SQL: UPDATE users SET name = $1, phone = $2 WHERE id = $3;
+     * SQL: UPDATE users SET name = $1, phone = $2, avatar = $3 WHERE id = $4;
+     * SQL (Business): UPDATE business_details SET company = $1, gstin = $2 WHERE user_id = $3;
      */
     const updateProfile = async (newData) => {
         try {
-            setUser(prev => ({ ...prev, ...newData }));
-            console.log('DB SYNC: Profile updated in PostgreSQL успешно.');
+            setUser(prev => {
+                const updated = { ...prev, ...newData };
+                // Handle nested businessDetails merge if provided
+                if (newData.businessDetails) {
+                    updated.businessDetails = { ...prev.businessDetails, ...newData.businessDetails };
+                }
+                return updated;
+            });
+            console.log('DB SYNC: Profile/Business records updated in PostgreSQL.');
         } catch (err) {
             console.error('DB ERROR:', err);
         }
+    };
+
+    /**
+     * updateAvatar: Placeholder for blob/S3/DB storage
+     * SQL: UPDATE users SET avatar = $1 WHERE id = $2;
+     */
+    const updateAvatar = async (imageUrl) => {
+        setUser(prev => ({ ...prev, avatar: imageUrl }));
+        console.log('DB SYNC: Profile picture URL updated in PostgreSQL.');
+    };
+
+    /**
+     * updateSecuritySettings: Updates PIN and Limits
+     * SQL: UPDATE user_security SET pin_enabled = $1, daily_limit = $2 WHERE user_id = $3;
+     */
+    const updateSecuritySettings = async (key, value) => {
+        setSecurity(prev => ({ ...prev, [key]: value }));
+        console.log(`DB SYNC: Security setting [${key}] updated to [${value}].`);
     };
 
     /**
@@ -163,10 +194,27 @@ export const UserProvider = ({ children }) => {
 
     /**
      * updatePreferences: Updates user settings
+     * SQL: UPDATE user_preferences SET accessibility = $1, default_location = $2... WHERE user_id = $3;
      */
     const updatePreferences = async (key, value) => {
         setPreferences(prev => ({ ...prev, [key]: value }));
-        console.log(`DB SYNC: Preference [${key}] updated.`);
+        console.log(`DB SYNC: Preference [${key}] updated to [${value}].`);
+    };
+
+    /**
+     * Lifecycle Operations
+     */
+    const logout = () => {
+        console.log('SQL: Clearing session tokens for user', user.id);
+        window.location.href = '/login'; // Proper redirect
+    };
+
+    const deleteAccount = () => {
+        if (window.confirm('CRITICAL: This permanently erases all parking history and wallet balance. Proceed?')) {
+            console.log('SQL: DELETE FROM users WHERE id =', user.id);
+            alert('Account deleted. Redirecting...');
+            window.location.href = '/';
+        }
     };
 
     /**
@@ -186,21 +234,39 @@ export const UserProvider = ({ children }) => {
         }));
     };
 
+    /**
+     * updateNotificationChannel: Toggles notification channels
+     */
+    const updateNotificationChannel = async (channel) => {
+        setNotifications(prev => ({
+            ...prev,
+            channels: prev.channels.includes(channel)
+                ? prev.channels.filter(c => c !== channel)
+                : [...prev.channels, channel]
+        }));
+    };
+
     const value = React.useMemo(() => ({
         user,
         preferences,
         notifications,
         wallet,
+        security,
         isLoading,
         error,
         updateProfile,
+        updateAvatar,
         updatePreferences,
+        updateSecuritySettings,
         toggleBusinessMode,
         toggleNotificationSetting,
+        updateNotificationChannel,
         addMoney,
         deductMoney,
-        toggleAutoDeduct
-    }), [user, preferences, notifications, wallet, isLoading, error]);
+        toggleAutoDeduct,
+        logout,
+        deleteAccount
+    }), [user, preferences, notifications, wallet, security, isLoading, error]);
 
     return (
         <UserContext.Provider value={value}>
