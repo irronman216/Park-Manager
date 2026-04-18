@@ -18,7 +18,9 @@ import {
     Lock,
     ArrowRight,
     Wrench,
-    ChevronDown
+    ChevronDown,
+    Plus,
+    Check
 } from 'lucide-react';
 import { useVehicles } from '../context/VehiclesContext';
 import { useUser } from '../context/UserContext';

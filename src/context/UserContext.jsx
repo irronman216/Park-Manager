@@ -144,7 +144,7 @@ export const UserProvider = ({ children }) => {
             date: 'Just Now',
             amount: -cost,
             status: 'Success',
-            method: cycle === 'monthly' ? 'Wallet' : 'FASTag', // Default if not specified
+            method: 'Wallet', // Default to Wallet now that FASTag is removed from activation UI
             breakdown: { base: cost, gst: 0 }
         };
 

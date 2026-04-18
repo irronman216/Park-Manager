@@ -3,7 +3,7 @@ import {
     Settings, Bell, CreditCard, Smartphone, MonitorSmartphone, 
     ShieldAlert, Database, DownloadCloud, Trash2, MessageSquare, 
     Phone, User, ShieldCheck, ChevronRight, Camera, LogOut,
-    Moon, Sun, Monitor
+    Moon, Sun, Monitor, Loader2
 } from 'lucide-react';
 import { useUser } from '../../../context/UserContext';
 
@@ -25,6 +25,35 @@ const UserProfile = () => {
 
     const [activeSection, setActiveSection] = useState('account');
     const fileInputRef = useRef(null);
+
+    // Form State for local edits
+    const [editMode, setEditMode] = useState(false);
+    const [formData, setFormData] = useState({
+        name: user.name,
+        phone: user.phone,
+        email: user.email
+    });
+    const [isSaving, setIsSaving] = useState(false);
+    const [saveSuccess, setSaveSuccess] = useState(false);
+
+    // Sync form data if user changes elsewhere
+    React.useEffect(() => {
+        setFormData({
+            name: user.name,
+            phone: user.phone,
+            email: user.email
+        });
+    }, [user]);
+
+    const handleSaveProfile = async () => {
+        setIsSaving(true);
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        await updateProfile(formData);
+        setIsSaving(false);
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3000);
+    };
 
     // Cropper State
     const [cropImage, setCropImage] = useState(null);
@@ -266,11 +295,25 @@ const UserProfile = () => {
                 <div className="glass-card" style={{ padding: '2.5rem', minHeight: '500px' }}>
                     {activeSection === 'account' && (
                         <div className="animate-fade-in">
-                            <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>CORE IDENTITY</h4>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
-                                <div><label style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>FULL NAME</label><input type="text" value={user.name} onChange={(e) => updateProfile({ name: e.target.value })} style={inputStyle} /></div>
-                                <div><label style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>PHONE NUMBER</label><input type="text" value={user.phone} onChange={(e) => updateProfile({ phone: e.target.value })} style={inputStyle} /></div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                                <div><label style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>FULL NAME</label><input type="text" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} style={inputStyle} /></div>
+                                <div><label style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>PHONE NUMBER</label><input type="text" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} style={inputStyle} /></div>
                             </div>
+                            <div style={{ marginBottom: '2rem' }}>
+                                <label style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>PRIMARY EMAIL</label>
+                                <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={inputStyle} />
+                            </div>
+
+                            <button 
+                                onClick={handleSaveProfile}
+                                disabled={isSaving}
+                                style={{ 
+                                    width: '100%', padding: '14px', borderRadius: '12px', background: saveSuccess ? '#00E676' : '#fff', color: '#000', fontWeight: 'bold', border: 'none', cursor: 'pointer', marginBottom: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: '0.3s'
+                                }}
+                            >
+                                {isSaving ? <Loader2 className="animate-spin" size={20} /> : (saveSuccess ? <ShieldCheck size={20} /> : null)}
+                                {isSaving ? 'COMMITING TO DB...' : (saveSuccess ? 'PROFILE SAVED!' : 'UPDATE PROFILE')}
+                            </button>
                             
                             <SettingsRow 
                                 title="Business Profile" 
@@ -293,7 +336,11 @@ const UserProfile = () => {
                                     />
                                 </div>
                             )}
-                            <SettingsRow title="Primary Email" subtitle={user.email} action={<ChevronRight color="#444" />} />
+                            <SettingsRow 
+                                title="Data Portability" 
+                                subtitle="Download your parking history as CSV" 
+                                action={<DownloadCloud color="#00E676" size={20} style={{ cursor: 'pointer' }} />} 
+                            />
                         </div>
                     )}
 

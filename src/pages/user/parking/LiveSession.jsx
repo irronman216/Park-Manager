@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useBookings } from '../../../context/BookingsContext';
 import DigitalTwin from '../components/live-session/DigitalTwin';
 import ActionDock from '../components/live-session/ActionDock';
 import LiveFeed from '../components/live-session/LiveFeed';
-import { ArrowLeft, Clock, HelpCircle, LogOut, CloudRain, Zap } from 'lucide-react';
+import { ArrowLeft, Clock, HelpCircle, LogOut, CloudRain, Zap, Loader2, CheckCircle2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const LiveSession = () => {
@@ -11,8 +11,17 @@ const LiveSession = () => {
     // Access the mock active session and endSession method
     const { activeSession: session, endSession } = useBookings();
 
+    const [supportStatus, setSupportStatus] = useState('idle'); // idle, connecting, connected
+
     const handleAction = (actionId) => {
         console.log(`Action triggered: ${actionId}`);
+    };
+
+    const handleContactSupport = () => {
+        setSupportStatus('connecting');
+        setTimeout(() => {
+            setSupportStatus('connected');
+        }, 2000);
     };
 
     const handleEndSession = () => {
@@ -233,7 +242,20 @@ const LiveSession = () => {
                             <h4 style={{ color: '#fff', margin: 0 }}>Need Help?</h4>
                             <p style={{ color: '#666', fontSize: '0.85rem', margin: '4px 0 0 0' }}>Chat with our 24/7 support hub.</p>
                         </div>
-                        <button style={{ marginLeft: 'auto', padding: '8px 16px', background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '6px', color: '#fff', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}>Contact</button>
+                        <button 
+                            onClick={handleContactSupport}
+                            disabled={supportStatus !== 'idle'}
+                            style={{ 
+                                marginLeft: 'auto', padding: '8px 16px', 
+                                background: supportStatus === 'connected' ? '#00E676' : 'rgba(255,255,255,0.1)', 
+                                border: 'none', borderRadius: '6px', color: supportStatus === 'connected' ? '#000' : '#fff', 
+                                fontSize: '0.8rem', fontWeight: 'bold', cursor: supportStatus === 'idle' ? 'pointer' : 'default',
+                                transition: '0.3s', display: 'flex', alignItems: 'center', gap: '6px'
+                            }}
+                        >
+                            {supportStatus === 'connecting' && <Loader2 size={14} className="animate-spin" />}
+                            {supportStatus === 'idle' ? 'Contact' : supportStatus === 'connecting' ? 'Connecting...' : 'Agent Assigned!'}
+                        </button>
                     </div>
 
                     <div className="glass-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid rgba(255, 82, 82, 0.3)', background: 'rgba(255, 82, 82, 0.05)', borderRadius: '16px' }}>

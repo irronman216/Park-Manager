@@ -102,7 +102,7 @@ const FindParking = () => {
         const [levH, levM] = [parseInt(leavingTime.split(':')[0]), parseInt(leavingTime.split(':')[1].split(' ')[0])];
 
         let durationMins = bookingDuration * 60;
-        const hours = Math.max(1, Math.ceil(durationMins / 60));
+        const hours = durationMins / 60;
         const rate = vehicleType === 'Bike' ? 20 : 50; 
         const cost = hours * rate;
         const displayDuration = `${Math.floor(durationMins / 60)}h ${durationMins % 60}m`;
@@ -526,7 +526,7 @@ const FindParking = () => {
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#111', padding: '12px', borderRadius: '12px', border: '1px solid #222' }}> <CheckCircle size={16} color="#888" /><span style={{ color: '#fff' }}>{leavingTime}</span> </div>
                                         </div>
                                     </div>
-                                    <div style={{ marginTop: '15px' }}> <input type="range" min="1" max="24" value={bookingDuration} onChange={e => setBookingDuration(parseInt(e.target.value))} style={{ width: '100%', accentColor: '#00E676' }} /> <div style={{ display: 'flex', justifyContent: 'space-between', color: '#666', fontSize: '0.7rem', marginTop: '5px' }}><span>Duration: {bookingDuration} Hours</span><span>Max 24h</span></div> </div>
+                                    <div style={{ marginTop: '15px' }}> <input type="range" min="0.5" max="24" step="0.5" value={bookingDuration} onChange={e => setBookingDuration(parseFloat(e.target.value))} style={{ width: '100%', accentColor: '#00E676' }} /> <div style={{ display: 'flex', justifyContent: 'space-between', color: '#666', fontSize: '0.7rem', marginTop: '5px' }}><span>Duration: {bookingDuration} Hours</span><span>Max 24h</span></div> </div>
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     <h3 style={{ color: '#fff', fontSize: '0.9rem', letterSpacing: '1px' }}>Add-on Services</h3>
@@ -555,7 +555,7 @@ const FindParking = () => {
                                         {subscription?.active && (
                                             <div style={{ display: 'flex', justifyContent: 'space-between', color: '#ff4444', fontSize: '0.9rem', padding: '8px', background: 'rgba(255,68,68,0.05)', borderRadius: '8px', border: '1px dashed rgba(255,68,68,0.2)' }}>
                                                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Crown size={14} /> ParkPass Discount ({subscription.tier})</span>
-                                                <span>- {formatCurrency(subscription.tier === 'Gold' ? 40 : 80)}</span>
+                                                <span>- {formatCurrency(subscription.tier === 'Gold' ? Math.round(getDurationAndCost().cost * 0.1) : Math.round(getDurationAndCost().cost * 0.25))}</span>
                                             </div>
                                         )}
                                         
@@ -566,7 +566,7 @@ const FindParking = () => {
                                                 {formatCurrency(
                                                     getDurationAndCost().cost + 
                                                     selectedServices.reduce((a, b) => a + (b === 'valet' ? 99 : b === 'wash' ? 149 : 80), 0) - 
-                                                    (subscription?.active ? (subscription.tier === 'Gold' ? 40 : 80) : 0)
+                                                    (subscription?.active ? (subscription.tier === 'Gold' ? Math.round(getDurationAndCost().cost * 0.1) : Math.round(getDurationAndCost().cost * 0.25)) : 0)
                                                 )}
                                             </span>
                                         </div>

@@ -14,7 +14,7 @@ const ParkPass = () => {
     // Payment & Success States
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [pendingTier, setPendingTier] = useState(null);
-    const [paymentMethod, setPaymentMethod] = useState('FASTag');
+    const [paymentMethod, setPaymentMethod] = useState('Wallet');
     const [upiId, setUpiId] = useState('');
     const [isProcessing, setIsProcessing] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
@@ -112,9 +112,9 @@ const ParkPass = () => {
                             <h4 style={{ color: '#fff', fontSize: '0.9rem', marginBottom: '15px', textTransform: 'uppercase', letterSpacing: '1px' }}>Pay Via</h4>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '30px' }}>
                                 {[
-                                    { id: 'FASTag', icon: <CreditCard size={18} />, label: 'FASTag Automated' },
                                     { id: 'Wallet', icon: <Wallet size={18} />, label: `ParkWallet (₹${wallet?.balance || 0})` },
-                                    { id: 'UPI', icon: <Smartphone size={18} />, label: 'UPI / NetBanking' }
+                                    { id: 'UPI', icon: <Smartphone size={18} />, label: 'UPI / NetBanking' },
+                                    { id: 'Other', icon: <CreditCard size={18} />, label: 'Other (Offline / Card)' }
                                 ].map(method => (
                                     <div key={method.id}>
                                         <button 
