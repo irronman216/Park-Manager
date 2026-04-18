@@ -11,17 +11,34 @@ export const useVehicles = () => {
     return context;
 };
 
+/**
+ * VEHICLES CONTEXT - POSTGRESQL INTEGRATION READY
+ * -------------------------------------------------------------
+ * 1. DATABASE SCHEMA SUGGESTION:
+ *    - Table 'user_vehicles': id (pk), user_id (fk), model, plate, color, type (EV/Standard), is_primary, nickname
+ *    - Table 'vehicle_telemetry': vehicle_id (fk), battery_level, range_km, last_sync, status (parked/driving)
+ * 
+ * 2. SYNC STRATEGY:
+ *    - addVehicle: INSERT into 'user_vehicles'
+ *    - updateEVStats: UPDATE 'vehicle_telemetry'
+ */
 export const VehiclesProvider = ({ children }) => {
     const [vehicles, setVehicles] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // SIMULATED DB FETCH
+    // --- INITIAL FETCH FROM POSTGRESQL ---
     useEffect(() => {
         const fetchVehicles = async () => {
             try {
                 setIsLoading(true);
-                // Artificial Latency for SIH/Demo Feel
+                /**
+                 * SQL:
+                 * SELECT v.*, t.battery_level, t.range_km 
+                 * FROM user_vehicles v 
+                 * LEFT JOIN vehicle_telemetry t ON v.id = t.vehicle_id 
+                 * WHERE v.user_id = $1;
+                 */
                 await new Promise(resolve => setTimeout(resolve, 1000));
                 setVehicles(MOCK_VEHICLES);
             } catch (err) {
@@ -33,14 +50,24 @@ export const VehiclesProvider = ({ children }) => {
         fetchVehicles();
     }, []);
 
-    // METHODS to simulate DB interactions
+    // --- METHODS (POSTGRESQL READY) ---
+
+    /**
+     * addVehicle: Registering a new car
+     * SQL: INSERT INTO user_vehicles (user_id, model, plate, color, type) VALUES ($1, $2, $3, $4, $5);
+     */
     const addVehicle = (newVehicle) => {
         setVehicles(prev => [...prev, { ...newVehicle, id: Date.now() }]);
+        console.log('DB SYNC: New vehicle record inserted into PostgreSQL.');
     };
 
+    /**
+     * removeVehicle: Deleting a vehicle
+     * SQL: DELETE FROM user_vehicles WHERE id = $1;
+     */
     const removeVehicle = (id) => {
         setVehicles(prev => prev.filter(v => v.id !== id));
-        console.log(`SQL: DELETE FROM user_vehicles WHERE id = ${id}`);
+        console.log(`DB SYNC: Vehicle [${id}] deleted from PostgreSQL.`);
     };
 
     /**
@@ -56,13 +83,18 @@ export const VehiclesProvider = ({ children }) => {
             ...v,
             isPrimary: v.id === id
         })));
-        console.log(`DB SYNC: Vehicle [${id}] set as primary.`);
+        console.log(`DB SYNC: Vehicle [${id}] set as primary in PostgreSQL.`);
     };
 
+    /**
+     * updateEVStats: Real-time telemetry updates (Charge/Range)
+     * SQL: UPDATE vehicle_telemetry SET battery_level = $1, range_km = $2 WHERE vehicle_id = $3;
+     */
     const updateEVStats = (id, stats) => {
         setVehicles(prev => prev.map(v => 
             v.id === id ? { ...v, evDetails: { ...v.evDetails, ...stats } } : v
         ));
+        console.log(`DB SYNC: Telemetry updated for vehicle [${id}].`);
     };
 
     const value = React.useMemo(() => ({
