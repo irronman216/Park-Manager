@@ -45,6 +45,7 @@ const FindParking = () => {
     const [paymentMethod, setPaymentMethod] = useState('');
     const [zoom, setZoom] = useState(1.0);
     const [slotPopup, setSlotPopup] = useState(null);
+    const [selectedServices, setSelectedServices] = useState([]);
 
     // Refs for Auto-scrolling
     const carZoneRef = useRef(null);
@@ -89,7 +90,15 @@ const FindParking = () => {
         setPaymentMethod(method);
         setBookingState('processing');
         setTimeout(() => {
-            const { displayDuration } = getDurationAndCost();
+            const { cost: baseCost, displayDuration } = getDurationAndCost();
+            const servicesMap = { valet: 99, wash: 149, ev: 80 };
+            const servicesList = selectedServices.map(id => ({
+                id,
+                name: { valet: 'Valet', wash: 'Car Wash', ev: 'EV Prep' }[id],
+                price: servicesMap[id]
+            }));
+            const totalCost = baseCost + selectedServices.reduce((sum, id) => sum + servicesMap[id], 0);
+
             const newBooking = {
                 id: `RES-${Math.floor(1000 + Math.random() * 9000)}`,
                 date: new Date(),
@@ -99,7 +108,9 @@ const FindParking = () => {
                 vehicle: primaryVehicle ? `${primaryVehicle.year} ${primaryVehicle.model}` : vehicleType,
                 plate: primaryVehicle?.plate || 'MH-04-XX-0000',
                 slotType: selectedSlot.type,
-                status: 'Confirmed'
+                status: 'Confirmed',
+                services: servicesList,
+                totalCost: totalCost
             };
 
             addBooking(newBooking);
@@ -189,7 +200,7 @@ const FindParking = () => {
                         const rect = e.currentTarget.getBoundingClientRect();
                         const containerRect = e.currentTarget.closest('.map-scrollbar').getBoundingClientRect();
                         const yCoord = (rect.top - containerRect.top);
-                        
+
                         setSlotPopup({
                             slot,
                             x: (rect.left - containerRect.left + (rect.width / 2)) / zoom,
@@ -205,7 +216,7 @@ const FindParking = () => {
                     alignItems: 'center', justifyContent: 'center', cursor: isClickable ? 'pointer' : 'default',
                     position: 'relative', transform: `rotate(${rotation}deg)`, transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                     opacity: style.opacity, pointerEvents: style.opacity < 0.2 ? 'none' : 'auto',
-                    boxShadow: style.isRecommended ? `0 0 15px ${style.border}` : 'none', 
+                    boxShadow: style.isRecommended ? `0 0 15px ${style.border}` : 'none',
                     zIndex: isRecommended ? 10 : 1,
                     flexShrink: 0
                 }}
@@ -217,14 +228,14 @@ const FindParking = () => {
                     {slot.id.split('-').pop()}
                 </span>
                 {style.icon && (
-                    <span style={{ 
-                        fontSize: slot.sizeClass === 'SUV' ? '1.8rem' : '1.4rem', 
+                    <span style={{
+                        fontSize: slot.sizeClass === 'SUV' ? '1.8rem' : '1.4rem',
                         filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))',
-                        transform: `rotate(${-rotation}deg) ${flipIcon ? 'scaleX(-1)' : ''}` 
+                        transform: `rotate(${-rotation}deg) ${flipIcon ? 'scaleX(-1)' : ''}`
                     }}>
                         {style.icon}
                     </span>
-                 )}
+                )}
                 {style.isRecommended && <div style={{ position: 'absolute', bottom: '2px', fontSize: '0.45rem', color: style.border, fontWeight: '900', letterSpacing: '0.5px' }}>RECOMMENDED</div>}
             </div>
         );
@@ -250,7 +261,7 @@ const FindParking = () => {
             {/* LEFT FLARE */}
             <div style={{ position: 'absolute', top: '-22px', left: '-22px', width: '22px', height: '22px', borderBottom: '2px dashed #444', borderRight: '2px dashed #444', borderBottomRightRadius: '20px' }}></div>
             <div style={{ position: 'absolute', bottom: '-22px', left: '-22px', width: '22px', height: '22px', borderTop: '2px dashed #444', borderRight: '2px dashed #444', borderTopRightRadius: '20px' }}></div>
-            
+
             {/* RIGHT FLARE */}
             <div style={{ position: 'absolute', top: '-22px', right: '-22px', width: '22px', height: '22px', borderBottom: '2px dashed #444', borderLeft: '2px dashed #444', borderBottomLeftRadius: '20px' }}></div>
             <div style={{ position: 'absolute', bottom: '-22px', right: '-22px', width: '22px', height: '22px', borderTop: '2px dashed #444', borderLeft: '2px dashed #444', borderBottomLeftRadius: '20px' }}></div>
@@ -324,19 +335,19 @@ const FindParking = () => {
 
     const BuildingCore = ({ name }) => (
         <div style={{
-            width: '100%', 
-            background: 'var(--bg-secondary)', 
-            border: '3px solid #333', 
-            borderLeft: '6px solid #4caf50', 
-            borderRadius: '12px', 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            padding: '15px', 
-            position: 'relative', 
+            width: '100%',
+            background: 'var(--bg-secondary)',
+            border: '3px solid #333',
+            borderLeft: '6px solid #4caf50',
+            borderRadius: '12px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '15px',
+            position: 'relative',
             boxShadow: 'inset 0 0 40px rgba(0,0,0,0.8), 0 15px 30px rgba(0,0,0,0.4)',
-            margin: '15px 0', 
-            zIndex: 10 
+            margin: '15px 0',
+            zIndex: 10
         }}>
             <div style={{ position: 'absolute', top: '-8px', left: '-8px', right: '-8px', bottom: '-8px', border: '2px dashed #4caf50', background: 'rgba(76, 175, 80, 0.04)', borderRadius: '14px', zIndex: -1 }}></div>
             <div style={{ display: 'flex', gap: '30px', alignItems: 'center', width: '100%', justifyContent: 'space-between', maxWidth: '550px' }}>
@@ -436,24 +447,24 @@ const FindParking = () => {
                 </header>
 
                 {/* 2. Map Container */}
-                <div className="glass-card" style={{ 
-                    position: 'relative', 
-                    background: 'var(--bg-color)', 
-                    border: '4px solid #333', 
-                    padding: '1rem', 
-                    overflow: 'hidden', 
-                    height: '75vh' 
+                <div className="glass-card" style={{
+                    position: 'relative',
+                    background: 'var(--bg-color)',
+                    border: '4px solid #333',
+                    padding: '1rem',
+                    overflow: 'hidden',
+                    height: '75vh'
                 }}>
                     <ZoomControls />
-                    <div className="map-scrollbar" style={{ 
-                        width: '100%', 
-                        height: '100%', 
-                        overflow: 'auto', 
+                    <div className="map-scrollbar" style={{
+                        width: '100%',
+                        height: '100%',
+                        overflow: 'auto',
                         padding: '40px',
                         background: 'rgba(0,0,0,0.2)'
                     }}>
                         {/* SCROLLABLE WRAPPER THAT RESPECTS SCALE */}
-                        <div style={{ 
+                        <div style={{
                             width: 'fit-content',
                             height: 'fit-content',
                             transform: `scale(${zoom})`,
@@ -698,16 +709,16 @@ const FindParking = () => {
 
                     {/* SLOT POPUP OVERLAY */}
                     {slotPopup && (
-                        <div style={{ 
-                            position: 'absolute', 
-                            left: slotPopup.x * zoom, 
-                            top: slotPopup.y * zoom, 
-                            transform: slotPopup.shouldFlip ? 'translate(-50%, 20%)' : 'translate(-50%, -110%)', 
-                            zIndex: 1000, 
-                            background: 'rgba(0,0,0,0.95)', 
-                            border: '1px solid #FFD700', 
-                            padding: '12px', 
-                            borderRadius: '12px', 
+                        <div style={{
+                            position: 'absolute',
+                            left: slotPopup.x * zoom,
+                            top: slotPopup.y * zoom,
+                            transform: slotPopup.shouldFlip ? 'translate(-50%, 20%)' : 'translate(-50%, -110%)',
+                            zIndex: 1000,
+                            background: 'rgba(0,0,0,0.95)',
+                            border: '1px solid #FFD700',
+                            padding: '12px',
+                            borderRadius: '12px',
                             width: '200px',
                             boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
                             backdropFilter: 'blur(10px)',
@@ -720,8 +731,8 @@ const FindParking = () => {
                             <div style={{ color: '#666', fontSize: '0.75rem', marginBottom: '10px' }}>
                                 {slotPopup.slot.type} • {slotPopup.slot.sizeClass}
                             </div>
-                            <button 
-                                onClick={() => { setSelectedSlot(slotPopup.slot); setSlotPopup(null); }} 
+                            <button
+                                onClick={() => { setSelectedSlot(slotPopup.slot); setSlotPopup(null); }}
                                 style={{ width: '100%', background: '#FFD700', color: '#000', border: 'none', padding: '10px', fontWeight: 'bold', borderRadius: '8px', cursor: 'pointer', transition: '0.2s' }}
                                 onMouseEnter={e => e.currentTarget.style.filter = 'brightness(1.1)'}
                                 onMouseLeave={e => e.currentTarget.style.filter = 'none'}
@@ -729,14 +740,14 @@ const FindParking = () => {
                                 Book This Slot
                             </button>
                             {/* Pointer Arrow */}
-                            <div style={{ 
-                                position: 'absolute', 
-                                [slotPopup.shouldFlip ? 'top' : 'bottom']: '-8px', 
-                                left: '50%', 
-                                transform: `translateX(-50%) ${slotPopup.shouldFlip ? 'rotate(180deg)' : ''}`, 
-                                borderTop: '8px solid #FFD700', 
-                                borderLeft: '8px solid transparent', 
-                                borderRight: '8px solid transparent' 
+                            <div style={{
+                                position: 'absolute',
+                                [slotPopup.shouldFlip ? 'top' : 'bottom']: '-8px',
+                                left: '50%',
+                                transform: `translateX(-50%) ${slotPopup.shouldFlip ? 'rotate(180deg)' : ''}`,
+                                borderTop: '8px solid #FFD700',
+                                borderLeft: '8px solid transparent',
+                                borderRight: '8px solid transparent'
                             }}></div>
                         </div>
                     )}
@@ -745,33 +756,83 @@ const FindParking = () => {
 
             {/* OVERLAYS (Outside blur wrapper) */}
             {selectedSlot && (
-                <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: '#0a0a0a', borderTop: '2px solid #00E676', padding: '20px', zIndex: 300, boxShadow: '0 -10px 40px rgba(0,0,0,0.8)' }}>
-                    <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', gap: '20px', alignItems: 'center' }}>
-                        <div style={{ flex: 1 }}>
-                            <h3 style={{ color: '#fff', margin: 0 }}>Slot {selectedSlot.id.split('-').pop()}</h3>
-                            <p style={{ color: '#888', margin: 0 }}>{selectedSlot.type} Zone • Floor {activeFloor}</p>
-                        </div>
-                        <div style={{ display: 'flex', gap: '10px' }}>
-                            <input type="time" value={arrivalTime} onChange={e => setArrivalTime(e.target.value)} style={{ background: '#1a1a1a', color: '#fff', border: '1px solid #333', padding: '10px', borderRadius: '8px' }} />
-                            <button onClick={() => handleConfirmBooking('UPI')} style={{ background: '#00E676', color: '#000', fontWeight: 'bold', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer' }}>Confirm Booking (₹{getDurationAndCost().cost})</button>
-                            <button onClick={() => setSelectedSlot(null)} style={{ background: '#333', color: '#fff', border: 'none', padding: '12px', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                    <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: '#0a0a0a', borderTop: '2px solid #00E676', padding: '20px', zIndex: 300, boxShadow: '0 -10px 40px rgba(0,0,0,0.8)' }}>
+                        <div style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', gap: '20px', alignItems: 'center' }}>
+                            <div style={{ flex: 1 }}>
+                                <h3 style={{ color: '#fff', margin: 0 }}>Slot {selectedSlot.id.split('-').pop()}</h3>
+                                <p style={{ color: '#888', margin: 0 }}>{selectedSlot.type} Zone • Floor {activeFloor}</p>
+                            </div>
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                                <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                                    <input type="time" value={arrivalTime} onChange={e => setArrivalTime(e.target.value)} style={{ background: '#1a1a1a', color: '#fff', border: '1px solid #333', padding: '10px', borderRadius: '8px' }} />
 
-            {bookingState === 'success' && (
-                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.9)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                    <div className="glass-card" style={{ padding: '3rem', maxWidth: '400px', background: '#0a0a0a', border: '1px solid #00E676' }}>
-                        <CheckCircle size={60} color="#00E676" style={{ marginBottom: '20px' }} />
-                        <h2 style={{ color: '#fff' }}>Booking Success!</h2>
-                        <p style={{ color: '#888' }}>Your slot is ready. Arrive by {arrivalTime}.</p>
-                        <button onClick={closeBookingOverlay} style={{ width: '100%', padding: '15px', background: '#00E676', border: 'none', fontWeight: 'bold', borderRadius: '8px', cursor: 'pointer' }}>View Ticket</button>
+                                    {/* SERVICES TOGGLE */}
+                                    <div style={{ display: 'flex', gap: '8px' }}>
+                                        {[
+                                            { id: 'valet', icon: '👤', price: 99, label: 'Valet' },
+                                            { id: 'wash', icon: '🧹', price: 149, label: 'Wash' },
+                                            { id: 'ev', icon: '⚡', price: 80, label: 'EV' }
+                                        ].map(svc => (
+                                            <button
+                                                key={svc.id}
+                                                onClick={() => {
+                                                    setSelectedServices(prev =>
+                                                        prev.includes(svc.id) ? prev.filter(x => x !== svc.id) : [...prev, svc.id]
+                                                    );
+                                                }}
+                                                style={{
+                                                    padding: '8px 12px',
+                                                    background: selectedServices.includes(svc.id) ? 'rgba(0, 230, 118, 0.2)' : 'rgba(255,255,255,0.05)',
+                                                    border: `1px solid ${selectedServices.includes(svc.id) ? '#00E676' : '#333'}`,
+                                                    borderRadius: '8px',
+                                                    color: selectedServices.includes(svc.id) ? '#00E676' : '#888',
+                                                    fontSize: '0.75rem',
+                                                    cursor: 'pointer',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '5px',
+                                                    transition: '0.2s'
+                                                }}
+                                            >
+                                                <span>{svc.icon}</span> {svc.label} (+₹{svc.price})
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    <button
+                                        onClick={() => handleConfirmBooking('UPI')}
+                                        style={{
+                                            background: '#00E676',
+                                            color: '#000',
+                                            fontWeight: 'bold',
+                                            border: 'none',
+                                            padding: '12px 24px',
+                                            borderRadius: '8px',
+                                            cursor: 'pointer',
+                                            boxShadow: '0 4px 15px rgba(0, 230, 118, 0.3)'
+                                        }}
+                                    >
+                                        Confirm (₹{getDurationAndCost().cost + selectedServices.reduce((sum, id) => sum + ({ valet: 99, wash: 149, ev: 80 }[id]), 0)})
+                                    </button>
+                                </div>
+                                <button onClick={() => setSelectedSlot(null)} style={{ background: '#333', color: '#fff', border: 'none', padding: '12px', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            )}
-        </div>
-    );
+                )}
+
+                {bookingState === 'success' && (
+                    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.9)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+                        <div className="glass-card" style={{ padding: '3rem', maxWidth: '400px', background: '#0a0a0a', border: '1px solid #00E676' }}>
+                            <CheckCircle size={60} color="#00E676" style={{ marginBottom: '20px' }} />
+                            <h2 style={{ color: '#fff' }}>Booking Success!</h2>
+                            <p style={{ color: '#888' }}>Your slot is ready. Arrive by {arrivalTime}.</p>
+                            <button onClick={closeBookingOverlay} style={{ width: '100%', padding: '15px', background: '#00E676', border: 'none', fontWeight: 'bold', borderRadius: '8px', cursor: 'pointer' }}>View Ticket</button>
+                        </div>
+                    </div>
+                )}
+            </div>
+            );
 };
 
-export default FindParking;
+            export default FindParking;

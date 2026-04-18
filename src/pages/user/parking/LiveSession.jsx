@@ -3,7 +3,7 @@ import { useBookings } from '../../../context/BookingsContext';
 import DigitalTwin from '../components/live-session/DigitalTwin';
 import ActionDock from '../components/live-session/ActionDock';
 import LiveFeed from '../components/live-session/LiveFeed';
-import { ArrowLeft, Clock, HelpCircle, LogOut } from 'lucide-react';
+import { ArrowLeft, Clock, HelpCircle, LogOut, CloudRain, Zap } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const LiveSession = () => {
@@ -94,6 +94,41 @@ const LiveSession = () => {
                         Session Controls
                     </h2>
                     <LiveFeed session={session} />
+                </div>
+
+                {/* --- NEW: SERVICES DASHBOARD --- */}
+                <div style={{ width: '100%' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '10px' }}>
+                        <h2 style={{ color: '#fff', fontSize: '1.4rem', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{ width: '4px', height: '24px', background: '#2979FF', borderRadius: '2px' }}></div>
+                            Active Services
+                        </h2>
+                        <Link to="/user/services" style={{ color: '#2979FF', fontSize: '0.9rem', fontWeight: 'bold', textDecoration: 'none' }}>+ Request New</Link>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+                        {session.services?.map((svc, idx) => (
+                            <div key={idx} className="glass-card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(41, 121, 255, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2979FF' }}>
+                                    {svc.name.includes('Wash') ? <CloudRain size={20} /> : <Zap size={20} />}
+                                </div>
+                                <div style={{ flex: 1 }}>
+                                    <h4 style={{ color: '#fff', margin: 0, fontSize: '0.95rem' }}>{svc.name}</h4>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                                        <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00E676' }}></div>
+                                        <span style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: 'bold' }}>{svc.status}</span>
+                                        <span style={{ color: '#666', fontSize: '0.75rem' }}>• {svc.timeLeft} left</span>
+                                    </div>
+                                </div>
+                                <Clock size={16} color="#444" />
+                            </div>
+                        ))}
+                        {(!session.services || session.services.length === 0) && (
+                            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '40px', background: 'rgba(255,255,255,0.02)', borderRadius: '20px', border: '1px dashed rgba(255,255,255,0.1)' }}>
+                                <p style={{ color: '#555', margin: 0 }}>No active services for this session.</p>
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 {/* 3. SUPPORT & END ACTIONS */}

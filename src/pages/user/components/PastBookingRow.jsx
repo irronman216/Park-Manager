@@ -55,7 +55,27 @@ const PastBookingRow = ({ booking }) => {
                                 <Star key={i} size={12} fill={i < booking.rating ? '#ffbb33' : 'none'} color={i < booking.rating ? '#ffbb33' : '#333'} />
                             ))}
                         </div>
-                        {!hasRating && (
+                        {booking.services && booking.services.length > 0 && (
+                            <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                                <span style={{ color: '#444' }}>•</span>
+                                {booking.services.map((svc, i) => (
+                                    <span key={i} style={{ 
+                                        fontSize: '0.7rem', 
+                                        background: 'rgba(0, 230, 118, 0.1)', 
+                                        color: '#00E676', 
+                                        padding: '2px 8px', 
+                                        borderRadius: '4px',
+                                        fontWeight: 'bold',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '4px'
+                                    }}>
+                                        {svc.name.includes('Valet') ? '👤' : svc.name.includes('Wash') ? '🧹' : '⚡'} {svc.name}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+                        {!hasRating && !booking.services && (
                             <button style={{ 
                                 background: 'transparent', border: 'none', color: '#FFD700', 
                                 fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer',
@@ -76,7 +96,9 @@ const PastBookingRow = ({ booking }) => {
                     onMouseEnter={() => setShowCostDetails(true)}
                     onMouseLeave={() => setShowCostDetails(false)}
                 >
-                    <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', textAlign: 'right' }}>{formatCurrency(booking.cost.total)}</div>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', textAlign: 'right' }}>
+                        {formatCurrency(booking.totalCost || booking.cost.total)}
+                    </div>
                     <div style={{ fontSize: '0.8rem', color: '#666', textAlign: 'right' }}>Total Paid</div>
 
                     {showCostDetails && (
@@ -89,23 +111,34 @@ const PastBookingRow = ({ booking }) => {
                             border: '1px solid #333',
                             borderRadius: '12px',
                             padding: '15px',
-                            width: '220px',
+                            width: '240px',
                             boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
                             zIndex: 10
                         }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#888', marginBottom: '8px' }}>
-                                <span>Base Fare</span> <span>{formatCurrency(booking.cost.base)}</span>
+                                <span>Base Fare</span> <span>{formatCurrency(booking.cost?.base || (booking.totalCost ? 0 : booking.cost.total))}</span>
                             </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#888', marginBottom: '8px' }}>
-                                <span>Tax (GST)</span> <span>{formatCurrency(booking.cost.tax)}</span>
-                            </div>
-                            {booking.cost.services > 0 && (
+                            
+                            {/* NEW: SERVICES BREAKDOWN */}
+                            {booking.services && booking.services.length > 0 && (
+                                <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', marginTop: '8px', paddingTop: '8px' }}>
+                                    {booking.services.map((svc, i) => (
+                                        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#00E676', marginBottom: '8px' }}>
+                                            <span>{svc.name}</span> <span>{formatCurrency(svc.price)}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* OLD: LEGACY SERVICES FIELD */}
+                            {!booking.services && booking.cost?.services > 0 && (
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#00E676', marginBottom: '8px' }}>
                                     <span>Services</span> <span>{formatCurrency(booking.cost.services)}</span>
                                 </div>
                             )}
+
                             <div style={{ borderTop: '1px dashed #333', margin: '8px 0', paddingTop: '8px', display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#fff', fontWeight: 'bold' }}>
-                                <span>Total</span> <span>{formatCurrency(booking.cost.total)}</span>
+                                <span>Total</span> <span>{formatCurrency(booking.totalCost || booking.cost.total)}</span>
                             </div>
                         </div>
                     )}

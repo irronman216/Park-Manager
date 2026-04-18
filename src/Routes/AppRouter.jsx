@@ -35,6 +35,7 @@ const FindParking = lazy(() => import('../pages/user/parking/FindParking'));
 const MyBookings = lazy(() => import('../pages/user/parking/MyBookings'));
 const ParkPass = lazy(() => import('../pages/user/parking/ParkPass'));
 const LiveSession = lazy(() => import('../pages/user/parking/LiveSession'));
+const Services = lazy(() => import('../pages/user/parking/Services'));
 const Wallet = lazy(() => import('../pages/user/account/Wallet'));
 const MyVehicles = lazy(() => import('../pages/user/account/MyVehicles'));
 const UserProfile = lazy(() => import('../pages/user/account/UserProfile'));
@@ -173,6 +174,7 @@ const AppRouter = () => {
                         <Route path="home" element={<UserHome />} />
                         <Route path="find-parking" element={<FindParking />} />
                         <Route path="bookings" element={<MyBookings />} />
+                        <Route path="services" element={<Services />} />
                         <Route path="parkpass" element={<ParkPass />} />
                         <Route path="live" element={<LiveSession />} />
                         <Route path="wallet" element={<Wallet />} />

@@ -16,7 +16,8 @@ import {
     MoreVertical,
     Crown,
     Lock,
-    ArrowRight
+    ArrowRight,
+    Wrench
 } from 'lucide-react';
 import { useVehicles } from '../context/VehiclesContext';
 import { useUser } from '../context/UserContext';
@@ -42,6 +43,7 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
         { name: 'Home', path: '/user/home', icon: <LayoutDashboard size={20} /> },
         { name: 'Find Parking', path: '/user/find-parking', icon: <MapPin size={20} /> },
         { name: 'My Bookings', path: '/user/bookings', icon: <Ticket size={20} /> },
+        { name: 'Services', path: '/user/services', icon: <Wrench size={20} /> },
         { name: 'ParkPass', path: '/user/parkpass', icon: <Crown size={20} /> },
         { name: 'Live Session', path: '/user/live', icon: <Zap size={20} /> },
         { name: 'Wallet & Pay', path: '/user/wallet', icon: <Wallet size={20} /> },
@@ -127,7 +129,7 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                     {menuItems.map((item) => {
                         const isActive = location.pathname === item.path;
 
-                        const isLocked = !hasVehicle && ['Find Parking', 'My Bookings', 'ParkPass', 'Live Session', 'Wallet & Pay'].includes(item.name);
+                        const isLocked = !hasVehicle && ['Find Parking', 'My Bookings', 'Services', 'ParkPass', 'Live Session', 'Wallet & Pay'].includes(item.name);
 
                         console.log(hasVehicle)
                         
