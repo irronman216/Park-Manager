@@ -22,10 +22,14 @@ import {
     XCircle
 } from 'lucide-react';
 import { useVehicles } from '../../../context/VehiclesContext';
+import { useBookings } from '../../../context/BookingsContext';
 import { formatCurrency } from '../../../utils/formatCurrency';
+import { useNavigate } from 'react-router-dom';
 
 const Services = () => {
+    const navigate = useNavigate();
     const { primaryVehicle } = useVehicles();
+    const { activeSession, addServiceToSession } = useBookings();
     const [selectedWash, setSelectedWash] = useState('Basic');
     const [evLimit, setEvLimit] = useState(80);
     const [valetStep, setValetStep] = useState('idle'); // idle, requested, arrived, parked
@@ -100,7 +104,14 @@ const Services = () => {
                                 Hand over your keys at the entry and we'll handle the rest. Track your car in real-time.
                             </p>
                             <button 
-                                onClick={() => { setValetStep('requested'); setBookingConfirmation({ name: 'Valet Pick-up', price: 99, type: 'valet' }); }}
+                                onClick={() => { 
+                                    const name = 'Valet Pick-up';
+                                    const price = 99;
+                                    const duration = 5;
+                                    addServiceToSession(name, price, duration);
+                                    setValetStep('requested'); 
+                                    setBookingConfirmation({ name, price, type: 'valet', duration }); 
+                                }}
                                 style={{ width: '100%', padding: '18px', background: '#00E676', color: '#000', border: 'none', borderRadius: '16px', fontWeight: 'bold', fontSize: '1.1rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', transition: 'all 0.3s' }}
                                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px)'}
                                 onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
@@ -187,11 +198,17 @@ const Services = () => {
                     </div>
 
                     <button 
-                        onClick={() => setBookingConfirmation({ 
-                            name: washOptions.find(o => o.id === selectedWash).name, 
-                            price: washOptions.find(o => o.id === selectedWash).price,
-                            type: 'wash'
-                        })}
+                        onClick={() => {
+                            const opt = washOptions.find(o => o.id === selectedWash);
+                            const duration = parseInt(opt.time.replace('m', ''));
+                            addServiceToSession(opt.name, opt.price, duration);
+                            setBookingConfirmation({ 
+                                name: opt.name, 
+                                price: opt.price,
+                                type: 'wash',
+                                duration
+                            });
+                        }}
                         style={{ width: '100%', padding: '16px', background: 'rgba(0,230,118,0.15)', color: '#00E676', border: '1px solid #00E676', borderRadius: '16px', fontWeight: 'bold', cursor: 'pointer', transition: '0.3s' }}
                     >
                         Confirm {washOptions.find(o => o.id === selectedWash).name} — ₹{washOptions.find(o => o.id === selectedWash).price}
@@ -244,7 +261,13 @@ const Services = () => {
                     </div>
 
                     <button 
-                        onClick={() => setBookingConfirmation({ name: 'Hyper-Charge Session', price: parseInt((evLimit * 1.5).toFixed(0)), type: 'ev' })}
+                        onClick={() => {
+                            const name = 'Hyper-Charge Session';
+                            const price = parseInt((evLimit * 1.5).toFixed(0));
+                            const duration = 30; // 30m default for EV
+                            addServiceToSession(name, price, duration);
+                            setBookingConfirmation({ name, price, type: 'ev', duration });
+                        }}
                         style={{ width: '100%', padding: '14px', background: 'rgba(0,230,118,0.1)', color: '#00E676', border: '1px solid rgba(0,230,118,0.3)', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}>
                         Start Charging Session
                     </button>
@@ -273,7 +296,12 @@ const Services = () => {
                         ].map((item, id) => (
                             <div 
                                 key={id} 
-                                onClick={() => setBookingConfirmation({ name: item.name, price: item.price === 'FREE' ? 0 : 299, type: 'maintenance' })}
+                                onClick={() => {
+                                    const price = item.price === 'FREE' ? 0 : 299;
+                                    const duration = 15; // 15m default for maintanence
+                                    addServiceToSession(item.name, price, duration);
+                                    setBookingConfirmation({ name: item.name, price, type: 'maintenance', duration });
+                                }}
                                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: 'rgba(255,255,255,0.05)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.03)', cursor: 'pointer', transition: '0.2s' }}
                                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
                                 onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
@@ -323,8 +351,14 @@ const Services = () => {
                             <div className="checkmark-anim" style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(0, 230, 118, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: '#00E676' }}>
                                 <CheckCircle2 size={48} />
                             </div>
-                            <h2 style={{ color: '#fff', fontSize: '1.8rem', margin: 0 }}>Service Confirmed!</h2>
-                            <p style={{ color: '#888', marginTop: '8px' }}>Your request has been beamed to the facility.</p>
+                            <h2 style={{ color: '#fff', fontSize: '1.8rem', margin: 0 }}>
+                                {activeSession?.services?.length > 1 ? 'Added to Queue!' : 'Service Confirmed!'}
+                            </h2>
+                            <p style={{ color: '#888', marginTop: '8px', fontSize: '1rem' }}>
+                                {activeSession?.services?.length > 1 
+                                    ? `Starts after ${activeSession.services[activeSession.services.length-2].name}`
+                                    : 'Your request has been beamed to the facility.'}
+                            </p>
                         </div>
 
                         <div className="glass-card" style={{ padding: '20px', borderRadius: '20px', marginBottom: '30px', background: 'rgba(255,255,255,0.02)' }}>
@@ -337,8 +371,10 @@ const Services = () => {
                                 <span style={{ color: '#fff', fontWeight: 'bold' }}>{primaryVehicle?.model} • {primaryVehicle?.plate}</span>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <span style={{ color: '#888' }}>Starts In</span>
-                                <span style={{ color: '#00E676', fontWeight: 'bold' }}>~10 Minutes</span>
+                                <span style={{ color: '#888' }}>{activeSession?.services?.length > 1 ? 'Queue Position' : 'Starts In'}</span>
+                                <span style={{ color: '#00E676', fontWeight: 'bold' }}>
+                                    {activeSession?.services?.length > 1 ? `#${activeSession.services.length}` : '~10 Minutes'}
+                                </span>
                             </div>
                         </div>
 
@@ -348,21 +384,35 @@ const Services = () => {
                                 <div style={{ position: 'absolute', top: '12px', left: '20px', right: '20px', height: '2px', background: 'rgba(255,255,255,0.1)', zIndex: 1 }}>
                                     <div style={{ width: '25%', height: '100%', background: '#00E676' }}></div>
                                 </div>
-                                {['Confirmed', 'Assigned', 'In Progress', 'Done'].map((step, i) => (
-                                    <div key={i} style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                                        <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: i <= 1 ? '#00E676' : '#222', border: `2px solid ${i <= 1 ? '#00E676' : '#444'}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                            {i === 0 && <CheckCircle2 size={12} color="#000" />}
-                                            {i === 1 && <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#000' }}></div>}
+                                {['Confirmed', 'Assigned', 'In Progress', 'Done'].map((step, i) => {
+                                    const isQueued = activeSession?.services?.length > 1 && i >= 1;
+                                    return (
+                                        <div key={i} style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                                            <div style={{ 
+                                                width: '24px', 
+                                                height: '24px', 
+                                                borderRadius: '50%', 
+                                                background: i === 0 ? '#00E676' : isQueued ? '#555' : '#222', 
+                                                border: `2px solid ${i === 0 ? '#00E676' : isQueued ? '#555' : '#444'}`, 
+                                                display: 'flex', 
+                                                alignItems: 'center', 
+                                                justifyContent: 'center' 
+                                            }}>
+                                                {i === 0 && <CheckCircle2 size={12} color="#000" />}
+                                                {i === 1 && !isQueued && <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#000' }}></div>}
+                                            </div>
+                                            <span style={{ fontSize: '0.65rem', color: i === 0 ? '#fff' : '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>
+                                                {i === 1 && isQueued ? 'Queued' : step}
+                                            </span>
                                         </div>
-                                        <span style={{ fontSize: '0.65rem', color: i <= 1 ? '#fff' : '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>{step}</span>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </div>
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                             <button 
-                                onClick={() => window.location.href = '/user/live'}
+                                onClick={() => navigate('/user/live')}
                                 style={{ width: '100%', padding: '18px', background: '#00E676', color: '#000', borderRadius: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', cursor: 'pointer', border: 'none' }}>
                                 <Activity size={20} /> TRACK LIVE IN SESSION
                             </button>

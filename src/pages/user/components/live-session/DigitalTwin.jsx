@@ -91,13 +91,13 @@ const DigitalTwin = ({ session }) => {
             </div>
 
             {/* 2. Battery (Top Right) */}
-            <div className="glass-card" style={{ position: 'absolute', top: '40px', right: '0', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderRight: '3px solid #2979FF', borderRadius: '16px', animation: 'float 5s ease-in-out infinite reverse' }}>
+            <div className="glass-card" style={{ position: 'absolute', top: '40px', right: '0', padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '12px', borderRight: '3px solid #00E676', borderRadius: '16px', animation: 'float 5s ease-in-out infinite reverse' }}>
                 <div style={{ textAlign: 'right' }}>
                     <div style={{ color: '#888', fontSize: '0.75rem', letterSpacing: '1px' }}>BATTERY</div>
-                    <div style={{ color: '#2979FF', fontWeight: '900', fontSize: '1.2rem' }}>{session.battery?.current || 0}%</div>
+                    <div style={{ color: '#00E676', fontWeight: '900', fontSize: '1.2rem' }}>{session.battery?.current || 0}%</div>
                 </div>
-                <div style={{ padding: '8px', background: 'rgba(41, 121, 255, 0.15)', borderRadius: '50%' }}>
-                    <Zap size={18} fill="rgba(41, 121, 255, 0.5)" color="#2979FF" />
+                <div style={{ padding: '8px', background: 'rgba(0, 230, 118, 0.15)', borderRadius: '50%' }}>
+                    <Zap size={18} fill="rgba(0, 230, 118, 0.5)" color="#00E676" />
                 </div>
             </div>
 

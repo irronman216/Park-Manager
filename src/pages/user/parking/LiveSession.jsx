@@ -96,36 +96,128 @@ const LiveSession = () => {
                     <LiveFeed session={session} />
                 </div>
 
-                {/* --- NEW: SERVICES DASHBOARD --- */}
-                <div style={{ width: '100%' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '10px' }}>
-                        <h2 style={{ color: '#fff', fontSize: '1.4rem', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <div style={{ width: '4px', height: '24px', background: '#2979FF', borderRadius: '2px' }}></div>
-                            Active Services
-                        </h2>
-                        <Link to="/user/services" style={{ color: '#2979FF', fontSize: '0.9rem', fontWeight: 'bold', textDecoration: 'none' }}>+ Request New</Link>
+                {/* --- NEW: SERVICES DASHBOARD (TIMELINE QUEUE) --- */}
+                <div style={{ width: '100%', marginBottom: '20px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px', borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '12px' }}>
+                        <div>
+                            <h2 style={{ color: '#fff', fontSize: '1.4rem', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <div style={{ width: '4px', height: '24px', background: '#00E676', borderRadius: '2px' }}></div>
+                                Active Services
+                            </h2>
+                            {session.services?.length > 0 && (
+                                <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span style={{ fontSize: '0.75rem', color: '#888', background: 'rgba(255,255,255,0.03)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                        All done by <span style={{ color: '#00E676', fontWeight: 'bold' }}>
+                                            ~{(() => {
+                                                const totalMins = session.services.reduce((acc, s) => acc + (s.duration || 15), 0);
+                                                const doneTime = new Date(Date.now() + totalMins * 60000);
+                                                return doneTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                                            })()}
+                                        </span>
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+                        <Link to="/user/services" style={{ 
+                            color: '#00E676', 
+                            fontSize: '0.85rem', 
+                            fontWeight: 'bold', 
+                            textDecoration: 'none',
+                            padding: '6px 14px',
+                            background: 'rgba(0, 230, 118, 0.1)',
+                            border: '1px solid rgba(0, 230, 118, 0.3)',
+                            borderRadius: '20px',
+                            transition: '0.2s'
+                        }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(0, 230, 118, 0.2)'} onMouseLeave={e => e.currentTarget.style.background = 'rgba(0, 230, 118, 0.1)'}>
+                            + Request New
+                        </Link>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
-                        {session.services?.map((svc, idx) => (
-                            <div key={idx} className="glass-card" style={{ padding: '20px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(41, 121, 255, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2979FF' }}>
-                                    {svc.name.includes('Wash') ? <CloudRain size={20} /> : <Zap size={20} />}
-                                </div>
-                                <div style={{ flex: 1 }}>
-                                    <h4 style={{ color: '#fff', margin: 0, fontSize: '0.95rem' }}>{svc.name}</h4>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                                        <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00E676' }}></div>
-                                        <span style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: 'bold' }}>{svc.status}</span>
-                                        <span style={{ color: '#666', fontSize: '0.75rem' }}>• {svc.timeLeft} left</span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+                        {session.services?.map((svc, idx) => {
+                            const isFirst = idx === 0;
+                            const isLast = idx === session.services.length - 1;
+                            const isDone = svc.status === 'Done';
+                            const isInProgress = svc.status === 'In Progress';
+                            const isUpNext = !isFirst && session.services[idx-1]?.status === 'In Progress';
+                            const isQueued = !isFirst && !isUpNext && !isDone;
+                            
+                            const statusColor = isInProgress ? '#00E676' : isUpNext ? '#FFB300' : isDone ? '#444' : '#666';
+                            const iconBg = isInProgress ? 'rgba(0, 230, 118, 0.15)' : isUpNext ? 'rgba(255, 179, 0, 0.1)' : 'rgba(255,255,255,0.05)';
+
+                            return (
+                                <div key={idx} style={{ display: 'flex', gap: '20px', position: 'relative' }}>
+                                    {/* Vertical Connector Line */}
+                                    {!isLast && (
+                                        <div style={{ 
+                                            position: 'absolute', 
+                                            left: '23px', 
+                                            top: '48px', 
+                                            bottom: '-12px', 
+                                            width: '2px', 
+                                            backgroundImage: `linear-gradient(to bottom, ${statusColor} 50%, transparent 50%)`,
+                                            backgroundSize: '2px 8px',
+                                            opacity: 0.3,
+                                            zIndex: 1
+                                        }}></div>
+                                    )}
+
+                                    {/* Icon Column */}
+                                    <div style={{ position: 'relative', zIndex: 2 }}>
+                                        <div style={{ 
+                                            width: '48px', 
+                                            height: '48px', 
+                                            borderRadius: '14px', 
+                                            background: iconBg, 
+                                            border: `1px solid ${isInProgress ? 'rgba(0, 230, 118, 0.3)' : 'rgba(255,255,255,0.05)'}`,
+                                            display: 'flex', 
+                                            alignItems: 'center', 
+                                            justifyContent: 'center', 
+                                            color: statusColor,
+                                            boxShadow: isInProgress ? '0 0 20px rgba(0,230,118,0.1)' : 'none'
+                                        }}>
+                                            {isDone ? <CheckCircle2 size={24} /> : (svc.name.includes('Wash') ? <CloudRain size={24} /> : <Zap size={24} />)}
+                                        </div>
+                                    </div>
+
+                                    {/* Content Column */}
+                                    <div style={{ flex: 1, paddingBottom: isLast ? '0' : '40px' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                            <div>
+                                                <h4 style={{ color: isDone ? '#555' : '#fff', margin: 0, fontSize: '1.05rem', fontWeight: 'bold' }}>{svc.name}</h4>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                                                    {isInProgress && <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00E676', animation: 'pulse 1s infinite' }}></div>}
+                                                    <span style={{ color: statusColor, fontSize: '0.8rem', fontWeight: 'bold' }}>
+                                                        {isInProgress ? 'IN PROGRESS' : isUpNext ? 'UP NEXT' : isQueued ? 'QUEUED' : 'COMPLETED'}
+                                                    </span>
+                                                    {!isDone && <span style={{ color: '#555', fontSize: '0.8rem' }}>• {isUpNext ? `Starts after ${session.services[idx-1].name}` : `${svc.timeLeft} left`}</span>}
+                                                </div>
+                                            </div>
+                                            {!isDone && (
+                                                <Link to="/user/services" style={{ color: '#444', fontSize: '0.75rem', fontWeight: 'bold', textDecoration: 'none', border: '1px solid #333', padding: '4px 8px', borderRadius: '6px' }}>CANCEL</Link>
+                                            )}
+                                        </div>
+
+                                        {/* Progress Bar (Only for In Progress) */}
+                                        {isInProgress && (
+                                            <div style={{ width: '100%', maxWidth: '400px', height: '4px', background: 'rgba(255,255,255,0.05)', borderRadius: '2px', overflow: 'hidden', marginTop: '15px' }}>
+                                                <div style={{ width: '65%', height: '100%', background: 'linear-gradient(90deg, #00C853, #64DD17)', borderRadius: '2px', boxShadow: '0 0 10px rgba(0,230,118,0.5)' }}></div>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
-                                <Clock size={16} color="#444" />
-                            </div>
-                        ))}
+                            );
+                        })}
+                        
                         {(!session.services || session.services.length === 0) && (
-                            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '40px', background: 'rgba(255,255,255,0.02)', borderRadius: '20px', border: '1px dashed rgba(255,255,255,0.1)' }}>
-                                <p style={{ color: '#555', margin: 0 }}>No active services for this session.</p>
+                            <div style={{ textAlign: 'center', padding: '50px 20px', background: 'rgba(255,255,255,0.01)', borderRadius: '24px', border: '1px dashed rgba(255,255,255,0.1)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' }}>
+                                <div style={{ padding: '15px', background: 'rgba(255,255,255,0.03)', borderRadius: '50%', color: '#444' }}>
+                                    <CloudRain size={32} />
+                                </div>
+                                <div>
+                                    <p style={{ color: '#fff', fontSize: '1.1rem', marginBottom: '5px' }}>No Active Services</p>
+                                    <p style={{ color: '#666', fontSize: '0.9rem', margin: 0 }}>Request car wash, valet or charging above.</p>
+                                </div>
                             </div>
                         )}
                     </div>
