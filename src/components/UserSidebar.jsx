@@ -17,34 +17,41 @@ import {
     Crown,
     Lock,
     ArrowRight,
-    Wrench
+    Wrench,
+    ChevronDown
 } from 'lucide-react';
 import { useVehicles } from '../context/VehiclesContext';
 import { useUser } from '../context/UserContext';
+import { useFacility } from '../context/FacilityContext';
+import { FLOORS } from '../config/constants';
+import { generateFloorData, getAvailableSlotsCount } from '../utils/mockData';
 
 // Breaking point //
 const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
     const { vehicles } = useVehicles();
     const hasVehicle = vehicles.length > 0;
     const location = useLocation();
-    const { user } = useUser();
+    const { user, subscription } = useUser();
     const navigate = useNavigate();
+    const { selectedFacility, setSelectedFacility, mockFacilities, bookedSlots } = useFacility();
+    const [showFacilityMenu, setShowFacilityMenu] = useState(false);
 
     const handleLogout = () => {
-        alert("Yuo")
+        alert("Logging out...")
         logout();
         sessionStorage.removeItem('userRole');
         navigate('/login');
     };
 
-    
+    const hasActivePass = subscription?.active;
+    const tierName = subscription?.tier || 'Basic';
 
     const menuItems = [
         { name: 'Home', path: '/user/home', icon: <LayoutDashboard size={20} /> },
         { name: 'Find Parking', path: '/user/find-parking', icon: <MapPin size={20} /> },
         { name: 'My Bookings', path: '/user/bookings', icon: <Ticket size={20} /> },
         { name: 'Services', path: '/user/services', icon: <Wrench size={20} /> },
-        { name: 'ParkPass', path: '/user/parkpass', icon: <Crown size={20} /> },
+        { name: 'ParkPass', path: '/user/parkpass', icon: <Crown size={20} />, badge: hasActivePass ? tierName : null },
         { name: 'Live Session', path: '/user/live', icon: <Zap size={20} /> },
         { name: 'Wallet & Pay', path: '/user/wallet', icon: <Wallet size={20} /> },
         { name: 'My Vehicles', path: '/user/vehicles', icon: <CarFront size={20} /> },
@@ -62,11 +69,12 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
             display: 'flex',
             flexDirection: 'column',
             transition: 'width 0.3s ease, background 0.3s ease',
-            overflow: 'hidden',
+            overflow: 'visible',
             whiteSpace: 'nowrap',
             height: '100vh',
             position: 'sticky',
-            top: 0
+            top: 0,
+            zIndex: 1000
         }}>
             {/* Header / Toggle */}
             <div style={{
@@ -113,6 +121,103 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                 </button>
             </div>
 
+            {/* LOCATION SELECTOR - RELOCATED FROM HEADER */}
+            <div style={{ padding: '0 1rem 1.5rem', position: 'relative' }}>
+                <button
+                    onClick={() => setShowFacilityMenu(!showFacilityMenu)}
+                    style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: isCollapsed ? 'center' : 'space-between',
+                        gap: '10px',
+                        padding: '12px',
+                        borderRadius: '16px',
+                        background: 'rgba(255,251,235,0.03)',
+                        border: '1px solid var(--glass-border)',
+                        color: 'var(--text-primary)',
+                        cursor: 'pointer',
+                        transition: 'all 0.3s ease'
+                    }}
+                >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <MapPin size={20} color="#FFD700" style={{ filter: 'drop-shadow(0 0 5px rgba(255, 215, 0, 0.4))' }} />
+                        {!isCollapsed && (
+                            <span style={{ fontWeight: '800', fontSize: '0.85rem', letterSpacing: '0.5px' }}>
+                                {selectedFacility ? selectedFacility.name.toUpperCase() : 'SELECT MALL'}
+                            </span>
+                        )}
+                    </div>
+                    {!isCollapsed && <ChevronDown size={16} color="#FFD700" style={{ opacity: 0.6 }} />}
+                </button>
+
+                {/* Dropdown Menu (Sidebar Version) */}
+                {showFacilityMenu && (
+                    <>
+                        <div style={{ position: 'fixed', inset: 0, zIndex: 1100 }} onClick={() => setShowFacilityMenu(false)}></div>
+                        <div className="animate-slide-up" style={{
+                            position: 'absolute',
+                            top: isCollapsed ? '20px' : '60px',
+                            left: isCollapsed ? '75px' : '10px',
+                            width: '290px',
+                            background: 'rgba(18, 18, 18, 0.98)',
+                            backdropFilter: 'blur(20px)',
+                            borderRadius: '24px',
+                            zIndex: 1200,
+                            boxShadow: '0 25px 60px rgba(0,0,0,0.9), 0 0 30px rgba(251, 191, 36, 0.05)',
+                            border: '1px solid rgba(255, 215, 0, 0.15)',
+                            padding: '1.2rem',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '10px'
+                        }}>
+                            <h3 style={{ fontSize: '0.75rem', color: '#555', margin: '0 0 10px 10px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '2px' }}>Pick a Mall</h3>
+                            {mockFacilities.map(fac => {
+                                const facBookedSlots = bookedSlots?.[fac.id] || [];
+                                const dynamicSlots = getAvailableSlotsCount(generateFloorData(FLOORS, fac.id, facBookedSlots));
+                                const isSelected = selectedFacility?.id === fac.id;
+
+                                return (
+                                    <div
+                                        key={fac.id}
+                                        onClick={() => { setSelectedFacility(fac); setShowFacilityMenu(false); }}
+                                        style={{
+                                            padding: '14px',
+                                            borderRadius: '16px',
+                                            background: isSelected ? 'rgba(251, 191, 36, 0.1)' : 'transparent',
+                                            border: isSelected ? '1px solid rgba(251, 191, 36, 0.3)' : '1px solid transparent',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center',
+                                            transition: '0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+                                        }}
+                                        onMouseEnter={e => !isSelected && (e.currentTarget.style.background = 'rgba(255,255,255,0.04)')}
+                                        onMouseLeave={e => !isSelected && (e.currentTarget.style.background = 'transparent')}
+                                    >
+                                        <div style={{ flex: 1 }}>
+                                            <div style={{ color: isSelected ? '#fbbf24' : '#fff', fontWeight: '800', fontSize: '1rem', marginBottom: '2px' }}>{fac.name}</div>
+                                            <div style={{ color: '#666', fontSize: '0.75rem', fontWeight: '500' }}>{fac.distance} • {fac.rate}</div>
+                                        </div>
+                                        <div style={{ 
+                                            background: 'rgba(0, 230, 118, 0.1)', 
+                                            color: '#00E676', 
+                                            padding: '4px 10px', 
+                                            borderRadius: '8px', 
+                                            fontSize: '0.75rem', 
+                                            fontWeight: '900',
+                                            whiteSpace: 'nowrap'
+                                        }}>
+                                            {dynamicSlots.totalEmpty} Slots
+                                        </div>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </>
+                )}
+            </div>
+
             <nav style={{
                 flex: 1,
                 overflowY: 'auto',
@@ -131,8 +236,6 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
 
                         const isLocked = !hasVehicle && ['Find Parking', 'My Bookings', 'Services', 'ParkPass', 'Live Session', 'Wallet & Pay'].includes(item.name);
 
-                        console.log(hasVehicle)
-                        
                         return (
                             <li key={item.name} style={{ marginBottom: '0.5rem' }}>
                                 <Link
@@ -191,11 +294,36 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                                     }}>
                                         {item.name}
                                         {isLocked && !isCollapsed && <Lock size={14} color="#FF5252" style={{ filter: 'drop-shadow(0 0 4px rgba(255,82,82,0.8))' }} />}
+                                        {item.badge && !isCollapsed && (
+                                            <span style={{
+                                                fontSize: '0.65rem',
+                                                padding: '2px 8px',
+                                                background: item.badge === 'Onyx' ? 'linear-gradient(90deg, #8b5cf6, #6d28d9)' : '#FFD700',
+                                                color: item.badge === 'Onyx' ? '#fff' : '#000',
+                                                borderRadius: '50px',
+                                                fontWeight: 'bold',
+                                                letterSpacing: '0.5px'
+                                            }}>
+                                                {item.badge}
+                                            </span>
+                                        )}
                                     </span>
                                     {isLocked && isCollapsed && (
                                         <div style={{ position: 'absolute', top: '8px', right: '8px' }}>
                                             <Lock size={10} color="#FF5252" style={{ filter: 'drop-shadow(0 0 4px rgba(255,82,82,0.8))' }} />
                                         </div>
+                                    )}
+                                    {item.badge && isCollapsed && (
+                                        <div style={{ 
+                                            position: 'absolute', 
+                                            top: '10px', 
+                                            right: '10px', 
+                                            width: '6px', 
+                                            height: '6px', 
+                                            background: item.badge === 'Onyx' ? '#8b5cf6' : '#FFD700', 
+                                            borderRadius: '50%',
+                                            boxShadow: `0 0 8px ${item.badge === 'Onyx' ? '#8b5cf6' : '#FFD700'}`
+                                        }}></div>
                                     )}
                                 </Link>
                             </li>
@@ -241,8 +369,8 @@ const UserSidebar = ({ isCollapsed, toggleSidebar }) => {
                         whiteSpace: 'nowrap'
                     }}>
                         <p style={{ fontSize: '0.9rem', fontWeight: '600', color: 'var(--text-primary)', margin: 0 }}>{user?.name || 'Loading...'}</p>
-                        <Link to="/user/parkpass" style={{ fontSize: '0.75rem', color: '#FFD700', margin: 0, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            {user?.tier || '...'} Tier <ArrowRight size={10} />
+                        <Link to="/user/parkpass" style={{ fontSize: '0.75rem', color: tierName === 'Onyx' ? '#c4b5fd' : '#FFD700', margin: 0, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            {tierName} Tier {hasActivePass && <ArrowRight size={10} />}
                         </Link>
                     </div>
                 </div>
