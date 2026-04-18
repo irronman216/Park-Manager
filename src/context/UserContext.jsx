@@ -44,9 +44,20 @@ export const UserProvider = ({ children }) => {
     // Wallet State (Mapping to 'user_wallet' table or 'balance' column in 'users')
     const [wallet, setWallet] = useState(initialUserData.wallet);
 
+    // Subscription State (ParkPass)
+    const [subscription, setSubscription] = useState(initialUserData.subscription || {
+        active: false,
+        tier: 'Basic',
+        expiry: null,
+        savingsThisMonth: 0,
+        nextRenewal: null,
+        autoRenew: false
+    });
+
     // Security State (Mapping to 'user_security' table)
     const [security, setSecurity] = useState({
         pinEnabled: false,
+        paymentPin: '1234',
         dailyLimit: 2000,
         lastSecurityAudit: '2026-04-10'
     });
@@ -63,11 +74,12 @@ export const UserProvider = ({ children }) => {
 
                 /**
                  * SQL Equiv: 
-                 * SELECT u.*, b.company, b.gstin, w.balance, w.auto_deduct, s.pin_enabled, s.daily_limit
+                 * SELECT u.*, b.company, b.gstin, w.balance, w.auto_deduct, s.pin_enabled, s.daily_limit, sub.*
                  * FROM users u 
                  * LEFT JOIN business_details b ON u.id = b.user_id 
                  * LEFT JOIN user_wallet w ON u.id = w.user_id
                  * LEFT JOIN user_security s ON u.id = s.user_id
+                 * LEFT JOIN subscriptions sub ON u.id = sub.user_id
                  * WHERE u.id = $1;
                  */
                 
@@ -77,7 +89,17 @@ export const UserProvider = ({ children }) => {
                 setPreferences(initialUserData.preferences);
                 setNotifications(initialUserData.notifications);
                 setWallet(initialUserData.wallet);
-                // Security is typically merged from a dedicated table
+                const rawSub = initialUserData.subscription;
+                if (rawSub && rawSub.active) {
+                    const expiryDate = new Date(rawSub.expiry);
+                    if (expiryDate < new Date()) {
+                        console.log('SQL: Subscription expired. Reverting to Basic.');
+                        setSubscription({ active: false, tier: 'Basic', expiry: null, savingsThisMonth: 0, nextRenewal: null, autoRenew: false });
+                        setUser(prev => ({ ...prev, tier: 'Basic' }));
+                    } else {
+                        setSubscription(rawSub);
+                    }
+                }
                 
             } catch (err) {
                 console.error('CRITICAL: DB Sync Failed:', err);
@@ -90,6 +112,91 @@ export const UserProvider = ({ children }) => {
     }, []);
 
     // --- UPDATE METHODS (POSTGRESQL READY) ---
+
+    /**
+     * purchaseParkPass: Activates or upgrades subscription
+     */
+    const purchaseParkPass = async (tier, cycle = 'monthly') => {
+        const cost = tier === 'Gold' ? (cycle === 'monthly' ? 299 : 2870) : (cycle === 'monthly' ? 999 : 9590);
+        
+        if (wallet.balance < cost) {
+            alert('Insufficient balance. Please top up your wallet.');
+            return false;
+        }
+
+        const expiryDate = new Date();
+        if (cycle === 'monthly') expiryDate.setMonth(expiryDate.getMonth() + 1);
+        else expiryDate.setFullYear(expiryDate.getFullYear() + 1);
+
+        const newSub = {
+            active: true,
+            tier: tier,
+            expiry: expiryDate.toISOString().split('T')[0],
+            savingsThisMonth: 0,
+            nextRenewal: expiryDate.toISOString().split('T')[0],
+            autoRenew: true
+        };
+
+        const transaction = {
+            id: Date.now(),
+            type: 'Subscription',
+            title: `ParkPass ${tier} Activation`,
+            date: 'Just Now',
+            amount: -cost,
+            status: 'Success',
+            method: cycle === 'monthly' ? 'Wallet' : 'FASTag', // Default if not specified
+            breakdown: { base: cost, gst: 0 }
+        };
+
+        setSubscription(newSub);
+        setUser(prev => ({ ...prev, tier: tier }));
+        setWallet(prev => ({
+            ...prev,
+            balance: prev.balance - cost,
+            transactions: [transaction, ...prev.transactions]
+        }));
+
+        console.log(`DB SYNC: ParkPass [${tier}] active. Transaction logged. Cycle: ${cycle}`);
+        return true;
+    };
+
+    /**
+     * immediateDowngrade: Instantly resets user to Basic tier
+     */
+    const immediateDowngrade = async () => {
+        setSubscription({
+            active: false,
+            tier: 'Basic',
+            expiry: null,
+            savingsThisMonth: 0,
+            nextRenewal: null,
+            autoRenew: false
+        });
+        setUser(prev => ({ ...prev, tier: 'Basic' }));
+        console.log('DB SYNC: Immediate downgrade to Basic performed.');
+        return true;
+    };
+
+    /**
+     * cancelSubscription: Disables auto-renew and notifies DB
+     */
+    const cancelSubscription = async () => {
+        setSubscription(prev => ({ 
+            ...prev, 
+            autoRenew: false,
+            // We could add a 'cancelledAt' flag here for DB sync
+        }));
+        console.log('DB SYNC: Subscription cancellation scheduled (Auto-renew OFF).');
+        return true;
+    };
+
+    /**
+     * toggleAutoRenew: Updates subscription renewal preference
+     */
+    const toggleAutoRenew = () => {
+        setSubscription(prev => ({ ...prev, autoRenew: !prev.autoRenew }));
+        console.log('DB SYNC: Auto-renewal preference updated.');
+    };
 
     /**
      * updateProfile: Updates the core identity record
@@ -162,7 +269,7 @@ export const UserProvider = ({ children }) => {
      * deductMoney: Decreases balance for parking/services
      * SQL: UPDATE users SET balance = balance - $1 WHERE id = $2;
      */
-    const deductMoney = async (amount, title, type = 'Parking') => {
+    const deductMoney = async (amount, title, type = 'Parking', savings = 0) => {
         const amt = Math.abs(amount);
         const newTransaction = {
             id: Date.now(),
@@ -171,7 +278,8 @@ export const UserProvider = ({ children }) => {
             date: 'Just Now',
             amount: -amt,
             status: 'Success',
-            breakdown: { base: amt, gst: 0 }
+            breakdown: { base: amt, gst: 0 },
+            parkpassSaved: savings
         };
 
         setWallet(prev => ({
@@ -180,7 +288,14 @@ export const UserProvider = ({ children }) => {
             transactions: [newTransaction, ...prev.transactions]
         }));
 
-        console.log(`DB SYNC: ₹${amt} deducted from PostgreSQL for ${title}.`);
+        if (savings > 0) {
+            setSubscription(prev => ({
+                ...prev,
+                savingsThisMonth: (prev.savingsThisMonth || 0) + savings
+            }));
+        }
+
+        console.log(`DB SYNC: ₹${amt} deducted from PostgreSQL for ${title}. Savings: ₹${savings}`);
     };
 
     /**
@@ -252,6 +367,7 @@ export const UserProvider = ({ children }) => {
         notifications,
         wallet,
         security,
+        subscription,
         isLoading,
         error,
         updateProfile,
@@ -263,10 +379,14 @@ export const UserProvider = ({ children }) => {
         updateNotificationChannel,
         addMoney,
         deductMoney,
+        purchaseParkPass,
+        immediateDowngrade,
+        cancelSubscription,
+        toggleAutoRenew,
         toggleAutoDeduct,
         logout,
         deleteAccount
-    }), [user, preferences, notifications, wallet, security, isLoading, error]);
+    }), [user, preferences, notifications, wallet, security, subscription, isLoading, error]);
 
     return (
         <UserContext.Provider value={value}>

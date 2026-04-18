@@ -3,7 +3,7 @@ import {
     Wallet as WalletIcon, Plus, ArrowUpRight, ArrowDownLeft, Zap,
     CreditCard, Smartphone, Shield, Activity, Download, AlertTriangle,
     ChevronDown, ChevronUp, Gift, Lock, Clock, DollarSign, TrendingUp,
-    FileText
+    FileText, Share2, Eye, EyeOff, Edit2
 } from 'lucide-react';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import {
@@ -29,6 +29,15 @@ const Wallet = () => {
     const [selectedPayment, setSelectedPayment] = useState('Wallet');
     const [filterType, setFilterType] = useState('All');
 
+    // Dynamic Referral Code
+    const [referralCode] = useState(() => {
+        const seg1 = Math.random().toString(36).substring(2, 5).toUpperCase();
+        const seg2 = Math.random().toString(36).substring(2, 5).toUpperCase();
+        return `PRK-${seg1}-${seg2}`;
+    });
+
+    const [isPinVisible, setIsPinVisible] = useState(false);
+
     // Payment Methods State (Dynamic balance sub-label)
     const [paymentMethods, setPaymentMethods] = useState([
         { id: 'Wallet', name: 'Park Wallet', sub: `Balance: ${formatCurrency(balance)}`, icon: WalletIcon, color: '#FFD700', type: 'Primary' },
@@ -51,8 +60,25 @@ const Wallet = () => {
     };
 
     const handleCopyCode = () => {
-        navigator.clipboard.writeText('PARK50X');
+        navigator.clipboard.writeText(referralCode);
         showFeedback('Referral code copied to clipboard!');
+    };
+
+    const handleShare = async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: 'Park Manager Premium',
+                    text: `Hey! Use my code ${referralCode} to get ₹50 wallet credit on Park Manager.`,
+                    url: window.location.origin
+                });
+            } catch (err) {
+                console.log('Share failed:', err);
+            }
+        } else {
+            handleCopyCode();
+            showFeedback('Share API not supported. Code copied instead!');
+        }
     };
 
     const handleAddPaymentMethod = () => {
@@ -88,6 +114,16 @@ const Wallet = () => {
         if (newLimit && !isNaN(newLimit)) {
             updateSecuritySettings('dailyLimit', parseInt(newLimit));
             showFeedback(`Daily limit updated`);
+        }
+    };
+
+    const handleUpdatePin = () => {
+        const newPin = window.prompt('Set your 4-digit Payment PIN:', security.paymentPin);
+        if (newPin && newPin.length === 4 && !isNaN(newPin)) {
+            updateSecuritySettings('paymentPin', newPin);
+            showFeedback('Payment PIN updated');
+        } else if (newPin) {
+            showFeedback('Error: PIN must be 4 digits');
         }
     };
 
@@ -571,16 +607,41 @@ const Wallet = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                <span style={{ color: '#aaa', fontWeight: 'bold' }}>Payment PIN for {'>'} ₹500</span>
-                                <span style={{ fontSize: '0.7rem', color: '#666' }}>Recommended for high-value wallet deductions</span>
+                                <span style={{ color: '#aaa', fontWeight: 'bold' }}>Payment PIN Control</span>
+                                <span style={{ fontSize: '0.7rem', color: '#666' }}>Secure transactions over ₹500</span>
                             </div>
-                                <div
-                                    onClick={togglePin}
-                                    style={{ width: '40px', height: '22px', background: security.pinEnabled ? '#FFD700' : 'rgba(255,255,255,0.1)', borderRadius: '20px', position: 'relative', cursor: 'pointer', transition: 'background 0.3s' }}
-                                >
-                                    <div style={{ position: 'absolute', top: '2px', left: security.pinEnabled ? '20px' : '2px', width: '18px', height: '18px', background: '#fff', borderRadius: '50%', transition: 'all 0.3s' }}></div>
-                                </div>
+                            <div
+                                onClick={togglePin}
+                                style={{ width: '40px', height: '22px', background: security.pinEnabled ? '#FFD700' : 'rgba(255,255,255,0.1)', borderRadius: '20px', position: 'relative', cursor: 'pointer', transition: 'background 0.3s' }}
+                            >
+                                <div style={{ position: 'absolute', top: '2px', left: security.pinEnabled ? '20px' : '2px', width: '18px', height: '18px', background: '#fff', borderRadius: '50%', transition: 'all 0.3s' }}></div>
+                            </div>
                         </div>
+
+                        {security.pinEnabled && (
+                            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '12px', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                    <div>
+                                        <div style={{ fontSize: '0.65rem', color: '#666', textTransform: 'uppercase' }}>Current PIN</div>
+                                        <div style={{ fontSize: '1.2rem', color: '#fff', fontWeight: 'bold', letterSpacing: isPinVisible ? '4px' : '2px', fontFamily: 'monospace' }}>
+                                            {isPinVisible ? security.paymentPin : '••••'}
+                                        </div>
+                                    </div>
+                                    <button 
+                                        onClick={() => setIsPinVisible(!isPinVisible)}
+                                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#FFD700', padding: '5px' }}
+                                    >
+                                        {isPinVisible ? <EyeOff size={16} /> : <Eye size={16} />}
+                                    </button>
+                                </div>
+                                <button 
+                                    onClick={handleUpdatePin}
+                                    style={{ background: 'rgba(255,215,0,0.1)', color: '#FFD700', border: '1px solid #FFD700', padding: '6px 12px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                                >
+                                    <Edit2 size={14} /> Update
+                                </button>
+                            </div>
+                        )}
 
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span style={{ color: '#aaa' }}>Daily Wallet Limit: <span style={{ color: '#fff', fontWeight: 'bold' }}>{formatCurrency(security.dailyLimit)}</span></span>
@@ -616,11 +677,44 @@ const Wallet = () => {
                     <p style={{ color: '#888', fontSize: '1rem' }}>Invite a friend to Park Manager, get <span style={{ color: '#FFD700', fontWeight: 'bold' }}>₹50</span> wallet credit.</p>
                 </div>
                 <div style={{ display: 'flex', gap: '15px', position: 'relative', zIndex: 1 }}>
-                    <div style={{ background: 'rgba(255,255,255,0.03)', padding: '12px 20px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', color: '#FFD700', fontWeight: 'bold', fontFamily: 'monospace', letterSpacing: '2px' }}>
-                        PARK50X
+                    <div 
+                        onClick={handleCopyCode}
+                        style={{ 
+                            background: 'rgba(255,255,255,0.03)', 
+                            padding: '12px 20px', 
+                            borderRadius: '12px', 
+                            border: '1px solid rgba(255,215,0,0.3)', 
+                            color: '#FFD700', 
+                            fontWeight: 'bold', 
+                            fontFamily: 'monospace', 
+                            letterSpacing: '2px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            transition: '0.2s'
+                        }}
+                    >
+                        {referralCode}
                     </div>
+                    <div style={{ display: 'flex', gap: '10px' }}>
                         <button 
                             onClick={handleCopyCode}
+                            style={{
+                                padding: '12px 20px',
+                                background: 'rgba(255, 215, 0, 0.1)',
+                                color: '#FFD700',
+                                fontWeight: 'bold',
+                                borderRadius: '12px',
+                                border: '1px solid #FFD700',
+                                cursor: 'pointer',
+                                transition: '0.2s'
+                            }}
+                        >
+                            Copy
+                        </button>
+                        <button 
+                            onClick={handleShare}
                             style={{
                                 padding: '12px 24px',
                                 background: '#FFD700',
@@ -629,12 +723,17 @@ const Wallet = () => {
                                 borderRadius: '12px',
                                 border: 'none',
                                 cursor: 'pointer',
-                                transition: '0.2s'
+                                transition: '0.2s',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px'
                             }}
-                                onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}>
-                                Copy Code
+                            onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
+                        >
+                            <Share2 size={18} /> Share Code
                         </button>
+                    </div>
                 </div>
             </div>
 

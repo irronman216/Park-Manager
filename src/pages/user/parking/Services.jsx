@@ -19,10 +19,12 @@ import {
     Flame,
     Activity,
     UserCheck,
-    XCircle
+    XCircle,
+    Crown
 } from 'lucide-react';
 import { useVehicles } from '../../../context/VehiclesContext';
 import { useBookings } from '../../../context/BookingsContext';
+import { useUser } from '../../../context/UserContext';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { useNavigate } from 'react-router-dom';
 
@@ -30,6 +32,7 @@ const Services = () => {
     const navigate = useNavigate();
     const { primaryVehicle } = useVehicles();
     const { activeSession, addServiceToSession } = useBookings();
+    const { subscription } = useUser();
     const [selectedWash, setSelectedWash] = useState('Basic');
     const [evLimit, setEvLimit] = useState(80);
     const [valetStep, setValetStep] = useState('idle'); // idle, requested, arrived, parked
@@ -293,31 +296,41 @@ const Services = () => {
                             { name: 'Tyre Pressure Check', price: 'FREE', icon: <Gauge size={18} />, color: '#FFD700' },
                             { name: 'Fluid Levels Refill', price: '₹299', icon: <Droplet size={18} />, color: '#00E676' },
                             { name: 'Full Safety Scan', price: '₹499', icon: <ShieldCheck size={18} />, color: '#2979FF' }
-                        ].map((item, id) => (
-                            <div 
-                                key={id} 
-                                onClick={() => {
-                                    const price = item.price === 'FREE' ? 0 : 299;
-                                    const duration = 15; // 15m default for maintanence
-                                    addServiceToSession(item.name, price, duration);
-                                    setBookingConfirmation({ name: item.name, price, type: 'maintenance', duration });
-                                }}
-                                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: 'rgba(255,255,255,0.05)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.03)', cursor: 'pointer', transition: '0.2s' }}
-                                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
-                                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
-                            >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                    <div style={{ color: item.color }}>{item.icon}</div>
-                                    <span style={{ color: '#ddd', fontWeight: '500' }}>{item.name}</span>
-                                </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                    <span style={{ color: item.price === 'FREE' ? '#00E676' : '#fff', fontWeight: 'bold' }}>{item.price}</span>
-                                    <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
-                                        <Plus size={16} />
+                        ].map((item, id) => {
+                            const isIncluded = (subscription?.tier === 'Onyx' && item.name !== 'Full Safety Scan');
+                            return (
+                                <div 
+                                    key={id} 
+                                    onClick={() => {
+                                        const price = isIncluded || item.price === 'FREE' ? 0 : parseInt(item.price.replace('₹', ''));
+                                        const duration = 15; // 15m default for maintanence
+                                        addServiceToSession(item.name, price, duration);
+                                        setBookingConfirmation({ name: item.name, price, type: 'maintenance', duration });
+                                    }}
+                                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: 'rgba(255,255,255,0.05)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.03)', cursor: 'pointer', transition: '0.2s' }}
+                                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
+                                    onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                                >
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                        <div style={{ color: item.color }}>{item.icon}</div>
+                                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                            <span style={{ color: '#ddd', fontWeight: '500' }}>{item.name}</span>
+                                            {isIncluded && (
+                                                <span style={{ fontSize: '0.6rem', color: '#c4b5fd', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                                    <Crown size={10} /> Included with Onyx
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                        <span style={{ color: (item.price === 'FREE' || isIncluded) ? '#00E676' : '#fff', fontWeight: 'bold' }}>{isIncluded ? 'FREE' : item.price}</span>
+                                        <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+                                            <Plus size={16} />
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </section>
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
     Settings, Bell, CreditCard, Smartphone, MonitorSmartphone, 
     ShieldAlert, Database, DownloadCloud, Trash2, MessageSquare, 
@@ -24,6 +24,16 @@ const UserProfile = () => {
     } = useUser();
 
     const [activeSection, setActiveSection] = useState('account');
+    const fileInputRef = useRef(null);
+
+    // Cropper State
+    const [cropImage, setCropImage] = useState(null);
+    const [isCropping, setIsCropping] = useState(false);
+    const [cropScale, setCropScale] = useState(1);
+    const [cropPosition, setCropPosition] = useState({ x: 0, y: 0 });
+    const [isDragging, setIsDragging] = useState(false);
+    const dragStart = useRef({ x: 0, y: 0 });
+    const imgRef = useRef(null);
 
     // MOCK DATA FOR SELECTS
     const LOCATIONS = [
@@ -100,9 +110,80 @@ const UserProfile = () => {
     );
 
     const handleAvatarClick = () => {
-        const url = window.prompt("Enter new avatar URL:", user.avatar);
-        if (url) updateAvatar(url);
+        fileInputRef.current?.click();
     };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setCropImage(reader.result);
+                setCropScale(1);
+                setCropPosition({ x: 0, y: 0 });
+                setIsCropping(true);
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+    };
+
+    const handleSaveCrop = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const img = imgRef.current;
+        if (!img) return;
+
+        const size = 512;
+        canvas.width = size;
+        canvas.height = size;
+
+        const rect = img.getBoundingClientRect();
+        const containerSize = 300; 
+        
+        const scaleX = img.naturalWidth / rect.width;
+        const scaleY = img.naturalHeight / rect.height;
+
+        const centerX = img.naturalWidth / 2 - (cropPosition.x * scaleX);
+        const centerY = img.naturalHeight / 2 - (cropPosition.y * scaleY);
+        const sourceDim = (containerSize / cropScale) * scaleX;
+
+        ctx.beginPath();
+        ctx.arc(size/2, size/2, size/2, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.drawImage(
+            img,
+            centerX - sourceDim/2,
+            centerY - sourceDim/2,
+            sourceDim, sourceDim,
+            0, 0, size, size
+        );
+
+        updateAvatar(canvas.toDataURL('image/png', 0.9));
+        setIsCropping(false);
+        setCropImage(null);
+    };
+
+    const handleMouseDown = (e) => {
+        setIsDragging(true);
+        dragStart.current = { x: e.clientX - cropPosition.x, y: e.clientY - cropPosition.y };
+    };
+
+    const handleMouseMove = (e) => {
+        if (!isDragging) return;
+        setCropPosition({
+            x: e.clientX - dragStart.current.x,
+            y: e.clientY - dragStart.current.y
+        });
+    };
+
+    const handleMouseUp = () => setIsDragging(false);
 
     if (isLoading) {
         return (
@@ -116,6 +197,13 @@ const UserProfile = () => {
 
     return (
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', gap: '3rem', paddingBottom: '4rem' }}>
+            <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleFileChange} 
+                accept="image/*" 
+                style={{ display: 'none' }} 
+            />
             
             {/* --- LEFT SIDEBAR NAV --- */}
             <div style={{ width: '280px', flexShrink: 0 }}>
@@ -176,7 +264,6 @@ const UserProfile = () => {
                 </header>
 
                 <div className="glass-card" style={{ padding: '2.5rem', minHeight: '500px' }}>
-                    {/* SECTION: ACCOUNT */}
                     {activeSection === 'account' && (
                         <div className="animate-fade-in">
                             <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>CORE IDENTITY</h4>
@@ -210,12 +297,10 @@ const UserProfile = () => {
                         </div>
                     )}
 
-                    {/* SECTION: PREFERENCES */}
                     {activeSection === 'preferences' && (
                         <div className="animate-fade-in">
                             <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>SYSTEM THEME</h4>
                             
-                            {/* Theme Selector Pills */}
                             <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
                                 {[
                                     { id: 'dark', label: 'Dark', icon: Moon },
@@ -239,8 +324,6 @@ const UserProfile = () => {
                                             background: preferences.theme === t.id ? 'rgba(0, 230, 118, 0.05)' : 'var(--sidebar-active-bg)',
                                             color: preferences.theme === t.id ? '#00E676' : 'var(--text-secondary)'
                                         }}
-                                        onMouseEnter={e => !preferences.theme === t.id && (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)')}
-                                        onMouseLeave={e => !preferences.theme === t.id && (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)')}
                                     >
                                         <t.icon size={18} />
                                         <span style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>{t.id.toUpperCase()}</span>
@@ -248,7 +331,6 @@ const UserProfile = () => {
                                 ))}
                             </div>
 
-                            {/* Live Preview Strip */}
                             <div style={{ 
                                 width: '100%', 
                                 height: '24px', 
@@ -295,7 +377,6 @@ const UserProfile = () => {
                         </div>
                     )}
 
-                    {/* SECTION: NOTIFICATIONS */}
                     {activeSection === 'notifications' && (
                         <div className="animate-fade-in">
                             <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1rem' }}>CHANNELS</h4>
@@ -321,7 +402,6 @@ const UserProfile = () => {
                         </div>
                     )}
 
-                    {/* SECTION: SECURITY */}
                     {activeSection === 'security' && (
                         <div className="animate-fade-in">
                             <h4 style={{ color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>BIOMETRIC & FA</h4>
@@ -345,7 +425,6 @@ const UserProfile = () => {
                     )}
                 </div>
 
-                {/* --- DANGER ZONE (DETERMINISTIC AT BOTTOM) --- */}
                 <div style={{ marginTop: '2.5rem', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '2.5rem' }}>
                      <h4 style={{ color: '#ff5252', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1.5px', marginBottom: '1.5rem' }}>DANGER ZONE</h4>
                      <div style={{ display: 'flex', gap: '1.5rem' }}>
@@ -370,8 +449,74 @@ const UserProfile = () => {
                             <LogOut color="#888" size={20} />
                         </div>
                      </div>
-                </div>
+                 </div>
             </div>
+
+            {isCropping && (
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(10px)' }}>
+                    <div className="glass-card animate-slide-up" style={{ width: '450px', padding: '2rem', background: '#0a0a0a', border: '1px solid #00E676' }}>
+                        <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+                            <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>Position Your Profile Photo</h2>
+                            <p style={{ fontSize: '0.8rem', color: '#888' }}>Drag to moves, slide to zoom. Ensure your face is centered.</p>
+                        </div>
+
+                        <div style={{ 
+                            width: '300px', height: '300px', margin: '0 auto', border: '2px solid #00E676', 
+                            borderRadius: '50%', position: 'relative', overflow: 'hidden', 
+                            background: '#111', cursor: isDragging ? 'grabbing' : 'grab'
+                        }} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
+                            <img 
+                                ref={imgRef}
+                                src={cropImage} 
+                                alt="Crop Preview" 
+                                draggable={false}
+                                style={{
+                                    position: 'absolute',
+                                    top: '50%',
+                                    left: '50%',
+                                    transform: `translate(-50%, -50%) translate(${cropPosition.x}px, ${cropPosition.y}px) scale(${cropScale})`,
+                                    maxWidth: 'none',
+                                    maxHeight: 'none',
+                                    width: 'auto',
+                                    height: 'auto',
+                                    pointerEvents: 'none',
+                                    transition: isDragging ? 'none' : 'transform 0.1s ease'
+                                }}
+                            />
+                            <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: '0 0 0 100px rgba(0,0,0,0.5)', pointerEvents: 'none' }} />
+                        </div>
+
+                        <div style={{ marginTop: '2rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#aaa', fontSize: '0.75rem', marginBottom: '8px' }}>
+                                <span>Zoom Range</span>
+                                <span>{(cropScale * 100).toFixed(0)}%</span>
+                            </div>
+                            <input 
+                                type="range" 
+                                min="0.1" max="5" step="0.01" 
+                                value={cropScale} 
+                                onChange={(e) => setCropScale(parseFloat(e.target.value))} 
+                                style={{ width: '100%', accentColor: '#00E676', marginBottom: '2rem' }}
+                            />
+
+                            <div style={{ display: 'flex', gap: '1rem' }}>
+                                <button 
+                                    onClick={() => { setIsCropping(false); setCropImage(null); }}
+                                    style={{ flex: 1, padding: '12px', background: 'rgba(255,255,255,0.05)', color: '#888', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer' }}
+                                >
+                                    Cancel
+                                </button>
+                                <button 
+                                    onClick={handleSaveCrop}
+                                    style={{ flex: 1, padding: '12px', background: '#00E676', color: '#000', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 4px 15px rgba(0, 230, 118, 0.4)' }}
+                                >
+                                    Save Selection
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

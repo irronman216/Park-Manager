@@ -40,5 +40,13 @@ export const initialUserData = {
             { id: 3, type: 'EV', title: 'Fast Charging (22kWh)', date: 'Jan 22, 2026', amount: -120, status: 'Success', breakdown: { base: 110, gst: 10 } },
             { id: 4, type: 'Fine', title: 'Overstay Penalty', date: 'Jan 20, 2026', amount: -200, status: 'Pending', breakdown: { base: 200, gst: 0 } },
         ]
+    },
+    subscription: {
+        active: true,
+        tier: 'Gold',
+        expiry: '2026-05-18',
+        savingsThisMonth: 320,
+        nextRenewal: '2026-05-18',
+        autoRenew: true
     }
 };

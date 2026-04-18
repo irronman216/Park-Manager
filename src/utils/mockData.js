@@ -2,13 +2,26 @@ import { FLOORS } from '../config/constants';
 
 export const generateZone = (floor, zonePrefix, count, startId = 1, type = 'Standard', seed = 0) => {
     const sizes = ['Small', 'Sedan', 'SUV'];
+    const dims = {
+        'Small': '4.5m x 2.2m',
+        'Sedan': '5.0m x 2.4m',
+        'SUV': '5.5m x 2.6m',
+        'Bike': '2.2m x 1.0m'
+    };
+    
     return Array.from({ length: count }, (_, i) => {
         const offset = i + startId + seed;
+        const sizeClass = type === 'Bike' ? 'Bike' : sizes[offset % 3];
+        const distance = Math.floor(15 + (i * 2.5) + (seed % 20));
+        
         return {
             id: `${floor}-${zonePrefix}${startId + i}`,
             status: (offset % 5 === 0) ? 'occupied' : (offset % 17 === 0) ? 'reserved' : (offset % 23 === 0) ? 'maintenance' : 'empty',
             type: type,
-            sizeClass: type === 'Bike' ? 'Bike' : sizes[offset % 3],
+            sizeClass: sizeClass,
+            dimensions: dims[sizeClass],
+            distanceFromExit: distance,
+            isNearExit: distance < 45,
             isPremium: ((offset + 2) % 7 === 0),
             isDisabled: ((offset + 5) % 13 === 0)
         };

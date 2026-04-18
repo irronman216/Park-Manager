@@ -4,12 +4,12 @@ import { useVehicles } from '../../../context/VehiclesContext';
 
 const MyVehicles = () => {
     const { vehicles, addVehicle, removeVehicle, setPrimaryVehicle, isLoading } = useVehicles();
-    const [selectedVehicle, setSelectedVehicle] = useState(null);
+    const [selectedVehicleId, setSelectedVehicleId] = useState(null);
     const [showAddModal, setShowAddModal] = useState(false);
     const [newVehicle, setNewVehicle] = useState({ plate: '', model: '', type: 'Petrol', color: '#ffffff' });
 
-
-    // State for UI interactions
+    // Derive selectedVehicle from context
+    const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId);
 
     const handleAddSubmit = async (e) => {
         e.preventDefault();
@@ -36,7 +36,7 @@ const MyVehicles = () => {
     const handleDeleteVehicle = (id) => {
         if (window.confirm("Are you sure you want to remove this vehicle from your garage?")) {
             removeVehicle(id);
-            setSelectedVehicle(null);
+            setSelectedVehicleId(null);
         }
     };
 
@@ -76,7 +76,7 @@ const MyVehicles = () => {
                     <div
                         key={v.id}
                         className="glass-card"
-                        onClick={() => setSelectedVehicle(v)}
+                        onClick={() => setSelectedVehicleId(v.id)}
                         style={{ 
                             padding: '1.75rem', 
                             position: 'relative', 
@@ -101,26 +101,30 @@ const MyVehicles = () => {
                     >
                         {/* Status Header */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <div style={{ 
-                                    width: '8px', 
-                                    height: '8px', 
-                                    borderRadius: '50%', 
-                                    background: v.color, 
-                                    boxShadow: `0 0 8px ${v.color}` 
-                                }}></div>
-                                <span style={{ color: '#fff', fontSize: '0.7rem', fontWeight: '500', opacity: 0.6 }}>
-                                    {v.plate === 'GJ-01-AB-1234' ? 'Currently Parked' : 'Inactive'}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <div style={{ 
+                                        width: '8px', 
+                                        height: '8px', 
+                                        borderRadius: '50%', 
+                                        background: v.color, 
+                                        boxShadow: `0 0 8px ${v.color}` 
+                                    }}></div>
+                                    <span style={{ color: '#fff', fontSize: '0.7rem', fontWeight: '500', opacity: 0.6 }}>
+                                        {v.plate === 'GJ-01-AB-1234' ? 'Currently Parked' : 'Inactive'}
+                                    </span>
+                                </div>
+                                <div style={{ width: '1px', height: '10px', background: 'rgba(255,255,255,0.1)' }}></div>
+                                <span style={{
+                                    color: v.type === 'EV' ? '#00E676' : '#888',
+                                    fontSize: '0.65rem',
+                                    fontWeight: '700',
+                                    letterSpacing: '0.5px',
+                                    textTransform: 'uppercase'
+                                }}>
+                                    {v.type} · {v.sizeClass}
                                 </span>
                             </div>
-                            
-                            <span style={{
-                                color: v.type === 'EV' ? '#00E676' : '#888',
-                                fontSize: '0.75rem',
-                                fontWeight: '600',
-                            }}>
-                                {v.type} · {v.sizeClass.charAt(0).toUpperCase() + v.sizeClass.slice(1).toLowerCase()}
-                            </span>
                         </div>
 
                         {/* Identity Section */}
@@ -248,12 +252,12 @@ const MyVehicles = () => {
             </div>
 
             {/* Garage Drawer / Details Modal */}
-            {selectedVehicle && (
+            {selectedVehicleId && selectedVehicle && (
                 <>
                     {/* Dark Overlay */}
                     <div
                         style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)', zIndex: 100 }}
-                        onClick={() => setSelectedVehicle(null)}
+                        onClick={() => setSelectedVehicleId(null)}
                     ></div>
 
                     {/* Right-Side Drawer */}
@@ -271,7 +275,7 @@ const MyVehicles = () => {
                                 <h2 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#fff', marginBottom: '0.5rem', fontFamily: 'monospace' }}>{selectedVehicle.plate}</h2>
                                 <p style={{ color: '#888', margin: 0, fontSize: '1.2rem' }}>{selectedVehicle.model}</p>
                             </div>
-                            <button onClick={() => setSelectedVehicle(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
+                            <button onClick={() => setSelectedVehicleId(null)} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
                                 <X size={20} />
                             </button>
                         </div>

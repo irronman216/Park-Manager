@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Search, Filter, Calendar, History, FileText, Loader2 } from 'lucide-react';
+import { Search, Filter, Calendar, History, FileText, Loader2, Sparkles } from 'lucide-react';
 import { useBookings } from '../../../context/BookingsContext';
+import { useUser } from '../../../context/UserContext';
 import ActiveTicketCard from '../components/ActiveTicketCard';
 import UpcomingBookingCard from '../components/UpcomingBookingCard';
 import PastBookingRow from '../components/PastBookingRow';
@@ -9,6 +10,7 @@ const MyBookings = () => {
     const [filter, setFilter] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
     const { activeSession, upcomingBookings, pastBookings, isLoading } = useBookings();
+    const { subscription } = useUser();
 
     if (isLoading) {
         return (
@@ -64,6 +66,47 @@ const MyBookings = () => {
                     </button>
                 </div>
             </header>
+
+            {/* --- MONTHLY SAVINGS BANNER --- */}
+            {subscription?.active && (
+                <div style={{
+                    marginBottom: '2rem',
+                    background: subscription.tier === 'Onyx' 
+                        ? 'linear-gradient(90deg, rgba(139, 92, 246, 0.2) 0%, rgba(10,10,10,0) 100%)' 
+                        : 'linear-gradient(90deg, rgba(251, 191, 36, 0.15) 0%, rgba(10,10,10,0) 100%)',
+                    border: subscription.tier === 'Onyx' 
+                        ? '1px solid rgba(139, 92, 246, 0.3)' 
+                        : '1px solid rgba(251, 191, 36, 0.3)',
+                    padding: '20px 25px',
+                    borderRadius: '20px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.2)'
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                        <div style={{ 
+                            width: '48px', 
+                            height: '48px', 
+                            borderRadius: '12px', 
+                            background: subscription.tier === 'Onyx' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(251, 191, 36, 0.2)', 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            justifyContent: 'center' 
+                        }}>
+                            <Sparkles size={24} color={subscription.tier === 'Onyx' ? '#c4b5fd' : '#fbbf24'} />
+                        </div>
+                        <div>
+                            <h4 style={{ color: '#fff', margin: 0, fontSize: '1.1rem' }}>You're saving big!</h4>
+                            <p style={{ color: '#888', margin: 0, fontSize: '0.85rem' }}>You saved <b>₹{subscription.savingsThisMonth || 0}</b> with <b>{subscription.tier} ParkPass</b> this month.</p>
+                        </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                        <div style={{ color: '#00E676', fontWeight: 'bold', fontSize: '1.2rem' }}>₹{subscription.savingsThisMonth || 0}</div>
+                        <div style={{ color: '#666', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Total Savings</div>
+                    </div>
+                </div>
+            )}
 
             {/* --- ACTIVE TICKET SECTION --- */}
             {activeSession && (

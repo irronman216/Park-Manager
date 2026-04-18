@@ -14,7 +14,8 @@ import {
     Droplets,
     CheckCircle,
     Settings,
-    LogOut
+    LogOut,
+    Crown
 } from 'lucide-react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { formatCurrency } from '../../../utils/formatCurrency';
@@ -92,6 +93,19 @@ const UserHome = () => {
     // For demo visual speed, we could do per-second, but per-minute/hour is realistic. 
     // We'll show base rate instantly, then add per-second fractions just so user sees it tick up if they wait, or just base rate if simplistic. Let's make it increment playfully for the demo.
     const dynamicBill = Math.max(HOURLY_RATE, HOURLY_RATE + (HOURLY_RATE * (elapsedSeconds / 3600)));
+
+    const { subscription } = useUser();
+    
+    // Calculate days remaining for ParkPass
+    const getDaysRemaining = () => {
+        if (!subscription?.expiry) return 0;
+        const expiry = new Date(subscription.expiry);
+        const today = new Date();
+        const diff = expiry - today;
+        return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+    };
+    const daysLeft = getDaysRemaining();
+    const progressPercent = Math.min(100, Math.max(0, (daysLeft / 30) * 100));
 
     const handleLogout = () => {
         sessionStorage.removeItem('userRole');
@@ -831,7 +845,7 @@ const UserHome = () => {
                                     {formatCurrency(15)}/kWh
                                 </span>
                             </div >
-                            <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
+                                    <h3 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>
                                 {availableSlots.evEmpty.toString().padStart(2, '0')} <span style={{ fontSize: '1.2rem', fontWeight: 'normal' }}>Free</span>
                             </h3>
                             <p style={{ color: '#f59e0b', fontSize: '0.9rem', fontWeight: 'bold' }}>Limited</p>
@@ -839,14 +853,97 @@ const UserHome = () => {
                     </section >
 
                     {/* Module 4: The "Quick Stats" Matrix */}
-                    < section className="animate-slide-up" style={{
+                    <section className="animate-slide-up" style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
                         gap: '1.5rem',
                         animationDelay: '0.4s'
                     }}>
+                        {/* ParkPass Status Widget */}
+                        {subscription?.active && (
+                            <div className="glass-card" 
+                                onClick={() => navigate('/user/parkpass')}
+                                style={{ 
+                                    padding: '1.5rem', 
+                                    display: 'flex', 
+                                    flexDirection: 'column', 
+                                    justifyContent: 'space-between', 
+                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', 
+                                    cursor: 'pointer',
+                                    background: subscription.tier === 'Onyx' 
+                                        ? 'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(0,0,0,1) 100%)' 
+                                        : 'linear-gradient(135deg, rgba(251, 191, 36, 0.05) 0%, rgba(10,10,10,1) 100%)',
+                                    border: subscription.tier === 'Onyx' 
+                                        ? '1px solid rgba(139, 92, 246, 0.3)' 
+                                        : '1px solid rgba(251, 191, 36, 0.4)'
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.transform = 'translateY(-4px)';
+                                    e.currentTarget.style.boxShadow = subscription.tier === 'Onyx' 
+                                        ? '0 10px 30px rgba(139, 92, 246, 0.2)' 
+                                        : '0 10px 30px rgba(251, 191, 36, 0.2)';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.transform = 'translateY(0)';
+                                    e.currentTarget.style.boxShadow = 'none';
+                                }}
+                            >
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <div style={{ 
+                                            padding: '8px', 
+                                            background: subscription.tier === 'Onyx' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(251, 191, 36, 0.2)', 
+                                            borderRadius: '10px' 
+                                        }}>
+                                            <Crown size={20} color={subscription.tier === 'Onyx' ? '#c4b5fd' : '#fbbf24'} />
+                                        </div>
+                                        <span style={{ color: '#fff', fontWeight: '800', letterSpacing: '0.5px' }}>{subscription.tier} ParkPass</span>
+                                    </div>
+                                    <div style={{ fontSize: '0.75rem', color: '#888', fontWeight: 'bold' }}>
+                                        {daysLeft} Days Left
+                                    </div>
+                                </div>
+                                
+                                <div style={{ marginBottom: '1.5rem' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#666', marginBottom: '8px' }}>
+                                        <span>Plan Validity</span>
+                                        <span>{progressPercent.toFixed(0)}%</span>
+                                    </div>
+                                    <div style={{ height: '6px', width: '100%', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', overflow: 'hidden' }}>
+                                        <div style={{ 
+                                            width: `${progressPercent}%`, 
+                                            height: '100%', 
+                                            background: subscription.tier === 'Onyx' ? '#8b5cf6' : '#fbbf24',
+                                            boxShadow: `0 0 10px ${subscription.tier === 'Onyx' ? '#8b5cf6' : '#fbbf24'}`
+                                        }}></div>
+                                    </div>
+                                </div>
+
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
+                                    <div>
+                                        <div style={{ color: '#666', fontSize: '0.7rem', textTransform: 'uppercase', fontWeight: '800' }}>Mo. Savings</div>
+                                        <div style={{ color: '#00E676', fontSize: '1.2rem', fontWeight: 'bold' }}>₹{subscription.savingsThisMonth || 0}</div>
+                                    </div>
+                                    <button style={{ 
+                                        padding: '8px 16px', 
+                                        background: 'rgba(255,255,255,0.05)', 
+                                        border: '1px solid rgba(255,255,255,0.1)', 
+                                        borderRadius: '8px', 
+                                        color: '#fff', 
+                                        fontSize: '0.75rem', 
+                                        fontWeight: 'bold',
+                                        cursor: 'pointer'
+                                    }}>
+                                        {daysLeft <= 7 ? 'Renew' : 'Manage'}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
                         {/* Card 1: Wallet */}
-                        < div className="glass-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transition: 'transform 0.2s', cursor: 'pointer' }}
+                        <div className="glass-card" 
+                            onClick={() => navigate('/user/wallet')}
+                            style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transition: 'transform 0.2s', cursor: 'pointer' }}
                             onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
                             onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
                         >
@@ -861,12 +958,14 @@ const UserHome = () => {
                             </div>
                             {/* Mini Visual Graph */}
                             <div style={{ height: '4px', width: '100%', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
-                                <div style={{ width: '60%', height: '100%', background: '#FFD700' }}></div>
+                                <div style={{ width: '60%', height: '100%', background: '#00E676' }}></div>
                             </div>
-                        </div >
+                        </div>
 
                         {/* Card 2: My Vehicle */}
-                        < div className="glass-card" style={{ padding: '1.5rem', transition: 'transform 0.2s', cursor: 'pointer' }}
+                        <div className="glass-card" 
+                            onClick={() => navigate('/user/vehicles')}
+                            style={{ padding: '1.5rem', transition: 'transform 0.2s', cursor: 'pointer' }}
                             onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
                             onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
                         >
@@ -880,10 +979,12 @@ const UserHome = () => {
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#00E676', fontSize: '0.9rem' }}>
                                 <CheckCircle size={14} /> FASTag Active
                             </div>
-                        </div >
+                        </div>
 
                         {/* Card 3: Active Service / Offer */}
-                        < div className="glass-card" style={{ padding: '1.5rem', transition: 'transform 0.2s', cursor: 'pointer' }}
+                        <div className="glass-card" 
+                            onClick={() => navigate('/user/services')}
+                            style={{ padding: '1.5rem', transition: 'transform 0.2s', cursor: 'pointer' }}
                             onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
                             onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
                         >
@@ -895,10 +996,12 @@ const UserHome = () => {
                                 Car Wash: Queued
                             </div>
                             <div style={{ color: '#f59e0b', fontSize: '0.9rem' }}>Est. Wait: 25 mins</div>
-                        </div >
+                        </div>
 
                         {/* Card 4: Recent History */}
-                        < div className="glass-card" style={{ padding: '1.5rem', transition: 'transform 0.2s', cursor: 'pointer' }}
+                        <div className="glass-card" 
+                            onClick={() => navigate('/user/bookings')}
+                            style={{ padding: '1.5rem', transition: 'transform 0.2s', cursor: 'pointer' }}
                             onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
                             onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
                         >

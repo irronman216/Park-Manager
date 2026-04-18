@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, Download, Repeat, AlertCircle, Star, MapPin } from 'lucide-react';
+import { Calendar, Clock, Download, Repeat, AlertCircle, Star, MapPin, Crown } from 'lucide-react';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const PastBookingRow = ({ booking }) => {
@@ -99,6 +99,21 @@ const PastBookingRow = ({ booking }) => {
                     <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', textAlign: 'right' }}>
                         {formatCurrency(booking.totalCost || booking.cost.total)}
                     </div>
+                    {booking.savings > 0 && (
+                        <div style={{ 
+                            fontSize: '0.65rem', 
+                            color: '#fbbf24', 
+                            textAlign: 'right', 
+                            fontWeight: 'bold',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            gap: '4px',
+                            marginTop: '2px'
+                        }}>
+                            <Crown size={10} /> ParkPass Benefit Applied
+                        </div>
+                    )}
                     <div style={{ fontSize: '0.8rem', color: '#666', textAlign: 'right' }}>Total Paid</div>
 
                     {showCostDetails && (
@@ -130,6 +145,14 @@ const PastBookingRow = ({ booking }) => {
                                 </div>
                             )}
 
+                            {/* SAVINGS BREAKDOWN */}
+                            {booking.savings > 0 && (
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#ff4444', marginTop: '8px', padding: '6px', background: 'rgba(255,68,68,0.05)', borderRadius: '4px' }}>
+                                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Crown size={12} /> ParkPass Saved</span>
+                                    <span>- {formatCurrency(booking.savings)}</span>
+                                </div>
+                            )}
+
                             {/* OLD: LEGACY SERVICES FIELD */}
                             {!booking.services && booking.cost?.services > 0 && (
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#00E676', marginBottom: '8px' }}>
@@ -138,7 +161,7 @@ const PastBookingRow = ({ booking }) => {
                             )}
 
                             <div style={{ borderTop: '1px dashed #333', margin: '8px 0', paddingTop: '8px', display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#fff', fontWeight: 'bold' }}>
-                                <span>Total</span> <span>{formatCurrency(booking.totalCost || booking.cost.total)}</span>
+                                <span>Total Paid</span> <span>{formatCurrency(booking.totalCost || booking.cost.total)}</span>
                             </div>
                         </div>
                     )}
