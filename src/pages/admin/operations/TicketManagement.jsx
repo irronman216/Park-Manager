@@ -11,6 +11,13 @@ const TicketManagement = () => {
     const [sortConfig, setSortConfig] = useState({ key: 'entryTime', direction: 'descending' });
     const [selectedTicket, setSelectedTicket] = useState(null);
     const [copiedText, setCopiedText] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [rowsPerPage] = useState(10);
+    const [historyDateFilter, setHistoryDateFilter] = useState('Today');
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [showFilters, setShowFilters] = useState(false);
+    const [statusFilter, setStatusFilter] = useState('All');
+    const [typeFilter, setTypeFilter] = useState('All');
 
     // Generate Mock Data on Load
     useEffect(() => {
@@ -65,16 +72,22 @@ const TicketManagement = () => {
             const isEV = vehicleType === 'EV';
             const kwh = isEV ? Math.floor(Math.random() * 40 + 10) : 0;
 
+            const daysAgo = Math.floor(Math.random() * 30);
+            const dateObj = new Date();
+            dateObj.setDate(dateObj.getDate() - daysAgo);
+            const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
             return {
                 id: `LOG-${5000 + i}`,
                 name: rand(names),
                 plate: `KA-${Math.floor(Math.random() * 14 + 1).toString().padStart(2, '0')}-${String.fromCharCode(65 + Math.random() * 25)}${String.fromCharCode(65 + Math.random() * 25)}-${Math.floor(Math.random() * 9000 + 1000)}`,
-                date: 'Mar 12, 2026',
+                date: dateStr,
+                timestamp: dateObj.getTime(),
                 exitTime: `${Math.floor(Math.random() * 12 + 1)}:${Math.floor(Math.random() * 59).toString().padStart(2, '0')} PM`,
                 duration: `${hours}h`,
                 amount: calculateFee(hours, isEV, kwh),
                 method: rand(['UPI', 'FASTag', 'Cash', 'Card']),
-                status: 'Closed'
+                status: rand(['Closed', 'Closed', 'Closed', 'Disputed', 'Refunded'])
             }
         });
 
@@ -99,8 +112,10 @@ const TicketManagement = () => {
             return 'Active';
         };
 
-        // Run every 5 seconds to simulate an accelerated real-time environment
         const interval = setInterval(() => {
+            let exitedTickets = [];
+            let newArrivedTicket = null;
+
             setActiveTickets(prevTickets => {
                 // 1. Update Durations and Running Bills
                 let updatedTickets = prevTickets.map(t => {
@@ -108,8 +123,6 @@ const TicketManagement = () => {
                     const minutes = Math.floor(diffMs / 60000);
                     const h = Math.floor(minutes / 60);
                     const m = minutes % 60;
-
-                    // Add a tiny fraction based on seconds for continuous smooth visual updates on accrued
                     const decimalHours = diffMs / 3600000;
 
                     return {
@@ -120,38 +133,24 @@ const TicketManagement = () => {
                     };
                 });
 
-                // 2. Simulate Exits (Move from active to history Logs) 
-                // ~5% chance every interval someone leaves
+                // 2. Determine Exits
                 const toClose = updatedTickets.filter(t => t.durationInfo !== '0h 0m' && Math.random() < 0.05);
-                if (toClose.length > 0) {
-                    setHistoryLogs(prevLogs => {
-                        const newLogs = toClose.map(t => ({
-                            id: t.id.replace('TKT', 'LOG'),
-                            name: t.name,
-                            plate: t.plate,
-                            date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                            exitTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                            duration: t.durationInfo,
-                            amount: t.accrued,
-                            method: ['UPI', 'FASTag', 'Cash', 'Card'][Math.floor(Math.random() * 4)],
-                            status: 'Closed'
-                        }));
-                        return [...newLogs, ...prevLogs];
-                    });
+                exitedTickets = toClose;
+                
+                // Remove closed tickets
+                updatedTickets = updatedTickets.filter(t => !toClose.some(ct => ct.id === t.id));
 
-                    // Remove closed tickets from active pool
-                    updatedTickets = updatedTickets.filter(t => !toClose.includes(t));
-                }
-
-                // 3. Simulate Entries (Add new ticket to active pool)
-                // ~15% chance every interval someone arrives
+                // 3. Determine New Arrival
                 if (Math.random() < 0.15) {
                     const names = ['Rahul K.', 'Priya S.', 'Vikram R.', 'Amit B.', 'Sneha J.', 'Kavyaa P.', 'Rohan D.', 'Anjali M.', 'Suresh T.', 'Deepak L.', 'Meera W.', 'Arjun K.', 'Pooja V.', 'Karan S.'];
                     const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
                     const vehicleType = rand(['Car', 'Bike', 'EV', 'Car']);
-
-                    const newTicket = {
-                        id: `TKT-${Math.floor(Math.random() * 90000 + 10000)}`,
+                    
+                    // Robust Unique ID
+                    const newId = `TKT-${Math.floor(100000 + Math.random() * 900000)}`;
+                    
+                    newArrivedTicket = {
+                        id: newId,
                         name: rand(names),
                         plate: `MH-${Math.floor(Math.random() * 14 + 1).toString().padStart(2, '0')}-${String.fromCharCode(65 + Math.random() * 25)}${String.fromCharCode(65 + Math.random() * 25)}-${Math.floor(Math.random() * 9000 + 1000)}`,
                         vehicleType,
@@ -163,23 +162,60 @@ const TicketManagement = () => {
                         accrued: 0,
                         kwh: vehicleType === 'EV' ? Math.floor(Math.random() * 30 + 10) : 0
                     };
-                    updatedTickets = [newTicket, ...updatedTickets];
+                    updatedTickets = [newArrivedTicket, ...updatedTickets];
                 }
 
                 return updatedTickets;
             });
+
+            // Handle side effects (Update History) outside the functional update
+            if (exitedTickets.length > 0) {
+                setHistoryLogs(prevLogs => {
+                    const newLogs = exitedTickets.map(t => ({
+                        id: t.id.replace('TKT', 'LOG'),
+                        name: t.name,
+                        plate: t.plate,
+                        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                        exitTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        duration: t.durationInfo,
+                        amount: t.accrued,
+                        method: ['UPI', 'FASTag', 'Cash', 'Card'][Math.floor(Math.random() * 4)],
+                        status: 'Closed'
+                    }));
+
+                    // Dedup by ID just in case
+                    const combined = [...newLogs, ...prevLogs];
+                    const unique = Array.from(new Map(combined.map(l => [l.id, l])).values());
+                    return unique.slice(0, 500); // Limit persistence
+                });
+            }
 
         }, 5000);
 
         return () => clearInterval(interval);
     }, []);
 
+
     // Filter and Sort active tickets
     const sortedTickets = React.useMemo(() => {
         let sortableData = [...activeTickets];
-        // filter
+        // filter by search
         if (searchTerm) {
-            sortableData = sortableData.filter(t => t.plate.toLowerCase().includes(searchTerm.toLowerCase()) || t.name.toLowerCase().includes(searchTerm.toLowerCase()) || t.id.toLowerCase().includes(searchTerm.toLowerCase()));
+            sortableData = sortableData.filter(t => 
+                t.plate.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                t.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                t.id.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+        }
+
+        // filter by status
+        if (statusFilter !== 'All') {
+            sortableData = sortableData.filter(t => t.status === statusFilter);
+        }
+
+        // filter by type
+        if (typeFilter !== 'All') {
+            sortableData = sortableData.filter(t => t.type === typeFilter);
         }
 
         // sort
@@ -195,7 +231,12 @@ const TicketManagement = () => {
             });
         }
         return sortableData;
-    }, [activeTickets, sortConfig, searchTerm]);
+    }, [activeTickets, sortConfig, searchTerm, statusFilter, typeFilter]);
+
+    const paginatedTickets = React.useMemo(() => {
+        const startIndex = (currentPage - 1) * rowsPerPage;
+        return sortedTickets.slice(startIndex, startIndex + rowsPerPage);
+    }, [sortedTickets, currentPage, rowsPerPage]);
 
     const handleSort = (key) => {
         let direction = 'descending';
@@ -205,11 +246,33 @@ const TicketManagement = () => {
         setSortConfig({ key, direction });
     };
 
-    const handleCopy = (e, text) => {
-        e.stopPropagation(); // prevent row click / drawer opening
-        navigator.clipboard.writeText(text);
-        setCopiedText(text);
-        setTimeout(() => setCopiedText(''), 2000);
+    const handleRefresh = () => {
+        setIsRefreshing(true);
+        // Force a small simulation step
+        setTimeout(() => {
+            setIsRefreshing(false);
+            // Simulate a new entry potentially
+            if (Math.random() > 0.5) {
+                const names = ['Rahul K.', 'Priya S.', 'Vikram R.', 'Amit B.', 'Sneha J.', 'Kavyaa P.', 'Rohan D.', 'Anjali M.', 'Suresh T.', 'Deepak L.', 'Meera W.', 'Arjun K.', 'Pooja V.', 'Karan S.'];
+                const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+                const vehicleType = rand(['Car', 'Bike', 'EV', 'Car']);
+                const newId = `TKT-${Math.floor(100000 + Math.random() * 900000)}`;
+                const newArrivedTicket = {
+                    id: newId,
+                    name: rand(names),
+                    plate: `MH-${Math.floor(Math.random() * 14 + 1).toString().padStart(2, '0')}-${String.fromCharCode(65 + Math.random() * 25)}${String.fromCharCode(65 + Math.random() * 25)}-${Math.floor(Math.random() * 9000 + 1000)}`,
+                    vehicleType,
+                    type: Math.random() > 0.6 ? 'Advance' : 'Walk-In',
+                    status: 'Active',
+                    entryTime: new Date().toISOString(),
+                    durationInfo: `0h 0m`,
+                    slot: `${['B1', 'B2', 'B3'][Math.floor(Math.random() * 3)]}-${String.fromCharCode(65 + Math.random() * 5)}${Math.floor(Math.random() * 20 + 1)}`,
+                    accrued: 0,
+                    kwh: vehicleType === 'EV' ? Math.floor(Math.random() * 30 + 10) : 0
+                };
+                setActiveTickets(prev => [newArrivedTicket, ...prev]);
+            }
+        }, 1000);
     };
 
     const totalDailyRevenue = formatCurrency(historyLogs.reduce((acc, curr) => acc + curr.amount, 0));
@@ -220,8 +283,28 @@ const TicketManagement = () => {
             case 'Overstay': return { bg: 'rgba(255, 82, 82, 0.15)', color: '#FF5252', border: '1px solid rgba(255, 82, 82, 0.4)' };
             case 'Payment Pending': return { bg: 'rgba(255, 193, 7, 0.15)', color: '#FFC107', border: '1px solid rgba(255, 193, 7, 0.4)' };
             case 'Grace Period': return { bg: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa', border: '1px solid rgba(59, 130, 246, 0.4)' };
-            case 'Closed': return { bg: 'rgba(158, 158, 158, 0.1)', color: '#9e9e9e', border: '1px solid transparent' };
+            case 'Closed': return { bg: 'rgba(0, 230, 118, 0.1)', color: '#00E676', border: '1px solid transparent' };
+            case 'Disputed': return { bg: 'rgba(255, 152, 0, 0.15)', color: '#FF9800', border: '1px solid rgba(255, 152, 0, 0.4)' };
+            case 'Refunded': return { bg: 'rgba(156, 39, 176, 0.15)', color: '#ce93d8', border: '1px solid rgba(156, 39, 176, 0.4)' };
             default: return { bg: '#333', color: '#fff', border: '1px solid transparent' };
+        }
+    };
+
+    const getTypeStyle = (type) => {
+        switch (type) {
+            case 'Advance': return { bg: 'rgba(33, 150, 243, 0.15)', color: '#64b5f6', border: '1px solid rgba(33, 150, 243, 0.3)' };
+            case 'Valet': return { bg: 'rgba(156, 39, 176, 0.15)', color: '#ba68c8', border: '1px solid rgba(156, 39, 176, 0.3)' };
+            case 'Walk-In': 
+            default: return { bg: 'rgba(158, 158, 158, 0.15)', color: '#9e9e9e', border: '1px solid rgba(158, 158, 158, 0.3)' };
+        }
+    };
+
+    const getMethodStyle = (method) => {
+        switch (method) {
+            case 'FASTag': return { color: '#ffc107', bg: 'rgba(255, 193, 7, 0.1)' };
+            case 'UPI': return { color: '#9c27b0', bg: 'rgba(156, 39, 176, 0.1)' };
+            case 'Wallet': return { color: '#2196f3', bg: 'rgba(33, 150, 243, 0.1)' };
+            default: return { color: '#888', bg: 'rgba(255, 255, 255, 0.05)' };
         }
     };
 
@@ -241,6 +324,8 @@ const TicketManagement = () => {
 
     // Sort Indicator Helper
     const SortIcon = ({ columnKey }) => {
+        const sortableColumns = ['id', 'name', 'slot', 'entryTime', 'accrued', 'status', 'date', 'amount'];
+        if (!sortableColumns.includes(columnKey)) return null;
         if (sortConfig?.key !== columnKey) return <ArrowDown size={14} color="#444" />;
         return sortConfig.direction === 'ascending' ? <ArrowUp size={14} color="#64b5f6" /> : <ArrowDown size={14} color="#64b5f6" />;
     };
@@ -268,7 +353,7 @@ const TicketManagement = () => {
                 if (icon) icon.style.opacity = '0';
             }}
         >
-            {text}
+            <span style={{ fontSize: '0.9rem' }}>{text}</span>
             {copiedText === text ?
                 <CheckCircle size={14} color="#00E676" /> :
                 <Copy size={14} color="#64b5f6" className="copy-icon" style={{ opacity: 0, transition: 'opacity 0.2s' }} />
@@ -285,24 +370,26 @@ const TicketManagement = () => {
                     <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>Ticket Management</h1>
                     <p style={{ color: '#888' }}>manage reservations, validations & history</p>
                 </div>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                    <button className="glass-btn" onClick={() => setActiveTab('active')} style={{
-                        background: activeTab === 'active' ? '#fff' : 'rgba(255,255,255,0.05)',
+                <div style={{ display: 'flex', gap: '8px', padding: '6px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                    <button onClick={() => setActiveTab('active')} style={{
+                        background: activeTab === 'active' ? '#fff' : 'transparent',
                         color: activeTab === 'active' ? '#000' : '#888',
-                        padding: '10px 20px',
+                        padding: '10px 24px',
                         borderRadius: '8px',
-                        fontWeight: '600',
-                        transition: 'all 0.2s'
+                        fontWeight: 'bold',
+                        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                        border: 'none'
                     }}>
-                        Active Tickets ({activeTickets.length})
+                        Active ({activeTickets.length})
                     </button>
-                    <button className="glass-btn" onClick={() => setActiveTab('history')} style={{
-                        background: activeTab === 'history' ? '#fff' : 'rgba(255,255,255,0.05)',
+                    <button onClick={() => setActiveTab('history')} style={{
+                        background: activeTab === 'history' ? '#fff' : 'transparent',
                         color: activeTab === 'history' ? '#000' : '#888',
-                        padding: '10px 20px',
+                        padding: '10px 24px',
                         borderRadius: '8px',
-                        fontWeight: '600',
-                        transition: 'all 0.2s'
+                        fontWeight: 'bold',
+                        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                        border: 'none'
                     }}>
                         History ({historyLogs.length})
                     </button>
@@ -310,22 +397,108 @@ const TicketManagement = () => {
             </div>
 
             {/* Controls Bar */}
-            <div className="glass-card" style={{ padding: '15px', display: 'flex', gap: '15px', marginBottom: '20px', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.3)', padding: '0 15px', borderRadius: '8px', flex: 1, border: '1px solid #333' }}>
+            <div className="glass-card" style={{ padding: '15px', display: 'flex', gap: '15px', marginBottom: '20px', alignItems: 'center', position: 'relative', zIndex: 110, overflow: 'visible' }}>
+                <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.3)', padding: '0 15px', borderRadius: '8px', maxWidth: '400px', flex: 1, border: '1px solid #333' }}>
                     <Search size={18} color="#666" />
                     <input
                         type="text"
-                        placeholder="Search Ticket ID, Name, Plate..."
+                        placeholder="Search Ticket, Plate..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        style={{ background: 'transparent', border: 'none', padding: '12px', color: '#fff', width: '100%', outline: 'none' }}
+                        style={{ background: 'transparent', border: 'none', padding: '12px', color: '#fff', width: '100%', outline: 'none', fontSize: '0.9rem' }}
                     />
                 </div>
-                <button className="glass-btn" style={{ padding: '12px 15px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', color: '#ccc', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'} onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
-                    <Filter size={18} /> Filter
-                </button>
-                <button className="glass-btn" style={{ padding: '12px 15px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', color: '#ccc', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'} onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
-                    <RefreshCw size={18} /> Refresh
+                
+                {activeTab === 'history' && (
+                    <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', border: '1px solid #333' }}>
+                        {['Today', 'Week', 'Month'].map(range => (
+                            <button
+                                key={range}
+                                onClick={() => setHistoryDateFilter(range)}
+                                style={{
+                                    padding: '10px 15px',
+                                    background: historyDateFilter === range ? 'rgba(255,255,255,0.1)' : 'transparent',
+                                    color: historyDateFilter === range ? '#fff' : '#888',
+                                    border: 'none',
+                                    fontSize: '0.85rem',
+                                    fontWeight: historyDateFilter === range ? 'bold' : 'normal',
+                                    cursor: 'pointer',
+                                    borderRadius: '8px'
+                                }}
+                            >
+                                {range}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                <div style={{ position: 'relative' }}>
+                    <button 
+                        className="glass-btn" 
+                        onClick={() => setShowFilters(!showFilters)}
+                        style={{ 
+                            padding: '12px 15px', 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            gap: '8px', 
+                            background: showFilters ? 'rgba(59, 130, 246, 0.1)' : 'rgba(255,255,255,0.05)', 
+                            borderRadius: '8px', 
+                            color: showFilters ? '#64b5f6' : '#ccc', 
+                            transition: 'background 0.2s',
+                            border: showFilters ? '1px solid rgba(59, 130, 246, 0.3)' : '1px solid transparent'
+                        }}
+                    >
+                        <Filter size={18} /> Filter
+                        {(statusFilter !== 'All' || typeFilter !== 'All') && <span style={{ width: '8px', height: '8px', background: '#64b5f6', borderRadius: '50%' }}></span>}
+                    </button>
+
+                    {showFilters && (
+                        <div className="glass-card animate-slide-down" style={{ position: 'absolute', top: '100%', left: 0, marginTop: '10px', zIndex: 200, padding: '20px', width: '280px', background: '#0a0a0a', border: '1px solid #444', boxShadow: '0 20px 50px rgba(0,0,0,0.8)', backdropFilter: 'blur(20px)' }}>
+                            <div style={{ marginBottom: '15px' }}>
+                                <div style={{ fontSize: '0.75rem', color: '#888', marginBottom: '8px', textTransform: 'uppercase' }}>Ticket Status</div>
+                                <select 
+                                    value={statusFilter} 
+                                    onChange={(e) => setStatusFilter(e.target.value)}
+                                    style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#fff', padding: '8px', borderRadius: '4px', width: '100%', outline: 'none' }}
+                                >
+                                    <option value="All">All Statuses</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Overstay">Overstay</option>
+                                    <option value="Payment Pending">Pending</option>
+                                    <option value="Grace Period">Grace Period</option>
+                                </select>
+                            </div>
+                            <div style={{ marginBottom: '15px' }}>
+                                <div style={{ fontSize: '0.75rem', color: '#888', marginBottom: '8px', textTransform: 'uppercase' }}>Type</div>
+                                <select 
+                                    value={typeFilter} 
+                                    onChange={(e) => setTypeFilter(e.target.value)}
+                                    style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#fff', padding: '8px', borderRadius: '4px', width: '100%', outline: 'none' }}
+                                >
+                                    <option value="All">All Types</option>
+                                    <option value="Advance">Advance</option>
+                                    <option value="Walk-In">Walk-In</option>
+                                    <option value="Valet">Valet</option>
+                                </select>
+                            </div>
+                            <button 
+                                onClick={() => { setStatusFilter('All'); setTypeFilter('All'); setShowFilters(false); }}
+                                style={{ width: '100%', padding: '8px', background: 'rgba(255,255,255,0.05)', border: 'none', borderRadius: '4px', color: '#888', cursor: 'pointer', fontSize: '0.85rem' }}
+                            >
+                                Reset Filters
+                            </button>
+                        </div>
+                    )}
+                </div>
+
+                <button 
+                    className="glass-btn" 
+                    onClick={handleRefresh}
+                    style={{ padding: '12px 15px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', color: '#ccc', transition: 'background 0.2s' }} 
+                    onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'} 
+                    onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                >
+                    <RefreshCw size={18} className={isRefreshing ? 'animate-spin' : ''} /> Refresh
                 </button>
                 <button className="glass-btn" style={{ padding: '12px 15px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', color: '#64b5f6', border: '1px solid rgba(59, 130, 246, 0.3)', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)'} onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
                     <FileOutput size={18} /> Export CSV
@@ -333,7 +506,7 @@ const TicketManagement = () => {
             </div>
 
             {/* Content Area */}
-            <div className="glass-card" style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            <div className="glass-card" style={{ flex: 1, minHeight: '750px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
 
                 {/* ACTIVE TICKETS VIEW */}
                 {activeTab === 'active' && (
@@ -364,8 +537,9 @@ const TicketManagement = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {sortedTickets.map((ticket) => {
+                                {paginatedTickets.map((ticket) => {
                                     const statusStyle = getStatusStyle(ticket.status);
+                                    const typeStyle = getTypeStyle(ticket.type);
                                     const isHighBill = ticket.accrued > 500;
 
                                     return (
@@ -392,7 +566,15 @@ const TicketManagement = () => {
                                                 </div>
                                             </td>
                                             <td style={{ padding: '15px' }}>
-                                                <span style={{ padding: '4px 8px', borderRadius: '4px', background: ticket.type === 'Advance' ? '#2196f333' : '#9c27b033', color: ticket.type === 'Advance' ? '#64b5f6' : '#ba68c8', fontSize: '0.8rem' }}>
+                                                <span style={{ 
+                                                    padding: '4px 10px', 
+                                                    borderRadius: '6px', 
+                                                    background: typeStyle.bg, 
+                                                    color: typeStyle.color, 
+                                                    border: typeStyle.border,
+                                                    fontSize: '0.75rem',
+                                                    fontWeight: '700'
+                                                }}>
                                                     {ticket.type}
                                                 </span>
                                             </td>
@@ -402,14 +584,17 @@ const TicketManagement = () => {
                                                 <div style={{ fontSize: '0.75rem', color: '#888' }}>{ticket.durationInfo !== '--' ? `Running: ${ticket.durationInfo}` : 'Not Checked In'}</div>
                                             </td>
                                             <td style={{ padding: '15px' }}>
-                                                <div className={isHighBill ? 'animate-pulse' : ''} style={{
+                                                <div style={{
                                                     fontSize: '1rem',
                                                     fontWeight: 'bold',
-                                                    color: isHighBill ? '#FF5252' : '#fff',
+                                                    color: '#fff',
                                                     fontFamily: "'Space Mono', monospace",
-                                                    textShadow: isHighBill ? '0 0 10px rgba(255, 82, 82, 0.5)' : 'none'
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '8px'
                                                 }}>
                                                     {formatCurrency(ticket.accrued)}
+                                                    {ticket.status === 'Overstay' && <AlertTriangle size={16} color="#FF5252" className="animate-pulse" />}
                                                 </div>
                                             </td>
                                             <td style={{ padding: '15px' }}>
@@ -418,9 +603,11 @@ const TicketManagement = () => {
                                                 </span>
                                             </td>
                                             <td style={{ padding: '15px' }}>
-                                                <div style={{ display: 'flex', gap: '10px' }}>
-                                                    <button title="View Details" onClick={(e) => { e.stopPropagation(); setSelectedTicket(ticket); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ccc' }}><FileText size={18} /></button>
-                                                    {(ticket.status === 'Active' || ticket.status === 'Overstay' || ticket.status === 'Payment Pending') && <button title="Process Payment" onClick={(e) => { e.stopPropagation(); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#00E676' }}><CreditCard size={18} /></button>}
+                                                <div style={{ display: 'flex', gap: '8px' }}>
+                                                    <button title="View Full Details" onClick={(e) => { e.stopPropagation(); setSelectedTicket(ticket); }} style={{ background: 'rgba(255,255,255,0.05)', border: 'none', cursor: 'pointer', color: '#ccc', padding: '6px', borderRadius: '6px' }}><FileText size={16} /></button>
+                                                    {(ticket.status === 'Active' || ticket.status === 'Overstay' || ticket.status === 'Payment Pending') && (
+                                                        <button title="Force Process Payment" onClick={(e) => { e.stopPropagation(); }} style={{ background: 'rgba(0, 230, 118, 0.1)', border: 'none', cursor: 'pointer', color: '#00E676', padding: '6px', borderRadius: '6px' }}><CreditCard size={16} /></button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -428,6 +615,25 @@ const TicketManagement = () => {
                                 })}
                             </tbody>
                         </table>
+                        
+                        {/* Pagination Footer */}
+                        <div style={{ padding: '15px', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.1)' }}>
+                            <div style={{ fontSize: '0.85rem', color: '#666' }}>
+                                Showing <span style={{ color: '#fff' }}>{Math.min(sortedTickets.length, (currentPage - 1) * rowsPerPage + 1)}</span> to <span style={{ color: '#fff' }}>{Math.min(sortedTickets.length, currentPage * rowsPerPage)}</span> of <span style={{ color: '#fff' }}>{sortedTickets.length}</span> tickets
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                <button 
+                                    disabled={currentPage === 1}
+                                    onClick={() => setCurrentPage(prev => prev - 1)}
+                                    style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '6px', color: currentPage === 1 ? '#444' : '#ccc', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', fontSize: '0.85rem' }}
+                                >Previous</button>
+                                <button 
+                                    disabled={currentPage * rowsPerPage >= sortedTickets.length}
+                                    onClick={() => setCurrentPage(prev => prev + 1)}
+                                    style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', borderRadius: '6px', color: currentPage * rowsPerPage >= sortedTickets.length ? '#444' : '#ccc', cursor: currentPage * rowsPerPage >= sortedTickets.length ? 'not-allowed' : 'pointer', fontSize: '0.85rem' }}
+                                >Next</button>
+                            </div>
+                        </div>
                     </div>
                 )}
 
@@ -435,57 +641,95 @@ const TicketManagement = () => {
                 {activeTab === 'history' && (
                     <div className="custom-scroll" style={{ overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column' }}>
 
-                        {/* TOTAL REVENUE HEADER */}
-                        <div style={{ padding: '20px', background: 'rgba(0, 230, 118, 0.05)', borderBottom: '1px solid rgba(0, 230, 118, 0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ padding: '24px', background: 'linear-gradient(135deg, #00c853 0%, #00e676 100%)', borderBottom: '1px solid rgba(0, 230, 118, 0.2)', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div>
-                                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#00E676' }}>Total Amount (Today)</h3>
-                                <p style={{ margin: 0, fontSize: '0.8rem', color: '#888' }}>Aggregated from {historyLogs.length} closed transactions</p>
+                                <h3 style={{ margin: 0, fontSize: '1rem', color: 'rgba(255,255,255,0.8)', textTransform: 'uppercase', letterSpacing: '1px' }}>Total Amount (Today)</h3>
+                                <p style={{ margin: 0, fontSize: '0.85rem', color: 'rgba(255,255,255,0.6)' }}>Aggregated from {historyLogs.length} closed transactions</p>
                             </div>
-                            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>
+                            <div style={{ fontSize: '2.4rem', fontWeight: 'bold', color: '#fff', textShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
                                 {totalDailyRevenue}
                             </div>
                         </div>
 
                         <div style={{ flex: 1, overflowY: 'auto' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                                <thead style={{ background: 'rgba(255,255,255,0.02)', position: 'sticky', top: 0 }}>
+                                <thead style={{ background: '#0a0a0a', position: 'sticky', top: 0, zIndex: 10, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                                     <tr>
                                         <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>TICKET ID</th>
                                         <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>NAME / PLATE</th>
                                         <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>DATE / EXIT</th>
                                         <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>DURATION</th>
                                         <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>AMOUNT</th>
+                                        <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>STATUS</th>
                                         <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>METHOD</th>
-                                        <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>RECEIPT</th>
+                                        <th style={{ padding: '15px', color: '#888', fontWeight: '500', fontSize: '0.9rem' }}>ACTIONS</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {historyLogs.filter(t => t.plate.toLowerCase().includes(searchTerm.toLowerCase()) || t.name.toLowerCase().includes(searchTerm.toLowerCase())).map((log) => (
-                                        <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', opacity: 0.7 }}>
-                                            <td style={{ padding: '15px' }}>{log.id}</td>
-                                            <td style={{ padding: '15px' }}>
-                                                <div style={{ fontWeight: '500' }}>{log.name}</div>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: '#888', marginTop: '4px' }}>
-                                                    {getVehicleIcon('Car')}
-                                                    <span style={{ fontFamily: 'monospace' }}>{log.plate}</span>
-                                                </div>
-                                            </td>
-                                            <td style={{ padding: '15px' }}>
-                                                <div>{log.date}</div>
-                                                <div style={{ fontSize: '0.8rem', color: '#888' }}>{log.exitTime}</div>
-                                            </td>
-                                            <td style={{ padding: '15px' }}>{log.duration}</td>
-                                            <td style={{ padding: '15px', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(log.amount)}</td>
-                                            <td style={{ padding: '15px' }}>
-                                                <span style={{ border: '1px solid #444', padding: '2px 6px', borderRadius: '4px', fontSize: '0.8rem' }}>{log.method}</span>
-                                            </td>
-                                            <td style={{ padding: '15px' }}>
-                                                <button style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'transparent', border: 'none', color: '#64b5f6', cursor: 'pointer', fontSize: '0.9rem' }}>
-                                                    <Download size={16} /> PDF
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {historyLogs
+                                        .filter(t => {
+                                            const matchesSearch = t.plate.toLowerCase().includes(searchTerm.toLowerCase()) || t.name.toLowerCase().includes(searchTerm.toLowerCase());
+                                            if (!matchesSearch) return false;
+
+                                            const now = new Date();
+                                            const itemDate = new Date(t.timestamp);
+                                            const diffDays = (now - itemDate) / (1000 * 60 * 60 * 24);
+
+                                            if (historyDateFilter === 'Today') return diffDays < 1;
+                                            if (historyDateFilter === 'Week') return diffDays < 7;
+                                            if (historyDateFilter === 'Month') return diffDays < 30;
+                                            return true;
+                                        })
+                                        .map((log) => {
+                                            const statusStyle = getStatusStyle(log.status);
+                                            const methodStyle = getMethodStyle(log.method);
+                                            return (
+                                                <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', opacity: 0.8, transition: 'opacity 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.opacity = '1'} onMouseLeave={(e) => e.currentTarget.style.opacity = '0.8'}>
+                                                    <td style={{ padding: '15px', fontFamily: 'monospace', color: '#ccc' }}>{log.id}</td>
+                                                    <td style={{ padding: '15px' }}>
+                                                        <div style={{ fontWeight: '500' }}>{log.name}</div>
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: '#888', marginTop: '4px' }}>
+                                                            {getVehicleIcon('Car')}
+                                                            <span style={{ fontFamily: 'monospace' }}>{log.plate}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td style={{ padding: '15px' }}>
+                                                        <div style={{ fontSize: '0.9rem' }}>{log.date}</div>
+                                                        <div style={{ fontSize: '0.75rem', color: '#666' }}>{log.exitTime}</div>
+                                                    </td>
+                                                    <td style={{ padding: '15px', color: '#aaa', fontSize: '0.9rem' }}>{log.duration}</td>
+                                                    <td style={{ padding: '15px', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(log.amount)}</td>
+                                                    <td style={{ padding: '15px' }}>
+                                                        <span style={{ padding: '4px 8px', borderRadius: '12px', background: statusStyle.bg, color: statusStyle.color, border: statusStyle.border, fontWeight: '600', fontSize: '0.75rem' }}>
+                                                            {log.status}
+                                                        </span>
+                                                    </td>
+                                                    <td style={{ padding: '15px' }}>
+                                                        <span style={{ 
+                                                            color: methodStyle.color, 
+                                                            background: methodStyle.bg, 
+                                                            padding: '4px 10px', 
+                                                            borderRadius: '6px', 
+                                                            fontSize: '0.75rem', 
+                                                            fontWeight: 'bold',
+                                                            border: `1px solid ${methodStyle.color}44`
+                                                        }}>
+                                                            {log.method}
+                                                        </span>
+                                                    </td>
+                                                    <td style={{ padding: '15px' }}>
+                                                        <div style={{ display: 'flex', gap: '8px' }}>
+                                                            <button title="Download Receipt" style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: '#64b5f6', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex', alignItems: 'center' }}>
+                                                                <Download size={16} />
+                                                            </button>
+                                                            <button title="Email Receipt" style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: '#fff', cursor: 'pointer', padding: '6px', borderRadius: '6px', display: 'flex', alignItems: 'center' }}>
+                                                                <FileText size={16} />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
                                 </tbody>
                             </table>
                         </div>
