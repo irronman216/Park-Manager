@@ -80,18 +80,22 @@ class LiveAdminStore {
             },
             alerts: { count: 3, critical: 1 },
             recentTransactions: [
-                { id: 1, plate: 'MH-12-DE-1234', amount: 150, type: 'Parking', method: 'FASTag', time: 'Just now' }
+                { id: 1, plate: 'MH-12-DE-1234', amount: 150, type: 'Parking', method: 'FASTag', time: '2m ago' },
+                { id: 2, plate: 'GJ-01-XY-9821', amount: 450, type: 'Service', method: 'UPI', time: '8m ago' },
+                { id: 3, plate: 'MH-04-AB-5522', amount: 80, type: 'Parking', method: 'FASTag', time: '15m ago' },
+                { id: 4, plate: 'DL-3C-AA-1111', amount: 1000, type: 'Subscription', method: 'Wallet', time: '24m ago' },
+                { id: 5, plate: 'KA-01-MM-0099', amount: 150, type: 'Parking', method: 'FASTag', time: '32m ago' }
             ],
             recentAlerts: [
                 { id: 1, text: 'Revenue Leakage: Gate B2', time: '10m ago', level: 'high' },
                 { id: 2, text: 'Sensor Sync Fail: Zone A', time: '45m ago', level: 'med' },
-                { id: 3, text: 'Overstaying: MH-04-AB-9999', time: '2h ago', level: 'low' }
+                { id: 3, text: 'Overstaying: MH-04-AB-9999', time: '55m ago', level: 'high' }
             ],
             // Full History for "View All"
             allAlerts: [
                 { id: 1, text: 'Revenue Leakage: Gate B2', time: '10m ago', level: 'high' },
                 { id: 2, text: 'Sensor Sync Fail: Zone A', time: '45m ago', level: 'med' },
-                { id: 3, text: 'Overstaying: MH-04-AB-9999', time: '2h ago', level: 'low' }
+                { id: 3, text: 'Overstaying: MH-04-AB-9999', time: '55m ago', level: 'high' }
             ],
             graphs: { trend: [], forecast: [] },
 
@@ -770,8 +774,8 @@ class LiveAdminStore {
 
         const newTx = {
             id: Date.now(),
-            plate: `MH-${Math.floor(Math.random() * 99)}`,
-            amount, type, method: methods[0], time: 'Just now'
+            plate: `MH-${Math.floor(10 + Math.random() * 89)}-${String.fromCharCode(65 + Math.random() * 25)}${String.fromCharCode(65 + Math.random() * 25)}-${Math.floor(1000 + Math.random() * 9000)}`,
+            amount, type, method: methods[Math.floor(Math.random() * methods.length)], time: '1m ago'
         };
         this.state.recentTransactions = [newTx, ...this.state.recentTransactions].slice(0, 5);
     }

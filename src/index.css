@@ -150,6 +150,10 @@ button {
   }
 }
 
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
 .animate-fade-in {
   animation: fadeIn 1s ease-out forwards;
 }

@@ -43,7 +43,7 @@ const AdminLayout = () => {
             {/* Sidebar */}
             <aside style={{
                 width: isCollapsed ? '80px' : '260px',
-                padding: '2rem 1rem',
+                padding: '1rem 0',
                 background: 'var(--bg-secondary)',
                 borderRight: '1px solid rgba(255,255,255,0.05)',
                 display: 'flex',
@@ -102,14 +102,10 @@ const AdminLayout = () => {
                     flex: 1,
                     overflowY: 'auto',
                     overflowX: 'hidden',
-                    scrollbarWidth: 'none',
-                    msOverflowStyle: 'none',
                     display: 'flex',
-                    flexDirection: 'column'
+                    flexDirection: 'column',
+                    padding: '0 1rem'
                 }}>
-                    <style>{`
-                        nav::-webkit-scrollbar { display: none; }
-                    `}</style>
                     <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                         {menuItems.map((item) => {
                             const isActive = location.pathname === item.path;
@@ -124,14 +120,17 @@ const AdminLayout = () => {
                                             gap: '12px',
                                             padding: '12px 16px',
                                             borderRadius: '8px',
-                                            color: isActive ? '#000' : 'var(--text-secondary)',
-                                            background: isActive ? '#fff' : 'transparent',
+                                            color: isActive ? '#00E676' : 'var(--text-secondary)',
+                                            background: isActive ? 'rgba(0, 230, 118, 0.08)' : 'transparent',
                                             fontWeight: isActive ? '600' : '400',
                                             transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                             position: 'relative',
                                             whiteSpace: 'nowrap',
-                                            transform: isActive ? 'scale(1.02) translateX(4px)' : 'scale(1) translateX(0)',
-                                            boxShadow: isActive ? '0 4px 12px rgba(255, 255, 255, 0.15)' : 'none'
+                                            borderLeft: isActive ? '3px solid #00E676' : '3px solid transparent',
+                                            borderTopLeftRadius: '0',
+                                            borderBottomLeftRadius: '0',
+                                            transform: isActive ? 'translateX(0)' : 'scale(1) translateX(0)',
+                                            boxShadow: 'none'
                                         }}
                                         title={isCollapsed ? item.name : ''}
                                         onMouseEnter={(e) => {
@@ -206,7 +205,10 @@ const AdminLayout = () => {
                             whiteSpace: 'nowrap'
                         }}>
                             <p style={{ fontSize: '0.9rem', fontWeight: '500' }}>Admin User</p>
-                            <p style={{ fontSize: '0.75rem', color: 'gray' }}>Online</p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00E676', boxShadow: '0 0 10px rgba(0, 230, 118, 0.5)', animation: 'pulse 2s infinite' }}></div>
+                                <p style={{ fontSize: '0.75rem', color: 'gray' }}>Online</p>
+                            </div>
                         </div>
                     </div>
 
