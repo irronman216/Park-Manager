@@ -58,6 +58,12 @@ const ServiceHub = () => {
         }
     };
 
+    const getStaffColor = (name) => {
+        const colors = ['#FF5252', '#FFC107', '#4caf50', '#2196f3', '#9c27b0', '#ff9800'];
+        const charCode = name.charCodeAt(0);
+        return colors[charCode % colors.length];
+    };
+
     return (
         <div className="animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
 
@@ -373,94 +379,215 @@ const ServiceHub = () => {
 
                 {/* WASH & DETAIL TAB */}
                 {activeTab === 'wash' && (
-                    <div style={{ width: '100%', display: 'flex', gap: '2rem' }}>
-                        {/* KANBAN COLUMNS */}
-                        {['Pending', 'In Progress', 'Ready'].map(status => (
-                            <div key={status} style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: '300px' }}>
-                                <div style={{
-                                    marginBottom: '1rem',
-                                    padding: '10px',
-                                    background: 'rgba(255,255,255,0.05)',
-                                    borderRadius: '8px',
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center'
-                                }}>
-                                    <span style={{ fontWeight: 'bold' }}>{status.toUpperCase()}</span>
-                                    <span style={{
-                                        background: '#333',
-                                        padding: '2px 8px',
-                                        borderRadius: '12px',
-                                        fontSize: '0.8rem'
-                                    }}>
-                                        {washQueue.filter(i => i.status === status).length}
-                                    </span>
-                                </div>
-
-                                <div style={{ flex: 1, overflowY: 'auto', paddingRight: '5px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                    {washQueue.filter(i => i.status === status).map(item => (
-                                        <div key={item.id} className="glass-card" style={{ padding: '15px', position: 'relative', borderLeft: `4px solid ${status === 'Ready' ? '#4caf50' : status === 'In Progress' ? '#2196f3' : '#ff9800'}` }}>
-                                            {/* Service Badge */}
-                                            <div style={{
-                                                position: 'absolute',
-                                                top: '10px',
-                                                right: '10px',
-                                                background: getTierColor(item.tier),
-                                                padding: '4px 8px',
-                                                borderRadius: '4px',
-                                                fontSize: '0.7rem',
-                                                fontWeight: 'bold',
-                                                color: '#fff',
-                                                textShadow: '0 1px 2px rgba(0,0,0,0.5)'
-                                            }}>
-                                                {item.tier}
-                                            </div>
-
-                                            <h4 style={{ fontSize: '1.2rem', fontWeight: 'bold', marginTop: '15px' }}>{item.plate}</h4>
-
-                                            {/* Car + Location Info */}
-                                            <div style={{ marginBottom: '10px' }}>
-                                                <p style={{ color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: '500' }}>{item.model}</p>
-                                                <p style={{ color: '#4fc3f7', fontSize: '0.8rem', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                                    <Wrench size={12} /> {item.location}
-                                                </p>
-                                            </div>
-
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '15px', fontSize: '0.85rem' }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                    <Clock size={14} color="#f44336" />
-                                                    <span style={{ color: 'var(--text-secondary)' }}>Exit: {item.exitTime}</span>
-                                                </div>
-                                                {item.staff ? (
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                        <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: '#eee', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 'bold' }}>
-                                                            {item.staff.charAt(0)}
-                                                        </div>
-                                                        <span style={{ color: '#aaa' }}>{item.staff}</span>
-                                                    </div>
-                                                ) : (
-                                                    <span style={{ color: '#666', fontStyle: 'italic' }}>Unassigned</span>
-                                                )}
-                                            </div>
-
-                                            {/* Actions */}
-                                            <div style={{ marginTop: '15px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.1)', display: 'flex', gap: '10px' }}>
-                                                {item.img && (
-                                                    <button style={{ flex: 1, padding: '6px', background: 'var(--sidebar-active-bg)', border: 'none', borderRadius: '4px', color: 'var(--text-primary)', fontSize: '0.8rem', cursor: 'pointer' }}>
-                                                        📷 Validated
-                                                    </button>
-                                                )}
-                                                {!item.img && (
-                                                    <button style={{ flex: 1, padding: '6px', border: '1px dashed #666', background: 'transparent', borderRadius: '4px', color: '#888', fontSize: '0.8rem', cursor: 'pointer' }}>
-                                                        + Upload
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-                                    ))}
+                    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                        
+                        {/* WASH SUMMARY STATS */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '15px' }}>
+                            <div className="glass-card" style={{ padding: '15px', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                <div style={{ padding: '10px', background: 'rgba(33, 150, 243, 0.15)', borderRadius: '8px', color: '#2196f3' }}><Droplets size={20} /></div>
+                                <div>
+                                    <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>{washQueue.length}</h3>
+                                    <p style={{ color: '#888', fontSize: '0.75rem' }}>Total Today</p>
                                 </div>
                             </div>
-                        ))}
+                            <div className="glass-card" style={{ padding: '15px', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                <div style={{ padding: '10px', background: 'rgba(76, 175, 80, 0.15)', borderRadius: '8px', color: '#4caf50' }}><Clock size={20} /></div>
+                                <div>
+                                    <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>24m</h3>
+                                    <p style={{ color: '#888', fontSize: '0.75rem' }}>Avg Wash Time</p>
+                                </div>
+                            </div>
+                            <div className="glass-card" style={{ padding: '15px', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                <div style={{ padding: '10px', background: 'rgba(255, 193, 7, 0.15)', borderRadius: '8px', color: '#FFC107' }}><BarChart3 size={20} /></div>
+                                <div>
+                                    <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>₹12,450</h3>
+                                    <p style={{ color: '#888', fontSize: '0.75rem' }}>Wash Revenue</p>
+                                </div>
+                            </div>
+                            <div className="glass-card" style={{ padding: '15px', display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                <div style={{ padding: '10px', background: 'rgba(156, 39, 176, 0.15)', borderRadius: '8px', color: '#9c27b0' }}><Zap size={20} /></div>
+                                <div>
+                                    <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>88%</h3>
+                                    <p style={{ color: '#888', fontSize: '0.75rem' }}>Bay Efficiency</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '2rem', flex: 1, overflow: 'hidden' }}>
+                            {/* KANBAN COLUMNS */}
+                            {['Pending', 'In Progress', 'Ready'].map(status => {
+                                const items = washQueue.filter(i => i.status === status);
+                                const headerColor = status === 'Ready' ? '#4caf50' : status === 'In Progress' ? '#2196f3' : '#ff9800';
+                                
+                                return (
+                                    <div key={status} style={{ 
+                                        flex: 1, 
+                                        display: 'flex', 
+                                        flexDirection: 'column', 
+                                        minWidth: '300px',
+                                        transition: '0.3s'
+                                    }}>
+                                        <div style={{
+                                            marginBottom: '1rem',
+                                            padding: '12px',
+                                            background: 'rgba(255,255,255,0.03)',
+                                            borderTop: `2px solid ${headerColor}`,
+                                            borderRadius: '4px',
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center'
+                                        }}>
+                                            <span style={{ fontWeight: 'bold', color: headerColor, fontSize: '0.9rem', letterSpacing: '1px' }}>{status.toUpperCase()}</span>
+                                            <span style={{
+                                                background: `${headerColor}33`,
+                                                color: headerColor,
+                                                padding: '2px 10px',
+                                                borderRadius: '12px',
+                                                fontSize: '0.8rem',
+                                                fontWeight: 'bold'
+                                            }}>
+                                                {items.length}
+                                            </span>
+                                        </div>
+
+                                        <div style={{ 
+                                            flex: 1, 
+                                            overflowY: 'auto', 
+                                            paddingRight: '5px', 
+                                            display: 'flex', 
+                                            flexDirection: 'column', 
+                                            gap: '15px',
+                                            background: items.length === 0 ? 'rgba(255,255,255,0.02)' : 'transparent',
+                                            borderRadius: '8px'
+                                        }}>
+                                            {items.map(item => (
+                                                <div key={item.id} className="glass-card" style={{ 
+                                                    padding: '15px', 
+                                                    position: 'relative', 
+                                                    borderLeft: `4px solid ${headerColor}`,
+                                                    overflow: 'visible' // Ensure badges don't get cut
+                                                }}>
+                                                    {/* Service Badge */}
+                                                    <div style={{
+                                                        position: 'absolute',
+                                                        top: '10px',
+                                                        right: '10px',
+                                                        background: getTierColor(item.tier),
+                                                        padding: '4px 8px',
+                                                        borderRadius: '4px',
+                                                        fontSize: '0.7rem',
+                                                        fontWeight: 'bold',
+                                                        color: '#fff',
+                                                        textShadow: '0 1px 2px rgba(0,0,0,0.5)',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        gap: '4px'
+                                                    }}>
+                                                        {item.tier === 'Ceramic Coating' && <span>✨</span>}
+                                                        {item.tier}
+                                                    </div>
+
+                                                    <h4 style={{ fontSize: '1.2rem', fontWeight: 'bold', marginTop: '15px' }}>{item.plate}</h4>
+
+                                                    {/* Car + Location Info */}
+                                                    <div style={{ marginBottom: '10px' }}>
+                                                        <p style={{ color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: '500' }}>{item.model}</p>
+                                                        <p style={{ color: '#4fc3f7', fontSize: '0.8rem', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                            <Wrench size={12} /> {item.location}
+                                                        </p>
+                                                    </div>
+
+                                                    {/* Progress Indicator for In Progress */}
+                                                    {status === 'In Progress' && (
+                                                        <div style={{ margin: '12px 0' }}>
+                                                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#aaa', marginBottom: '4px' }}>
+                                                                <span>In progress: 14m</span>
+                                                                <span>65%</span>
+                                                            </div>
+                                                            <div style={{ height: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '2px', overflow: 'hidden' }}>
+                                                                <div style={{ width: '65%', height: '100%', background: '#2196f3' }}></div>
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '15px', fontSize: '0.85rem' }}>
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                            <Clock size={14} color="#f44336" />
+                                                            <span style={{ color: 'var(--text-secondary)' }}>Exit: {item.exitTime}</span>
+                                                        </div>
+                                                        {item.staff ? (
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                                <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: getStaffColor(item.staff), color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 'bold' }}>
+                                                                    {item.staff.charAt(0)}
+                                                                </div>
+                                                                <span style={{ color: '#aaa' }}>{item.staff}</span>
+                                                            </div>
+                                                        ) : (
+                                                            <span style={{ color: '#FF5252', fontStyle: 'italic', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                                <AlertTriangle size={12} /> Unassigned
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Actions */}
+                                                    <div style={{ marginTop: '15px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', gap: '10px' }}>
+                                                        {status === 'Pending' && (
+                                                            <>
+                                                                <button style={{ flex: 1, padding: '8px', border: '1px dashed #FFC107', background: 'rgba(255, 193, 7, 0.05)', borderRadius: '4px', color: '#FFC107', fontSize: '0.75rem', cursor: 'pointer' }}>
+                                                                    + Upload Pre-Wash Photo
+                                                                </button>
+                                                                <button 
+                                                                    onClick={() => actions.updateWashStatus(item.id, 'In Progress')}
+                                                                    style={{ padding: '8px', background: '#2196f3', border: 'none', borderRadius: '4px', color: '#fff', fontSize: '0.75rem', cursor: 'pointer' }}
+                                                                >
+                                                                    Start
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                        {status === 'In Progress' && (
+                                                            <>
+                                                                <button 
+                                                                    onClick={() => actions.updateWashStatus(item.id, 'Ready')}
+                                                                    style={{ flex: 1, padding: '8px', background: '#4caf50', border: 'none', borderRadius: '4px', color: '#fff', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }}
+                                                                >
+                                                                    Mark Complete
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                        {status === 'Ready' && (
+                                                            <button 
+                                                                style={{ flex: 1, padding: '8px', background: 'var(--sidebar-active-bg)', border: 'none', borderRadius: '4px', color: '#00E676', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }}
+                                                            >
+                                                                Handover Done
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))}
+
+                                            {items.length === 0 && (
+                                                <div style={{ 
+                                                    flex: 1, 
+                                                    display: 'flex', 
+                                                    flexDirection: 'column', 
+                                                    alignItems: 'center', 
+                                                    justifyContent: 'center', 
+                                                    color: '#555',
+                                                    gap: '10px',
+                                                    padding: '40px 20px',
+                                                    textAlign: 'center'
+                                                }}>
+                                                    <div style={{ padding: '20px', background: 'rgba(255,255,255,0.02)', borderRadius: '50%' }}>
+                                                        {status === 'Ready' ? <Check size={32} opacity={0.3} /> : <Droplets size={32} opacity={0.3} />}
+                                                    </div>
+                                                    <p style={{ fontSize: '0.9rem' }}>{status === 'Ready' ? 'No cars ready for pickup' : `No ${status.toLowerCase()} tasks`}</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
                     </div>
                 )}
 
