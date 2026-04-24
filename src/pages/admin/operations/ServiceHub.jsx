@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Zap, Droplets, Car, BarChart3, Wrench, Battery, Clock, AlertTriangle, UserPlus, Power } from 'lucide-react';
+import { Zap, Droplets, Car, BarChart3, Wrench, Battery, Clock, AlertTriangle, UserPlus, Power, Check } from 'lucide-react';
 import { FLOORS, WASH_AREAS } from '../../../config/constants';
 import ValetHub from './ValetHub';
 import Financials from '../management/Financials';
@@ -75,11 +75,14 @@ const ServiceHub = () => {
                                 gap: '8px',
                                 padding: '10px 20px',
                                 borderRadius: '8px',
-                                background: activeTab === tab.id ? 'var(--bg-secondary)' : 'var(--glass-bg)',
-                                color: activeTab === tab.id ? 'var(--text-primary)' : 'var(--text-secondary)',
+                                borderBottom: activeTab === tab.id ? '2px solid #00E676' : '2px solid transparent',
+                                background: activeTab === tab.id ? 'rgba(0, 230, 118, 0.05)' : 'var(--glass-bg)',
+                                color: activeTab === tab.id ? '#00E676' : 'var(--text-secondary)',
                                 fontWeight: '600',
                                 transition: 'all 0.3s',
-                                border: activeTab === tab.id ? 'none' : '1px solid var(--glass-border)'
+                                border: 'none',
+                                borderTopLeftRadius: '8px',
+                                borderTopRightRadius: '8px'
                             }}
                         >
                             {tab.icon}
@@ -103,7 +106,7 @@ const ServiceHub = () => {
                                     <div style={{ padding: '10px', background: 'rgba(0, 230, 118, 0.15)', borderRadius: '8px', color: '#00E676' }}><Power size={20} /></div>
                                     <div>
                                         <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{totalPower} kW</h3>
-                                        <p style={{ color: '#888', fontSize: '0.8rem' }}>Total Load</p>
+                                        <p style={{ color: '#888', fontSize: '0.75rem' }}>Total Load <span style={{ opacity: 0.6 }}>(of 1500 kW max)</span></p>
                                     </div>
                                 </div>
                                 <div className="glass-card" style={{ padding: '15px', display: 'flex', alignItems: 'center', gap: '15px' }}>
@@ -120,63 +123,84 @@ const ServiceHub = () => {
                                         <p style={{ color: '#888', fontSize: '0.8rem' }}>Idle Penalties</p>
                                     </div>
                                 </div>
-                                <div className="glass-card" style={{ padding: '15px', display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                    <div style={{ padding: '10px', background: 'rgba(255, 82, 82, 0.15)', borderRadius: '8px', color: '#FF5252' }}><Wrench size={20} /></div>
-                                    <div>
-                                        <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{faultyCount}</h3>
-                                        <p style={{ color: '#888', fontSize: '0.8rem' }}>Faulty Units</p>
+                                <div className="glass-card" style={{ padding: '15px', display: 'flex', alignItems: 'center', gap: '15px', border: faultyCount > 0 ? '1px solid rgba(255, 82, 82, 0.3)' : 'none' }}>
+                                    <div style={{ 
+                                        padding: '10px', 
+                                        background: faultyCount === 0 ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255, 82, 82, 0.15)', 
+                                        borderRadius: '8px', 
+                                        color: faultyCount === 0 ? '#00E676' : '#FF5252' 
+                                    }}>
+                                        {faultyCount === 0 ? <Check size={20} /> : <Wrench size={20} />}
                                     </div>
+                                    <div>
+                                        <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>{faultyCount === 0 ? 'All Clear' : faultyCount}</h3>
+                                        <p style={{ color: '#888', fontSize: '0.8rem' }}>{faultyCount === 0 ? 'No Faulty Units' : 'Faulty Units'}</p>
+                                    </div>
+                                    {faultyCount === 0 && <span style={{ marginLeft: 'auto', color: '#00E676' }}>✓</span>}
                                 </div>
                             </div>
 
                             {/* Grid Scroll Area */}
                             <div style={{ flex: 1, overflowY: 'auto', paddingRight: '5px' }}>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '15px' }}>
-                                    {chargers.map(charger => (
-                                        <div key={charger.id} className="glass-card" style={{
-                                            padding: '15px',
-                                            position: 'relative',
-                                            borderTop: `3px solid ${getStatusColor(charger.status)}`,
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            gap: '8px'
-                                        }}>
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                <span style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{charger.id}</span>
-                                                <span style={{
-                                                    fontSize: '0.7rem',
-                                                    padding: '2px 6px',
-                                                    borderRadius: '4px',
-                                                    background: `${getStatusColor(charger.status)}22`, // 22 hex = ~13% opacity
-                                                    color: getStatusColor(charger.status),
-                                                    textTransform: 'uppercase',
-                                                    fontWeight: '700'
-                                                }}>
-                                                    {charger.status}
-                                                </span>
-                                            </div>
+                                    {chargers.map(charger => {
+                                        const isHighBatteryIdle = charger.status === 'idle' && charger.battery > 80;
+                                        return (
+                                            <div key={charger.id} className="glass-card" style={{
+                                                padding: '15px',
+                                                position: 'relative',
+                                                borderTop: `3px solid ${getStatusColor(charger.status)}`,
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '8px',
+                                                opacity: charger.status === 'idle' ? 0.8 : 1
+                                            }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                    <span style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{charger.id}</span>
+                                                    <span style={{
+                                                        fontSize: '0.65rem',
+                                                        padding: '2px 6px',
+                                                        borderRadius: '4px',
+                                                        background: `${getStatusColor(charger.status)}22`, 
+                                                        color: getStatusColor(charger.status),
+                                                        textTransform: 'uppercase',
+                                                        fontWeight: '700'
+                                                    }}>
+                                                        {charger.status}
+                                                    </span>
+                                                </div>
 
-                                            {/* Location Info (Mocked if missing in store, or handled) */}
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                                                <span>Floor {Math.floor(parseInt(charger.id.split('-')[1] || 0) / 20)}</span> {/* Helper logic if needed */}
-                                                <span>Zone A</span>
-                                            </div>
+                                                {/* Hidden Floor/Zone labels if uniform (mocked logic) */}
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                                                    {isHighBatteryIdle ? (
+                                                        <span style={{ color: '#FFC107', fontSize: '0.7rem', fontWeight: 'bold' }}>Limit Reached</span>
+                                                    ) : (
+                                                        <span style={{ opacity: 0.6 }}>Floor {Math.floor(parseInt(charger.id.split('-')[1] || 0) / 20)} · Zone A</span>
+                                                    )}
+                                                </div>
 
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ccc', marginTop: '5px' }}>
-                                                <Battery size={16} />
-                                                <span>{charger.battery}%</span>
-                                                {charger.status === 'charging' && <span className="animate-pulse" style={{ color: '#00E676', marginLeft: 'auto' }}>⚡ {charger.power} kW</span>}
-                                            </div>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ccc', marginTop: '5px' }}>
+                                                    <Battery size={16} color={charger.battery > 20 ? '#00E676' : '#FF5252'} />
+                                                    <span style={{ fontSize: '0.9rem', fontWeight: '500' }}>{charger.battery}%</span>
+                                                    {charger.status === 'charging' && <span className="animate-pulse" style={{ color: '#00E676', marginLeft: 'auto', fontSize: '0.8rem', fontWeight: 'bold' }}>⚡ {charger.power} kW</span>}
+                                                </div>
 
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-                                                <Clock size={14} color="#888" />
-                                                <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{charger.time}</span>
-                                                {charger.status === 'idle' && (
-                                                    <span style={{ marginLeft: 'auto', color: '#FFC107', fontSize: '1.2rem' }}>⚠️</span>
-                                                )}
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                                                    {charger.status !== 'idle' ? (
+                                                        <>
+                                                            <Clock size={14} color="#888" />
+                                                            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{charger.time === '00:00' ? '—' : charger.time}</span>
+                                                        </>
+                                                    ) : (
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#FFC107', fontSize: '0.75rem', fontWeight: '600' }}>
+                                                            <AlertTriangle size={12} />
+                                                            <span>{isHighBatteryIdle ? "Session End" : "Idle too long"}</span>
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
                         </div>
@@ -185,33 +209,42 @@ const ServiceHub = () => {
                         <div className="glass-card" style={{ flex: 1, maxWidth: '300px', display: 'flex', flexDirection: 'column', padding: '20px', overflow: 'hidden' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                                 <h3 style={{ fontWeight: 'bold' }}>Smart Queue</h3>
-                                <span style={{ background: '#2979FF', padding: '2px 8px', borderRadius: '12px', fontSize: '0.8rem' }}>{queue.length} Waiting</span>
+                                <span style={{ background: '#FFC107', color: '#000', padding: '2px 8px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 'bold' }}>{queue.length} Waiting</span>
                             </div>
-
-
 
                             <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 {queue.map(q => (
                                     <div key={q.id} style={{
                                         padding: '12px',
                                         borderRadius: '8px',
-                                        background: 'var(--sidebar-active-bg)',
-                                        borderLeft: '3px solid #777'
+                                        background: q.status === 'completed' ? 'rgba(255,255,255,0.02)' : 'var(--sidebar-active-bg)',
+                                        borderLeft: `3px solid ${q.status === 'completed' ? '#444' : '#00E676'}`,
+                                        opacity: q.status === 'completed' ? 0.5 : 1,
+                                        transition: '0.3s'
                                     }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                                            <span style={{ fontWeight: '600' }}>{q.name}</span>
+                                            <span style={{ fontWeight: '600', textDecoration: q.status === 'completed' ? 'line-through' : 'none' }}>{q.name}</span>
                                             <span style={{ fontSize: '0.8rem', color: '#aaa' }}>{q.waitTime}</span>
                                         </div>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <span style={{ fontSize: '0.85rem', color: '#888' }}>{q.car}</span>
-                                            <button
-                                                onClick={() => actions.completeSmartQueue(q.id)}
-                                                style={{ background: 'transparent', border: '1px solid currentColor', color: '#00E676', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', transition: '0.2s' }}
-                                                onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(0, 230, 118, 0.1)'}
-                                                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                                            >
-                                                Complete
-                                            </button>
+                                            {q.status === 'completed' ? (
+                                                <button
+                                                    onClick={() => actions.completeSmartQueue(q.id)}
+                                                    style={{ background: 'transparent', border: 'none', color: '#FF5252', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', cursor: 'pointer' }}
+                                                >
+                                                    Remove
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    onClick={() => actions.updateQueueStatus ? actions.updateQueueStatus(q.id, 'completed') : actions.completeSmartQueue(q.id)}
+                                                    style={{ background: 'transparent', border: '1px solid currentColor', color: '#00E676', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', transition: '0.2s' }}
+                                                    onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(0, 230, 118, 0.1)'}
+                                                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                                                >
+                                                    Complete
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                 ))}
@@ -315,10 +348,10 @@ const ServiceHub = () => {
                                         marginBottom: '10px',
                                         width: '100%',
                                         padding: '12px',
-                                        background: '#2979FF',
+                                        background: '#00E676',
                                         border: 'none',
                                         borderRadius: '8px',
-                                        color: '#fff',
+                                        color: '#000',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',

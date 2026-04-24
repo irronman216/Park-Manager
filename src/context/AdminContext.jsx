@@ -36,6 +36,7 @@ export const AdminProvider = ({ children }) => {
         overrideCharger: (id, action) => adminStore.overrideCharger(id, action),
         joinSmartQueue: (itemData) => adminStore.joinSmartQueue(itemData),
         completeSmartQueue: (id) => adminStore.completeSmartQueue(id),
+        updateQueueStatus: (id, status) => adminStore.updateQueueStatus(id, status),
         toggleGate: (gateId, action) => adminStore.toggleGate(gateId, action),
         updateInventoryRequest: (id, newStatus) => adminStore.updateInventoryRequest(id, newStatus),
         resolveEscalation: (id) => adminStore.resolveEscalation(id),

@@ -530,6 +530,15 @@ class LiveAdminStore {
         this.notify();
     }
 
+    updateQueueStatus(id, status) {
+        const item = this.smartQueue.find(q => q.id === id);
+        if (item) {
+            item.status = status;
+            this.recalcStats();
+            this.notify();
+        }
+    }
+
     // --- SECURITY HUB MUTATIONS ---
 
     toggleGate(gateId, action) {
