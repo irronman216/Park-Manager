@@ -97,6 +97,44 @@ const Security = () => {
         }
     };
 
+    // --- NEW INTERACTIVE LOGIC ---
+    const handleIssueFine = (violation) => {
+        if (window.confirm(`ISSUE FINE: Are you sure you want to issue a fine to ${violation.plate} for ${violation.type}?`)) {
+            const newFine = {
+                id: Date.now(),
+                plate: violation.plate,
+                type: violation.type.split(' (')[0], // Clean up type
+                amount: violation.severity === 'High' ? '₹2000' : '₹500',
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                status: 'Unpaid'
+            };
+            
+            setRecentFines([newFine, ...recentFines]);
+            setViolations(violations.filter(v => v.id !== violation.id));
+            setEnforcementStats(prev => ({
+                ...prev,
+                pending: `₹${parseInt(prev.pending.replace('₹', '').replace(',', '')) + parseInt(newFine.amount.replace('₹', ''))}`
+            }));
+            alert(`Fine issued successfully to ${violation.owner}. Notification sent.`);
+        }
+    };
+
+    const handleDispatchGuard = (location, type) => {
+        alert(`DISPATCHING UNIT: Security unit assigned to ${location} for ${type}. ETA: 2 mins.`);
+    };
+
+    const handleGenerateReport = () => {
+        alert("Preparing encrypted Security Audit Report (PDF)... Your download will begin shortly.");
+    };
+
+    const handleViewEvidence = (plate) => {
+        alert(`Opening encrypted evidence vault for ${plate}... [IMAGE_01.JPG, VIDEO_FEED_B1.MP4]`);
+    };
+
+    const handleSecurityAction = (action, plate) => {
+        alert(`${action.toUpperCase()} initiated for ${plate}. Local enforcement notified.`);
+    };
+
     return (
         <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px', minHeight: '100%' }}>
 
@@ -199,10 +237,18 @@ const Security = () => {
                                                 </div>
                                             </div>
                                             <div style={{ display: 'flex', gap: '10px' }}>
-                                                <button style={{ padding: '8px 16px', background: '#1a1a1a', color: '#fff', border: '1px solid #333', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}>
+                                                <button 
+                                                    onClick={() => handleViewEvidence(t.id)}
+                                                    style={{ padding: '8px 16px', background: '#1a1a1a', color: '#fff', border: '1px solid #333', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}
+                                                >
                                                     <Activity size={14} /> View Clip
                                                 </button>
-                                                <button style={{ padding: '8px 16px', background: '#FF5252', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem', boxShadow: '0 4px 10px rgba(255, 82, 82, 0.3)' }}>Dispatch Guard</button>
+                                                <button 
+                                                    onClick={() => handleDispatchGuard(t.location, t.type)}
+                                                    style={{ padding: '8px 16px', background: '#FF5252', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem', boxShadow: '0 4px 10px rgba(255, 82, 82, 0.3)' }}
+                                                >
+                                                    Dispatch Guard
+                                                </button>
                                             </div>
                                         </div>
                                     ))}
@@ -249,11 +295,26 @@ const Security = () => {
                                                     <td style={{ padding: '12px', textAlign: 'right' }}>
                                                         {log.status === 'Flagged' ? (
                                                             <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                                                                <button style={{ padding: '6px 10px', background: '#FF5252', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer' }}>ALERT SECURITY</button>
-                                                                <button style={{ padding: '6px 10px', background: '#333', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer' }}>BLOCK ENTRY</button>
+                                                                <button 
+                                                                    onClick={() => handleSecurityAction('Alert Security', log.plate)}
+                                                                    style={{ padding: '6px 10px', background: '#FF5252', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer' }}
+                                                                >
+                                                                    ALERT SECURITY
+                                                                </button>
+                                                                <button 
+                                                                    onClick={() => handleSecurityAction('Block Entry', log.plate)}
+                                                                    style={{ padding: '6px 10px', background: '#333', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer' }}
+                                                                >
+                                                                    BLOCK ENTRY
+                                                                </button>
                                                             </div>
                                                         ) : (
-                                                            <button style={{ padding: '6px 10px', background: 'transparent', border: '1px solid #333', color: '#888', borderRadius: '4px', fontSize: '0.7rem', cursor: 'pointer' }}>View Details</button>
+                                                            <button 
+                                                                onClick={() => handleViewEvidence(log.plate)}
+                                                                style={{ padding: '6px 10px', background: 'transparent', border: '1px solid #333', color: '#888', borderRadius: '4px', fontSize: '0.7rem', cursor: 'pointer' }}
+                                                            >
+                                                                View Details
+                                                            </button>
                                                         )}
                                                     </td>
                                                 </tr>
@@ -327,7 +388,10 @@ const Security = () => {
                                     <h3 style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>Active Violations ({violations.length})</h3>
                                     <span style={{ padding: '4px 10px', background: 'rgba(255, 82, 82, 0.1)', color: '#FF5252', borderRadius: '20px', fontSize: '0.7rem', fontWeight: 'bold' }}>ATTENTION REQUIRED</span>
                                 </div>
-                                <button style={{ padding: '10px 20px', background: 'transparent', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 'bold', transition: 'all 0.3s' }}>
+                                <button 
+                                    onClick={handleGenerateReport}
+                                    style={{ padding: '10px 20px', background: 'transparent', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 'bold', transition: 'all 0.3s' }}
+                                >
                                     <FileWarning size={18} /> Generate Fine Report
                                 </button>
                             </div>
@@ -365,10 +429,16 @@ const Security = () => {
                                         </div>
 
                                         <div style={{ display: 'flex', gap: '12px' }}>
-                                            <button style={{ flex: 1, padding: '12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: '#fff', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                            <button 
+                                                onClick={() => handleViewEvidence(v.plate)}
+                                                style={{ flex: 1, padding: '12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: '#fff', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                                            >
                                                 <Eye size={16} /> View Evidence
                                             </button>
-                                            <button style={{ flex: 1, padding: '12px', background: v.severity === 'High' ? '#FF5252' : '#FFC107', border: 'none', borderRadius: '6px', color: v.severity === 'High' ? '#fff' : '#000', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem', boxShadow: `0 4px 15px ${v.severity === 'High' ? 'rgba(255, 82, 82, 0.3)' : 'rgba(255, 193, 7, 0.3)'}` }}>
+                                            <button 
+                                                onClick={() => handleIssueFine(v)}
+                                                style={{ flex: 1, padding: '12px', background: v.severity === 'High' ? '#FF5252' : '#FFC107', border: 'none', borderRadius: '6px', color: v.severity === 'High' ? '#fff' : '#000', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem', boxShadow: `0 4px 15px ${v.severity === 'High' ? 'rgba(255, 82, 82, 0.3)' : 'rgba(255, 193, 7, 0.3)'}` }}
+                                            >
                                                 Issue Fine
                                             </button>
                                         </div>
