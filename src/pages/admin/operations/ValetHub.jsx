@@ -432,7 +432,6 @@ const ValetHub = () => {
                     </button>
                 </div>
             </div>
-            </div>
         </div>
     );
 };
