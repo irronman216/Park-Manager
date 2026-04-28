@@ -47,11 +47,20 @@ const GateControl = () => {
         { id: 104, time: '09:55 AM', plate: 'WB-02-QQ-1111', type: 'Entry', status: 'Manual Check' },
     ]);
 
+    // --- DIAGNOSTICS STATE ---
+    const [sensors, setSensors] = useState([
+        { id: 1, name: 'PIR-01', function: 'Entry Detect', location: 'Main Gate', status: 'Active', health: 100 },
+        { id: 2, name: 'UltraSonic-01', function: 'Boom A Position', location: 'Main Gate', status: 'Active', health: 97 },
+        { id: 3, name: 'RFID-Reader-01', function: 'Access Auth', location: 'Service Entry', status: 'Active', health: 99 },
+        { id: 4, name: 'Cam-Node-Alpha', function: 'ANPR Stream', location: 'Main Exit', status: 'Active', health: 95 },
+    ]);
+
     const [hardwareStats, setHardwareStats] = useState({
         barrierCycles: 14520,
         sensorHealth: 98,
-        lastReboot: '3 days ago',
-        uptime: '72h 15m'
+        lastReboot: 'Apr 26, 2026',
+        uptime: '72h 15m',
+        lastDiagnostic: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     });
 
     // Mock Traffic Data
@@ -144,8 +153,10 @@ const GateControl = () => {
     };
 
     const rebootSystem = () => {
-        alert("Initiating Gate System Reboot...");
-        setHardwareStats(prev => ({ ...prev, uptime: '0h 0m' }));
+        if (window.confirm("CRITICAL ACTION: Are you sure? This will reboot all gate systems and temporarily disable access.")) {
+            alert("Initiating Gate System Reboot...");
+            setHardwareStats(prev => ({ ...prev, uptime: '0h 0m', lastReboot: 'Just Now' }));
+        }
     };
 
     // Filter Logic
@@ -657,57 +668,102 @@ const GateControl = () => {
 
                 {/* --- TAB: HARDWARE DIAGNOSTICS --- */}
                 {activeTab === 'hardware' && (
-                    <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-
-                        <div className="glass-card" style={{ padding: '25px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                            <h3 style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}><Settings size={20} /> System Status</h3>
-
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                                <div style={{ padding: '20px', background: '#111', border: '1px solid #333', borderRadius: '8px', boxShadow: 'inset 0 0 15px rgba(0,0,0,0.5)' }}>
-                                    <p style={{ color: '#888', fontSize: '0.8rem', fontFamily: 'monospace' }}>// BARRIER_CYCLES</p>
-                                    <h2 style={{ fontSize: '2.2rem', fontWeight: 'bold', color: '#fff', textShadow: '0 0 10px rgba(255,255,255,0.2)' }}>{hardwareStats.barrierCycles}</h2>
-                                    <p style={{ color: '#FFC107', fontSize: '0.7rem', marginTop: '5px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <AlertTriangle size={12} /> Maint Due in 480 cycles
-                                    </p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                            {/* System Status Card */}
+                            <div className="glass-card" style={{ padding: '25px', display: 'flex', flexDirection: 'column', minHeight: '450px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <Settings size={20} /> System Status
+                                    </h3>
+                                    <span style={{ fontSize: '0.75rem', color: '#666' }}>Updated: {hardwareStats.lastDiagnostic}</span>
                                 </div>
-                                <div style={{ padding: '20px', background: '#111', border: '1px solid #333', borderBottom: '4px solid #00E676', borderRadius: '8px', boxShadow: 'inset 0 0 15px rgba(0,230,118,0.1)' }}>
-                                    <p style={{ color: '#888', fontSize: '0.8rem', fontFamily: 'monospace' }}>// SENSOR_HEALTH</p>
-                                    <h2 style={{ fontSize: '2.2rem', fontWeight: 'bold', color: '#00E676', textShadow: '0 0 15px rgba(0,230,118,0.4)' }}>{hardwareStats.sensorHealth}%</h2>
-                                    <p style={{ color: '#00E676', fontSize: '0.7rem', marginTop: '5px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <Activity size={12} /> System Optimal
-                                    </p>
-                                </div>
-                            </div>
 
-                            <div style={{ marginTop: 'auto', padding: '20px', background: 'rgba(0,0,0,0.3)', borderRadius: '12px' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                                    <span style={{ color: '#888' }}>System Uptime</span>
-                                    <span style={{ fontFamily: 'monospace' }}>{hardwareStats.uptime}</span>
-                                </div>
-                                <button
-                                    onClick={rebootSystem}
-                                    style={{ width: '100%', padding: '12px', background: 'rgba(255, 82, 82, 0.1)', color: '#FF5252', border: '1px solid #FF5252', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}
-                                >
-                                    <RefreshCw size={18} /> Remote Reboot Controller
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="glass-card" style={{ padding: '25px' }}>
-                            <h3 style={{ fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}><Activity size={20} /> Live Sensor Feed</h3>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                {['PIR-01 (Entry Detect)', 'PIR-02 (Exit Detect)', 'UltraSonic-01 (Boom A)', 'RFID-Reader-01'].map((sensor, i) => (
-                                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 15px', background: '#111', border: '1px solid #333', borderRadius: '8px' }}>
-                                        <span style={{ fontWeight: '500', fontFamily: 'monospace', color: '#ccc' }}>{sensor}</span>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                            <div className="animate-pulse" style={{ width: '8px', height: '8px', background: '#00E676', borderRadius: '50%', boxShadow: '0 0 8px #00E676' }}></div>
-                                            <span style={{ color: '#00E676', fontSize: '0.8rem', fontFamily: 'monospace', letterSpacing: '1px' }}>ACTIVE</span>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '25px' }}>
+                                    <div style={{ padding: '20px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px' }}>
+                                        <p style={{ fontSize: '0.75rem', color: '#888', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>Barrier Cycles</p>
+                                        <h4 style={{ fontSize: '1.8rem', fontWeight: 'bold' }}>{hardwareStats.barrierCycles.toLocaleString()}</h4>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px' }}>
+                                            <span style={{ color: '#FFC107', fontSize: '0.65rem', fontWeight: 'bold' }}>Maint Due in 480 cycles</span>
+                                            <button style={{ background: 'none', border: 'none', color: '#2196f3', fontSize: '0.65rem', fontWeight: 'bold', textDecoration: 'underline', cursor: 'pointer' }}>Schedule</button>
                                         </div>
                                     </div>
-                                ))}
+                                    <div style={{ padding: '20px', background: 'rgba(0, 230, 118, 0.05)', border: '1px solid rgba(0, 230, 118, 0.2)', borderRadius: '12px' }}>
+                                        <p style={{ fontSize: '0.75rem', color: 'rgba(0, 230, 118, 0.8)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '8px' }}>Sensor Health</p>
+                                        <h4 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>{hardwareStats.sensorHealth}%</h4>
+                                        <p style={{ color: '#00E676', fontSize: '0.7rem', fontWeight: 'bold', marginTop: '10px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                            <Activity size={12} /> System Optimal
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '15px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', alignItems: 'center' }}>
+                                        <span style={{ color: '#888', fontSize: '0.9rem' }}>System Uptime</span>
+                                        <div style={{ textAlign: 'right' }}>
+                                            <span style={{ fontWeight: 'bold', fontFamily: 'monospace' }}>{hardwareStats.uptime}</span>
+                                            <div style={{ fontSize: '0.65rem', color: '#555', marginTop: '2px' }}>Last reboot: {hardwareStats.lastReboot}</div>
+                                        </div>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '15px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px' }}>
+                                        <span style={{ color: '#888', fontSize: '0.9rem' }}>Diagnostic Runtime</span>
+                                        <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{new Date().toDateString()}</span>
+                                    </div>
+                                </div>
+
+                                <button 
+                                    onClick={rebootSystem}
+                                    style={{ marginTop: '25px', width: '100%', padding: '15px', background: '#FF5252', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', cursor: 'pointer', boxShadow: '0 4px 15px rgba(255, 82, 82, 0.3)' }}
+                                >
+                                    <AlertTriangle size={18} /> Remote Reboot Controller
+                                </button>
+                            </div>
+
+                            {/* Live Sensor Monitoring */}
+                            <div className="glass-card" style={{ padding: '25px', display: 'flex', flexDirection: 'column', minHeight: '450px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <Activity size={20} /> Live Sensor Feed
+                                    </h3>
+                                    <span style={{ fontSize: '0.7rem', color: '#444', fontFamily: 'monospace' }}>POLLING_FREQ: 500ms</span>
+                                </div>
+                                
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
+                                    {sensors.map(sensor => (
+                                        <div key={sensor.id} style={{ padding: '15px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: sensor.status === 'Active' ? '#00E676' : '#FF5252', boxShadow: sensor.status === 'Active' ? '0 0 10px #00E676' : '0 0 10px #FF5252' }}></div>
+                                                <div>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                        <span style={{ fontWeight: 'bold', fontSize: '0.9rem', fontFamily: 'monospace', color: '#eee' }}>{sensor.name}</span>
+                                                        <span style={{ fontSize: '0.75rem', color: '#666' }}>({sensor.function})</span>
+                                                    </div>
+                                                    <div style={{ fontSize: '0.7rem', color: '#888', marginTop: '4px' }}>
+                                                        Location: <span style={{ color: '#aaa' }}>{sensor.location}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div style={{ textAlign: 'right' }}>
+                                                <span style={{ 
+                                                    padding: '4px 8px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 'bold', letterSpacing: '1px',
+                                                    background: sensor.status === 'Active' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 82, 82, 0.1)',
+                                                    color: sensor.status === 'Active' ? '#00E676' : '#FF5252',
+                                                    border: `1px solid ${sensor.status === 'Active' ? '#00E67633' : '#FF525233'}`,
+                                                    animation: sensor.status === 'Active' ? 'none' : 'pulse 1.5s infinite'
+                                                }}>
+                                                    {sensor.status.toUpperCase()}
+                                                </span>
+                                                <div style={{ fontSize: '0.7rem', color: '#555', marginTop: '6px' }}>Signal: {sensor.health}%</div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div style={{ marginTop: '20px', padding: '15px', background: 'rgba(255,255,255,0.01)', borderRadius: '8px', border: '1px dashed rgba(255,255,255,0.1)', textAlign: 'center' }}>
+                                    <p style={{ color: '#555', fontSize: '0.75rem' }}>Detailed hardware logs available in System Admin panel</p>
+                                </div>
                             </div>
                         </div>
-
                     </div>
                 )}
 
