@@ -3,7 +3,8 @@ import {
     Shield, AlertTriangle, Eye, Video, UserX, AlertOctagon,
     FileWarning, Lock, Unlock, Siren, Flame, Zap,
     ClipboardCheck, Database, History, Search, Camera,
-    TrendingUp, Activity, CheckCircle, XCircle, MoreHorizontal
+    TrendingUp, Activity, CheckCircle, XCircle, MoreHorizontal,
+    Clock
 } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
@@ -27,9 +28,21 @@ const Security = () => {
 
     // 2. Enforcement
     const [violations, setViolations] = useState([
-        { id: 1, plate: 'MH-12-QQ-1111', type: 'Overstay (>4hrs)', zone: 'B1-A12', fine: 'Pending' },
-        { id: 2, plate: 'WB-01-ZZ-2222', type: 'Unauthorized EV Spot', zone: 'B2-E04', fine: 'Issued' },
+        { id: 1, plate: 'MH-12-QQ-1111', owner: 'Rahul K.', type: 'Overstay (>4hrs)', zone: 'B1-A12', detected: '10:30 AM', duration: '2h 15m', severity: 'Medium' },
+        { id: 2, plate: 'WB-01-ZZ-2222', owner: 'Ananya S.', type: 'Unauthorized EV Spot', zone: 'B2-E04', detected: '11:15 AM', duration: '1h 30m', severity: 'High' },
     ]);
+
+    const [recentFines, setRecentFines] = useState([
+        { id: 501, plate: 'DL-3C-RR-4444', type: 'Wrong Parking', amount: '₹500', time: '09:45 AM', status: 'Unpaid' },
+        { id: 502, plate: 'KA-01-EE-9999', type: 'Overstay', amount: '₹1200', time: '08:20 AM', status: 'Paid' },
+        { id: 503, plate: 'TN-02-MM-1111', type: 'Speeding', amount: '₹2000', time: '07:15 AM', status: 'Paid' },
+    ]);
+
+    const [enforcementStats, setEnforcementStats] = useState({
+        totalToday: 28,
+        collected: '₹14,500',
+        pending: '₹8,200'
+    });
 
     // 3. Physical Safety
     const [sosAlerts, setSosAlerts] = useState([]); // Empty = system quiet
@@ -306,30 +319,124 @@ const Security = () => {
 
                 {/* --- TAB: ENFORCEMENT --- */}
                 {activeTab === 'enforcement' && (
-                    <div className="glass-card" style={{ padding: '20px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-                            <h3 style={{ fontWeight: 'bold' }}>Active Violations</h3>
-                            <button style={{ padding: '8px 16px', background: '#333', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>Generate Fine Report</button>
-                        </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-                            {violations.map(v => (
-                                <div key={v.id} style={{ padding: '15px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', borderLeft: '4px solid #FFC107' }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                        <div>
-                                            <h2 style={{ fontSize: '1.4rem', fontFamily: 'monospace' }}>{v.plate}</h2>
-                                            <p style={{ color: '#FFC107', marginTop: '4px' }}>{v.type}</p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
+                        {/* 1. Active Violations Section */}
+                        <div className="glass-card" style={{ padding: '25px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>Active Violations ({violations.length})</h3>
+                                    <span style={{ padding: '4px 10px', background: 'rgba(255, 82, 82, 0.1)', color: '#FF5252', borderRadius: '20px', fontSize: '0.7rem', fontWeight: 'bold' }}>ATTENTION REQUIRED</span>
+                                </div>
+                                <button style={{ padding: '10px 20px', background: 'transparent', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 'bold', transition: 'all 0.3s' }}>
+                                    <FileWarning size={18} /> Generate Fine Report
+                                </button>
+                            </div>
+                            
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '20px' }}>
+                                {violations.map(v => (
+                                    <div key={v.id} style={{ 
+                                        padding: '20px', 
+                                        background: 'rgba(255,255,255,0.02)', 
+                                        borderRadius: '12px', 
+                                        border: '1px solid rgba(255,255,255,0.05)',
+                                        borderLeft: `5px solid ${v.severity === 'High' ? '#FF5252' : '#FFC107'}`,
+                                        position: 'relative',
+                                        overflow: 'hidden'
+                                    }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '15px' }}>
+                                            <div>
+                                                <h2 style={{ fontSize: '1.6rem', fontWeight: 'bold', fontFamily: 'monospace', letterSpacing: '1px', color: '#fff' }}>{v.plate}</h2>
+                                                <p style={{ color: '#888', fontSize: '0.85rem', marginTop: '2px' }}>Registered to: <b style={{ color: '#ccc' }}>{v.owner}</b></p>
+                                            </div>
+                                            <div style={{ textAlign: 'right' }}>
+                                                <span style={{ fontSize: '0.7rem', color: '#666', textTransform: 'uppercase', letterSpacing: '1px' }}>Zone / Slot</span>
+                                                <p style={{ color: '#2979FF', fontWeight: 'bold', cursor: 'pointer', textDecoration: 'underline' }}>{v.zone}</p>
+                                            </div>
                                         </div>
-                                        <div style={{ textAlign: 'right' }}>
-                                            <span style={{ fontSize: '0.8rem', color: '#888' }}>Zone</span>
-                                            <p>{v.zone}</p>
+
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', marginBottom: '20px' }}>
+                                            <div style={{ color: v.severity === 'High' ? '#FF5252' : '#FFC107' }}>
+                                                {v.type.includes('EV') ? <Zap size={18} /> : <Clock size={18} />}
+                                            </div>
+                                            <div style={{ flex: 1 }}>
+                                                <p style={{ color: v.severity === 'High' ? '#FF5252' : '#FFC107', fontWeight: 'bold', fontSize: '0.9rem' }}>{v.type}</p>
+                                                <p style={{ color: '#666', fontSize: '0.75rem', marginTop: '2px' }}>Detected: {v.detected} · <b>{v.duration} ago</b></p>
+                                            </div>
+                                        </div>
+
+                                        <div style={{ display: 'flex', gap: '12px' }}>
+                                            <button style={{ flex: 1, padding: '12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: '#fff', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                                <Eye size={16} /> View Evidence
+                                            </button>
+                                            <button style={{ flex: 1, padding: '12px', background: v.severity === 'High' ? '#FF5252' : '#FFC107', border: 'none', borderRadius: '6px', color: v.severity === 'High' ? '#fff' : '#000', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem', boxShadow: `0 4px 15px ${v.severity === 'High' ? 'rgba(255, 82, 82, 0.3)' : 'rgba(255, 193, 7, 0.3)'}` }}>
+                                                Issue Fine
+                                            </button>
                                         </div>
                                     </div>
-                                    <div style={{ marginTop: '15px', display: 'flex', gap: '10px' }}>
-                                        <button style={{ flex: 1, padding: '8px', background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '4px', color: '#fff', cursor: 'pointer' }}>View Evidence</button>
-                                        <button style={{ flex: 1, padding: '8px', background: '#fff', border: 'none', borderRadius: '4px', color: '#000', fontWeight: 'bold', cursor: 'pointer' }}>Issue Fine</button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* 2. STATS & REGISTRY SECTION */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '25px' }}>
+                            {/* Recent Fines Registry */}
+                            <div className="glass-card" style={{ padding: '25px' }}>
+                                <h3 style={{ fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <ClipboardCheck size={20} /> Recent Fines Issued
+                                </h3>
+                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                                    <thead>
+                                        <tr style={{ textAlign: 'left', color: '#555', borderBottom: '1px solid #333', textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                                            <th style={{ padding: '12px' }}>Plate</th>
+                                            <th style={{ padding: '12px' }}>Reason</th>
+                                            <th style={{ padding: '12px' }}>Amount</th>
+                                            <th style={{ padding: '12px' }}>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {recentFines.map(fine => (
+                                            <tr key={fine.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
+                                                <td style={{ padding: '12px', fontFamily: 'monospace', fontWeight: 'bold' }}>{fine.plate}</td>
+                                                <td style={{ padding: '12px', color: '#888' }}>{fine.type}</td>
+                                                <td style={{ padding: '12px', fontWeight: 'bold' }}>{fine.amount}</td>
+                                                <td style={{ padding: '12px' }}>
+                                                    <span style={{ 
+                                                        padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold',
+                                                        background: fine.status === 'Paid' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 82, 82, 0.1)',
+                                                        color: fine.status === 'Paid' ? '#00E676' : '#FF5252'
+                                                    }}>
+                                                        {fine.status.toUpperCase()}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {/* Violation Statistics */}
+                            <div className="glass-card" style={{ padding: '25px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                <h3 style={{ fontWeight: 'bold', marginBottom: '5px' }}>Enforcement Metrics</h3>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '15px' }}>
+                                    <div style={{ padding: '15px', background: 'rgba(255,255,255,0.02)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                        <p style={{ color: '#888', fontSize: '0.8rem' }}>Total Violations (24h)</p>
+                                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', marginTop: '5px' }}>{enforcementStats.totalToday}</h2>
+                                        <div style={{ marginTop: '8px', width: '100%', height: '4px', background: '#333', borderRadius: '2px' }}>
+                                            <div style={{ width: '75%', height: '100%', background: '#2979FF', borderRadius: '2px' }}></div>
+                                        </div>
+                                    </div>
+                                    <div style={{ padding: '15px', background: 'rgba(0, 230, 118, 0.05)', borderRadius: '10px', border: '1px solid rgba(0, 230, 118, 0.1)' }}>
+                                        <p style={{ color: 'rgba(0, 230, 118, 0.6)', fontSize: '0.8rem' }}>Revenue Recovered</p>
+                                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', marginTop: '5px', color: '#00E676' }}>{enforcementStats.collected}</h2>
+                                        <p style={{ fontSize: '0.7rem', color: '#666', marginTop: '5px' }}>from 18 resolved cases</p>
+                                    </div>
+                                    <div style={{ padding: '15px', background: 'rgba(255, 82, 82, 0.05)', borderRadius: '10px', border: '1px solid rgba(255, 82, 82, 0.1)' }}>
+                                        <p style={{ color: 'rgba(255, 82, 82, 0.6)', fontSize: '0.8rem' }}>Pending Collections</p>
+                                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', marginTop: '5px', color: '#FF5252' }}>{enforcementStats.pending}</h2>
+                                        <p style={{ fontSize: '0.7rem', color: '#666', marginTop: '5px' }}>across 10 open violations</p>
                                     </div>
                                 </div>
-                            ))}
+                            </div>
                         </div>
                     </div>
                 )}
