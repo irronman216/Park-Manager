@@ -151,15 +151,16 @@ const GateControl = () => {
 
                     <div style={{ width: '1px', height: '30px', background: 'var(--input-border)' }}></div>
 
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                        {[{ id: 'live', label: 'Live Ops', icon: <Activity size={18} /> }, { id: 'access', label: 'Access Lists', icon: <FileText size={18} /> }, { id: 'hardware', label: 'Diagnostics', icon: <Settings size={18} /> }].map(tab => (
+                    <div style={{ display: 'flex', gap: '8px', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                        {[{ id: 'live', label: 'Live Ops', icon: <Activity size={16} /> }, { id: 'access', label: 'Access Lists', icon: <FileText size={16} /> }, { id: 'hardware', label: 'Diagnostics', icon: <Settings size={16} /> }].map(tab => (
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
                                 style={{
-                                    display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', borderRadius: '8px',
-                                    background: activeTab === tab.id ? '#fff' : 'rgba(255,255,255,0.05)',
-                                    color: activeTab === tab.id ? '#000' : '#888', border: 'none', cursor: 'pointer', fontWeight: '600'
+                                    display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px',
+                                    background: activeTab === tab.id ? '#00E676' : 'transparent',
+                                    color: activeTab === tab.id ? '#000' : '#888', border: 'none', cursor: 'pointer', fontWeight: 'bold',
+                                    fontSize: '0.85rem', transition: 'all 0.2s'
                                 }}
                             >
                                 {tab.icon} {tab.label}
@@ -198,97 +199,124 @@ const GateControl = () => {
                 {activeTab === 'live' && (
                     <>
                         {/* LEFT: GATES & CONTROLS */}
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px', overflowY: 'auto', paddingRight: '10px' }}>
                             {filteredGates.length === 0 ? (
                                 <div className="glass-card" style={{ padding: '20px', textAlign: 'center', color: '#888' }}>
                                     No gates found for this floor.
                                 </div>
                             ) : (
-                                filteredGates.map(gate => (
-                                    <div key={gate.id} style={{
-                                        padding: '20px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.05)' : '#1a1a1a',
-                                        border: gate.status === 'Open' ? '1px solid rgba(0, 230, 118, 0.3)' : '1px solid #333',
-                                        borderLeft: gate.status === 'Open' ? '4px solid #00E676' : '4px solid #FF5252',
-                                        borderRadius: '8px',
-                                        boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
-                                    }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                            <div style={{
-                                                width: '50px', height: '50px',
-                                                background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 82, 82, 0.1)',
-                                                borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                boxShadow: gate.status === 'Open' ? 'inset 0 0 10px rgba(0, 230, 118, 0.2)' : 'inset 0 0 10px rgba(255, 82, 82, 0.2)'
+                                Object.entries(
+                                    filteredGates.reduce((acc, gate) => {
+                                        const floorName = FLOORS.find(f => f.id === gate.floorId)?.name || gate.floorId;
+                                        if (!acc[floorName]) acc[floorName] = [];
+                                        acc[floorName].push(gate);
+                                        return acc;
+                                    }, {})
+                                ).map(([floorName, floorGates]) => (
+                                    <div key={floorName} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '0 5px' }}>
+                                            <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#666', textTransform: 'uppercase', letterSpacing: '1px' }}>{floorName}</span>
+                                            <div style={{ flex: 1, height: '1px', background: 'rgba(255,255,255,0.05)' }}></div>
+                                        </div>
+                                        {floorGates.map(gate => (
+                                            <div key={gate.id} style={{
+                                                padding: '16px 20px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.05)' : 'rgba(255,255,255,0.02)',
+                                                border: gate.status === 'Open' ? '1px solid rgba(0, 230, 118, 0.2)' : '1px solid rgba(255,255,255,0.05)',
+                                                borderLeft: gate.status === 'Open' ? '4px solid #00E676' : '4px solid #555',
+                                                borderRadius: '12px',
+                                                minHeight: '90px'
                                             }}>
-                                                {gate.status === 'Open' ? <Unlock size={24} color="#00E676" /> : <Lock size={24} color="#FF5252" />}
-                                            </div>
-                                            <div>
-                                                <h3 style={{ fontWeight: 'bold' }}>{gate.name}</h3>
-                                                <div style={{ display: 'flex', gap: '10px', fontSize: '0.8rem', marginTop: '4px' }}>
-                                                    <span style={{ color: '#aaa', background: 'rgba(255,255,255,0.1)', padding: '0 4px', borderRadius: '4px' }}>
-                                                        {FLOORS.find(f => f.id === gate.floorId)?.short || gate.floorId}
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                                    <div style={{
+                                                        width: '44px', height: '44px',
+                                                        background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 255, 255, 0.05)',
+                                                        borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                    }}>
+                                                        {gate.status === 'Open' ? <Unlock size={22} color="#00E676" /> : <Lock size={22} color="#888" />}
+                                                    </div>
+                                                    <div>
+                                                        <h3 style={{ fontWeight: 'bold', fontSize: '1rem', whiteSpace: 'nowrap' }}>{gate.name}</h3>
+                                                        <div style={{ display: 'flex', gap: '8px', fontSize: '0.75rem', marginTop: '4px', alignItems: 'center' }}>
+                                                            <span style={{ color: '#888' }}>{gate.type}</span>
+                                                            <span style={{ width: '3px', height: '3px', borderRadius: '50%', background: '#444' }}></span>
+                                                            <span style={{ color: '#666' }}>{gate.mode}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                                                    <span style={{
+                                                        padding: '4px 10px', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.7rem', letterSpacing: '0.5px',
+                                                        background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(0, 230, 118, 0.05)',
+                                                        color: gate.status === 'Open' ? '#00E676' : '#81c784',
+                                                        border: gate.status === 'Open' ? '1px solid rgba(0, 230, 118, 0.2)' : '1px solid rgba(0, 230, 118, 0.1)'
+                                                    }}>
+                                                        {gate.status === 'Open' ? 'OPEN' : 'SECURED'}
                                                     </span>
-                                                    <span style={{ color: '#888' }}>{gate.type}</span>
-                                                    <span style={{ color: '#aaa', border: '1px solid #444', padding: '0 4px', borderRadius: '4px' }}>{gate.mode}</span>
+                                                    <button
+                                                        onClick={() => toggleGate(gate.id)}
+                                                        style={{
+                                                            padding: '8px 16px',
+                                                            background: gate.status === 'Open' ? '#FF5252' : 'transparent',
+                                                            color: gate.status === 'Open' ? '#fff' : '#FFC107',
+                                                            border: gate.status === 'Open' ? 'none' : '1px solid #FFC107',
+                                                            borderRadius: '6px',
+                                                            cursor: 'pointer',
+                                                            fontWeight: 'bold',
+                                                            fontSize: '0.75rem',
+                                                            transition: '0.2s'
+                                                        }}
+                                                    >
+                                                        {gate.status === 'Open' ? 'FORCE CLOSE' : 'OVERRIDE OPEN'}
+                                                    </button>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                                            <span style={{
-                                                padding: '6px 12px', borderRadius: '4px', fontWeight: 'bold', fontSize: '0.8rem', letterSpacing: '1px',
-                                                background: gate.status === 'Open' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 82, 82, 0.1)',
-                                                color: gate.status === 'Open' ? '#00E676' : '#FF5252',
-                                                border: gate.status === 'Open' ? '1px solid rgba(0, 230, 118, 0.2)' : '1px solid rgba(255, 82, 82, 0.2)'
-                                            }}>
-                                                {gate.status.toUpperCase()}
-                                            </span>
-                                            <button
-                                                onClick={() => toggleGate(gate.id)}
-                                                style={{
-                                                    padding: '8px 20px',
-                                                    background: gate.status === 'Open' ? '#FF5252' : '#00E676',
-                                                    color: '#fff',
-                                                    border: 'none',
-                                                    borderRadius: '4px',
-                                                    cursor: 'pointer',
-                                                    fontWeight: 'bold',
-                                                    letterSpacing: '1px',
-                                                    boxShadow: gate.status === 'Open' ? '0 0 10px rgba(255, 82, 82, 0.4)' : '0 0 10px rgba(0, 230, 118, 0.4)'
-                                                }}
-                                            >
-                                                {gate.status === 'Open' ? 'FORCE CLOSE' : 'OVERRIDE OPEN'}
-                                            </button>
-                                        </div>
+                                        ))}
                                     </div>
                                 ))
                             )}
-
-                            {/* Recent Snapshots Grid */}
-                            <div className="glass-card" style={{ flex: 1, padding: '20px', overflowY: 'auto' }}>
-                                <h3 style={{ marginBottom: '15px', display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 'bold' }}>
-                                    <Camera size={18} /> Recent Snapshots
-                                </h3>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                                    {snapshots.map(snap => (
-                                        <div key={snap.id} style={{ padding: '10px', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
-                                            <div style={{ width: '100%', height: '80px', background: '#111', borderRadius: '4px', marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#333' }}>
-                                                <Camera size={24} />
-                                            </div>
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                                                <span style={{ fontWeight: 'bold' }}>{snap.plate}</span>
-                                                <span style={{ color: '#888' }}>{snap.time}</span>
-                                            </div>
-                                            <div style={{ fontSize: '0.75rem', marginTop: '4px', color: snap.status === 'Approved' ? '#00E676' : '#FFC107' }}>
-                                                {snap.status}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
+ 
+                             {/* Recent Snapshots Grid */}
+                             <div className="glass-card" style={{ flex: 1, padding: '20px', display: 'flex', flexDirection: 'column' }}>
+                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+                                     <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 'bold' }}>
+                                         <Camera size={18} /> Recent Snapshots
+                                     </h3>
+                                     <button style={{ background: 'none', border: 'none', color: '#2196f3', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>View All</button>
+                                 </div>
+                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                     {snapshots.map(snap => (
+                                         <div key={snap.id} style={{ padding: '10px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '10px' }}>
+                                             <div style={{ 
+                                                 width: '100%', height: '90px', 
+                                                 background: 'linear-gradient(45deg, #111, #1a1a1a)', 
+                                                 borderRadius: '6px', marginBottom: '10px', 
+                                                 display: 'flex', alignItems: 'center', justifyContent: 'center', 
+                                                 color: '#333', position: 'relative', overflow: 'hidden' 
+                                             }}>
+                                                 <Camera size={24} style={{ opacity: 0.2 }} />
+                                                 <div style={{ position: 'absolute', bottom: '5px', left: '5px', fontSize: '0.6rem', color: '#444', fontFamily: 'monospace' }}>
+                                                     CAM_0{snap.id % 4 + 1}
+                                                 </div>
+                                             </div>
+                                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
+                                                 <span style={{ fontWeight: 'bold', fontFamily: 'monospace' }}>{snap.plate}</span>
+                                                 <span style={{ color: '#666', fontSize: '0.75rem' }}>{snap.time}</span>
+                                             </div>
+                                             <div style={{ fontSize: '0.7rem', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                                 <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: snap.status === 'Approved' ? '#00E676' : '#FFC107' }}></div>
+                                                 <span style={{ color: snap.status === 'Approved' ? '#00E676' : '#FFC107', cursor: snap.status === 'Manual Check' ? 'pointer' : 'default', textDecoration: snap.status === 'Manual Check' ? 'underline' : 'none' }}>
+                                                     {snap.status}
+                                                 </span>
+                                             </div>
+                                         </div>
+                                     ))}
+                                 </div>
+                             </div>
+                         </div>
 
                         {/* RIGHT: LIVE FEED & ANALYTICS */}
                         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -313,45 +341,60 @@ const GateControl = () => {
                                         <div className="animate-pulse" style={{ width: '6px', height: '6px', background: '#fff', borderRadius: '50%' }}></div> REC REC // LIVE
                                     </span>
                                     <span style={{ background: 'rgba(0,0,0,0.6)', color: '#00ffff', border: '1px solid rgba(0,255,255,0.3)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem', fontFamily: 'monospace' }}>
-                                        NODE: CAM-01 :: {selectedFloor === 'ALL' ? 'MAIN_ENTRY' : `${selectedFloor}_ENTRY`}
+                                        Camera: {selectedFloor === 'ALL' ? 'Main Entry' : `${selectedFloor} Entry`}
                                     </span>
                                 </div>
                                 <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
-                                    <Eye size={48} color="rgba(0, 230, 118, 0.3)" />
-                                    <p style={{ color: 'rgba(0, 230, 118, 0.5)', marginTop: '10px', fontFamily: 'monospace', letterSpacing: '2px' }}>AWAITING_VISUAL_TELEMETRY...</p>
+                                    <Eye size={48} color="rgba(0, 230, 118, 0.2)" />
+                                    <p style={{ color: 'rgba(0, 230, 118, 0.4)', marginTop: '10px', fontFamily: 'monospace', letterSpacing: '2px', fontSize: '0.8rem' }}>AWAITING_VISUAL_TELEMETRY...</p>
                                 </div>
-
+ 
                                 {/* Overlay Card */}
-                                <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px', padding: '15px', background: 'rgba(0,0,0,0.8)', border: '1px solid #333', borderLeft: '4px solid #00E676', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px', padding: '15px', background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(4px)', border: '1px solid rgba(255,255,255,0.1)', borderLeft: '4px solid #00E676', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: '4px' }}>
                                     <div>
-                                        <p style={{ color: '#888', fontSize: '0.7rem', fontFamily: 'monospace', marginBottom: '4px' }}>// ANPR_MATCH_FOUND // </p>
-                                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', letterSpacing: '2px', color: '#fff', textShadow: '0 0 10px rgba(0, 230, 118, 0.3)' }}>{liveFeed.plate}</h2>
-                                        <p style={{ color: '#00E676', fontSize: '0.9rem', marginTop: '4px' }}>✓ {liveFeed.status} ({liveFeed.confidence}%)</p>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                                            <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00E676' }}></div>
+                                            <p style={{ color: '#00E676', fontSize: '0.65rem', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>Vehicle Matched</p>
+                                        </div>
+                                        <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', letterSpacing: '2px', color: '#fff', textShadow: '0 0 10px rgba(0, 230, 118, 0.3)', fontFamily: 'monospace' }}>{liveFeed.plate}</h2>
+                                        <p style={{ color: '#888', fontSize: '0.8rem', marginTop: '2px' }}>Scanning Confidence: {liveFeed.confidence}%</p>
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
-                                        <p style={{ color: '#ccc', fontSize: '1rem', fontWeight: 'bold' }}>{liveFeed.vehicle}</p>
-                                        <button style={{ marginTop: '8px', padding: '6px 12px', background: 'transparent', border: '1px solid #00E676', borderRadius: '4px', color: '#00E676', fontSize: '0.7rem', cursor: 'pointer', fontFamily: 'monospace' }}>
-                                            [ OVERRIDE_LOG ]
+                                        <p style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 'bold' }}>{liveFeed.vehicle}</p>
+                                        <button style={{ marginTop: '10px', padding: '6px 12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '4px', color: '#ccc', fontSize: '0.7rem', cursor: 'pointer', fontWeight: 'bold' }}>
+                                            VIEW PROFILE
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Traffic Analytics */}
-                            <div className="glass-card" style={{ flex: 1, padding: '20px' }}>
-                                <h3 style={{ marginBottom: '15px', fontWeight: 'bold' }}>Traffic Volume (Today)</h3>
+                            <div className="glass-card" style={{ flex: 1, padding: '20px', display: 'flex', flexDirection: 'column' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                    <h3 style={{ fontWeight: 'bold' }}>Traffic Volume (Today)</h3>
+                                    <div style={{ display: 'flex', gap: '15px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#00E676' }}></div>
+                                            <span style={{ fontSize: '0.7rem', color: '#888' }}>ENTRY</span>
+                                        </div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#FF5252' }}></div>
+                                            <span style={{ fontSize: '0.7rem', color: '#888' }}>EXIT</span>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div style={{ width: '100%', height: '200px' }}>
                                     <ResponsiveContainer width="100%" height="100%">
                                         <BarChart data={trafficData}>
-                                            <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
-                                            <XAxis dataKey="hour" stroke="#888" fontSize={10} axisLine={false} tickLine={false} />
-                                            <YAxis stroke="#888" fontSize={10} axisLine={false} tickLine={false} />
+                                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                                            <XAxis dataKey="hour" stroke="#444" fontSize={10} axisLine={false} tickLine={false} />
+                                            <YAxis stroke="#444" fontSize={10} axisLine={false} tickLine={false} />
                                             <Tooltip
-                                                cursor={{ fill: 'var(--input-bg)' }}
+                                                cursor={{ fill: 'rgba(255,255,255,0.02)' }}
                                                 contentStyle={{ background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '8px', color: 'var(--text-primary)' }}
                                             />
-                                            <Bar dataKey="entry" fill="#00E676" name="Entries" radius={[4, 4, 0, 0]} />
-                                            <Bar dataKey="exit" fill="#FF5252" name="Exits" radius={[4, 4, 0, 0]} />
+                                            <Bar dataKey="entry" fill="#00E676" name="Entries" radius={[2, 2, 0, 0]} />
+                                            <Bar dataKey="exit" fill="#FF5252" name="Exits" radius={[2, 2, 0, 0]} />
                                         </BarChart>
                                     </ResponsiveContainer>
                                 </div>
