@@ -85,7 +85,7 @@ const Security = () => {
     };
 
     return (
-        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px', height: '100%' }}>
+        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px', minHeight: '100%' }}>
 
             {/* 1. SECURITY PULSE HEADER */}
             <div className="glass-card" style={{
@@ -98,10 +98,11 @@ const Security = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div className="animate-pulse" style={{
                             width: '12px', height: '12px', borderRadius: '50%',
-                            background: lockdownMode ? '#FF5252' : '#00E676'
+                            background: lockdownMode ? '#FF5252' : (threats.length > 0 ? '#FFC107' : '#00E676'),
+                            boxShadow: lockdownMode ? '0 0 10px #FF5252' : (threats.length > 0 ? '0 0 10px #FFC107' : '0 0 10px #00E676')
                         }}></div>
-                        <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: lockdownMode ? '#FF5252' : '#00E676' }}>
-                            STATUS: {pulseStatus.toUpperCase()}
+                        <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: lockdownMode ? '#FF5252' : (threats.length > 0 ? '#FFC107' : '#00E676') }}>
+                            STATUS: {lockdownMode ? 'LOCKDOWN' : (threats.length > 0 ? 'ALERT' : 'SECURE')}
                         </h2>
                     </div>
                     <div style={{ width: '1px', height: '20px', background: '#444' }}></div>
@@ -120,7 +121,7 @@ const Security = () => {
                         </button>
                     ) : (
                         <>
-                            <button style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #FF5252', background: 'rgba(255,82,82,0.1)', color: '#FF5252', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <button style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #FFC107', background: 'rgba(255,193,7,0.1)', color: '#FFC107', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <Siren size={16} /> EVACUATE
                             </button>
                             <button onClick={triggerLockdown} style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#FF5252', color: '#fff', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -145,8 +146,9 @@ const Security = () => {
                         onClick={() => setActiveTab(tab.id)}
                         style={{
                             display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', borderRadius: '8px',
-                            background: activeTab === tab.id ? '#fff' : 'rgba(255,255,255,0.05)',
-                            color: activeTab === tab.id ? '#000' : '#888', border: 'none', cursor: 'pointer', fontWeight: '600', whiteSpace: 'nowrap'
+                            background: activeTab === tab.id ? '#00E676' : 'rgba(255,255,255,0.05)',
+                            color: activeTab === tab.id ? '#000' : '#888', border: 'none', cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap',
+                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
                         }}
                     >
                         {tab.icon} {tab.label}
@@ -155,7 +157,7 @@ const Security = () => {
             </div>
 
             {/* 3. CONTENT AREA */}
-            <div style={{ flex: 1, overflowY: 'auto' }}>
+            <div style={{ flex: 1 }}>
 
                 {/* --- TAB: AI SURVEILLANCE --- */}
                 {activeTab === 'surveillance' && (
@@ -163,14 +165,19 @@ const Security = () => {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                             {/* Threat Feed */}
                             <div className="glass-card" style={{ padding: '20px' }}>
-                                <h3 style={{ marginBottom: '15px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <AlertOctagon size={20} color="#FF5252" /> Real-Time Threat Detection
-                                </h3>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+                                    <h3 style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <AlertOctagon size={20} color="#FF5252" className="animate-pulse" /> Real-Time Threat Detection
+                                    </h3>
+                                    <span style={{ fontSize: '0.75rem', color: '#666', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                        <div style={{ width: '6px', height: '6px', background: '#00E676', borderRadius: '50%' }}></div> Live • Updated just now
+                                    </span>
+                                </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                     {threats.map(t => (
                                         <div key={t.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '15px', background: 'rgba(255, 82, 82, 0.1)', border: '1px solid rgba(255, 82, 82, 0.2)', borderRadius: '8px' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                                <div style={{ padding: '10px', background: '#FF5252', borderRadius: '8px', color: '#fff' }}>
+                                                <div style={{ padding: '10px', background: '#FF5252', borderRadius: '8px', color: '#fff', boxShadow: '0 4px 10px rgba(255, 82, 82, 0.3)' }}>
                                                     <Video size={20} />
                                                 </div>
                                                 <div>
@@ -179,8 +186,10 @@ const Security = () => {
                                                 </div>
                                             </div>
                                             <div style={{ display: 'flex', gap: '10px' }}>
-                                                <button style={{ padding: '6px 12px', background: '#000', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>View Clip</button>
-                                                <button style={{ padding: '6px 12px', background: '#fff', color: '#FF5252', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>Dispatch Guard</button>
+                                                <button style={{ padding: '8px 16px', background: '#1a1a1a', color: '#fff', border: '1px solid #333', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}>
+                                                    <Activity size={14} /> View Clip
+                                                </button>
+                                                <button style={{ padding: '8px 16px', background: '#FF5252', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85rem', boxShadow: '0 4px 10px rgba(255, 82, 82, 0.3)' }}>Dispatch Guard</button>
                                             </div>
                                         </div>
                                     ))}
@@ -193,73 +202,103 @@ const Security = () => {
                                 <h3 style={{ marginBottom: '15px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
                                     <Camera size={20} /> ALPR Watchlist Monitor
                                 </h3>
-                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
-                                    <thead>
-                                        <tr style={{ color: '#888', textAlign: 'left', borderBottom: '1px solid #333' }}>
-                                            <th style={{ padding: '10px' }}>Plate Number</th>
-                                            <th style={{ padding: '10px' }}>Database Check</th>
-                                            <th style={{ padding: '10px' }}>Timestamp</th>
-                                            <th style={{ padding: '10px' }}>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {alprLog.map(log => (
-                                            <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                                <td style={{ padding: '10px', fontFamily: 'monospace', fontSize: '1rem' }}>{log.plate}</td>
-                                                <td style={{ padding: '10px' }}>{log.check}</td>
-                                                <td style={{ padding: '10px' }}>{log.time}</td>
-                                                <td style={{ padding: '10px' }}>
-                                                    <span style={{
-                                                        padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold',
-                                                        background: log.status === 'Flagged' ? 'rgba(255,82,82,0.2)' : 'rgba(0,230,118,0.2)',
-                                                        color: log.status === 'Flagged' ? '#FF5252' : '#00E676'
-                                                    }}>
-                                                        {log.status}
-                                                    </span>
-                                                </td>
+                                <div style={{ overflowX: 'auto' }}>
+                                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                                        <thead>
+                                            <tr style={{ color: '#888', textAlign: 'left', borderBottom: '1px solid #333' }}>
+                                                <th style={{ padding: '12px' }}>Plate Number</th>
+                                                <th style={{ padding: '12px' }}>Database Check</th>
+                                                <th style={{ padding: '12px' }}>Timestamp</th>
+                                                <th style={{ padding: '12px' }}>Status</th>
+                                                <th style={{ padding: '12px', textAlign: 'right' }}>Actions</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {alprLog.map(log => (
+                                                <tr key={log.id} style={{ 
+                                                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                                                    background: log.status === 'Flagged' ? 'rgba(255, 82, 82, 0.08)' : 'transparent',
+                                                    transition: 'all 0.2s'
+                                                }}>
+                                                    <td style={{ padding: '12px', fontFamily: 'monospace', fontSize: '1rem', fontWeight: log.status === 'Flagged' ? 'bold' : 'normal', color: log.status === 'Flagged' ? '#FF5252' : '#fff' }}>{log.plate}</td>
+                                                    <td style={{ padding: '12px' }}>{log.check}</td>
+                                                    <td style={{ padding: '12px', color: '#888' }}>{log.time} <span style={{ opacity: 0.5, fontSize: '0.75rem' }}>· Today</span></td>
+                                                    <td style={{ padding: '12px' }}>
+                                                        <span style={{
+                                                            padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold',
+                                                            background: log.status === 'Flagged' ? 'rgba(255,82,82,0.2)' : 'rgba(0,230,118,0.2)',
+                                                            color: log.status === 'Flagged' ? '#FF5252' : '#00E676',
+                                                            border: `1px solid ${log.status === 'Flagged' ? 'rgba(255,82,82,0.3)' : 'rgba(0,230,118,0.3)'}`
+                                                        }}>
+                                                            {log.status.toUpperCase()}
+                                                        </span>
+                                                    </td>
+                                                    <td style={{ padding: '12px', textAlign: 'right' }}>
+                                                        {log.status === 'Flagged' ? (
+                                                            <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                                                <button style={{ padding: '6px 10px', background: '#FF5252', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer' }}>ALERT SECURITY</button>
+                                                                <button style={{ padding: '6px 10px', background: '#333', color: '#fff', border: 'none', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer' }}>BLOCK ENTRY</button>
+                                                            </div>
+                                                        ) : (
+                                                            <button style={{ padding: '6px 10px', background: 'transparent', border: '1px solid #333', color: '#888', borderRadius: '4px', fontSize: '0.7rem', cursor: 'pointer' }}>View Details</button>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
 
                         {/* Right Panel: Analytics */}
-                        <div className="glass-card" style={{ padding: '20px' }}>
-                            <h3 style={{ marginBottom: '20px', fontWeight: 'bold' }}>Violation Trends</h3>
-                            <div style={{ height: '250px' }}>
+                        <div className="glass-card" style={{ padding: '25px', display: 'flex', flexDirection: 'column' }}>
+                            <h3 style={{ marginBottom: '25px', fontWeight: 'bold' }}>Violation Trends</h3>
+                            <div style={{ height: '250px', position: 'relative' }}>
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
                                         <Pie
                                             data={violationData}
                                             cx="50%"
                                             cy="50%"
-                                            innerRadius={60}
-                                            outerRadius={80}
+                                            innerRadius={65}
+                                            outerRadius={85}
                                             paddingAngle={5}
                                             dataKey="count"
+                                            stroke="none"
                                         >
                                             {violationData.map((entry, index) => (
                                                 <Cell key={`cell-${index}`} fill={entry.color} />
                                             ))}
                                         </Pie>
                                         <Tooltip
-                                            contentStyle={{ background: '#222', border: 'none', borderRadius: '8px', color: '#fff' }}
+                                            contentStyle={{ background: '#222', border: 'none', borderRadius: '8px', color: '#fff', fontSize: '0.8rem' }}
                                             itemStyle={{ color: '#fff' }}
                                         />
                                     </PieChart>
                                 </ResponsiveContainer>
+                                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center' }}>
+                                    <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{violationData.reduce((a, b) => a + b.count, 0)}</div>
+                                    <div style={{ fontSize: '0.65rem', color: '#888', textTransform: 'uppercase', letterSpacing: '1px' }}>Today</div>
+                                </div>
                             </div>
-                            <div style={{ marginTop: '20px' }}>
-                                {violationData.map((entry, index) => (
-                                    <div key={index} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: entry.color }}></div>
-                                            <span>{entry.name}</span>
+                            <div style={{ marginTop: '30px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                {violationData.map((entry, index) => {
+                                    const total = violationData.reduce((a, b) => a + b.count, 0);
+                                    const percent = Math.round((entry.count / total) * 100);
+                                    return (
+                                        <div key={index} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.9rem' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                <div style={{ width: '10px', height: '10px', borderRadius: '2px', background: entry.color }}></div>
+                                                <span style={{ color: '#ccc' }}>{entry.name}</span>
+                                            </div>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                <span style={{ fontWeight: 'bold' }}>{entry.count}</span>
+                                                <span style={{ fontSize: '0.75rem', color: '#555' }}>({percent}%)</span>
+                                            </div>
                                         </div>
-                                        <span style={{ fontWeight: 'bold' }}>{entry.count}</span>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>
