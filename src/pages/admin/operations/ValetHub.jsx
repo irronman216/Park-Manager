@@ -89,7 +89,7 @@ const ValetHub = () => {
     );
 
     return (
-        <div style={{ display: 'flex', gap: '20px', height: '100%', width: '100%', overflow: 'hidden', position: 'relative' }}>
+        <div style={{ display: 'flex', gap: '20px', width: '100%', position: 'relative' }}>
 
             {/* CHAT MODAL OVERLAY */}
             {activeChatAttendant && (
@@ -160,7 +160,7 @@ const ValetHub = () => {
             )}
 
             {/* COL 1: ACTIVE OPERATIONS (Left) */}
-            <div className="glass-card" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <div className="glass-card" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)', display: 'flex', flexDirection: 'column', gap: '15px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <h3 style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.1rem' }}>
@@ -180,7 +180,7 @@ const ValetHub = () => {
                     </div>
                 </div>
 
-                <div style={{ flex: 1, overflowY: 'auto', padding: '10px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     {requests.map(req => (
                         <div
                             key={req.id}
@@ -237,7 +237,7 @@ const ValetHub = () => {
             <div style={{ flex: 2, display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
                 {/* 2a. Key Cabinet */}
-                <div className="glass-card" style={{ padding: '0', display: 'flex', flexDirection: 'column', height: '350px' }}>
+                <div className="glass-card" style={{ padding: '0', display: 'flex', flexDirection: 'column' }}>
 
                     {/* Header with Floor Switcher */}
                     <div style={{ padding: '15px', borderBottom: '1px solid rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -271,8 +271,8 @@ const ValetHub = () => {
                         </div>
                     </div>
 
-                    {/* Scrollable Key Grid */}
-                    <div style={{ flex: 1, overflowY: 'auto', padding: '15px' }}>
+                    {/* Key Grid */}
+                    <div style={{ padding: '15px' }}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(40px, 1fr))', gap: '8px' }}>
                             {keys.map(k => (
                                 <div key={k.id} style={{
@@ -299,7 +299,7 @@ const ValetHub = () => {
                 </div>
 
                 {/* 2b. Safety & Inspection */}
-                <div className="glass-card" style={{ flex: 1, padding: '15px', display: 'flex', flexDirection: 'column' }}>
+                <div className="glass-card" style={{ padding: '15px', display: 'flex', flexDirection: 'column' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
                         <h3 style={{ fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <Shield size={16} /> Smart Inspection
@@ -309,7 +309,7 @@ const ValetHub = () => {
                         </a>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '20px', flex: 1 }}>
+                    <div style={{ display: 'flex', gap: '20px' }}>
                         {/* Blueprint Mock */}
                         <div style={{ flex: 1, background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', padding: '15px', position: 'relative' }}>
                             <CarBlueprint />
@@ -369,7 +369,7 @@ const ValetHub = () => {
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
                 {/* 3a. Attendant Hub */}
-                <div className="glass-card" style={{ padding: '15px' }}>
+                <div className="glass-card" style={{ padding: '15px', display: 'flex', flexDirection: 'column' }}>
                     <h3 style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Users size={16} /> Attendant Hub
                     </h3>
@@ -416,7 +416,7 @@ const ValetHub = () => {
                 </div>
 
                 {/* 3b. High-End Actions */}
-                <div className="glass-card" style={{ flex: 1, padding: '15px', display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto' }}>
+                <div className="glass-card" style={{ padding: '15px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <h3 style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '5px' }}>Premium Actions</h3>
 
                     <button style={{ padding: '12px', background: 'rgba(33, 150, 243, 0.1)', border: '1px solid #2196f3', borderRadius: '8px', color: '#2196f3', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', fontWeight: '600', flexShrink: 0 }}>

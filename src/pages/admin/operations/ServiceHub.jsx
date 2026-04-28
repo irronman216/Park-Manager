@@ -99,7 +99,7 @@ const ServiceHub = () => {
             </header>
 
             {/* BODY CONTENT */}
-            <div style={{ flex: 1, display: 'flex', gap: '20px', overflow: 'hidden' }}>
+            <div style={{ flex: 1, display: 'flex', gap: '20px', overflowY: 'auto', paddingRight: '5px' }}>
 
                 {activeTab === 'ev' && (
                     <>
