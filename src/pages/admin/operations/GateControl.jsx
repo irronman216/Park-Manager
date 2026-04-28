@@ -33,10 +33,12 @@ const GateControl = () => {
     });
 
     const [accessList, setAccessList] = useState([
-        { id: 1, type: 'VIP', plate: 'KA-01-EQ-7777', name: 'Mr. Sharma (Director)', expiry: '2026-12-31' },
-        { id: 2, type: 'Staff', plate: 'MH-12-AB-1234', name: 'Dr. Priya (Medical)', expiry: '2025-06-30' },
-        { id: 3, type: 'Blacklist', plate: 'DL-3C-ZZ-0000', name: 'Flagged: Payment Default', expiry: 'Permanent' },
+        { id: 1, type: 'VIP', plate: 'KA-01-EQ-7777', name: 'Mr. Sharma', role: 'Director', expiry: '2026-12-31', lastEntry: 'Today, 09:15 AM' },
+        { id: 2, type: 'Staff', plate: 'MH-12-AB-1234', name: 'Dr. Priya', role: 'Medical', expiry: '2025-06-30', lastEntry: 'Yesterday, 04:30 PM' },
+        { id: 3, type: 'Blacklist', plate: 'DL-3C-ZZ-0000', name: 'Flagged: Payment Default', role: null, expiry: 'Permanent', lastEntry: 'Never' },
     ]);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [typeFilter, setTypeFilter] = useState('ALL');
 
     const [snapshots, setSnapshots] = useState([
         { id: 101, time: '10:42 AM', plate: 'MH-04-AB-1234', type: 'Entry', status: 'Approved' },
@@ -61,6 +63,11 @@ const GateControl = () => {
         { hour: '12PM', entry: 40, exit: 80 },
         { hour: '1PM', entry: 35, exit: 90 },
     ];
+
+    // --- MODAL STATE ---
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [modalMode, setModalMode] = useState('add'); // 'add' or 'edit'
+    const [currentItem, setCurrentItem] = useState({ plate: '', name: '', role: '', type: 'Staff', expiry: '' });
 
     // --- LOGIC ---
     useEffect(() => {
@@ -102,6 +109,40 @@ const GateControl = () => {
         }
     };
 
+    const handleSaveVehicle = (e) => {
+        e.preventDefault();
+        if (modalMode === 'add') {
+            const newEntry = {
+                ...currentItem,
+                id: Date.now(),
+                lastEntry: 'Never'
+            };
+            setAccessList([...accessList, newEntry]);
+        } else {
+            setAccessList(accessList.map(item => item.id === currentItem.id ? currentItem : item));
+        }
+        setIsModalOpen(false);
+        setCurrentItem({ plate: '', name: '', role: '', type: 'Staff', expiry: '' });
+    };
+
+    const openEditModal = (item) => {
+        setCurrentItem(item);
+        setModalMode('edit');
+        setIsModalOpen(true);
+    };
+
+    const openAddModal = () => {
+        setCurrentItem({ plate: '', name: '', role: '', type: 'Staff', expiry: '' });
+        setModalMode('add');
+        setIsModalOpen(true);
+    };
+
+    const removeVehicle = (id) => {
+        if (window.confirm("Are you sure you want to remove this vehicle from the registry?")) {
+            setAccessList(accessList.filter(item => item.id !== id));
+        }
+    };
+
     const rebootSystem = () => {
         alert("Initiating Gate System Reboot...");
         setHardwareStats(prev => ({ ...prev, uptime: '0h 0m' }));
@@ -112,8 +153,27 @@ const GateControl = () => {
         ? gates
         : gates.filter(g => g.floorId === selectedFloor);
 
+    const filteredAccess = accessList.filter(item => {
+        const matchesSearch = item.plate.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                             item.name.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesType = typeFilter === 'ALL' || item.type === typeFilter;
+        return matchesSearch && matchesType;
+    });
+
+    const formatDate = (dateStr) => {
+        if (dateStr === 'Permanent') return 'Permanent ∞';
+        const date = new Date(dateStr);
+        if (isNaN(date)) return dateStr;
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+
+    const isExpired = (dateStr) => {
+        if (dateStr === 'Permanent') return false;
+        return new Date(dateStr) < new Date();
+    };
+
     return (
-        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px', height: '100%' }}>
+        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px', minHeight: '100%' }}>
 
             {/* 1. HEADER & CONTROL TABS */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -159,7 +219,7 @@ const GateControl = () => {
                                 style={{
                                     display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '8px',
                                     background: activeTab === tab.id ? '#00E676' : 'transparent',
-                                    color: activeTab === tab.id ? '#000' : '#888', border: 'none', cursor: 'pointer', fontWeight: 'bold',
+                                    color: activeTab === tab.id ? '#000' : 'var(--text-secondary)', border: 'none', cursor: 'pointer', fontWeight: 'bold',
                                     fontSize: '0.85rem', transition: 'all 0.2s'
                                 }}
                             >
@@ -193,13 +253,96 @@ const GateControl = () => {
             </div>
 
             {/* CONTENT AREA */}
-            <div style={{ flex: 1, display: 'flex', gap: '20px' }}>
+            <div style={{ display: 'flex', gap: '20px', position: 'relative' }}>
+
+                {/* ADD/EDIT MODAL OVERLAY */}
+                {isModalOpen && (
+                    <div style={{
+                        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+                        background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(5px)',
+                        zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        padding: '20px'
+                    }} onClick={() => setIsModalOpen(false)}>
+                        <div className="glass-card" style={{ width: '100%', maxWidth: '500px', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', padding: '30px' }} onClick={e => e.stopPropagation()}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
+                                <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{modalMode === 'add' ? 'Register New Vehicle' : 'Edit Registration'}</h2>
+                                <button onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}>
+                                    <Maximize2 size={24} style={{ transform: 'rotate(45deg)' }} />
+                                </button>
+                            </div>
+
+                            <form onSubmit={handleSaveVehicle} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.8rem', color: '#888', marginBottom: '5px' }}>Plate Number</label>
+                                    <input 
+                                        required
+                                        type="text" 
+                                        placeholder="e.g. MH-12-AB-1234" 
+                                        value={currentItem.plate}
+                                        onChange={(e) => setCurrentItem({...currentItem, plate: e.target.value.toUpperCase()})}
+                                        style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', padding: '12px', borderRadius: '6px', color: '#fff', fontSize: '1rem', fontFamily: 'monospace' }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.8rem', color: '#888', marginBottom: '5px' }}>Owner Name</label>
+                                    <input 
+                                        required
+                                        type="text" 
+                                        placeholder="Full Name" 
+                                        value={currentItem.name}
+                                        onChange={(e) => setCurrentItem({...currentItem, name: e.target.value})}
+                                        style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', padding: '12px', borderRadius: '6px', color: '#fff' }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.8rem', color: '#888', marginBottom: '5px' }}>Role / Designation</label>
+                                    <input 
+                                        type="text" 
+                                        placeholder="e.g. Director (Optional)" 
+                                        value={currentItem.role}
+                                        onChange={(e) => setCurrentItem({...currentItem, role: e.target.value})}
+                                        style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', padding: '12px', borderRadius: '6px', color: '#fff' }}
+                                    />
+                                </div>
+                                <div style={{ display: 'flex', gap: '15px' }}>
+                                    <div style={{ flex: 1 }}>
+                                        <label style={{ display: 'block', fontSize: '0.8rem', color: '#888', marginBottom: '5px' }}>Access Type</label>
+                                        <select 
+                                            value={currentItem.type}
+                                            onChange={(e) => setCurrentItem({...currentItem, type: e.target.value})}
+                                            style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', padding: '12px', borderRadius: '6px', color: '#fff' }}
+                                        >
+                                            <option value="VIP">VIP</option>
+                                            <option value="Staff">Staff</option>
+                                            <option value="Blacklist">Blacklist</option>
+                                        </select>
+                                    </div>
+                                    <div style={{ flex: 1 }}>
+                                        <label style={{ display: 'block', fontSize: '0.8rem', color: '#888', marginBottom: '5px' }}>Expiry Date</label>
+                                        <input 
+                                            type="date" 
+                                            value={currentItem.expiry}
+                                            onChange={(e) => setCurrentItem({...currentItem, expiry: e.target.value})}
+                                            disabled={currentItem.type === 'Blacklist'}
+                                            style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', padding: '12px', borderRadius: '6px', color: '#fff', opacity: currentItem.type === 'Blacklist' ? 0.3 : 1 }}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
+                                    <button type="button" onClick={() => setIsModalOpen(false)} style={{ flex: 1, padding: '12px', background: 'transparent', border: '1px solid #333', borderRadius: '8px', color: '#888', fontWeight: 'bold', cursor: 'pointer' }}>Cancel</button>
+                                    <button type="submit" style={{ flex: 1, padding: '12px', background: '#00E676', border: 'none', borderRadius: '8px', color: '#000', fontWeight: 'bold', cursor: 'pointer' }}>Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )}
 
                 {/* --- TAB: LIVE OPS --- */}
                 {activeTab === 'live' && (
                     <>
                         {/* LEFT: GATES & CONTROLS */}
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px', overflowY: 'auto', paddingRight: '10px' }}>
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
                             {filteredGates.length === 0 ? (
                                 <div className="glass-card" style={{ padding: '20px', textAlign: 'center', color: '#888' }}>
                                     No gates found for this floor.
@@ -406,41 +549,108 @@ const GateControl = () => {
 
                 {/* --- TAB: ACCESS LISTS --- */}
                 {activeTab === 'access' && (
-                    <div className="glass-card" style={{ flex: 1, padding: '20px', display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-                            <h3 style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>Vehicle Access Registry</h3>
-                            <button style={{ padding: '8px 16px', background: '#fff', color: '#000', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+                    <div className="glass-card" style={{ width: '100%', padding: '25px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div>
+                                <h3 style={{ fontWeight: 'bold', fontSize: '1.4rem' }}>Vehicle Access Registry</h3>
+                                <p style={{ color: '#666', fontSize: '0.85rem', marginTop: '4px' }}>Showing {filteredAccess.length} entries</p>
+                            </div>
+                            <button 
+                                onClick={openAddModal}
+                                style={{ padding: '10px 20px', background: '#00E676', color: '#000', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 4px 15px rgba(0, 230, 118, 0.3)' }}
+                            >
                                 + Add Vehicle
                             </button>
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1fr) 1fr 1fr 1fr 100px', padding: '10px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px 8px 0 0', fontWeight: 'bold', color: '#ccc' }}>
+                        {/* Search & Filters */}
+                        <div style={{ display: 'flex', gap: '15px' }}>
+                            <div style={{ flex: 1, position: 'relative' }}>
+                                <Activity size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#666' }} />
+                                <input 
+                                    type="text" 
+                                    placeholder="Search by plate or owner..." 
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    style={{ width: '100%', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', padding: '10px 10px 10px 35px', borderRadius: '8px', color: '#fff', fontSize: '0.9rem', outline: 'none' }}
+                                />
+                            </div>
+                            <div style={{ display: 'flex', background: 'rgba(255,255,255,0.03)', padding: '3px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }}>
+                                {['ALL', 'VIP', 'Staff', 'Blacklist'].map(type => (
+                                    <button
+                                        key={type}
+                                        onClick={() => setTypeFilter(type)}
+                                        style={{
+                                            padding: '6px 15px', borderRadius: '6px', border: 'none', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer',
+                                            background: typeFilter === type ? 'rgba(255,255,255,0.1)' : 'transparent',
+                                            color: typeFilter === type ? '#fff' : '#666'
+                                        }}
+                                    >
+                                        {type}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(140px, 1fr) 1.5fr 1fr 1fr 1fr 120px', padding: '12px 15px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', fontWeight: 'bold', color: '#888', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                             <span>Plate Number</span>
                             <span>Name / Owner</span>
                             <span>Type</span>
-                            <span>Expiry</span>
-                            <span>Action</span>
+                            <span>Expiry Date</span>
+                            <span>Last Entry</span>
+                            <span style={{ textAlign: 'right' }}>Actions</span>
                         </div>
-                        <div style={{ flex: 1, overflowY: 'auto' }}>
-                            {accessList.map(item => (
-                                <div key={item.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1fr) 1fr 1fr 1fr 100px', padding: '15px 10px', borderBottom: '1px solid rgba(255,255,255,0.05)', alignItems: 'center' }}>
-                                    <span style={{ fontFamily: 'monospace', fontSize: '1.1rem' }}>{item.plate}</span>
-                                    <span>{item.name}</span>
-                                    <span>
-                                        <span style={{
-                                            padding: '6px 12px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase',
-                                            background: item.type === 'Blacklist' ? 'transparent' : item.type === 'VIP' ? 'transparent' : 'transparent',
-                                            color: item.type === 'Blacklist' ? '#FF5252' : item.type === 'VIP' ? '#FFC107' : '#2979FF',
-                                            border: item.type === 'Blacklist' ? '1px solid #FF5252' : item.type === 'VIP' ? '1px solid #FFC107' : '1px solid #2979FF',
-                                            boxShadow: item.type === 'Blacklist' ? '0 0 10px rgba(255,82,82,0.2)' : item.type === 'VIP' ? '0 0 10px rgba(255,193,7,0.2)' : '0 0 10px rgba(41,121,255,0.2)'
-                                        }}>
-                                            {item.type}
+                        
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            {filteredAccess.map((item, index) => {
+                                const expired = isExpired(item.expiry);
+                                return (
+                                    <div key={item.id} style={{ 
+                                        display: 'grid', 
+                                        gridTemplateColumns: 'minmax(140px, 1fr) 1.5fr 1fr 1fr 1fr 120px', 
+                                        padding: '18px 15px', 
+                                        borderBottom: '1px solid rgba(255,255,255,0.05)', 
+                                        alignItems: 'center',
+                                        background: index % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.01)'
+                                    }}>
+                                        <span style={{ fontFamily: 'monospace', fontSize: '1.05rem', fontWeight: 'bold', color: '#4fc3f7' }}>{item.plate}</span>
+                                        <div>
+                                            <div style={{ fontWeight: '600', fontSize: '0.95rem' }}>{item.name}</div>
+                                            {item.role && <div style={{ fontSize: '0.75rem', color: '#666' }}>({item.role})</div>}
+                                        </div>
+                                        <span>
+                                            <span style={{
+                                                padding: '4px 10px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'uppercase',
+                                                background: item.type === 'Blacklist' ? 'rgba(255, 82, 82, 0.15)' : item.type === 'VIP' ? 'rgba(255, 193, 7, 0.15)' : 'rgba(33, 150, 243, 0.15)',
+                                                color: item.type === 'Blacklist' ? '#FF5252' : item.type === 'VIP' ? '#FFC107' : '#2979FF',
+                                                border: `1px solid ${item.type === 'Blacklist' ? '#FF525233' : item.type === 'VIP' ? '#FFC10733' : '#2979FF33'}`
+                                            }}>
+                                                {item.type}
+                                            </span>
                                         </span>
-                                    </span>
-                                    <span style={{ color: '#888' }}>{item.expiry}</span>
-                                    <button style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}>Edit</button>
-                                </div>
-                            ))}
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <span style={{ color: expired ? '#FF5252' : '#ccc', fontSize: '0.9rem' }}>{formatDate(item.expiry)}</span>
+                                            {expired && (
+                                                <span style={{ padding: '2px 6px', background: 'rgba(255, 82, 82, 0.1)', color: '#FF5252', borderRadius: '4px', fontSize: '0.6rem', fontWeight: 'bold', border: '1px solid #FF525233' }}>EXPIRED</span>
+                                            )}
+                                        </div>
+                                        <span style={{ color: '#666', fontSize: '0.85rem' }}>{item.lastEntry}</span>
+                                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+                                            {item.type === 'Blacklist' ? (
+                                                <button onClick={() => alert("Reviewing security flags...")} style={{ background: 'none', border: 'none', color: '#FF5252', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold', textDecoration: 'underline' }}>Review</button>
+                                            ) : (
+                                                <button onClick={() => openEditModal(item)} style={{ background: 'none', border: 'none', color: '#2196f3', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold' }}>Edit</button>
+                                            )}
+                                            <button 
+                                                onClick={() => removeVehicle(item.id)}
+                                                style={{ background: 'none', border: 'none', color: '#444', cursor: 'pointer', fontSize: '0.75rem' }}
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                );
+                            })}
                         </div>
                     </div>
                 )}
