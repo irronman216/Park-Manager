@@ -55,9 +55,22 @@ const Security = () => {
 
     // 4. Compliance & Audit
     const [adminLogs, setAdminLogs] = useState([
-        { id: 1, user: 'Admin_Krish', action: 'Override Gate B1', time: '10:30 AM', reason: 'Sensor Fail' },
-        { id: 2, user: 'Guard_Ramesh', action: 'View Evidence #402', time: '09:15 AM', reason: 'Dispute' },
+        { id: 1, user: 'Krish (Admin)', action: 'Override Gate B1', time: 'Apr 29, 2026 · 10:30 AM', reason: 'Sensor Fail' },
+        { id: 2, user: 'Ramesh (Guard)', action: 'View Evidence #402', time: 'Apr 29, 2026 · 09:15 AM', reason: 'Dispute' },
+        { id: 3, user: 'System (Auto)', action: 'Data Purge', time: 'Apr 28, 2026 · 02:00 AM', reason: 'Retention Policy' },
+        { id: 4, user: 'Krish (Admin)', action: 'Access Financials', time: 'Apr 28, 2026 · 04:45 PM', reason: 'Weekly Review' },
+        { id: 5, user: 'Priya (Manager)', action: 'Blacklist MH-01', time: 'Apr 27, 2026 · 11:20 AM', reason: 'Security Threat' },
+        { id: 6, user: 'Ramesh (Guard)', action: 'Override Barrier B3', time: 'Apr 27, 2026 · 08:05 AM', reason: 'Manual Exit' },
     ]);
+
+    const [complianceTasks, setComplianceTasks] = useState([
+        { id: 1, task: 'Daily CCTV health check', status: 'Completed', time: '08:00 AM' },
+        { id: 2, task: 'Biometric sensor calibration', status: 'Pending', time: 'Next: 1 hr' },
+        { id: 3, task: 'Fire extinguisher audit', status: 'Completed', time: 'Yesterday' },
+        { id: 4, task: 'Staff security clearance review', status: 'In Progress', time: 'Ends: 5 PM' },
+    ]);
+
+    const [autoDeleteActive, setAutoDeleteActive] = useState(true);
 
     // 5. Fraud Prevention
     const [fraudStats, setFraudStats] = useState({
@@ -125,6 +138,10 @@ const Security = () => {
 
     const handleGenerateReport = () => {
         alert("Preparing encrypted Security Audit Report (PDF)... Your download will begin shortly.");
+    };
+
+    const handleExportCSV = (table) => {
+        alert(`Exporting ${table} registry as CSV... Preparing download.`);
     };
 
     const handleViewEvidence = (plate) => {
@@ -645,42 +662,151 @@ const Security = () => {
 
                 {/* --- TAB: COMPLIANCE --- */}
                 {activeTab === 'compliance' && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                        <div className="glass-card" style={{ padding: '20px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                                <h3 style={{ fontWeight: 'bold' }}>Privacy & Data Retention</h3>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <span style={{ color: '#888' }}>Auto-Delete Data (48hrs)</span>
-                                    <div style={{ width: '40px', height: '20px', background: '#00E676', borderRadius: '10px', position: 'relative' }}>
-                                        <div style={{ width: '16px', height: '16px', background: '#fff', borderRadius: '50%', position: 'absolute', right: '2px', top: '2px' }}></div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
+                        {/* 1. Privacy & Retention Header */}
+                        <div className="glass-card" style={{ padding: '25px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
+                                <div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+                                        <h3 style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>Privacy & Data Retention</h3>
+                                        <span style={{ padding: '4px 10px', background: 'rgba(0, 230, 118, 0.1)', color: '#00E676', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 'bold', letterSpacing: '1px' }}>GDPR/DPDP COMPLIANT</span>
+                                    </div>
+                                    <p style={{ color: '#888', fontSize: '0.9rem' }}>Personal vehicle and visitor data is automatically purged after the retention period.</p>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '15px', background: 'rgba(255,255,255,0.03)', padding: '10px 15px', borderRadius: '10px' }}>
+                                    <div style={{ textAlign: 'right' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
+                                            <span style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 'bold' }}>Auto-Delete Data (48hrs)</span>
+                                            <button 
+                                                onClick={() => alert("DATA POLICY: All personal telemetry, face snapshots, and plate logs are purged 48 hours after vehicle exit to comply with data privacy laws.")}
+                                                style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', padding: '0' }}
+                                            >
+                                                <Activity size={14} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div 
+                                        onClick={() => setAutoDeleteActive(!autoDeleteActive)}
+                                        style={{ width: '44px', height: '22px', background: autoDeleteActive ? '#00E676' : '#333', borderRadius: '11px', position: 'relative', cursor: 'pointer', transition: 'all 0.3s' }}
+                                    >
+                                        <div style={{ width: '18px', height: '18px', background: '#fff', borderRadius: '50%', position: 'absolute', left: autoDeleteActive ? '24px' : '2px', top: '2px', transition: 'all 0.3s', boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}></div>
                                     </div>
                                 </div>
                             </div>
-                            <p style={{ color: '#888', fontSize: '0.9rem' }}>GDPR/DPDP Compliant. Personal vehicle data is automatically purged after exit + retention period.</p>
+                            
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginTop: '20px', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '20px' }}>
+                                <div>
+                                    <p style={{ color: '#555', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Last Data Purge</p>
+                                    <p style={{ color: '#ccc', fontWeight: 'bold', marginTop: '4px' }}>Apr 28, 2026 · 1,240 records</p>
+                                </div>
+                                <div>
+                                    <p style={{ color: '#555', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Retention Period</p>
+                                    <p style={{ color: '#ccc', fontWeight: 'bold', marginTop: '4px' }}>48 hours post-exit</p>
+                                </div>
+                                <div>
+                                    <p style={{ color: '#555', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Next Purge</p>
+                                    <p style={{ color: '#00E676', fontWeight: 'bold', marginTop: '4px' }}>Tonight 2:00 AM</p>
+                                </div>
+                            </div>
                         </div>
 
-                        <div className="glass-card" style={{ padding: '20px' }}>
-                            <h3 style={{ fontWeight: 'bold', marginBottom: '15px' }}>Admin Access Logs</h3>
+                        {/* 2. Admin Access Logs */}
+                        <div className="glass-card" style={{ padding: '25px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>Admin Access Logs</h3>
+                                    <div style={{ position: 'relative' }}>
+                                        <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#555' }} />
+                                        <input 
+                                            type="text" 
+                                            placeholder="Search logs..." 
+                                            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid #333', borderRadius: '4px', padding: '6px 10px 6px 30px', fontSize: '0.8rem', color: '#fff', width: '200px' }}
+                                        />
+                                    </div>
+                                </div>
+                                <button 
+                                    onClick={() => handleExportCSV('Audit Logs')}
+                                    style={{ padding: '8px 16px', background: 'transparent', border: '1px solid #333', color: '#aaa', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                                >
+                                    <Database size={14} /> Export CSV
+                                </button>
+                            </div>
+
                             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                                 <thead>
-                                    <tr style={{ textAlign: 'left', color: '#888', borderBottom: '1px solid #333' }}>
-                                        <th style={{ padding: '10px' }}>User</th>
-                                        <th style={{ padding: '10px' }}>Action</th>
-                                        <th style={{ padding: '10px' }}>Time</th>
-                                        <th style={{ padding: '10px' }}>Reason</th>
+                                    <tr style={{ textAlign: 'left', color: '#555', borderBottom: '1px solid #333', textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
+                                        <th style={{ padding: '12px' }}>User Account</th>
+                                        <th style={{ padding: '12px' }}>Operational Action</th>
+                                        <th style={{ padding: '12px' }}>Timestamp</th>
+                                        <th style={{ padding: '12px' }}>Reason / Remarks</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {adminLogs.map(log => (
-                                        <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                            <td style={{ padding: '10px' }}>{log.user}</td>
-                                            <td style={{ padding: '10px', color: '#fff' }}>{log.action}</td>
-                                            <td style={{ padding: '10px', color: '#888' }}>{log.time}</td>
-                                            <td style={{ padding: '10px', fontStyle: 'italic', color: '#aaa' }}>"{log.reason}"</td>
+                                        <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', transition: 'all 0.2s' }}>
+                                            <td style={{ padding: '12px', fontWeight: 'bold', color: '#fff' }}>{log.user}</td>
+                                            <td style={{ padding: '12px', color: '#ccc' }}>{log.action}</td>
+                                            <td style={{ padding: '12px', color: '#888' }}>{log.time}</td>
+                                            <td style={{ padding: '12px', color: '#666' }}>{log.reason}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
+                            <div style={{ marginTop: '20px', textAlign: 'center' }}>
+                                <button 
+                                    onClick={() => alert("Loading full audit repository... Historical data available for last 90 days.")}
+                                    style={{ background: 'none', border: 'none', color: '#2979FF', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}
+                                >
+                                    View Full Audit Trail
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* 3. Bottom Grid: Checklist & Schedule */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '25px' }}>
+                            {/* Compliance Checklist */}
+                            <div className="glass-card" style={{ padding: '25px' }}>
+                                <h3 style={{ fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <ClipboardCheck size={20} color="#00E676" /> Compliance Checklist
+                                </h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                    {complianceTasks.map(task => (
+                                        <div key={task.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                <div style={{ width: '18px', height: '18px', border: '2px solid #555', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                    {task.status === 'Completed' && <CheckCircle size={14} color="#00E676" />}
+                                                </div>
+                                                <span style={{ fontSize: '0.9rem', color: task.status === 'Completed' ? '#666' : '#fff', textDecoration: task.status === 'Completed' ? 'line-through' : 'none' }}>{task.task}</span>
+                                            </div>
+                                            <span style={{ fontSize: '0.75rem', color: '#444' }}>{task.time}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Audit Schedule */}
+                            <div className="glass-card" style={{ padding: '25px' }}>
+                                <h3 style={{ fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <History size={20} color="#2979FF" /> Upcoming Audits
+                                </h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                                    <div style={{ padding: '15px', background: 'rgba(41, 121, 255, 0.05)', border: '1px solid rgba(41, 121, 255, 0.2)', borderRadius: '10px' }}>
+                                        <p style={{ color: '#2979FF', fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'uppercase' }}>External Audit</p>
+                                        <h4 style={{ fontWeight: 'bold', color: '#fff', marginTop: '4px' }}>ISO 27001 Review</h4>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
+                                            <span style={{ fontSize: '0.8rem', color: '#888' }}>Scheduled: May 15, 2026</span>
+                                            <span style={{ padding: '2px 8px', background: '#2979FF', color: '#fff', borderRadius: '4px', fontSize: '0.7rem' }}>16d Left</span>
+                                        </div>
+                                    </div>
+                                    <div style={{ padding: '15px', background: 'rgba(255,255,255,0.02)', border: '1px solid #333', borderRadius: '10px' }}>
+                                        <p style={{ color: '#888', fontSize: '0.7rem', fontWeight: 'bold', textTransform: 'uppercase' }}>Internal Review</p>
+                                        <h4 style={{ fontWeight: 'bold', color: '#fff', marginTop: '4px' }}>Quarterly Data Policy Audit</h4>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
+                                            <span style={{ fontSize: '0.8rem', color: '#666' }}>Scheduled: June 01, 2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 )}
