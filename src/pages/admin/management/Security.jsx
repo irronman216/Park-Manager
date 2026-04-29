@@ -74,10 +74,21 @@ const Security = () => {
 
     // 5. Fraud Prevention
     const [fraudStats, setFraudStats] = useState({
-        ticketSwaps: 0,
         gateCount: 450,
-        paymentCount: 448, // Discrepancy of 2
+        paymentCount: 448,
+        matchRate: '99.6%',
+        lastUpdate: '11:02 AM'
     });
+
+    const [suspiciousActivity, setSuspiciousActivity] = useState([
+        { id: 1, type: 'Potential Ticket Swap', plate: 'KA-01-MJ-2233', confidence: 'High', time: '10:45 AM' },
+        { id: 2, type: 'Fast Exit (Under 2m)', plate: 'MH-04-QQ-1122', confidence: 'Medium', time: '09:20 AM' },
+    ]);
+
+    const [manualOverrides, setManualOverrides] = useState([
+        { id: 1, admin: 'Krish (Admin)', location: 'Gate B1', reason: 'Sensor Malfunction', time: '11:00 AM' },
+        { id: 2, admin: 'Ramesh (Guard)', location: 'Gate B3', reason: 'VIP Entry (Unregistered)', time: '10:15 AM' },
+    ]);
 
     // Mock Chart Data
     const violationData = [
@@ -813,31 +824,171 @@ const Security = () => {
 
                 {/* --- TAB: FRAUD PREVENTION --- */}
                 {activeTab === 'fraud' && (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-                        <div className="glass-card" style={{ padding: '20px' }}>
-                            <h3 style={{ fontWeight: 'bold', marginBottom: '20px' }}>Ticket Swap Detection</h3>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px', padding: '15px', background: 'rgba(0, 230, 118, 0.05)', border: '1px solid rgba(0, 230, 118, 0.2)', borderRadius: '8px' }}>
-                                <CheckCircle size={32} color="#00E676" />
-                                <div>
-                                    <h4 style={{ fontWeight: 'bold' }}>All Clear</h4>
-                                    <p style={{ color: '#888', fontSize: '0.9rem' }}>Entry/Exit images matching 100% for last 50 cars.</p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '25px', alignItems: 'stretch' }}>
+                            {/* Card 1: Ticket Swap Detection */}
+                            <div className="glass-card" style={{ padding: '25px', display: 'flex', flexDirection: 'column', minHeight: '320px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                    <h3 style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        Ticket Swap Detection
+                                        <button 
+                                            onClick={() => alert("TICKET SWAP: A fraud method where two drivers swap tickets to pay the lower duration fee. AI compares entry/exit vehicle images.")}
+                                            style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                                        >
+                                            <Activity size={14} />
+                                        </button>
+                                    </h3>
+                                    <span style={{ fontSize: '0.7rem', color: '#888' }}>Live Analysis</span>
+                                </div>
+                                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '25px', background: 'rgba(0, 230, 118, 0.03)', border: '1px solid rgba(0, 230, 118, 0.1)', borderRadius: '12px' }}>
+                                        <CheckCircle size={40} color="#00E676" style={{ filter: 'drop-shadow(0 0 10px rgba(0, 230, 118, 0.3))' }} />
+                                        <div>
+                                            <h4 style={{ fontWeight: 'bold', color: '#fff', fontSize: '1.1rem' }}>Operational Status: SECURE</h4>
+                                            <p style={{ color: '#888', fontSize: '0.9rem', marginTop: '4px' }}>Last checked: Just now · 450 total verified today</p>
+                                        </div>
+                                    </div>
+                                    <div style={{ marginTop: '20px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                        <div style={{ textAlign: 'center', padding: '15px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px' }}>
+                                            <p style={{ color: '#555', fontSize: '0.7rem', textTransform: 'uppercase' }}>Match Rate</p>
+                                            <p style={{ color: '#00E676', fontWeight: 'bold', fontSize: '1.2rem' }}>100%</p>
+                                        </div>
+                                        <div style={{ textAlign: 'center', padding: '15px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px' }}>
+                                            <p style={{ color: '#555', fontSize: '0.7rem', textTransform: 'uppercase' }}>Flags (24h)</p>
+                                            <p style={{ color: '#fff', fontWeight: 'bold', fontSize: '1.2rem' }}>0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Card 2: Revenue Reconciliation */}
+                            <div className="glass-card" style={{ padding: '25px', display: 'flex', flexDirection: 'column', minHeight: '320px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                        <h3 style={{ fontWeight: 'bold' }}>Revenue Reconciliation</h3>
+                                        <span style={{ padding: '4px 10px', background: 'rgba(255, 193, 7, 0.1)', color: '#FFC107', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 'bold' }}>MATCH RATE: {fraudStats.matchRate}</span>
+                                    </div>
+                                    <span style={{ fontSize: '0.7rem', color: '#888' }}>Updated: {fraudStats.lastUpdate}</span>
+                                </div>
+                                
+                                <div style={{ flex: 1 }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '25px' }}>
+                                        <div>
+                                            <p style={{ color: '#888', fontSize: '0.85rem' }}>Gate Openings</p>
+                                            <h2 style={{ fontSize: '2.2rem', fontWeight: 'bold', color: '#fff' }}>{fraudStats.gateCount}</h2>
+                                        </div>
+                                        <div>
+                                            <p style={{ color: '#888', fontSize: '0.85rem' }}>Payments Processed</p>
+                                            <h2 style={{ fontSize: '2.2rem', fontWeight: 'bold', color: '#fff' }}>{fraudStats.paymentCount}</h2>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ padding: '15px', background: 'rgba(255, 193, 7, 0.03)', borderLeft: '4px solid #FFC107', borderRadius: '0 8px 8px 0', border: '1px solid rgba(255, 193, 7, 0.1)', borderLeftWidth: '4px' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <div>
+                                                <h4 style={{ color: '#FFC107', fontWeight: 'bold', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    <AlertTriangle size={16} /> Discrepancy detected: 2 vehicles
+                                                </h4>
+                                                <button 
+                                                    onClick={() => alert("Opening detailed telemetry for reconciliation discrepancies...")}
+                                                    style={{ background: 'none', border: 'none', color: '#2979FF', padding: '0', fontSize: '0.75rem', marginTop: '4px', cursor: 'pointer', textDecoration: 'underline' }}
+                                                >
+                                                    View 2 flagged entries
+                                                </button>
+                                            </div>
+                                            <button 
+                                                onClick={() => alert("Initiating deep-scan revenue audit for discrepancy ID #RECON-221...")}
+                                                style={{ padding: '8px 14px', background: '#FFC107', color: '#000', border: 'none', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}
+                                            >
+                                                Investigate →
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Card 3: New Feature - Pass Abuse Monitor */}
+                            <div className="glass-card" style={{ padding: '25px', display: 'flex', flexDirection: 'column', minHeight: '320px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                    <h3 style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        Credential Abuse Monitor
+                                    </h3>
+                                    <span style={{ fontSize: '0.7rem', color: '#00E676', fontWeight: 'bold' }}>SYSTEM ACTIVE</span>
+                                </div>
+                                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                                    <p style={{ color: '#888', fontSize: '0.9rem' }}>Monitoring for credential sharing, multi-entry abuse, and duplicate ParkPass usage patterns.</p>
+                                    
+                                    <div style={{ marginTop: '20px' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                            <span style={{ fontSize: '0.8rem', color: '#ccc' }}>Pass Sharing Risk</span>
+                                            <span style={{ fontSize: '0.8rem', color: '#00E676' }}>Very Low</span>
+                                        </div>
+                                        <div style={{ width: '100%', height: '6px', background: '#222', borderRadius: '3px' }}>
+                                            <div style={{ width: '12%', height: '100%', background: '#00E676', borderRadius: '3px' }}></div>
+                                        </div>
+                                    </div>
+
+                                    <div style={{ padding: '15px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)', marginTop: '20px' }}>
+                                        <p style={{ color: '#555', fontSize: '0.7rem', textTransform: 'uppercase' }}>Recent Verification</p>
+                                        <p style={{ color: '#fff', fontSize: '0.85rem', marginTop: '5px' }}>Duplicate Entry Attempt: <b>NONE</b></p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div className="glass-card" style={{ padding: '20px' }}>
-                            <h3 style={{ fontWeight: 'bold', marginBottom: '20px' }}>Revenue Reconciliation</h3>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                                <div>
-                                    <p style={{ color: '#888' }}>Gate Openings</p>
-                                    <h2 style={{ fontSize: '2rem', fontWeight: 'bold' }}>{fraudStats.gateCount}</h2>
-                                </div>
-                                <div>
-                                    <p style={{ color: '#888' }}>Payments Received</p>
-                                    <h2 style={{ fontSize: '2rem', fontWeight: 'bold' }}>{fraudStats.paymentCount}</h2>
+
+                        {/* Bottom Sections: Activity Logs */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '25px' }}>
+                            {/* Suspicious Activity Log */}
+                            <div className="glass-card" style={{ padding: '25px' }}>
+                                <h3 style={{ fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <History size={20} color="#FF5252" /> Suspicious Activity Log
+                                </h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                    {suspiciousActivity.map(item => (
+                                        <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px', background: 'rgba(255, 82, 82, 0.02)', border: '1px solid rgba(255, 82, 82, 0.05)', borderRadius: '8px' }}>
+                                            <div>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                    <span style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.9rem' }}>{item.plate}</span>
+                                                    <span style={{ fontSize: '0.65rem', padding: '2px 8px', background: item.confidence === 'High' ? '#FF5252' : '#FFC107', color: item.confidence === 'High' ? '#fff' : '#000', borderRadius: '4px', fontWeight: 'bold' }}>{item.confidence} CONFIDENCE</span>
+                                                </div>
+                                                <p style={{ color: '#888', fontSize: '0.8rem', marginTop: '4px' }}>{item.type}</p>
+                                            </div>
+                                            <div style={{ textAlign: 'right' }}>
+                                                <p style={{ color: '#444', fontSize: '0.75rem' }}>{item.time}</p>
+                                                <button 
+                                                    onClick={() => alert(`Opening deep forensics for ${item.plate}...`)}
+                                                    style={{ marginTop: '5px', background: 'none', border: 'none', color: '#2979FF', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }}
+                                                >
+                                                    Audit Entry
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
-                            <div style={{ marginTop: '10px', padding: '10px', background: 'rgba(255, 193, 7, 0.1)', color: '#FFC107', borderRadius: '4px', fontSize: '0.9rem' }}>
-                                ⚠ Discrepancy detected: 2 vehicles. Investigate manual overrides.
+
+                            {/* Manual Override History */}
+                            <div className="glass-card" style={{ padding: '25px' }}>
+                                <h3 style={{ fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <Database size={20} color="#2979FF" /> Manual Override History
+                                </h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                    {manualOverrides.map(ov => (
+                                        <div key={ov.id} style={{ padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                                                <span style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.85rem' }}>{ov.admin}</span>
+                                                <span style={{ color: '#555', fontSize: '0.7rem' }}>{ov.time}</span>
+                                            </div>
+                                            <p style={{ color: '#aaa', fontSize: '0.8rem', marginTop: '4px' }}>{ov.location} · {ov.reason}</p>
+                                        </div>
+                                    ))}
+                                    <button 
+                                        onClick={() => alert("Loading full override archives for Audit Period Q2-2026...")}
+                                        style={{ marginTop: '10px', background: 'none', border: 'none', color: '#666', fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}
+                                    >
+                                        View Full History
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
