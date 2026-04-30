@@ -14,6 +14,7 @@ import { formatCurrency } from '../../../utils/formatCurrency';
 
 const Analytics = () => {
     const [activeTab, setActiveTab] = useState('overview');
+    const [timeframe, setTimeframe] = useState('24h');
     const [systemMsg, setSystemMsg] = useState('System Optimal');
 
     // SYNC STATE WITH LIVE STORE
@@ -56,11 +57,12 @@ const Analytics = () => {
 
     // --- REUSABLE PATTERNS ---
     const StatCard = ({ label, value, subtext, icon, color }) => (
-        <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column' }}>
+        <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', borderLeft: `4px solid ${color}` }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '10px' }}>
-                <div style={{ padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', color: color }}>
+                <div style={{ padding: '8px', borderRadius: '6px', background: `${color}15`, color: color }}>
                     {icon}
                 </div>
+                <div style={{ fontSize: '0.7rem', color: color, fontWeight: 'bold', background: `${color}10`, padding: '2px 8px', borderRadius: '10px' }}>{subtext.includes('+') ? '↑ UP' : 'STABLE'}</div>
             </div>
             <h3 style={{ fontSize: '2rem', fontWeight: 'bold' }}>{value}</h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>{label}</p>
@@ -90,15 +92,32 @@ const Analytics = () => {
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flex: '1 1 auto', minWidth: 'min-content' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div className="animate-pulse" style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#00E676', flexShrink: 0 }}></div>
-                        <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#00E676', whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+                        <div className="animate-pulse" style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#00E676', flexShrink: 0 }}></div>
+                        <h2 style={{ fontSize: '1rem', fontWeight: '500', color: '#00E676', letterSpacing: '0.5px' }}>
                             ANALYTICS HQ: {systemMsg.toUpperCase()}
                         </h2>
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
-                    <button style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: '#fff' }}>Last 24h</button>
-                    <button style={{ padding: '8px', borderRadius: '6px', border: 'none', background: '#2979FF', color: '#fff' }}><Download size={16} /></button>
+                    <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', padding: '2px' }}>
+                        {['24h', '7d', '30d'].map(t => (
+                            <button 
+                                key={t}
+                                onClick={() => setTimeframe(t)}
+                                style={{ 
+                                    padding: '6px 12px', borderRadius: '4px', border: 'none', 
+                                    background: timeframe === t ? '#fff' : 'transparent', 
+                                    color: timeframe === t ? '#000' : '#888',
+                                    fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', transition: '0.2s'
+                                }}
+                            >
+                                {t}
+                            </button>
+                        ))}
+                    </div>
+                    <button style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#2979FF', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                        <Download size={16} /> Export
+                    </button>
                 </div>
             </div>
 
@@ -115,8 +134,8 @@ const Analytics = () => {
                     <button key={tab.id} onClick={() => setActiveTab(tab.id)}
                         style={{
                             display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 20px', borderRadius: '8px',
-                            background: activeTab === tab.id ? '#fff' : 'rgba(255,255,255,0.05)',
-                            color: activeTab === tab.id ? '#000' : '#888', border: 'none', cursor: 'pointer', fontWeight: '600', whiteSpace: 'nowrap'
+                            background: activeTab === tab.id ? '#00E676' : 'rgba(255,255,255,0.05)',
+                            color: activeTab === tab.id ? '#000' : '#888', border: 'none', cursor: 'pointer', fontWeight: 'bold', whiteSpace: 'nowrap'
                         }}
                     >
                         {tab.icon} {tab.label}
@@ -131,30 +150,30 @@ const Analytics = () => {
                 {activeTab === 'overview' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                         {/* 1. ANALYTICAL KPIS (Efficiency & Trends) */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
                             <StatCard
                                 label="Rev. Efficiency"
-                                value={`${formatCurrency(Math.floor(data.revenue.daily / 500))}/slot`}
-                                subtext="Top 10% vs Industry Avg"
+                                value={data?.revenue?.daily ? `${formatCurrency(Math.floor(data.revenue.daily / 500))}/slot` : '₹0/slot'}
+                                subtext="Top 10% Overall"
                                 icon={<Activity size={24} />} color="#00E676"
                             />
                             <StatCard
                                 label="Peak Utilization"
                                 value="94%"
-                                subtext="Occurs daily at 18:00"
-                                icon={<BarChartIcon size={24} />} color="#2979FF"
+                                subtext="Peak: 18:00 Daily"
+                                icon={<BarChartIcon size={24} />} color="#00E676"
                             />
                             <StatCard
                                 label="Service Attach Rate"
                                 value="18.5%"
-                                subtext="+2.4% conversion WoW"
+                                subtext="+2.4% vs last week"
                                 icon={<Zap size={24} />} color="#FFC107"
                             />
                             <StatCard
                                 label="Avg Dwell Time"
                                 value="2h 14m"
-                                subtext="Optimal for Turnover"
-                                icon={<Clock size={24} />} color="#ba68c8"
+                                subtext="Turnover Optimal"
+                                icon={<Clock size={24} />} color="#00E676"
                             />
                         </div>
 
@@ -164,18 +183,21 @@ const Analytics = () => {
                                 <h3 style={{ marginBottom: '20px', fontWeight: 'bold' }}>Weekly Performance (This Week vs Last)</h3>
                                 <div style={{ height: '300px' }}>
                                     <ResponsiveContainer>
-                                        <BarChart data={dataWaitTime}> {/* Reusing trend data for demo bars */}
-                                            <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
-                                            <XAxis dataKey="time" stroke="#666" axisLine={false} />
-                                            <YAxis stroke="#666" axisLine={false} />
+                                        <BarChart data={dataWaitTime.filter((_, i) => i % 2 === 0)} barGap={8}> {/* Thicker bars via filtering or hourly buckets */}
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#222" vertical={false} />
+                                            <XAxis dataKey="time" stroke="#666" axisLine={false} tick={{ fontSize: 11 }} />
+                                            <YAxis stroke="#666" axisLine={false} label={{ value: 'Vehicles', angle: -90, position: 'insideLeft', fill: '#666', offset: 10, fontSize: 12 }} />
                                             <Tooltip
-                                                contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff' }}
+                                                contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff', borderRadius: '8px' }}
                                                 itemStyle={{ color: '#fff' }}
-                                                labelStyle={{ color: '#fff' }}
+                                                labelStyle={{ color: '#888', marginBottom: '4px' }}
                                             />
-                                            <Legend />
-                                            <Bar dataKey="value" name="This Week" fill="#2979FF" radius={[4, 4, 0, 0]} />
-                                            <Bar dataKey="expected" name="Last Week" fill="rgba(255,255,255,0.1)" radius={[4, 4, 0, 0]} />
+                                            <Legend 
+                                                wrapperStyle={{ paddingTop: '20px' }} 
+                                                formatter={(value) => <span style={{ color: '#fff', fontSize: '12px', fontWeight: '500' }}>{value}</span>}
+                                            />
+                                            <Bar dataKey="value" name="This Week" fill="#00E676" radius={[4, 4, 0, 0]} barSize={25} />
+                                            <Bar dataKey="expected" name="Last Week" fill="#444" radius={[4, 4, 0, 0]} barSize={25} />
                                         </BarChart>
                                     </ResponsiveContainer>
                                 </div>
@@ -186,22 +208,37 @@ const Analytics = () => {
                                 <h3 style={{ marginBottom: '20px', fontWeight: 'bold' }}>Top Performing Zones</h3>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                                     {[
-                                        { name: 'Zone A (Premium)', score: '98%', rev: '₹42k' },
-                                        { name: 'Zone C (EV Only)', score: '92%', rev: '₹28k' },
-                                        { name: 'Basement L1', score: '85%', rev: '₹35k' },
-                                        { name: 'Zone B (General)', score: '74%', rev: '₹15k' },
+                                        { name: 'Zone A (Premium)', score: 98, rev: '₹42k' },
+                                        { name: 'Zone C (EV Only)', score: 92, rev: '₹28k' },
+                                        { name: 'Basement L1', score: 85, rev: '₹35k' },
+                                        { name: 'Zone B (General)', score: 74, rev: '₹15k' },
                                     ].map((z, i) => (
-                                        <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                            <div>
-                                                <div style={{ fontWeight: 'bold' }}>{z.name}</div>
-                                                <div style={{ fontSize: '0.8rem', color: '#00E676' }}>Efficiency: {z.score}</div>
+                                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '15px', paddingBottom: '12px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                            <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: i === 0 ? '#00E676' : 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 'bold', color: i === 0 ? '#000' : '#888' }}>
+                                                {i + 1}
                                             </div>
-                                            <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#fff' }}>{z.rev}</div>
+                                            <div style={{ flex: 1 }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                                    <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{z.name}</span>
+                                                    <span style={{ fontWeight: 'bold', color: '#fff' }}>{z.rev}</span>
+                                                </div>
+                                                <div style={{ width: '100%', height: '4px', background: 'rgba(255,255,255,0.05)', borderRadius: '2px' }}>
+                                                    <div style={{ width: `${z.score}%`, height: '100%', background: z.score > 90 ? '#00E676' : z.score > 80 ? '#2979FF' : '#FFC107', borderRadius: '2px' }}></div>
+                                                </div>
+                                            </div>
                                         </div>
                                     ))}
                                 </div>
-                                <div style={{ marginTop: '20px', padding: '10px', background: 'rgba(41, 121, 255, 0.1)', borderRadius: '6px', fontSize: '0.85rem', color: '#2979FF' }}>
-                                    💡 Insight: Premium zones are generating 2.5x more revenue per sq.ft than General zones.
+                                <div style={{ 
+                                    marginTop: '25px', padding: '15px', 
+                                    background: 'rgba(255,255,255,0.02)', borderLeft: '4px solid #00E676', 
+                                    borderRadius: '4px', fontSize: '0.85rem', color: '#ccc' 
+                                }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '5px' }}>
+                                        <Zap size={16} color="#00E676" />
+                                        <span style={{ fontWeight: 'bold', color: '#00E676', fontSize: '0.75rem', textTransform: 'uppercase' }}>AI Insight</span>
+                                    </div>
+                                    Premium zones are generating <b>2.5x more revenue</b> per sq.ft than General zones. Consider dynamic pricing for Zone B.
                                 </div>
                             </div>
                         </div>
