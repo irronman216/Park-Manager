@@ -12,6 +12,7 @@ const Security = () => {
     const [activeTab, setActiveTab] = useState('surveillance');
     const [lockdownMode, setLockdownMode] = useState(false);
     const [pulseStatus, setPulseStatus] = useState('Secure');
+    const [auditSearch, setAuditSearch] = useState('');
 
     // --- MOCK DATA ---
 
@@ -89,6 +90,28 @@ const Security = () => {
         { id: 1, admin: 'Krish (Admin)', location: 'Gate B1', reason: 'Sensor Malfunction', time: '11:00 AM' },
         { id: 2, admin: 'Ramesh (Guard)', location: 'Gate B3', reason: 'VIP Entry (Unregistered)', time: '10:15 AM' },
     ]);
+
+    // --- HANDLERS: COMPLIANCE ---
+    const toggleComplianceTask = (id) => {
+        setComplianceTasks(prev => prev.map(t => 
+            t.id === id ? { ...t, status: t.status === 'Completed' ? 'Pending' : 'Completed' } : t
+        ));
+    };
+
+    const refreshComplianceTasks = () => {
+        // Mock refresh logic
+        setComplianceTasks(prev => prev.map(t => ({
+            ...t,
+            time: t.status === 'Completed' ? 'Verified Just Now' : t.time
+        })));
+        alert("Compliance Registry Re-synchronized with Core Security Node.");
+    };
+
+    const filteredLogs = adminLogs.filter(log => 
+        log.user.toLowerCase().includes(auditSearch.toLowerCase()) ||
+        log.action.toLowerCase().includes(auditSearch.toLowerCase()) ||
+        log.reason.toLowerCase().includes(auditSearch.toLowerCase())
+    );
 
     // Mock Chart Data
     const violationData = [
@@ -724,25 +747,28 @@ const Security = () => {
                         {/* 2. Admin Access Logs */}
                         <div className="glass-card" style={{ padding: '25px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                    <h3 style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>Admin Access Logs</h3>
+                                <h3 style={{ fontWeight: 'bold', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <History size={20} color="#2979FF" /> Admin Access Logs
+                                </h3>
+                                <div style={{ display: 'flex', gap: '10px' }}>
                                     <div style={{ position: 'relative' }}>
                                         <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#555' }} />
                                         <input 
                                             type="text" 
                                             placeholder="Search logs..." 
+                                            value={auditSearch}
+                                            onChange={(e) => setAuditSearch(e.target.value)}
                                             style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid #333', borderRadius: '4px', padding: '6px 10px 6px 30px', fontSize: '0.8rem', color: '#fff', width: '200px' }}
                                         />
                                     </div>
+                                    <button 
+                                        onClick={() => handleExportCSV('Audit Logs')}
+                                        style={{ padding: '8px 16px', background: 'transparent', border: '1px solid #333', color: '#aaa', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                                    >
+                                        <Database size={14} /> Export CSV
+                                    </button>
                                 </div>
-                                <button 
-                                    onClick={() => handleExportCSV('Audit Logs')}
-                                    style={{ padding: '8px 16px', background: 'transparent', border: '1px solid #333', color: '#aaa', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
-                                >
-                                    <Database size={14} /> Export CSV
-                                </button>
                             </div>
-
                             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                                 <thead>
                                     <tr style={{ textAlign: 'left', color: '#555', borderBottom: '1px solid #333', textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '1px' }}>
@@ -753,7 +779,7 @@ const Security = () => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {adminLogs.map(log => (
+                                    {filteredLogs.map(log => (
                                         <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', transition: 'all 0.2s' }}>
                                             <td style={{ padding: '12px', fontWeight: 'bold', color: '#fff' }}>{log.user}</td>
                                             <td style={{ padding: '12px', color: '#ccc' }}>{log.action}</td>
@@ -761,6 +787,13 @@ const Security = () => {
                                             <td style={{ padding: '12px', color: '#666' }}>{log.reason}</td>
                                         </tr>
                                     ))}
+                                    {filteredLogs.length === 0 && (
+                                        <tr>
+                                            <td colSpan={4} style={{ padding: '40px', textAlign: 'center', color: '#666' }}>
+                                                No audit records found matching "{auditSearch}"
+                                            </td>
+                                        </tr>
+                                    )}
                                 </tbody>
                             </table>
                             <div style={{ marginTop: '20px', textAlign: 'center' }}>
@@ -777,19 +810,32 @@ const Security = () => {
                         <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '25px' }}>
                             {/* Compliance Checklist */}
                             <div className="glass-card" style={{ padding: '25px' }}>
-                                <h3 style={{ fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <ClipboardCheck size={20} color="#00E676" /> Compliance Checklist
-                                </h3>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                    <h3 style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <ClipboardCheck size={20} color="#00E676" /> Compliance Checklist
+                                    </h3>
+                                    <button 
+                                        onClick={refreshComplianceTasks}
+                                        style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}
+                                    >
+                                        <TrendingUp size={14} /> Refresh
+                                    </button>
+                                </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                     {complianceTasks.map(task => (
                                         <div key={task.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                                <div style={{ width: '18px', height: '18px', border: '2px solid #555', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                                    {task.status === 'Completed' && <CheckCircle size={14} color="#00E676" />}
-                                                </div>
+                                                <button 
+                                                    onClick={() => toggleComplianceTask(task.id)}
+                                                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0', display: 'flex', alignItems: 'center' }}
+                                                >
+                                                    <div style={{ width: '18px', height: '18px', border: task.status === 'Completed' ? '2px solid #00E676' : '2px solid #555', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                        {task.status === 'Completed' && <CheckCircle size={14} color="#00E676" />}
+                                                    </div>
+                                                </button>
                                                 <span style={{ fontSize: '0.9rem', color: task.status === 'Completed' ? '#666' : '#fff', textDecoration: task.status === 'Completed' ? 'line-through' : 'none' }}>{task.task}</span>
                                             </div>
-                                            <span style={{ fontSize: '0.75rem', color: '#444' }}>{task.time}</span>
+                                            <span style={{ fontSize: '0.75rem', color: task.status === 'Completed' ? '#00E676' : '#444', fontWeight: 'bold' }}>{task.status === 'Completed' ? 'DONE' : task.time}</span>
                                         </div>
                                     ))}
                                 </div>
