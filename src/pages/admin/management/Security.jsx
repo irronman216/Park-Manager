@@ -188,6 +188,15 @@ const Security = () => {
 
     return (
         <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px', minHeight: '100%' }}>
+            <style>
+                {`
+                    @keyframes pulse {
+                        0% { opacity: 1; transform: scaleX(1); }
+                        50% { opacity: 0.7; transform: scaleX(1.01); filter: brightness(1.2); }
+                        100% { opacity: 1; transform: scaleX(1); }
+                    }
+                `}
+            </style>
 
             {/* 1. SECURITY PULSE HEADER */}
             <div className="glass-card" style={{
@@ -569,49 +578,49 @@ const Security = () => {
                         <div className="glass-card" style={{ padding: '25px', display: 'flex', flexDirection: 'column' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                                 <h3 style={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <Flame size={20} color="#FF9800" strokeWidth={2} /> Hazard Monitoring System
+                                    <Flame size={20} color="#FF9800" strokeWidth={2} /> Hazard Monitoring
                                 </h3>
-                                <span style={{ fontSize: '0.65rem', color: '#00E676', background: 'rgba(0, 230, 118, 0.1)', padding: '2px 8px', borderRadius: '12px', fontWeight: 'bold', letterSpacing: '0.5px' }}>ALL SENSORS ONLINE</span>
+                                <span style={{ fontSize: '0.65rem', color: '#00E676', background: 'rgba(0, 230, 118, 0.1)', padding: '2px 8px', borderRadius: '12px', fontWeight: 'bold', letterSpacing: '0.5px' }}>ALL ONLINE</span>
                             </div>
 
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', flex: 1 }}>
                                 {safetySensors.map((sensor) => (
                                     <div key={sensor.id} style={{ 
-                                        padding: '15px', 
+                                        padding: '12px 15px', 
                                         background: 'rgba(255,255,255,0.02)', 
                                         borderRadius: '10px', 
                                         border: '1px solid rgba(255,255,255,0.05)',
                                         borderLeft: '4px solid #00E676',
                                         display: 'flex',
                                         flexDirection: 'column',
-                                        justifyContent: 'center'
+                                        justifyContent: 'flex-start'
                                     }}>
-                                        <span style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>{sensor.location}</span>
-                                        <p style={{ color: '#aaa', fontSize: '0.8rem', fontWeight: '500' }}>{sensor.name}</p>
-                                        <h4 style={{ fontSize: '1.2rem', margin: '4px 0', color: '#fff', fontWeight: 'bold' }}>{sensor.value}</h4>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                                            <p style={{ fontSize: '0.65rem', color: '#00E676', fontWeight: '600' }}>System {sensor.status}</p>
-                                            <p style={{ fontSize: '0.6rem', color: '#444' }}>Tested: 2d ago</p>
+                                        <span style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '2px' }}>{sensor.location}</span>
+                                        <p style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: '500' }}>{sensor.name}</p>
+                                        <h4 style={{ fontSize: '1.1rem', margin: '2px 0', color: '#fff', fontWeight: 'bold' }}>{sensor.value}</h4>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: '8px' }}>
+                                            <p style={{ fontSize: '0.6rem', color: '#00E676', fontWeight: '600' }}>System {sensor.status}</p>
+                                            <p style={{ fontSize: '0.6rem', color: '#FFC107', fontWeight: '600' }}>Test Overdue</p>
                                         </div>
                                     </div>
                                 ))}
                                 {/* Lighting Health Card */}
                                 <div style={{ 
-                                    padding: '15px', 
+                                    padding: '12px 15px', 
                                     background: 'rgba(255,255,255,0.02)', 
                                     borderRadius: '10px', 
                                     border: '1px solid rgba(255,255,255,0.05)',
                                     borderLeft: '4px solid #00E676',
                                     display: 'flex',
                                     flexDirection: 'column',
-                                    justifyContent: 'center'
+                                    justifyContent: 'flex-start'
                                 }}>
-                                    <span style={{ fontSize: '0.65rem', color: '#555', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}>Global Coverage</span>
-                                    <p style={{ color: '#aaa', fontSize: '0.8rem', fontWeight: '500' }}>Global Lighting Health</p>
-                                    <h4 style={{ fontSize: '1.2rem', margin: '4px 0', color: '#fff', fontWeight: 'bold' }}>{lightingHealth}</h4>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                                        <p style={{ fontSize: '0.65rem', color: '#00E676', fontWeight: '600' }}>Efficiency Optimal</p>
-                                        <p style={{ fontSize: '0.6rem', color: '#444' }}>Audit: Active</p>
+                                    <span style={{ fontSize: '0.6rem', color: '#555', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '2px' }}>Global Coverage</span>
+                                    <p style={{ color: '#aaa', fontSize: '0.75rem', fontWeight: '500' }}>Global Lighting Health</p>
+                                    <h4 style={{ fontSize: '1.1rem', margin: '2px 0', color: '#fff', fontWeight: 'bold' }}>{lightingHealth}</h4>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: '8px' }}>
+                                        <p style={{ fontSize: '0.6rem', color: '#00E676', fontWeight: '600' }}>Efficiency Optimal</p>
+                                        <span style={{ fontSize: '0.55rem', color: '#00E676', background: 'rgba(0, 230, 118, 0.1)', padding: '1px 6px', borderRadius: '4px', fontWeight: 'bold' }}>AUDIT ACTIVE</span>
                                     </div>
                                 </div>
                             </div>
@@ -622,7 +631,7 @@ const Security = () => {
                             {/* SOS Stations */}
                             <div className="glass-card" style={{ padding: '25px' }}>
                                 <h3 style={{ fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <Zap size={20} color="#2979FF" strokeWidth={2} /> Emergency SOS Network
+                                    <Zap size={20} color="#2979FF" strokeWidth={2} /> SOS Network
                                 </h3>
                                 {sosAlerts.length === 0 ? (
                                     <div style={{ 
@@ -636,20 +645,23 @@ const Security = () => {
                                                 <Shield size={24} color="#00E676" />
                                             </div>
                                             <div>
-                                                <p style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.9rem' }}>All Stations Secure</p>
-                                                <p style={{ color: '#666', fontSize: '0.75rem' }}>4 active units · No triggers</p>
+                                                <p style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.9rem' }}>System Secure</p>
+                                                <p style={{ color: '#666', fontSize: '0.75rem' }}>4 active units · No issues</p>
                                             </div>
                                         </div>
                                         
                                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                                             {[
-                                                { loc: 'B1-North', status: 'Online' },
-                                                { loc: 'B1-South', status: 'Online' },
-                                                { loc: 'B2-East', status: 'Online' },
-                                                { loc: 'B2-West', status: 'Online' }
+                                                { loc: 'B1-N', detail: 'Elevator 2' },
+                                                { loc: 'B1-S', detail: 'Zone A Exit' },
+                                                { loc: 'B2-E', detail: 'Pillar 44-B' },
+                                                { loc: 'B2-W', detail: 'Emergency Ramp' }
                                             ].map((st, i) => (
                                                 <div key={i} style={{ padding: '8px 12px', background: 'rgba(255,255,255,0.03)', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                    <span style={{ fontSize: '0.7rem', color: '#888' }}>{st.loc}</span>
+                                                    <div>
+                                                        <p style={{ fontSize: '0.7rem', color: '#fff', fontWeight: 'bold' }}>{st.loc}</p>
+                                                        <p style={{ fontSize: '0.6rem', color: '#555' }}>{st.detail}</p>
+                                                    </div>
                                                     <div style={{ width: '6px', height: '6px', background: '#00E676', borderRadius: '50%' }}></div>
                                                 </div>
                                             ))}
@@ -673,21 +685,27 @@ const Security = () => {
                                 <div style={{ padding: '20px', background: 'rgba(255, 193, 7, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 193, 7, 0.1)' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                                         <div style={{ flex: 1 }}>
-                                            <h5 style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.95rem' }}>Basement Level 2 (Zone C)</h5>
+                                            <h5 style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.95rem' }}>B2 · Zone C</h5>
                                             <p style={{ color: '#FFC107', fontSize: '0.75rem', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: '500' }}>
                                                 <AlertTriangle size={14} /> Low visibility detected
                                             </p>
                                         </div>
                                         <button 
-                                            onClick={() => alert("Maintenance work order #LT-902 created for Basement L2 (Zone C). Team notified.")}
+                                            onClick={() => alert("Maintenance work order #LT-902 created for B2 · Zone C. Team notified.")}
                                             style={{ padding: '8px 16px', background: '#FFC107', color: '#111', border: 'none', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)' }}
                                         >
                                             Raise Work Order
                                         </button>
                                     </div>
                                     
-                                    <div style={{ width: '100%', height: '10px', background: 'rgba(255,255,255,0.05)', borderRadius: '5px', overflow: 'hidden', position: 'relative' }}>
-                                        <div style={{ width: '62%', height: '100%', background: 'linear-gradient(90deg, #FF9800, #FFC107)', borderRadius: '5px' }}></div>
+                                    <div style={{ width: '100%', height: '12px', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', overflow: 'hidden', position: 'relative' }}>
+                                        <div style={{ 
+                                            width: '62%', 
+                                            height: '100%', 
+                                            background: 'linear-gradient(90deg, #FF9800, #FFC107)', 
+                                            borderRadius: '6px',
+                                            animation: 'pulse 2s infinite ease-in-out'
+                                        }}></div>
                                     </div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px' }}>
                                         <span style={{ fontSize: '0.7rem', color: '#444' }}>0% Efficiency</span>
