@@ -25,10 +25,10 @@ const Analytics = () => {
     const dataForecast = data.graphs.forecast;
 
     const dataServices = [
-        { name: 'EV Charging', count: 145 },
-        { name: 'Car Wash', count: 86 },
-        { name: 'Valet', count: 210 },
-        { name: 'Air Check', count: 54 },
+        { name: 'EV Charging', count: 145, rev: '₹18,200', trend: '+12.4%', status: 'Operational', wait: '12m', peak: '09:00 AM' },
+        { name: 'Car Wash', count: 86, rev: '₹12,400', trend: '-2.1%', status: 'Peak Load', wait: '45m', peak: '11:30 AM' },
+        { name: 'Valet', count: 210, rev: '₹31,500', trend: '+18.5%', status: 'Operational', wait: '4m', peak: '08:45 AM' },
+        { name: 'Air Check', count: 54, rev: '₹2,700', trend: '+4.8%', status: 'Operational', wait: '0m', peak: 'Anytime' },
     ];
 
     const occupancyZones = [
@@ -457,18 +457,101 @@ const Analytics = () => {
                 )}
 
                 {activeTab === 'services' && (
-                    <div className="glass-card" style={{ padding: '20px' }}>
-                        <h3 style={{ marginBottom: '20px', fontWeight: 'bold' }}>Service Utilization</h3>
-                        <Table headers={['Service Name', 'Daily Usage', 'Trend', 'Status']}>
-                            {dataServices.map((s, i) => (
-                                <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                    <td style={{ padding: '12px 10px', fontWeight: 'bold' }}>{s.name}</td>
-                                    <td style={{ padding: '10px' }}>{s.count} requests</td>
-                                    <td style={{ padding: '10px', color: '#00E676' }}>+5%</td>
-                                    <td style={{ padding: '10px' }}><span style={{ color: '#00E676' }}>Operational</span></td>
-                                </tr>
-                            ))}
-                        </Table>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', paddingBottom: '30px' }}>
+                        {/* 1. TOP HIGHLIGHT */}
+                        <div className="glass-card" style={{ padding: '20px', background: 'rgba(41, 121, 255, 0.05)', border: '1px solid rgba(41, 121, 255, 0.2)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                <div style={{ padding: '15px', background: 'rgba(41, 121, 255, 0.1)', borderRadius: '12px' }}>
+                                    <Zap size={32} color="#2979FF" />
+                                </div>
+                                <div>
+                                    <p style={{ color: '#888', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Most Popular Service Today</p>
+                                    <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>Valet Parking · 210 Requests</h2>
+                                    <p style={{ color: '#2979FF', fontSize: '0.9rem', marginTop: '4px' }}>🏆 High demand detected at Zone B Entrance</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '20px' }}>
+                            {/* 2. COMPARATIVE USAGE CHART */}
+                            <div className="glass-card" style={{ padding: '20px' }}>
+                                <h3 style={{ marginBottom: '20px', fontWeight: 'bold', fontSize: '1rem' }}>Comparative Usage (Volume vs Revenue)</h3>
+                                <div style={{ height: '300px' }}>
+                                    <ResponsiveContainer>
+                                        <BarChart data={dataServices} layout="vertical" margin={{ left: 20 }}>
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#222" horizontal={false} />
+                                            <XAxis type="number" stroke="#555" axisLine={false} />
+                                            <YAxis dataKey="name" type="category" stroke="#fff" axisLine={false} tick={{ fontSize: 12, fontWeight: '500' }} />
+                                            <Tooltip
+                                                contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff', borderRadius: '8px' }}
+                                                itemStyle={{ color: '#fff' }}
+                                            />
+                                            <Bar dataKey="count" name="Total Requests" fill="#00E676" radius={[0, 4, 4, 0]} barSize={20} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </div>
+
+                            {/* 3. EFFICIENCY METRICS */}
+                            <div className="glass-card" style={{ padding: '20px' }}>
+                                <h3 style={{ marginBottom: '20px', fontWeight: 'bold', fontSize: '1rem' }}>Service Efficiency Metrics</h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                                    {dataServices.map((s, i) => (
+                                        <div key={i} style={{ padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                                <span style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{s.name}</span>
+                                                <span style={{ color: s.wait.includes('m') && parseInt(s.wait) > 30 ? '#FF5252' : '#00E676', fontSize: '0.85rem', fontWeight: 'bold' }}>{s.wait} Wait</span>
+                                            </div>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <span style={{ color: '#666', fontSize: '0.75rem' }}>Peak Hour: {s.peak}</span>
+                                                <div style={{ display: 'flex', gap: '2px' }}>
+                                                    {[1,2,3,4,5,6].map(dot => <div key={dot} style={{ width: '4px', height: '4px', borderRadius: '1px', background: dot <= (6-i) ? '#00E676' : '#222' }}></div>)}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 4. DETAILED SERVICE REGISTRY */}
+                        <div className="glass-card" style={{ padding: '20px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                <h3 style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>Detailed Service Performance</h3>
+                                <button style={{ background: 'none', border: '1px solid #333', color: '#888', padding: '6px 12px', borderRadius: '4px', fontSize: '0.75rem', cursor: 'pointer' }}>Sort by: Popularity ↓</button>
+                            </div>
+                            <Table headers={['Service Name', 'Daily Volume · Revenue', '7-Day Trend', 'Operational Status']}>
+                                {dataServices.map((s, i) => (
+                                    <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                        <td style={{ padding: '15px 10px', fontWeight: 'bold', color: '#fff' }}>{s.name}</td>
+                                        <td style={{ padding: '15px 10px' }}>
+                                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                <span style={{ fontWeight: 'bold' }}>{s.count} requests</span>
+                                                <span style={{ color: '#888', fontSize: '0.75rem' }}>Total: {s.rev}</span>
+                                            </div>
+                                        </td>
+                                        <td style={{ padding: '15px 10px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                <span style={{ color: s.trend.startsWith('+') ? '#00E676' : '#FF5252', fontWeight: 'bold' }}>{s.trend}</span>
+                                                {/* Mini Sparkline Simulation */}
+                                                <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2px', height: '15px' }}>
+                                                    {[3,5,4,7,6,8,10].map((h, j) => <div key={j} style={{ width: '2px', height: `${h + (s.trend.startsWith('+') ? j : -j)}px`, background: s.trend.startsWith('+') ? '#00E676' : '#FF5252', opacity: 0.4 }}></div>)}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td style={{ padding: '15px 10px' }}>
+                                            <span style={{ 
+                                                padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold',
+                                                background: s.status === 'Operational' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 193, 7, 0.1)',
+                                                color: s.status === 'Operational' ? '#00E676' : '#FFC107'
+                                            }}>
+                                                {s.status}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </Table>
+                        </div>
                     </div>
                 )}
 
