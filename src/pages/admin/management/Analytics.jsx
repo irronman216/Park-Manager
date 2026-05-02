@@ -35,7 +35,7 @@ const Analytics = () => {
         { id: 'Z-01', name: 'Zone A (Premium)', cap: 50, occ: 48, status: 'Full' },
         { id: 'Z-02', name: 'Zone B (General)', cap: 200, occ: 145, status: 'Available' },
         { id: 'Z-03', name: 'Zone C (EV Only)', cap: 20, occ: 12, status: 'Available' },
-        { id: 'Z-04', name: 'Basement L1', cap: 150, occ: 110, status: 'filling' },
+        { id: 'Z-04', name: 'Basement L1', cap: 150, occ: 110, status: 'Filling' },
     ];
 
     const techLogs = [
@@ -94,28 +94,29 @@ const Analytics = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div className="animate-pulse" style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#00E676', flexShrink: 0 }}></div>
                         <h2 style={{ fontSize: '1rem', fontWeight: '500', color: '#00E676', letterSpacing: '0.5px' }}>
-                            ANALYTICS HQ: {systemMsg.toUpperCase()}
+                            ANALYTICS HQ: {activeTab === 'occupancy' ? 'OCCUPANCY VIEW' : systemMsg.toUpperCase()}
                         </h2>
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
-                    <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', padding: '2px' }}>
+                    <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', padding: '3px', border: '1px solid rgba(255,255,255,0.1)' }}>
                         {['24h', '7d', '30d'].map(t => (
                             <button 
                                 key={t}
                                 onClick={() => setTimeframe(t)}
                                 style={{ 
-                                    padding: '6px 12px', borderRadius: '4px', border: 'none', 
+                                    padding: '6px 14px', borderRadius: '4px', border: 'none', 
                                     background: timeframe === t ? '#fff' : 'transparent', 
                                     color: timeframe === t ? '#000' : '#888',
-                                    fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', transition: '0.2s'
+                                    fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', transition: '0.2s',
+                                    boxShadow: timeframe === t ? '0 2px 4px rgba(0,0,0,0.2)' : 'none'
                                 }}
                             >
                                 {t}
                             </button>
                         ))}
                     </div>
-                    <button style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#2979FF', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', fontSize: '0.85rem' }}>
+                    <button style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#00E676', color: '#000', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer' }}>
                         <Download size={16} /> Export
                     </button>
                 </div>
@@ -247,20 +248,33 @@ const Analytics = () => {
 
                 {/* --- MOCK CONTENT FOR OTHER TABS --- */}
                 {activeTab === 'occupancy' && (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '20px', paddingBottom: '30px' }}>
                         <div className="glass-card" style={{ padding: '20px' }}>
                             <h3 style={{ marginBottom: '20px', fontWeight: 'bold' }}>Zone Status</h3>
                             <Table headers={['Zone ID', 'Name', 'Capacity', 'Status']}>
                                 {occupancyZones.map(z => (
                                     <tr key={z.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                        <td style={{ padding: '12px 10px', fontFamily: 'monospace' }}>{z.id}</td>
-                                        <td style={{ padding: '10px' }}>{z.name}</td>
-                                        <td style={{ padding: '10px', color: '#888' }}>{z.occ}/{z.cap}</td>
+                                        <td style={{ padding: '12px 10px', fontFamily: 'monospace', color: '#555', fontSize: '0.75rem' }}>{z.id}</td>
+                                        <td style={{ padding: '10px', fontWeight: 'bold' }}>{z.name}</td>
+                                        <td style={{ padding: '10px' }}>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                <span style={{ fontSize: '0.8rem', color: '#ccc' }}>{z.occ}/{z.cap}</span>
+                                                <div style={{ width: '80px', height: '4px', background: 'rgba(255,255,255,0.05)', borderRadius: '2px' }}>
+                                                    <div style={{ 
+                                                        width: `${(z.occ/z.cap)*100}%`, 
+                                                        height: '100%', 
+                                                        background: (z.occ/z.cap) > 0.9 ? '#FF5252' : (z.occ/z.cap) > 0.7 ? '#FFC107' : '#00E676',
+                                                        borderRadius: '2px' 
+                                                    }}></div>
+                                                </div>
+                                            </div>
+                                        </td>
                                         <td style={{ padding: '10px' }}>
                                             <span style={{
-                                                padding: '4px 8px', borderRadius: '4px', fontSize: '0.85rem',
-                                                background: z.status === 'Full' ? 'rgba(255,82,82,0.1)' : 'rgba(0,230,118,0.1)',
-                                                color: z.status === 'Full' ? '#FF5252' : '#00E676'
+                                                padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold',
+                                                background: z.status === 'Full' ? '#FF5252' : z.status === 'Filling' ? '#FFC107' : 'transparent',
+                                                border: z.status === 'Available' ? '1px solid #00E676' : 'none',
+                                                color: z.status === 'Full' || z.status === 'Filling' ? '#000' : '#00E676'
                                             }}>
                                                 {z.status}
                                             </span>
@@ -269,21 +283,55 @@ const Analytics = () => {
                                 ))}
                             </Table>
                         </div>
-                        <div className="glass-card" style={{ padding: '20px' }}>
+                        <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column' }}>
                             <h3 style={{ marginBottom: '20px', fontWeight: 'bold' }}>Occupancy Distribution</h3>
-                            <div style={{ height: '300px' }}>
+                            <div style={{ height: '350px', position: 'relative' }}>
                                 <ResponsiveContainer>
                                     <PieChart>
-                                        <Pie data={occupancyZones} dataKey="occ" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                                        <Pie 
+                                            data={occupancyZones} 
+                                            dataKey="occ" 
+                                            nameKey="name" 
+                                            cx="50%" 
+                                            cy="50%" 
+                                            innerRadius={65}
+                                            outerRadius={95} 
+                                            paddingAngle={5}
+                                        >
                                             {occupancyZones.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
                                         </Pie>
                                         <Tooltip
-                                            contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff' }}
+                                            contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff', borderRadius: '8px' }}
                                             itemStyle={{ color: '#fff' }}
+                                            formatter={(value, name) => [`${value} slots`, name]}
                                         />
-                                        <Legend />
+                                        <Legend 
+                                            verticalAlign="bottom" 
+                                            align="center"
+                                            formatter={(value, entry) => {
+                                                const zone = occupancyZones.find(z => z.name === value);
+                                                return <span style={{ color: '#ccc', fontSize: '0.8rem' }}>{value} · <b>{zone?.occ} slots</b></span>;
+                                            }}
+                                        />
                                     </PieChart>
                                 </ResponsiveContainer>
+                                <div style={{ 
+                                    position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -60%)', 
+                                    textAlign: 'center', pointerEvents: 'none' 
+                                }}>
+                                    <h4 style={{ fontSize: '1.8rem', fontWeight: 'bold', margin: 0 }}>315</h4>
+                                    <p style={{ fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', letterSpacing: '1px' }}>/ 420 Occupied</p>
+                                </div>
+                            </div>
+                            <div style={{ marginTop: 'auto', paddingTop: '20px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                                <div style={{ padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', textAlign: 'center' }}>
+                                    <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Utilization</p>
+                                    <p style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#00E676' }}>75%</p>
+                                </div>
+                                <div style={{ padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', textAlign: 'center' }}>
+                                    <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Available</p>
+                                    <p style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>105</p>
+                                </div>
                             </div>
                         </div>
                     </div>
