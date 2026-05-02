@@ -98,6 +98,7 @@ const Analytics = () => {
                                 activeTab === 'occupancy' ? 'OCCUPANCY VIEW' : 
                                 activeTab === 'financials' ? 'REVENUE VIEW' : 
                                 activeTab === 'services' ? 'SERVICE OPS' :
+                                activeTab === 'predictive' ? 'PREDICTIVE AI' :
                                 systemMsg.toUpperCase()
                             }
                         </h2>
@@ -556,29 +557,118 @@ const Analytics = () => {
                 )}
 
                 {activeTab === 'predictive' && (
-                    <div className="glass-card" style={{ padding: '20px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-                            <h3 style={{ fontWeight: 'bold' }}>Demand Forecast (Next 24 Hours)</h3>
-                            <div style={{ display: 'flex', gap: '10px' }}>
-                                <button style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', borderRadius: '4px' }}>Simulate Rain</button>
-                                <button style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', borderRadius: '4px' }}>Simulate Event</button>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', paddingBottom: '30px' }}>
+                        {/* 1. MAIN FORECAST CHART */}
+                        <div className="glass-card" style={{ padding: '25px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
+                                <div>
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>Demand Forecast (Next 24 Hours)</h3>
+                                    <p style={{ color: '#666', fontSize: '0.75rem', marginTop: '4px' }}>AI-driven predictions based on historical patterns and local events</p>
+                                </div>
+                                <div style={{ display: 'flex', gap: '12px' }}>
+                                    <button style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.02)', border: '1px solid #333', color: '#888', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        🌧️ Simulate Rain
+                                    </button>
+                                    <button style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.02)', border: '1px solid #333', color: '#888', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        ⚗️ Simulate Event
+                                    </button>
+                                </div>
+                            </div>
+                            <div style={{ height: '300px' }}>
+                                <ResponsiveContainer>
+                                    <LineChart data={dataForecast}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#222" vertical={false} />
+                                        <XAxis 
+                                            dataKey="time" 
+                                            stroke="#555" 
+                                            axisLine={false} 
+                                            tick={{ fontSize: 10 }}
+                                            padding={{ left: 10, right: 10 }}
+                                        />
+                                        <YAxis 
+                                            stroke="#555" 
+                                            axisLine={false} 
+                                            tick={{ fontSize: 10 }} 
+                                            label={{ value: 'Vehicles', angle: -90, position: 'insideLeft', fill: '#444', fontSize: 10, offset: 10 }}
+                                        />
+                                        <Tooltip
+                                            contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff', borderRadius: '8px' }}
+                                            itemStyle={{ color: '#fff' }}
+                                            formatter={(value, name) => [
+                                                <span key="val">{value} vehicles <span style={{ color: '#00E676', fontSize: '0.7rem', marginLeft: '5px' }}>(87% Confidence)</span></span>, 
+                                                name
+                                            ]}
+                                        />
+                                        <Legend 
+                                            verticalAlign="top" 
+                                            align="right" 
+                                            iconType="plainline"
+                                            wrapperStyle={{ paddingBottom: '20px', fontSize: '0.75rem' }}
+                                        />
+                                        <Line type="monotone" dataKey="value" stroke="#00E676" strokeWidth={3} dot={false} name="Predicted Demand" />
+                                        <Line type="monotone" dataKey="expected" stroke="#444" strokeDasharray="5 5" dot={false} name="Historical Average" />
+                                    </LineChart>
+                                </ResponsiveContainer>
                             </div>
                         </div>
-                        <div style={{ height: '350px' }}>
-                            <ResponsiveContainer>
-                                <LineChart data={dataForecast}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
-                                    <XAxis dataKey="time" stroke="#666" axisLine={false} />
-                                    <YAxis stroke="#666" axisLine={false} />
-                                    <Tooltip
-                                        contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff' }}
-                                        itemStyle={{ color: '#fff' }}
-                                        labelStyle={{ color: '#fff' }}
-                                    />
-                                    <Line type="monotone" dataKey="value" stroke="#7C4DFF" strokeWidth={3} dot={false} name="Projects" />
-                                    <Line type="monotone" dataKey="expected" stroke="#888" strokeDasharray="5 5" name="Hist. Average" />
-                                </LineChart>
-                            </ResponsiveContainer>
+
+                        {/* 2. AI STRATEGY CENTER */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.5fr 1fr', gap: '20px' }}>
+                            <div className="glass-card" style={{ padding: '20px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
+                                    <Activity size={18} color="#00E676" />
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>AI Recommendations</h3>
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                    {[
+                                        "Expect peak demand at 10:45 AM",
+                                        "Consider opening overflow Zone D",
+                                        "Increase barrier speed by 1.2s",
+                                        "Enable pre-payment at Level 2"
+                                    ].map((rec, i) => (
+                                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', background: 'rgba(255,255,255,0.02)', borderRadius: '6px', fontSize: '0.8rem', color: '#ccc' }}>
+                                            <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#00E676' }}></div>
+                                            {rec}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="glass-card" style={{ padding: '20px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
+                                    <Clock size={18} color="#FFC107" />
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>Resource Planning</h3>
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                                    <div style={{ padding: '15px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                        <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Recommended Staffing</p>
+                                        <p style={{ fontSize: '1.2rem', fontWeight: 'bold', marginTop: '4px' }}>+3 Extra Valet Staff</p>
+                                        <p style={{ fontSize: '0.75rem', color: '#666', marginTop: '4px' }}>Shift: 09:00 AM - 11:30 AM (Peak Support)</p>
+                                    </div>
+                                    <div style={{ padding: '15px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                        <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Energy Management</p>
+                                        <p style={{ fontSize: '1.2rem', fontWeight: 'bold', marginTop: '4px' }}>Pre-cool Basement L2</p>
+                                        <p style={{ fontSize: '0.75rem', color: '#666', marginTop: '4px' }}>Start HVAC at 08:30 AM to offset peak load</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="glass-card" style={{ padding: '20px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
+                                    <DollarSign size={18} color="#00E676" />
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>Financial Outlook</h3>
+                                </div>
+                                <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                                    <p style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase' }}>Tomorrow's Revenue (Pred.)</p>
+                                    <h2 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#00E676', margin: '10px 0' }}>₹1.85L</h2>
+                                    <div style={{ padding: '4px 10px', background: 'rgba(0, 230, 118, 0.1)', color: '#00E676', borderRadius: '12px', fontSize: '0.7rem', fontWeight: 'bold', display: 'inline-block' }}>
+                                        ↑ 14% vs avg Tuesday
+                                    </div>
+                                </div>
+                                <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '15px' }}>
+                                    <p style={{ color: '#666', fontSize: '0.7rem' }}>Forecast based on "Tech Expo 2026" nearby event and 12% increase in early-bird bookings.</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 )}
