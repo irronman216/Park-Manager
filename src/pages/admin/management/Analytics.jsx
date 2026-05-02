@@ -94,7 +94,12 @@ const Analytics = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div className="animate-pulse" style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#00E676', flexShrink: 0 }}></div>
                         <h2 style={{ fontSize: '1rem', fontWeight: '500', color: '#00E676', letterSpacing: '0.5px' }}>
-                            ANALYTICS HQ: {activeTab === 'occupancy' ? 'OCCUPANCY VIEW' : systemMsg.toUpperCase()}
+                            ANALYTICS HQ: {
+                                activeTab === 'occupancy' ? 'OCCUPANCY VIEW' : 
+                                activeTab === 'financials' ? 'REVENUE VIEW' : 
+                                activeTab === 'services' ? 'SERVICE OPS' :
+                                systemMsg.toUpperCase()
+                            }
                         </h2>
                     </div>
                 </div>
@@ -285,8 +290,8 @@ const Analytics = () => {
                         </div>
                         <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column' }}>
                             <h3 style={{ marginBottom: '20px', fontWeight: 'bold' }}>Occupancy Distribution</h3>
-                            <div style={{ height: '350px', position: 'relative' }}>
-                                <ResponsiveContainer>
+                            <div style={{ height: '350px', position: 'relative', width: '100%' }}>
+                                <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
                                         <Pie 
                                             data={occupancyZones} 
@@ -294,9 +299,11 @@ const Analytics = () => {
                                             nameKey="name" 
                                             cx="50%" 
                                             cy="50%" 
-                                            innerRadius={65}
-                                            outerRadius={95} 
-                                            paddingAngle={5}
+                                            innerRadius={70}
+                                            outerRadius={100} 
+                                            paddingAngle={3}
+                                            label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+                                            labelLine={false}
                                         >
                                             {occupancyZones.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
                                         </Pie>
@@ -308,19 +315,20 @@ const Analytics = () => {
                                         <Legend 
                                             verticalAlign="bottom" 
                                             align="center"
-                                            formatter={(value, entry) => {
+                                            iconType="circle"
+                                            formatter={(value) => {
                                                 const zone = occupancyZones.find(z => z.name === value);
-                                                return <span style={{ color: '#ccc', fontSize: '0.8rem' }}>{value} · <b>{zone?.occ} slots</b></span>;
+                                                return <span style={{ color: '#888', fontSize: '0.75rem', fontWeight: '500' }}>{value} · <b style={{ color: '#ccc' }}>{zone?.occ} slots</b></span>;
                                             }}
                                         />
                                     </PieChart>
                                 </ResponsiveContainer>
                                 <div style={{ 
-                                    position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -60%)', 
-                                    textAlign: 'center', pointerEvents: 'none' 
+                                    position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -65%)', 
+                                    textAlign: 'center', pointerEvents: 'none', width: '100%'
                                 }}>
-                                    <h4 style={{ fontSize: '1.8rem', fontWeight: 'bold', margin: 0 }}>315</h4>
-                                    <p style={{ fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', letterSpacing: '1px' }}>/ 420 Occupied</p>
+                                    <h4 style={{ fontSize: '2.2rem', fontWeight: 'bold', margin: 0, color: '#fff' }}>315</h4>
+                                    <p style={{ fontSize: '0.65rem', color: '#666', textTransform: 'uppercase', letterSpacing: '1.5px', marginTop: '-2px' }}>/ 420 OCCUPIED</p>
                                 </div>
                             </div>
                             <div style={{ marginTop: 'auto', paddingTop: '20px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -338,22 +346,112 @@ const Analytics = () => {
                 )}
 
                 {activeTab === 'financials' && (
-                    <div className="glass-card" style={{ padding: '20px' }}>
-                        <h3 style={{ marginBottom: '20px', fontWeight: 'bold' }}>Revenue Trend (Synced)</h3>
-                        <div style={{ height: '400px' }}>
-                            <ResponsiveContainer>
-                                <AreaChart data={dataWaitTime}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
-                                    <XAxis dataKey="time" stroke="#666" axisLine={false} />
-                                    <YAxis stroke="#666" axisLine={false} />
-                                    <Tooltip
-                                        contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff' }}
-                                        itemStyle={{ color: '#fff' }}
-                                        labelStyle={{ color: '#fff' }}
-                                    />
-                                    <Area type="monotone" dataKey="value" stroke="#00E676" fill="rgba(0, 230, 118, 0.1)" />
-                                </AreaChart>
-                            </ResponsiveContainer>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', paddingBottom: '30px' }}>
+                        {/* 1. REVENUE BREAKDOWN CARDS */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
+                            <div className="glass-card" style={{ padding: '15px', borderLeft: '4px solid #00E676' }}>
+                                <p style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase', marginBottom: '8px' }}>Parking Revenue</p>
+                                <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>₹2.4L</h3>
+                                <p style={{ fontSize: '0.7rem', color: '#00E676', marginTop: '4px' }}>↑ 12% vs last period</p>
+                            </div>
+                            <div className="glass-card" style={{ padding: '15px', borderLeft: '4px solid #2979FF' }}>
+                                <p style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase', marginBottom: '8px' }}>Service Revenue</p>
+                                <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>₹84k</h3>
+                                <p style={{ fontSize: '0.7rem', color: '#2979FF', marginTop: '4px' }}>↑ 8% vs last period</p>
+                            </div>
+                            <div className="glass-card" style={{ padding: '15px', borderLeft: '4px solid #FFC107' }}>
+                                <p style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase', marginBottom: '8px' }}>Subscriptions</p>
+                                <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>₹1.2L</h3>
+                                <p style={{ fontSize: '0.7rem', color: '#FFC107', marginTop: '4px' }}>Stable (+1.2%)</p>
+                            </div>
+                            <div className="glass-card" style={{ padding: '15px', borderLeft: '4px solid #FF5252' }}>
+                                <p style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase', marginBottom: '8px' }}>Penalty / Fines</p>
+                                <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>₹15.2k</h3>
+                                <p style={{ fontSize: '0.7rem', color: '#FF5252', marginTop: '4px' }}>↓ 4% (Higher Compliance)</p>
+                            </div>
+                        </div>
+
+                        {/* 2. MAIN CHART */}
+                        <div className="glass-card" style={{ padding: '25px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                <div>
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>Revenue Trend</h3>
+                                    <p style={{ color: '#666', fontSize: '0.75rem', marginTop: '4px' }}>Historical data vs previous period comparison</p>
+                                </div>
+                                <div style={{ textAlign: 'right' }}>
+                                    <p style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>₹4.59L</p>
+                                    <p style={{ fontSize: '0.65rem', color: '#888', textTransform: 'uppercase' }}>Total Period Revenue</p>
+                                </div>
+                            </div>
+                            <div style={{ height: '280px' }}>
+                                <ResponsiveContainer>
+                                    <AreaChart data={dataWaitTime}>
+                                        <defs>
+                                            <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#00E676" stopOpacity={0.15}/>
+                                                <stop offset="95%" stopColor="#00E676" stopOpacity={0}/>
+                                            </linearGradient>
+                                        </defs>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#222" vertical={false} />
+                                        <XAxis dataKey="time" stroke="#555" axisLine={false} tick={{ fontSize: 10 }} />
+                                        <YAxis 
+                                            stroke="#555" 
+                                            axisLine={false} 
+                                            tick={{ fontSize: 10 }}
+                                            tickFormatter={(value) => `₹${value}k`}
+                                        />
+                                        <Tooltip
+                                            contentStyle={{ backgroundColor: '#111', border: '1px solid #333', color: '#fff', borderRadius: '8px' }}
+                                            itemStyle={{ color: '#fff' }}
+                                            formatter={(value) => [`₹${value},000`, 'Revenue']}
+                                        />
+                                        <Area type="monotone" dataKey="expected" stroke="#444" strokeDasharray="5 5" fill="none" name="Previous" />
+                                        <Area type="monotone" dataKey="value" stroke="#00E676" strokeWidth={3} fillOpacity={1} fill="url(#colorValue)" name="Current" />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </div>
+
+                        {/* 3. SUMMARY & TOP HOURS */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '20px' }}>
+                            <div className="glass-card" style={{ padding: '20px' }}>
+                                <h3 style={{ marginBottom: '20px', fontWeight: 'bold', fontSize: '0.95rem' }}>Top Revenue Hours</h3>
+                                <Table headers={['Time Slot', 'Peak Revenue', 'Volume', 'Avg Ticket']}>
+                                    {[
+                                        { time: '09:00 - 11:00 AM', rev: '₹45,200', vol: '124 cars', avg: '₹364' },
+                                        { time: '18:00 - 20:00 PM', rev: '₹38,900', vol: '98 cars', avg: '₹396' },
+                                        { time: '13:00 - 15:00 PM', rev: '₹22,100', vol: '65 cars', avg: '₹340' },
+                                        { time: '21:00 - 23:00 PM', rev: '₹18,500', vol: '42 cars', avg: '₹440' },
+                                    ].map((row, i) => (
+                                        <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                            <td style={{ padding: '12px 10px', fontWeight: 'bold', color: '#fff' }}>{row.time}</td>
+                                            <td style={{ padding: '10px', color: '#00E676', fontWeight: 'bold' }}>{row.rev}</td>
+                                            <td style={{ padding: '10px', color: '#888' }}>{row.vol}</td>
+                                            <td style={{ padding: '10px', color: '#ccc' }}>{row.avg}</td>
+                                        </tr>
+                                    ))}
+                                </Table>
+                            </div>
+                            <div className="glass-card" style={{ padding: '20px' }}>
+                                <h3 style={{ marginBottom: '20px', fontWeight: 'bold', fontSize: '0.95rem' }}>Today's Financial Health</h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                                    <div style={{ padding: '15px', background: 'rgba(0, 230, 118, 0.05)', borderRadius: '8px', border: '1px solid rgba(0, 230, 118, 0.1)' }}>
+                                        <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Total Collected</p>
+                                        <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#00E676' }}>₹1,45,200</p>
+                                        <p style={{ fontSize: '0.7rem', color: '#666', marginTop: '4px' }}>Real-time settlement active</p>
+                                    </div>
+                                    <div style={{ padding: '15px', background: 'rgba(255, 193, 7, 0.05)', borderRadius: '8px', border: '1px solid rgba(255, 193, 7, 0.1)' }}>
+                                        <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Pending / In-Transit</p>
+                                        <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#FFC107' }}>₹12,450</p>
+                                        <p style={{ fontSize: '0.7rem', color: '#666', marginTop: '4px' }}>32 transactions awaiting bank sync</p>
+                                    </div>
+                                    <div style={{ padding: '15px', background: 'rgba(255, 82, 82, 0.05)', borderRadius: '8px', border: '1px solid rgba(255, 82, 82, 0.1)' }}>
+                                        <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Refunds Issued</p>
+                                        <p style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#FF5252' }}>₹1,200</p>
+                                        <p style={{ fontSize: '0.7rem', color: '#666', marginTop: '4px' }}>2 disputed overstay fines reversed</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 )}
