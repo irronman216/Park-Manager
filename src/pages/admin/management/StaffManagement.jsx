@@ -11,11 +11,11 @@ const generateMockStaff = () => {
 
     // Base list to ensure specific key people exist
     const baseStaff = [
-        { id: 1, name: 'Suresh Das', role: 'Valet Lead', status: 'On-Duty', shift: 'Shift 1', phone: '+91 98765 00001', email: 'suresh@parkmanager.in', salary: 28000, ot: 1200, deductions: 500, bonus: 2000, joinDate: '2023-01-15' },
-        { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Available', shift: 'Shift 2', phone: '+91 98765 00002', email: 'ramesh@parkmanager.in', salary: 20000, ot: 800, deductions: 200, bonus: 1500, joinDate: '2023-03-10' },
-        { id: 3, name: 'Vikram Singh', role: 'Security Head', status: 'On-Duty', shift: 'Both', phone: '+91 98765 00003', email: 'vikram@parkmanager.in', salary: 32000, ot: 2500, deductions: 800, bonus: 1000, joinDate: '2022-11-05' },
-        { id: 4, name: 'Anita Roy', role: 'Admin Manager', status: 'On-Duty', shift: 'Shift 1', phone: '+91 98765 00004', email: 'anita@parkmanager.in', salary: 45000, ot: 0, deductions: 2000, bonus: 5000, joinDate: '2022-05-20' },
-        { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'Busy', shift: 'Shift 2', phone: '+91 98765 00005', email: 'rajiv@parkmanager.in', salary: 22000, ot: 1500, deductions: 300, bonus: 500, joinDate: '2023-06-12' },
+        { id: 1, name: 'Suresh Das', role: 'Valet Lead', status: 'On-Duty', shift: 'Shift 1', phone: '+91 91234 56789', email: 'suresh@parkmanager.in', salary: 28000, ot: 1200, deductions: 500, bonus: 2000, joinDate: '2023-01-15', avatarColor: '#00E676', performance: 'Top Performer' },
+        { id: 2, name: 'Ramesh Patel', role: 'Valet', status: 'Available', shift: 'Shift 2', phone: '+91 92345 67890', email: 'ramesh@parkmanager.in', salary: 20000, ot: 800, deductions: 200, bonus: 1500, joinDate: '2023-03-10', avatarColor: '#2979FF' },
+        { id: 3, name: 'Vikram Singh', role: 'Security Head', status: 'On-Duty', shift: 'Both', phone: '+91 93456 78901', email: 'vikram@parkmanager.in', salary: 32000, ot: 2500, deductions: 800, bonus: 1000, joinDate: '2022-11-05', avatarColor: '#FFC107', performance: 'Top Performer' },
+        { id: 4, name: 'Anita Roy', role: 'Admin Manager', status: 'On-Duty', shift: 'Shift 1', phone: '+91 94567 89012', email: 'anita@parkmanager.in', salary: 45000, ot: 0, deductions: 2000, bonus: 5000, joinDate: '2022-05-20', avatarColor: '#ba68c8' },
+        { id: 5, name: 'Rajiv M.', role: 'Maintenance', status: 'Busy', shift: 'Shift 2', phone: '+91 95678 90123', email: 'rajiv@parkmanager.in', salary: 22000, ot: 1500, deductions: 300, bonus: 500, joinDate: '2023-06-12', avatarColor: '#FF5722' },
     ];
 
     const firstNames = ['Amit', 'Rahul', 'Priya', 'Sneha', 'Arjun', 'Karan', 'Pooja', 'Neha', 'Vijay', 'Sanjay', 'Deepak', 'Anjali', 'Riya', 'Mohit', 'Sunil', 'Kavya', 'Krish', 'Rohan', 'Ishaan', 'Aditya'];
@@ -33,14 +33,16 @@ const generateMockStaff = () => {
             role: role,
             shift: shift,
             status: statuses[Math.floor(Math.random() * statuses.length)],
-            phone: `+91 98${Math.floor(10000000 + Math.random() * 90000000)}`,
+            phone: `+91 9${Math.floor(100000000 + Math.random() * 900000000).toString().substring(0, 9)}`,
             email: `staff${baseStaff.length + i + 1}@parkmanager.in`,
             salary: baseSalary + Math.floor(Math.random() * 5000),
             ot: Math.random() > 0.5 ? Math.floor(Math.random() * 2000) : 0,
             deductions: Math.floor(Math.random() * 1000),
             bonus: Math.random() > 0.8 ? Math.floor(Math.random() * 3000) : 0,
             joinDate: `202${3 + Math.floor(Math.random())}-${Math.floor(1 + Math.random() * 12).toString().padStart(2, '0')}-${Math.floor(1 + Math.random() * 28).toString().padStart(2, '0')}`,
-            paymentStatus: Math.random() > 0.7 ? 'Paid' : 'Pending'
+            paymentStatus: Math.random() > 0.7 ? 'Paid' : 'Pending',
+            avatarColor: ['#00E676', '#2979FF', '#FFC107', '#ba68c8', '#FF5722', '#00BCD4'][Math.floor(Math.random() * 6)],
+            performance: Math.random() > 0.9 ? 'Top Performer' : null
         };
     });
 
@@ -170,7 +172,8 @@ const StaffManagement = () => {
     };
 
     const handleDeleteStaff = (id) => {
-        if (window.confirm('Are you sure you want to remove this staff member?')) {
+        const member = staff.find(s => s.id === id);
+        if (window.confirm(`Are you sure you want to remove ${member?.name || 'this staff member'}?`)) {
             actions.deleteStaff(id);
         }
     };
@@ -422,21 +425,43 @@ const StaffManagement = () => {
         <div className="animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
 
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '25px' }}>
                 <div>
                     <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>Staff Management</h1>
-                    <p style={{ color: '#888' }}>Manage personnel, payroll & performance ({staff.length} Employees)</p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginTop: '8px' }}>
+                        <p style={{ color: '#888', fontSize: '0.9rem' }}>{staff.length} Active Employees</p>
+                        <div style={{ width: '1px', height: '14px', background: '#333' }}></div>
+                        <div style={{ display: 'flex', gap: '12px', fontSize: '0.8rem', fontWeight: 'bold' }}>
+                            <span style={{ color: '#00E676' }}>On Duty: {staff.filter(s => s.status === 'On-Duty').length}</span>
+                            <span style={{ color: '#FFC107' }}>On Break: {staff.filter(s => s.status === 'Busy').length}</span>
+                            <span style={{ color: '#888' }}>Off Shift: {staff.filter(s => s.status === 'Offline' || s.status === 'Available').length}</span>
+                        </div>
+                    </div>
                 </div>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                    <button onClick={() => setActiveTab('overview')} className="glass-btn" style={{ padding: '10px 20px', borderRadius: '8px', background: activeTab === 'overview' ? '#fff' : 'rgba(255,255,255,0.05)', color: activeTab === 'overview' ? '#000' : '#888' }}>
-                        Staff Directory
-                    </button>
-                    <button onClick={() => setActiveTab('financials')} className="glass-btn" style={{ padding: '10px 20px', borderRadius: '8px', background: activeTab === 'financials' ? '#fff' : 'rgba(255,255,255,0.05)', color: activeTab === 'financials' ? '#000' : '#888' }}>
-                        Financials & Payroll
-                    </button>
-                    <button onClick={() => setActiveTab('attendance')} className="glass-btn" style={{ padding: '10px 20px', borderRadius: '8px', background: activeTab === 'attendance' ? '#fff' : 'rgba(255,255,255,0.05)', color: activeTab === 'attendance' ? '#000' : '#888' }}>
-                        Attendance Logs
-                    </button>
+                <div style={{ display: 'flex', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                    {[
+                        { id: 'overview', label: 'Staff Directory' },
+                        { id: 'financials', label: 'Financials & Payroll' },
+                        { id: 'attendance', label: 'Attendance Logs' }
+                    ].map(tab => (
+                        <button 
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)} 
+                            className="glass-btn" 
+                            style={{ 
+                                padding: '8px 18px', 
+                                borderRadius: '7px', 
+                                background: activeTab === tab.id ? '#fff' : 'transparent', 
+                                color: activeTab === tab.id ? '#000' : '#888',
+                                border: 'none',
+                                fontWeight: 'bold',
+                                fontSize: '0.85rem',
+                                transition: 'all 0.2s'
+                            }}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
                 </div>
             </div>
 
@@ -446,38 +471,38 @@ const StaffManagement = () => {
                 {/* 1. STAFF LIST OVERVIEW */}
                 {activeTab === 'overview' && (
                     <div className="glass-card" style={{ padding: '20px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', alignItems: 'center' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.3)', padding: '0 15px', borderRadius: '8px', width: '300px', border: '1px solid #333' }}>
-                                <Search size={18} color="#666" />
-                                <input
-                                    type="text"
-                                    placeholder="Search staff by name or role..."
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                    style={{ background: 'transparent', border: 'none', padding: '12px', color: '#fff', width: '100%', outline: 'none' }}
-                                />
-                            </div>
-                            <div style={{ display: 'flex', gap: '15px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '25px', alignItems: 'center', background: 'rgba(255,255,255,0.02)', padding: '10px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div style={{ display: 'flex', gap: '10px', flex: 1 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.3)', padding: '0 15px', borderRadius: '8px', flex: 1, maxWidth: '400px', border: '1px solid #333' }}>
+                                    <Search size={18} color="#666" />
+                                    <input
+                                        type="text"
+                                        placeholder="Search by name, role, or ID..."
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        style={{ background: 'transparent', border: 'none', padding: '10px', color: '#fff', width: '100%', outline: 'none', fontSize: '0.9rem' }}
+                                    />
+                                </div>
                                 <select
                                     value={shiftFilter}
                                     onChange={(e) => setShiftFilter(e.target.value)}
-                                    style={{ padding: '10px 15px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid #333', borderRadius: '8px', outline: 'none' }}
+                                    style={{ padding: '10px 15px', background: 'rgba(0,0,0,0.3)', color: '#fff', border: '1px solid #333', borderRadius: '8px', outline: 'none', fontSize: '0.85rem' }}
                                 >
                                     <option value="All" style={{ background: '#1a1a1a' }}>All Shifts</option>
                                     <option value="Shift 1" style={{ background: '#1a1a1a' }}>Shift 1 (8am - 8pm)</option>
                                     <option value="Shift 2" style={{ background: '#1a1a1a' }}>Shift 2 (8pm - 8am)</option>
-                                    <option value="Both" style={{ background: '#1a1a1a' }}>Both Shifts</option>
+                                    <option value="Both" style={{ background: '#1a1a1a' }}>Full Rotation</option>
                                 </select>
-                                <button className="glass-btn" style={{ padding: '10px 15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <Filter size={16} /> Filter
-                                </button>
-                                <button
-                                    onClick={openAddModal}
-                                    style={{ padding: '10px 20px', background: '#00E676', color: '#000', borderRadius: '8px', border: 'none', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
-                                >
-                                    <Plus size={18} /> Add New Staff
+                                <button className="glass-btn" style={{ padding: '10px 18px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
+                                    <Filter size={16} /> Advanced Filters
                                 </button>
                             </div>
+                            <button
+                                onClick={openAddModal}
+                                style={{ padding: '10px 20px', background: '#00E676', color: '#000', borderRadius: '8px', border: 'none', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginLeft: '20px', fontSize: '0.9rem' }}
+                            >
+                                <Plus size={18} /> Add Employee
+                            </button>
                         </div>
 
                         <div style={{ overflowX: 'auto' }}>
@@ -496,48 +521,73 @@ const StaffManagement = () => {
                                 <tbody>
                                     {filteredStaff.map(s => (
                                         <tr key={s.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                            <td style={{ padding: '15px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                                <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#aaa', border: '1px solid #444' }}>
-                                                    {s.name.charAt(0)}
+                                            <td style={{ padding: '15px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                <div style={{ position: 'relative' }}>
+                                                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: s.avatarColor || '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#000', border: '2px solid rgba(255,255,255,0.1)' }}>
+                                                        {s.name.split(' ').map(n => n[0]).join('')}
+                                                    </div>
+                                                    {s.performance === 'Top Performer' && (
+                                                        <div style={{ position: 'absolute', bottom: '-2px', right: '-2px', background: '#FFC107', borderRadius: '50%', padding: '2px' }} title="Top Performer">
+                                                            <Award size={10} color="#000" />
+                                                        </div>
+                                                    )}
                                                 </div>
                                                 <div>
-                                                    <div style={{ fontWeight: '500' }}>{s.name}</div>
-                                                    <div style={{ fontSize: '0.75rem', color: '#666' }}>ID: EMP-{s.id.toString().padStart(3, '0')}</div>
+                                                    <div style={{ fontWeight: 'bold', fontSize: '0.95rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                        {s.name}
+                                                        {s.performance === 'Top Performer' && <span style={{ fontSize: '0.6rem', color: '#FFC107', background: 'rgba(255, 193, 7, 0.1)', padding: '1px 5px', borderRadius: '10px' }}>PRO</span>}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.75rem', color: '#666', letterSpacing: '0.5px' }}>ID: EMP-{s.id.toString().padStart(3, '0')}</div>
                                                 </div>
                                             </td>
                                             <td style={{ padding: '15px' }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                    {s.role.includes('Security') ? <Shield size={14} color="#2196f3" /> :
-                                                        s.role.includes('Valet') ? <Briefcase size={14} color="#00E676" /> :
-                                                            s.role.includes('Manager') ? <Award size={14} color="#FFC107" /> : <Users size={14} color="#aaa" />}
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', color: '#ccc' }}>
+                                                    {s.role.includes('Security') ? <Shield size={16} color="#2979FF" /> :
+                                                        s.role.includes('Valet') ? <CheckCircle size={16} color="#00E676" /> :
+                                                            s.role.includes('Manager') ? <Award size={16} color="#ba68c8" /> : 
+                                                                s.role.includes('Maintenance') ? <Filter size={16} color="#FFC107" /> : <Users size={16} color="#888" />}
                                                     {s.role}
                                                 </div>
                                             </td>
-                                            <td style={{ padding: '15px', fontSize: '0.85rem', color: s.shift === 'Both' ? '#ba68c8' : '#aaa' }}>
-                                                {s.shift}
+                                            <td style={{ padding: '15px' }}>
+                                                <div style={{ fontSize: '0.85rem', color: s.shift === 'Both' ? '#ba68c8' : '#aaa', fontWeight: s.shift === 'Both' ? 'bold' : 'normal' }}>
+                                                    {s.shift}
+                                                </div>
+                                                <div style={{ fontSize: '0.7rem', color: '#555' }}>
+                                                    {s.shift === 'Shift 1' ? '08:00 - 20:00' : s.shift === 'Shift 2' ? '20:00 - 08:00' : 'Flexible'}
+                                                </div>
                                             </td>
                                             <td style={{ padding: '15px' }}>
-                                                <div style={{ fontSize: '0.9rem' }}>{s.phone}</div>
-                                                <div style={{ fontSize: '0.75rem', color: '#555' }}>{s.email ? s.email.split('@')[0] : 'staff'}...</div>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                                    <span style={{ fontSize: '0.85rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '5px' }}><Phone size={10} color="#666" /> {s.phone}</span>
+                                                    <span style={{ fontSize: '0.75rem', color: '#888', display: 'flex', alignItems: 'center', gap: '5px' }}><Mail size={10} color="#666" /> {s.email}</span>
+                                                </div>
                                             </td>
-                                            <td style={{ padding: '15px', color: '#888', fontSize: '0.9rem' }}>{s.joinDate}</td>
+                                            <td style={{ padding: '15px', color: '#888', fontSize: '0.85rem' }}>
+                                                {new Date(s.joinDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                            </td>
                                             <td style={{ padding: '15px' }}>
                                                 <span style={{
-                                                    padding: '4px 10px',
-                                                    borderRadius: '4px',
-                                                    fontSize: '0.8rem',
-                                                    background: s.status === 'On-Duty' ? 'rgba(0, 230, 118, 0.1)' :
+                                                    padding: '5px 12px',
+                                                    borderRadius: '6px',
+                                                    fontSize: '0.75rem',
+                                                    fontWeight: '800',
+                                                    textTransform: 'uppercase',
+                                                    letterSpacing: '0.5px',
+                                                    background: s.status === 'On-Duty' ? '#00E676' :
                                                         s.status === 'Busy' ? 'rgba(255, 87, 34, 0.1)' : 'rgba(255,255,255,0.05)',
-                                                    color: s.status === 'On-Duty' ? '#00E676' :
+                                                    color: s.status === 'On-Duty' ? '#000' :
                                                         s.status === 'Busy' ? '#FF5722' : '#888',
-                                                    border: `1px solid ${s.status === 'On-Duty' ? 'rgba(0, 230, 118, 0.2)' : 'transparent'}`
+                                                    boxShadow: s.status === 'On-Duty' ? '0 2px 8px rgba(0, 230, 118, 0.3)' : 'none'
                                                 }}>
-                                                    {s.status}
+                                                    {s.status === 'On-Duty' ? 'Clocked In' : s.status}
                                                 </span>
                                             </td>
                                             <td style={{ padding: '15px' }}>
-                                                <button onClick={() => openEditModal(s)} style={{ color: '#aaa', background: 'none', border: 'none', cursor: 'pointer', marginRight: '10px' }}>Edit</button>
-                                                <button onClick={() => handleDeleteStaff(s.id)} style={{ color: '#FF5252', background: 'none', border: 'none', cursor: 'pointer' }}> Remove</button>
+                                                <div style={{ display: 'flex', gap: '8px' }}>
+                                                    <button onClick={() => openEditModal(s)} style={{ padding: '5px 12px', borderRadius: '4px', border: '1px solid #444', background: 'transparent', color: '#fff', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Edit</button>
+                                                    <button onClick={() => handleDeleteStaff(s.id)} style={{ padding: '5px 12px', borderRadius: '4px', border: '1px solid #FF5252', background: 'transparent', color: '#FF5252', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Remove</button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}
