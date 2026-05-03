@@ -39,10 +39,10 @@ const Analytics = () => {
     ];
 
     const techLogs = [
-        { id: 101, device: 'Gate Cam #4', status: 'Online', ping: '12ms', lastCheck: 'Just now' },
-        { id: 102, device: 'IoT Node #8', status: 'Offline', ping: '-', lastCheck: '2m ago' },
-        { id: 103, device: 'Server Main', status: 'Online', ping: '4ms', lastCheck: 'Just now' },
-        { id: 104, device: 'Pay Kiosk #2', status: 'Warning', ping: '450ms', lastCheck: '1m ago' },
+        { id: 101, device: 'Gate Cam #4', loc: 'Gate B2', status: 'Online', ping: '12ms', lastCheck: '11:42 AM', uptime: '99.9%' },
+        { id: 102, device: 'IoT Node #8', loc: 'Basement L2', status: 'Offline', ping: '-', lastCheck: '11:35 AM', uptime: '94.2%' },
+        { id: 103, device: 'Server Main', loc: 'IT Room', status: 'Online', ping: '4ms', lastCheck: '11:45 AM', uptime: '100%' },
+        { id: 104, device: 'Pay Kiosk #2', loc: 'Zone A Exit', status: 'Warning', ping: '450ms', lastCheck: '11:40 AM', uptime: '98.5%' },
     ];
 
     useEffect(() => {
@@ -82,7 +82,7 @@ const Analytics = () => {
     );
 
     return (
-        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px', height: '100%' }}>
+        <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px', minHeight: '100%', paddingBottom: '40px' }}>
 
             {/* HEADER */}
             <div className="glass-card" style={{
@@ -105,18 +105,28 @@ const Analytics = () => {
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
-                    <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '6px', padding: '3px', border: '1px solid rgba(255,255,255,0.1)' }}>
+                    <div style={{ 
+                        display: 'flex', 
+                        background: 'rgba(255,255,255,0.03)', 
+                        borderRadius: '8px', 
+                        padding: '4px', 
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.2)'
+                    }}>
                         {['24h', '7d', '30d'].map(t => (
                             <button 
                                 key={t}
                                 onClick={() => setTimeframe(t)}
                                 style={{ 
-                                    padding: '6px 14px', borderRadius: '4px', border: 'none', 
+                                    padding: '6px 16px', borderRadius: '6px', border: 'none', 
                                     background: timeframe === t ? '#fff' : 'transparent', 
-                                    color: timeframe === t ? '#000' : '#888',
-                                    fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', transition: '0.2s',
-                                    boxShadow: timeframe === t ? '0 2px 4px rgba(0,0,0,0.2)' : 'none'
+                                    color: timeframe === t ? '#000' : 'rgba(255,255,255,0.4)',
+                                    fontSize: '0.8rem', fontWeight: '800', cursor: 'pointer', transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                                    boxShadow: timeframe === t ? '0 4px 12px rgba(255,255,255,0.1)' : 'none',
+                                    border: timeframe === t ? '1px solid #fff' : '1px solid transparent'
                                 }}
+                                onMouseEnter={(e) => { if(timeframe !== t) e.target.style.color = '#fff'; }}
+                                onMouseLeave={(e) => { if(timeframe !== t) e.target.style.color = 'rgba(255,255,255,0.4)'; }}
                             >
                                 {t}
                             </button>
@@ -151,7 +161,7 @@ const Analytics = () => {
             </div>
 
             {/* CONTENT AREA */}
-            <div style={{ flex: 1, overflowY: 'auto' }}>
+            <div style={{ flex: 1 }}>
 
                 {/* --- TAB: OVERVIEW (Redesigned for Insights) --- */}
                 {activeTab === 'overview' && (
@@ -674,29 +684,122 @@ const Analytics = () => {
                 )}
 
                 {activeTab === 'technical' && (
-                    <div className="glass-card" style={{ padding: '20px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-                            <h3 style={{ fontWeight: 'bold' }}>Infrastructure Status Log</h3>
-                            <button style={{ padding: '6px 12px', background: '#2979FF', border: 'none', color: '#fff', borderRadius: '4px' }}>Run Diagnostics</button>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', paddingBottom: '30px' }}>
+                        {/* 1. SYSTEM HEALTH SUMMARY */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
+                            <div className="glass-card" style={{ padding: '15px', borderLeft: '4px solid #00E676' }}>
+                                <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Overall Uptime</p>
+                                <h3 style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#fff', marginTop: '5px' }}>99.85%</h3>
+                                <p style={{ fontSize: '0.65rem', color: '#00E676', marginTop: '4px' }}>Target: 99.9% (Critical)</p>
+                            </div>
+                            <div className="glass-card" style={{ padding: '15px', borderLeft: '4px solid #00E676' }}>
+                                <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Devices Online</p>
+                                <h3 style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#fff', marginTop: '5px' }}>22/24</h3>
+                                <div style={{ width: '100%', height: '4px', background: '#222', borderRadius: '2px', marginTop: '8px' }}>
+                                    <div style={{ width: '91%', height: '100%', background: '#00E676', borderRadius: '2px' }}></div>
+                                </div>
+                            </div>
+                            <div style={{ padding: '15px', background: 'rgba(255, 193, 7, 0.05)', borderRadius: '8px', border: '1px solid rgba(255, 193, 7, 0.1)', borderLeft: '4px solid #FFC107' }}>
+                                <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Active Warnings</p>
+                                <h3 style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#FFC107', marginTop: '5px' }}>1 Alert</h3>
+                                <p style={{ fontSize: '0.65rem', color: '#666', marginTop: '4px' }}>Pay Kiosk #2 High Latency</p>
+                            </div>
+                            <div style={{ padding: '15px', background: 'rgba(255, 82, 82, 0.05)', borderRadius: '8px', border: '1px solid rgba(255, 82, 82, 0.1)', borderLeft: '4px solid #FF5252' }}>
+                                <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>System Critical</p>
+                                <h3 style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#FF5252', marginTop: '5px' }}>1 Offline</h3>
+                                <p style={{ fontSize: '0.65rem', color: '#666', marginTop: '4px' }}>IoT Node #8 requires restart</p>
+                            </div>
                         </div>
-                        <Table headers={['Device ID', 'Device Name', 'Status', 'Ping', 'Last Check']}>
-                            {techLogs.map(log => (
-                                <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                    <td style={{ padding: '12px 10px', fontFamily: 'monospace', color: '#888' }}>#{log.id}</td>
-                                    <td style={{ padding: '10px' }}>{log.device}</td>
-                                    <td style={{ padding: '10px' }}>
-                                        <span style={{
-                                            color: log.status === 'Offline' ? '#FF5252' : log.status === 'Warning' ? '#FFC107' : '#00E676',
-                                            fontWeight: 'bold'
+
+                        {/* 2. DEVICE MONITOR TABLE */}
+                        <div className="glass-card" style={{ padding: '20px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                <div>
+                                    <h3 style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>Device Health Monitor</h3>
+                                    <p style={{ fontSize: '0.75rem', color: '#666', marginTop: '4px' }}>Showing 4 of 24 infrastructure assets</p>
+                                </div>
+                                <button style={{ padding: '8px 16px', background: '#00E676', border: 'none', color: '#000', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer' }}>
+                                    Run Global Diagnostics
+                                </button>
+                            </div>
+                            <Table headers={['Device ID', 'Device Name', 'Status', 'Latency', 'Uptime', 'Last Seen', 'Actions']}>
+                                {techLogs.map(log => {
+                                    const pingVal = log.ping !== '-' ? parseInt(log.ping) : 0;
+                                    const pingColor = log.status === 'Offline' ? '#555' : pingVal > 200 ? '#FF5252' : pingVal > 50 ? '#FFC107' : '#00E676';
+                                    
+                                    return (
+                                        <tr key={log.id} style={{ 
+                                            borderBottom: '1px solid rgba(255,255,255,0.05)',
+                                            background: log.status === 'Offline' ? 'rgba(255, 82, 82, 0.03)' : 'transparent'
                                         }}>
-                                            {log.status}
+                                            <td style={{ padding: '15px 10px', fontFamily: 'monospace', color: '#555', fontSize: '0.75rem' }}>#{log.id}</td>
+                                            <td style={{ padding: '10px' }}>
+                                                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                    <span style={{ fontWeight: 'bold', color: '#fff' }}>{log.device}</span>
+                                                    <span style={{ fontSize: '0.7rem', color: '#888' }}>{log.loc}</span>
+                                                </div>
+                                            </td>
+                                            <td style={{ padding: '10px' }}>
+                                                <span style={{
+                                                    color: log.status === 'Offline' ? '#FF5252' : log.status === 'Warning' ? '#FFC107' : '#00E676',
+                                                    fontWeight: 'bold', fontSize: '0.85rem'
+                                                }}>
+                                                    {log.status}
+                                                </span>
+                                            </td>
+                                            <td style={{ padding: '10px' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                    <span style={{ color: pingColor, fontFamily: 'monospace', fontWeight: 'bold' }}>{log.ping}</span>
+                                                    {pingVal > 200 && <span style={{ fontSize: '0.6rem', background: 'rgba(255, 82, 82, 0.1)', color: '#FF5252', padding: '1px 4px', borderRadius: '4px' }}>HIGH LATENCY</span>}
+                                                </div>
+                                            </td>
+                                            <td style={{ padding: '10px', color: '#888', fontSize: '0.85rem' }}>{log.uptime}</td>
+                                            <td style={{ padding: '10px', color: '#666', fontSize: '0.85rem' }}>{log.lastCheck}</td>
+                                            <td style={{ padding: '10px' }}>
+                                                <button style={{ 
+                                                    padding: '4px 10px', borderRadius: '4px', border: '1px solid #333', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer',
+                                                    background: log.status === 'Offline' ? '#FF5252' : log.status === 'Warning' ? 'rgba(255, 193, 7, 0.1)' : 'rgba(255,255,255,0.05)',
+                                                    color: log.status === 'Offline' ? '#000' : log.status === 'Warning' ? '#FFC107' : '#888',
+                                                    borderColor: log.status === 'Warning' ? '#FFC107' : '#333'
+                                                }}>
+                                                    {log.status === 'Offline' ? 'Restart Device' : log.status === 'Warning' ? 'Investigate' : 'View Logs'}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </Table>
+                        </div>
+
+                        {/* 3. INCIDENT LOG */}
+                        <div className="glass-card" style={{ padding: '20px' }}>
+                            <h3 style={{ marginBottom: '20px', fontWeight: 'bold', fontSize: '1rem' }}>Recent Infrastructure Incidents</h3>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                {[
+                                    { event: 'IoT Node #8 Connectivity Loss', time: '11:35 AM', dur: '12m ago', status: 'In Progress', severity: 'Critical' },
+                                    { event: 'Pay Kiosk #2 Network Jitter', time: '11:12 AM', dur: '35m ago', status: 'Monitored', severity: 'Warning' },
+                                    { event: 'Gate Cam #4 Reboot Cycle', time: '09:45 AM', dur: '2h ago', status: 'Resolved', severity: 'Low' },
+                                    { event: 'Main Server Port Flush', time: '08:20 AM', dur: '3h ago', status: 'Resolved', severity: 'Low' },
+                                ].map((inc, i) => (
+                                    <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 15px', background: 'rgba(255,255,255,0.02)', borderRadius: '6px' }}>
+                                        <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                                            <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: inc.severity === 'Critical' ? '#FF5252' : inc.severity === 'Warning' ? '#FFC107' : '#00E676' }}></div>
+                                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                                <span style={{ fontWeight: 'bold', fontSize: '0.85rem' }}>{inc.event}</span>
+                                                <span style={{ fontSize: '0.75rem', color: '#666' }}>Detected at {inc.time} ({inc.dur})</span>
+                                            </div>
+                                        </div>
+                                        <span style={{ 
+                                            fontSize: '0.7rem', fontWeight: 'bold', padding: '3px 8px', borderRadius: '4px',
+                                            background: inc.status === 'Resolved' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255,255,255,0.05)',
+                                            color: inc.status === 'Resolved' ? '#00E676' : '#888'
+                                        }}>
+                                            {inc.status.toUpperCase()}
                                         </span>
-                                    </td>
-                                    <td style={{ padding: '10px', fontFamily: 'monospace' }}>{log.ping}</td>
-                                    <td style={{ padding: '10px', color: '#888' }}>{log.lastCheck}</td>
-                                </tr>
-                            ))}
-                        </Table>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 )}
 
