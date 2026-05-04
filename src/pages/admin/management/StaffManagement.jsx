@@ -110,6 +110,7 @@ const StaffManagement = () => {
     const [selectedPunchEmp, setSelectedPunchEmp] = useState('');
     const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
     const [attendanceForm, setAttendanceForm] = useState({ empId: '', checkIn: '', checkOut: '', status: 'Active', date: '' });
+    const [searchTermAttendance, setSearchTermAttendance] = useState('');
 
     // --- MODAL & FORM STATE ---
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -421,15 +422,35 @@ const StaffManagement = () => {
                     id: emp.id,
                     name: emp.name,
                     role: emp.role,
-                    checkIn: '--',
-                    checkOut: '--',
+                    checkIn: 'Active →',
+                    checkOut: 'Active →',
                     status: 'Not Punched In',
                     hours: '-',
                     date: targetDateStr
                 };
             }
+        }).filter(log => 
+            log.name.toLowerCase().includes(searchTermAttendance.toLowerCase()) || 
+            log.role.toLowerCase().includes(searchTermAttendance.toLowerCase())
+        );
+    }, [staff, attendanceData, currentLogDate, searchTermAttendance]);
+
+    // CORRECTED: Derive workforce stats from actual attendance for the current view date
+    const currentDayStats = useMemo(() => {
+        const targetDateStr = currentLogDate.toLocaleDateString();
+        const logs = staff.map(emp => {
+            const existingLog = attendanceData.find(log => log.id === emp.id && log.date === targetDateStr);
+            return existingLog || { status: 'Not Punched In' };
         });
-    }, [staff, attendanceData, currentLogDate]);
+
+        return {
+            onDuty: logs.filter(l => l.status === 'Active').length,
+            onBreak: logs.filter(l => l.status === 'Late' || l.status === 'Busy').length, // Assuming late/busy means on-site but maybe on break
+            offShift: logs.filter(l => l.status === 'Not Punched In' || l.status === 'Completed').length,
+            totalHours: computedAttendanceLogs.reduce((acc, log) => acc + (log.hours !== '-' ? parseFloat(log.hours) : 0), 0).toFixed(1),
+            staffCount: computedAttendanceLogs.filter(log => log.status !== 'Not Punched In').length
+        };
+    }, [staff, attendanceData, currentLogDate, computedAttendanceLogs]);
 
     // --- FILTERS ---
     const filteredStaff = staff.filter(s =>
@@ -449,9 +470,9 @@ const StaffManagement = () => {
                         <p style={{ color: '#888', fontSize: '0.9rem' }}>{staff.length} Active Employees</p>
                         <div style={{ width: '1px', height: '14px', background: '#333' }}></div>
                         <div style={{ display: 'flex', gap: '12px', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                            <span style={{ color: '#00E676' }}>On Duty: {staff.filter(s => s.status === 'On-Duty').length}</span>
-                            <span style={{ color: '#FFC107' }}>On Break: {staff.filter(s => s.status === 'Busy').length}</span>
-                            <span style={{ color: '#888' }}>Off Shift: {staff.filter(s => s.status === 'Offline' || s.status === 'Available').length}</span>
+                            <span style={{ color: '#00E676' }}>On Duty: {currentDayStats.onDuty}</span>
+                            <span style={{ color: '#FFC107' }}>On Break: {currentDayStats.onBreak}</span>
+                            <span style={{ color: '#888' }}>Off Shift: {currentDayStats.offShift}</span>
                         </div>
                     </div>
                 </div>
@@ -789,9 +810,9 @@ const StaffManagement = () => {
                 {activeTab === 'attendance' && (
                     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                         {/* Smart Punch Station */}
-                        <div className="glass-card" style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'linear-gradient(135deg, rgba(41, 121, 255, 0.1) 0%, rgba(0, 0, 0, 0) 100%)', border: '1px solid rgba(41, 121, 255, 0.3)' }}>
+                        <div className="glass-card" style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderLeft: '4px solid #00E676' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                                <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}><Clock color="#2979FF" /> Digital Punch Station</h2>
+                                <h2 style={{ fontSize: '1.4rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}><Clock color="#00E676" /> Digital Punch Station</h2>
                                 <p style={{ color: '#888', fontSize: '0.9rem' }}>Fast-track employee check-ins for the active shift.</p>
                             </div>
 
@@ -799,46 +820,55 @@ const StaffManagement = () => {
                                 <select
                                     value={selectedPunchEmp}
                                     onChange={(e) => setSelectedPunchEmp(e.target.value)}
-                                    style={{ padding: '12px', borderRadius: '8px', border: '1px solid #333', background: 'rgba(0,0,0,0.5)', color: '#fff', outline: 'none', width: '250px' }}
+                                    style={{ padding: '12px', borderRadius: '8px', border: '1px solid #333', background: 'rgba(0,0,0,0.3)', color: '#fff', outline: 'none', width: '250px', fontSize: '0.9rem' }}
                                 >
-                                    <option value="">-- Select Employee --</option>
-                                    {staff.map(s => <option key={s.id} value={s.id}>{s.name} ({s.role})</option>)}
+                                    <option value="" style={{ background: '#1a1a1a' }}>-- Select Employee --</option>
+                                    {staff.map(s => <option key={s.id} value={s.id} style={{ background: '#1a1a1a' }}>{s.name} ({s.role})</option>)}
                                 </select>
                                 <button
                                     onClick={() => handlePunch('IN')}
-                                    style={{ padding: '12px 24px', background: '#00E676', color: '#000', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 4px 10px rgba(0,230,118,0.3)' }}
+                                    style={{ padding: '12px 24px', background: '#00E676', color: '#000', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 4px 10px rgba(0,230,118,0.2)', fontSize: '0.9rem' }}
                                 >
-                                    PUNCH IN
+                                    Punch In
                                 </button>
                                 <button
                                     onClick={() => handlePunch('OUT')}
-                                    style={{ padding: '12px 24px', background: 'transparent', color: '#FF5252', borderRadius: '8px', border: '2px solid #FF5252', fontWeight: 'bold', cursor: 'pointer' }}
+                                    style={{ padding: '12px 24px', background: 'transparent', color: '#FF5252', borderRadius: '8px', border: '1px solid #FF5252', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.9rem' }}
                                 >
-                                    PUNCH OUT
+                                    Punch Out
                                 </button>
                             </div>
                         </div>
 
                         {/* Logs Table */}
                         <div className="glass-card" style={{ padding: '20px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                                <div>
-                                    <h3 style={{ fontWeight: 'bold' }}>Attendance Records</h3>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginTop: '5px' }}>
-                                        <button onClick={handlePrevDate} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#fff', padding: '4px', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px', background: 'rgba(255,255,255,0.02)', padding: '10px', borderRadius: '12px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <button onClick={handlePrevDate} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#fff', padding: '6px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                                             <ChevronLeft size={16} />
                                         </button>
-                                        <div style={{ fontSize: '1rem', color: '#00E676', fontWeight: 'bold', width: '120px', textAlign: 'center' }}>
-                                            {currentLogDate.toLocaleDateString() === new Date().toLocaleDateString() ? "Today" : currentLogDate.toLocaleDateString()}
+                                        <div style={{ fontSize: '0.9rem', color: '#fff', fontWeight: 'bold', minWidth: '100px', textAlign: 'center' }}>
+                                            {currentLogDate.toLocaleDateString() === new Date().toLocaleDateString() ? "Today" : currentLogDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                         </div>
-                                        <button onClick={handleNextDate} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#fff', padding: '4px', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                                        <button onClick={handleNextDate} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#fff', padding: '6px', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                                             <ChevronRight size={16} />
                                         </button>
                                     </div>
+                                    <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '0 12px', borderRadius: '6px', border: '1px solid #333', width: '250px' }}>
+                                        <Search size={14} color="#666" />
+                                        <input 
+                                            type="text" 
+                                            placeholder="Search logs..." 
+                                            value={searchTermAttendance}
+                                            onChange={(e) => setSearchTermAttendance(e.target.value)}
+                                            style={{ background: 'transparent', border: 'none', padding: '8px', color: '#fff', fontSize: '0.85rem', outline: 'none' }}
+                                        />
+                                    </div>
                                 </div>
 
-                                <button onClick={openManualAttendance} style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.05)', color: '#fff', borderRadius: '6px', border: '1px solid #333', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <FileText size={16} /> Manual Entry
+                                <button onClick={openManualAttendance} style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.05)', color: '#fff', borderRadius: '6px', border: '1px solid #333', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem' }}>
+                                    <Plus size={16} /> Manual Entry
                                 </button>
                             </div>
                             <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
@@ -856,30 +886,52 @@ const StaffManagement = () => {
                                 <tbody>
                                     {computedAttendanceLogs.map((log, idx) => (
                                         <tr key={log.id + '-' + idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                            <td style={{ padding: '15px', fontWeight: '500' }}>{log.name}</td>
-                                            <td style={{ padding: '15px', color: '#aaa', fontSize: '0.9rem' }}>{log.role}</td>
-                                            <td style={{ padding: '15px', fontWeight: 'bold', color: log.checkIn !== '--' ? '#00E676' : '#555' }}>{log.checkIn}</td>
-                                            <td style={{ padding: '15px', fontWeight: 'bold', color: log.checkOut !== '--' ? '#2979FF' : '#555' }}>{log.checkOut}</td>
-                                            <td style={{ padding: '15px', fontWeight: 'bold', color: '#FFC107' }}>{log.hours}</td>
+                                            <td style={{ padding: '15px', fontWeight: 'bold', color: '#fff' }}>{log.name}</td>
+                                            <td style={{ padding: '15px', color: '#888', fontSize: '0.85rem' }}>{log.role}</td>
+                                            <td style={{ padding: '15px', fontWeight: 'bold', color: log.checkIn !== '--' ? '#00E676' : '#444' }}>{log.checkIn}</td>
+                                            <td style={{ padding: '15px', fontWeight: 'bold', color: log.checkOut !== '--' ? '#fff' : log.status === 'Active' ? '#00E676' : '#444' }}>
+                                                {log.checkOut === '--' && log.status === 'Active' ? 
+                                                    <span style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', fontWeight: '800' }}>
+                                                        ACTIVE <span className="pulse-dot" style={{ width: '6px', height: '6px', background: '#00E676', borderRadius: '50%' }} />
+                                                    </span> : log.checkOut}
+                                            </td>
+                                            <td style={{ padding: '15px', fontWeight: 'bold', color: parseFloat(log.hours) > 12 ? '#FFC107' : '#fff' }}>
+                                                {log.hours}
+                                                {parseFloat(log.hours) > 12 && <span style={{ marginLeft: '5px', fontSize: '0.65rem', background: 'rgba(255, 193, 7, 0.1)', color: '#FFC107', padding: '2px 4px', borderRadius: '4px' }}>OT+</span>}
+                                            </td>
                                             <td style={{ padding: '15px' }}>
                                                 <span style={{
-                                                    display: 'flex', alignItems: 'center', gap: '6px',
-                                                    color: log.status === 'Active' ? '#00E676' : log.status === 'Late' ? '#FFC107' : log.status === 'Completed' ? '#2979FF' : '#888',
-                                                    fontSize: '0.9rem',
-                                                    background: 'rgba(255,255,255,0.05)',
-                                                    padding: '4px 10px',
-                                                    borderRadius: '4px',
+                                                    display: 'flex', alignItems: 'center', gap: '8px',
+                                                    color: log.status === 'Active' ? '#00E676' : log.status === 'Late' ? '#FFC107' : log.status === 'Completed' ? '#fff' : '#666',
+                                                    fontSize: '0.8rem',
+                                                    fontWeight: '700',
+                                                    background: 'rgba(255,255,255,0.03)',
+                                                    padding: '5px 12px',
+                                                    borderRadius: '6px',
                                                     width: 'fit-content',
-                                                    whiteSpace: 'nowrap'
+                                                    textTransform: 'uppercase',
+                                                    letterSpacing: '0.5px'
                                                 }}>
-                                                    {log.status === 'Late' ? <AlertCircle size={14} /> : log.status === 'Completed' ? <Briefcase size={14} /> : log.status === 'Not Punched In' ? <AlertCircle size={14} /> : <CheckCircle size={14} />} {log.status}
+                                                    {log.status === 'Active' ? <div className="pulse-dot" style={{ width: '8px', height: '8px', background: '#00E676', borderRadius: '50%' }} /> : 
+                                                     log.status === 'Completed' ? <CheckCircle size={14} color="#00E676" /> : 
+                                                     <AlertCircle size={14} />} 
+                                                    {log.status}
                                                 </span>
                                             </td>
                                             <td style={{ padding: '15px' }}>
-                                                <button onClick={() => openEditAttendanceLog(log)} style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '0.8rem', textDecoration: 'underline' }}>Edit Log</button>
+                                                <button onClick={() => openEditAttendanceLog(log)} style={{ padding: '5px 12px', borderRadius: '4px', border: '1px solid #444', background: 'transparent', color: '#fff', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer' }}>Edit Log</button>
                                             </td>
                                         </tr>
                                     ))}
+                                    {/* Summary Row */}
+                                    <tr style={{ background: 'rgba(255,255,255,0.02)', borderTop: '2px solid #333' }}>
+                                        <td colSpan={4} style={{ padding: '15px', color: '#888', fontSize: '0.85rem' }}>
+                                            Total Attendance: <span style={{ color: '#fff', fontWeight: 'bold' }}>{currentDayStats.staffCount} Staff Members</span>
+                                        </td>
+                                        <td colSpan={3} style={{ padding: '15px', color: '#888', fontSize: '0.85rem', textAlign: 'right' }}>
+                                            Total Workforce Hours: <span style={{ color: '#00E676', fontWeight: 'bold' }}>{currentDayStats.totalHours}h</span>
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
