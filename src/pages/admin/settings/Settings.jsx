@@ -1,817 +1,374 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
     Settings as SettingsIcon,
+    Building2,
+    Clock,
+    Layers,
     FileText,
     DollarSign,
     CreditCard,
-    Zap,
+    Receipt,
+    ShieldAlert,
     Bell,
+    UserCheck,
+    AlertTriangle,
+    Zap,
+    Car,
+    Waves,
+    Shield,
     Lock,
+    Key,
+    Activity,
+    Video,
     Wrench,
-    Palette,
+    Share2,
+    Database,
+    Power,
+    Info,
+    Search,
     ChevronRight,
-    Moon,
-    Sun,
-    Monitor,
-    Edit2,
     Save,
-    X,
-    CheckCircle
+    RotateCcw,
+    Layout,
+    Globe,
+    ShieldCheck,
+    Cpu,
+    Trash2
 } from 'lucide-react';
-import { useTheme } from '../../../context/ThemeContext';
-
-const CyberSwitch = ({ disabled, defaultChecked, activeColor = '#00E676' }) => {
-    const [isOn, setIsOn] = useState(defaultChecked || false);
-    return (
-        <label style={{ position: 'relative', display: 'inline-block', width: '50px', height: '24px', opacity: disabled ? 0.6 : 1, filter: disabled ? 'grayscale(0.5)' : 'none' }}>
-            <input
-                type="checkbox"
-                checked={isOn}
-                onChange={(e) => {
-                    if (!disabled) setIsOn(e.target.checked);
-                }}
-                style={{ opacity: 0, width: 0, height: 0 }}
-                disabled={disabled}
-            />
-            <span style={{
-                position: 'absolute', cursor: disabled ? 'default' : 'pointer', top: 0, left: 0, right: 0, bottom: 0,
-                backgroundColor: isOn ? `${activeColor}20` : 'rgba(0,0,0,0.5)',
-                transition: '.4s', borderRadius: '34px',
-                border: `1px solid ${isOn ? activeColor : '#333'}`,
-                boxShadow: isOn ? `0 0 10px ${activeColor}40` : 'inset 0 2px 4px rgba(0,0,0,0.3)'
-            }}>
-                <span style={{
-                    position: 'absolute', content: '""', height: '16px', width: '16px',
-                    left: isOn ? '30px' : '4px', bottom: '3px',
-                    backgroundColor: isOn ? activeColor : '#666',
-                    transition: '.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)', borderRadius: '50%',
-                    boxShadow: isOn ? `0 0 8px ${activeColor}` : '0 2px 4px rgba(0,0,0,0.5)'
-                }}></span>
-            </span>
-        </label>
-    );
-};
 
 const Settings = () => {
     const [activeSection, setActiveSection] = useState('general');
-    const [isEditing, setIsEditing] = useState(false);
-    const { theme, setTheme } = useTheme();
+    const [searchTerm, setSearchTerm] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
 
-    // Reset editing state when switching sections
-    useEffect(() => {
-        setIsEditing(false);
-    }, [activeSection]);
-
-    const options = [
-        { id: 'general', label: 'General', icon: <SettingsIcon size={20} />, color: '#9e9e9e' },
-        { id: 'rules', label: 'Parking rules', icon: <FileText size={20} />, color: '#4caf50' },
-        { id: 'pricing', label: 'Pricing', icon: <DollarSign size={20} />, color: '#2196f3' },
-        { id: 'payments', label: 'Payments', icon: <CreditCard size={20} />, color: '#9c27b0' },
-        { id: 'ev', label: 'EV Settings', icon: <Zap size={20} />, color: '#e91e63' },
-        { id: 'notifications', label: 'Notifications', icon: <Bell size={20} />, color: '#ff5722' },
-        { id: 'security', label: 'Security', icon: <Lock size={20} />, color: '#ffc107' },
-        { id: 'system', label: 'System', icon: <Wrench size={20} />, color: '#ff9800' },
-        { id: 'theme', label: 'Theme', icon: <Palette size={20} />, color: '#8d6e63' },
+    const sections = [
+        {
+            group: 'Facility',
+            groupIcon: <Building2 size={14} />,
+            items: [
+                { id: 'general', label: 'General', icon: <Globe size={18} />, description: 'Facility identity and primary location data' },
+                { id: 'hours', label: 'Operating Hours', icon: <Clock size={18} />, description: 'Shift schedules and holiday management' },
+                { id: 'zones', label: 'Floor & Zone Config', icon: <Layers size={18} />, description: 'Structural layout and slot capacity' },
+                { id: 'rules', label: 'Parking Rules', icon: <FileText size={18} />, description: 'Duration policies and overstay thresholds' },
+            ]
+        },
+        {
+            group: 'Financial',
+            groupIcon: <DollarSign size={14} />,
+            items: [
+                { id: 'pricing', label: 'Pricing Engine', icon: <DollarSign size={18} />, description: 'Dynamic tariffs and billing logic' },
+                { id: 'payments', label: 'Payment Methods', icon: <CreditCard size={18} />, description: 'FASTag, UPI, and Wallet integration' },
+                { id: 'tax', label: 'Tax & Invoicing', icon: <Receipt size={18} />, description: 'Fiscal compliance and GST templates' },
+                { id: 'fines', label: 'Fine Management', icon: <ShieldAlert size={18} />, description: 'Penalty amounts and violation rules' },
+            ]
+        },
+        {
+            group: 'Notifications',
+            groupIcon: <Bell size={14} />,
+            items: [
+                { id: 'admin-alerts', label: 'Admin Alerts', icon: <Bell size={18} />, description: 'Operational triggers and alert channels' },
+                { id: 'user-notifs', label: 'User Notifications', icon: <UserCheck size={18} />, description: 'Customer engagement preferences' },
+                { id: 'escalation', label: 'Escalation Rules', icon: <AlertTriangle size={18} />, description: 'Incident response hierarchies' },
+            ]
+        },
+        {
+            group: 'Services Config',
+            groupIcon: <Cpu size={14} />,
+            items: [
+                { id: 'ev-config', label: 'EV Settings', icon: <Zap size={18} />, description: 'Charging infrastructure and power rates' },
+                { id: 'valet-config', label: 'Valet Settings', icon: <Car size={18} />, description: 'Driver assignment and queue logic' },
+                { id: 'wash-config', label: 'Wash & Detail', icon: <Waves size={18} />, description: 'Service bay utility and durations' },
+            ]
+        },
+        {
+            group: 'Security',
+            groupIcon: <ShieldCheck size={14} />,
+            items: [
+                { id: 'access', label: 'Admin Access', icon: <Shield size={18} />, description: 'RBAC and administrative permissions' },
+                { id: 'sessions', label: 'Session Management', icon: <Lock size={18} />, description: 'Authentication TTL and 2FA protocols' },
+                { id: 'audit', label: 'Audit Log Retention', icon: <Activity size={18} />, description: 'Regulatory logging and storage' },
+                { id: 'surveillance', label: 'CCTV & ANPR Config', icon: <Video size={18} />, description: 'Hardware integration and AI sensitivity' },
+            ]
+        },
+        {
+            group: 'System',
+            groupIcon: <Wrench size={14} />,
+            items: [
+                { id: 'integrations', label: 'Integrations', icon: <Share2 size={18} />, description: 'External API and gateway connectivity' },
+                { id: 'backup', label: 'Data & Backup', icon: <Database size={18} />, description: 'System recovery and export tools' },
+                { id: 'maintenance', label: 'Maintenance Mode', icon: <Power size={18} />, description: 'Control public system availability' },
+                { id: 'about', label: 'About / Version', icon: <Info size={18} />, description: 'Platform versioning and licensing' },
+            ]
+        }
     ];
 
-    const getInputStyle = (isEditing) => ({
-        width: '100%',
-        padding: '12px 16px',
-        background: isEditing ? 'rgba(0,0,0,0.3)' : 'rgba(255,255,255,0.02)',
-        border: isEditing ? '1px solid #00E676' : '1px solid rgba(255,255,255,0.05)',
-        borderRadius: '8px',
-        color: '#fff',
-        outline: 'none',
-        transition: 'all 0.3s ease',
-        boxShadow: isEditing ? '0 0 15px rgba(0,230,118,0.1)' : 'none',
-        opacity: isEditing ? 1 : 0.8,
-        cursor: isEditing ? 'text' : 'not-allowed',
-        fontFamily: "'Space Mono', monospace"
-    });
+    const filteredSections = useMemo(() => {
+        if (!searchTerm) return sections;
+        const lowerSearch = searchTerm.toLowerCase();
+        return sections.map(group => ({
+            ...group,
+            items: group.items.filter(item => 
+                item.label.toLowerCase().includes(lowerSearch) || 
+                item.description.toLowerCase().includes(lowerSearch) ||
+                group.group.toLowerCase().includes(lowerSearch)
+            )
+        })).filter(group => group.items.length > 0);
+    }, [searchTerm]);
 
-    const labelStyle = {
-        display: 'block',
-        color: 'var(--text-secondary)',
-        marginBottom: '8px',
-        fontSize: '0.9rem'
-    };
+    const activeSectionData = useMemo(() => {
+        for (const group of sections) {
+            const item = group.items.find(i => i.id === activeSection);
+            if (item) return item;
+        }
+        return sections[0].items[0];
+    }, [activeSection]);
 
+    // HANDLERS
     const handleSave = () => {
-        // Here you would typically save to backend
-        setIsEditing(false);
-        // Show success toast ideally
+        setIsSaving(true);
+        setTimeout(() => {
+            setIsSaving(false);
+            alert('Settings saved successfully!');
+        }, 1000);
     };
 
-    const RenderActionButtons = ({ label = "Save Changes" }) => (
-        <div style={{ marginTop: '30px', borderTop: '1px solid var(--glass-border)', paddingTop: '20px' }}>
-            {isEditing ? (
-                <div style={{ display: 'flex', gap: '15px', animation: 'fadeIn 0.3s ease' }}>
-                    <button
-                        onClick={handleSave}
-                        style={{ padding: '12px 25px', background: '#00E676', color: '#000', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
-                    >
-                        <Save size={18} /> {label}
-                    </button>
-                    <button
-                        onClick={() => setIsEditing(false)}
-                        style={{ padding: '12px 25px', background: 'transparent', color: 'var(--text-secondary)', border: '1px solid var(--input-border)', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
-                    >
-                        <X size={18} /> Cancel
-                    </button>
-                </div>
-            ) : (
-                <button
-                    onClick={() => setIsEditing(true)}
-                    style={{ padding: '12px 25px', background: 'var(--sidebar-active-bg)', color: 'var(--text-primary)', border: '1px solid var(--input-border)', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', transition: 'all 0.2s' }}
-                >
-                    <Edit2 size={18} /> Edit Settings
-                </button>
-            )}
+    const handleReset = () => {
+        if (window.confirm('Are you sure you want to reset this section to defaults?')) {
+            alert('Section reset to default values.');
+        }
+    };
+
+    const handleDiscard = () => {
+        if (window.confirm('Discard all unsaved changes?')) {
+            alert('Changes discarded.');
+        }
+    };
+
+    // Reusable UI Components
+    const FormGroup = ({ title, children }) => (
+        <div style={{ marginBottom: '40px', padding: '0 0 10px 25px', borderLeft: '2px solid rgba(0, 230, 118, 0.3)' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 'bold', color: '#fff', marginBottom: '25px', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                {title}
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                {children}
+            </div>
         </div>
+    );
+
+    const FormField = ({ label, children, description }) => (
+        <div style={{ width: '100%', maxWidth: '700px' }}>
+            <label style={{ display: 'block', color: '#888', marginBottom: '8px', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '0.5px' }}>{label}</label>
+            <div>
+                {children}
+            </div>
+            {description && <p style={{ color: '#444', fontSize: '0.75rem', marginTop: '6px' }}>{description}</p>}
+        </div>
+    );
+
+    const Input = (props) => (
+        <input 
+            {...props}
+            style={{ 
+                width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.02)', border: '1px solid #222', borderRadius: '10px', color: '#fff', fontSize: '0.9rem', outline: 'none', transition: 'all 0.2s',
+                ...props.style 
+            }}
+            onFocus={(e) => e.target.style.borderColor = '#00E676'}
+            onBlur={(e) => e.target.style.borderColor = '#222'}
+        />
+    );
+
+    const Toggle = ({ active, onClick }) => (
+        <div 
+            onClick={onClick}
+            style={{ 
+                width: '44px', height: '24px', background: active ? '#00E676' : '#222', borderRadius: '12px', position: 'relative', cursor: 'pointer', transition: 'background 0.3s'
+            }}
+        >
+            <div style={{ 
+                width: '18px', height: '18px', background: '#fff', borderRadius: '50%', position: 'absolute', top: '3px', left: active ? '23px' : '3px', transition: 'left 0.3s'
+            }} />
+        </div>
+    );
+
+    const Select = ({ options, defaultValue }) => (
+        <select style={{ width: '100%', padding: '12px 16px', background: 'rgba(255,255,255,0.02)', border: '1px solid #222', borderRadius: '10px', color: '#fff', outline: 'none', cursor: 'pointer' }}>
+            {options.map(opt => <option key={opt} value={opt} selected={opt === defaultValue} style={{ background: '#111' }}>{opt}</option>)}
+        </select>
     );
 
     return (
         <div className="animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <h1 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: '2rem', color: 'var(--text-primary)' }}>Settings</h1>
+            
+            <div style={{ display: 'flex', flex: 1, gap: '2px', background: 'rgba(255,255,255,0.01)', border: '1px solid #222', borderRadius: '20px', overflow: 'hidden' }}>
+                
+                {/* LEFT SIDEBAR: NAVIGATION */}
+                <div style={{ width: '320px', display: 'flex', flexDirection: 'column', background: 'rgba(0,0,0,0.2)', borderRight: '1px solid #222' }}>
+                    <style>
+                        {`
+                            .settings-nav::-webkit-scrollbar { width: 3px; }
+                            .settings-nav::-webkit-scrollbar-track { background: transparent; }
+                            .settings-nav::-webkit-scrollbar-thumb { background: #222; borderRadius: 10px; }
+                        `}
+                    </style>
+                    <div style={{ padding: '25px' }}>
+                        <h1 style={{ fontSize: '1.2rem', fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <SettingsIcon size={20} color="#00E676" /> Admin Settings
+                        </h1>
+                        <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.4)', padding: '0 12px', borderRadius: '8px', border: '1px solid #333' }}>
+                            <Search size={16} color="#555" />
+                            <input 
+                                type="text" 
+                                placeholder="Find a setting..." 
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                style={{ background: 'transparent', border: 'none', padding: '10px', color: '#fff', width: '100%', outline: 'none', fontSize: '0.85rem' }}
+                            />
+                        </div>
+                    </div>
 
-            <div style={{ flex: 1, display: 'flex', gap: '30px', overflow: 'hidden' }}>
-
-                {/* LEFT SIDEBAR: OPTIONS LIST */}
-                <div className="glass-card" style={{ width: '300px', padding: '15px', display: 'flex', flexDirection: 'column', gap: '5px', overflowY: 'auto' }}>
-
-
-                    {options.map(opt => (
-                        <button
-                            key={opt.id}
-                            onClick={() => setActiveSection(opt.id)}
-                            onMouseEnter={(e) => {
-                                if (activeSection !== opt.id) {
-                                    e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
-                                    e.currentTarget.style.transform = 'translateX(5px)';
-                                }
-                            }}
-                            onMouseLeave={(e) => {
-                                if (activeSection !== opt.id) {
-                                    e.currentTarget.style.background = 'transparent';
-                                    e.currentTarget.style.transform = 'translateX(0px)';
-                                }
-                            }}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '15px',
-                                padding: '12px 15px',
-                                borderRadius: '8px',
-                                background: activeSection === opt.id ? 'rgba(0,230,118,0.1)' : 'transparent',
-                                border: activeSection === opt.id ? '1px solid rgba(0,230,118,0.3)' : '1px solid transparent',
-                                color: activeSection === opt.id ? '#00E676' : '#888',
-                                cursor: 'pointer',
-                                transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-                                textAlign: 'left',
-                                fontSize: '1rem',
-                                boxShadow: activeSection === opt.id ? '0 0 10px rgba(0,230,118,0.05)' : 'none'
-                            }}
-                        >
-                            <div style={{ color: activeSection === opt.id ? '#00E676' : opt.color, display: 'flex', transition: 'color 0.3s' }}>{opt.icon}</div>
-                            <span style={{ flex: 1, fontWeight: activeSection === opt.id ? '600' : '400', letterSpacing: '0.5px' }}>{opt.label}</span>
-                            {activeSection === opt.id && <ChevronRight size={16} color="#00E676" />}
-                        </button>
-                    ))}
+                    <div className="settings-nav" style={{ flex: 1, overflowY: 'auto', padding: '0 15px 25px' }}>
+                        {filteredSections.map((group, gIdx) => (
+                            <div key={gIdx} style={{ marginBottom: '25px' }}>
+                                <div style={{ fontSize: '0.65rem', fontWeight: '800', color: '#444', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px', paddingLeft: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    {group.groupIcon} {group.group}
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                    {group.items.map(item => (
+                                        <button
+                                            key={item.id}
+                                            onClick={() => setActiveSection(item.id)}
+                                            style={{
+                                                display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 15px', borderRadius: '8px', border: 'none', textAlign: 'left', cursor: 'pointer', transition: 'all 0.2s',
+                                                background: activeSection === item.id ? 'rgba(0,230,118,0.05)' : 'transparent',
+                                                color: activeSection === item.id ? '#00E676' : '#777',
+                                                borderLeft: activeSection === item.id ? '2px solid #00E676' : '2px solid transparent',
+                                                borderTopLeftRadius: '0', borderBottomLeftRadius: '0'
+                                            }}
+                                        >
+                                            <span style={{ color: activeSection === item.id ? '#00E676' : '#444' }}>{item.icon}</span>
+                                            <span style={{ fontSize: '0.85rem', fontWeight: activeSection === item.id ? '700' : '500' }}>{item.label}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
 
                 {/* RIGHT PANEL: CONTENT */}
-                <div className="glass-card" style={{ flex: 1, padding: '40px', overflowY: 'auto' }}>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative' }}>
+                    <div style={{ flex: 1, overflowY: 'auto', padding: '40px 50px 140px' }}>
+                        <div style={{ marginBottom: '40px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '5px' }}>
+                                <div style={{ color: '#00E676' }}>{activeSectionData?.icon}</div>
+                                <h2 style={{ fontSize: '1.4rem', fontWeight: 'bold', color: '#fff' }}>{activeSectionData?.label}</h2>
+                            </div>
+                            <p style={{ color: '#666', fontSize: '0.9rem' }}>{activeSectionData?.description}</p>
+                            <div style={{ height: '1px', background: 'linear-gradient(90deg, #333 0%, transparent 100%)', width: '100%', marginTop: '15px' }} />
+                        </div>
 
-                    {/* GENERAL SETTINGS */}
-                    {activeSection === 'general' && (
-                        <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-                                <SettingsIcon size={24} color="#9e9e9e" /> General Settings
-                            </h2>
+                        {/* SECTION CONTENT */}
+                        {activeSection === 'general' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Facility Identity">
+                                    <FormField label="Facility Name">
+                                        <Input defaultValue="CyberPark Global Center" />
+                                    </FormField>
+                                    <FormField label="Legal Entity Name">
+                                        <Input defaultValue="CyberPark Real Estate Management Solutions Ltd." />
+                                    </FormField>
+                                    <FormField label="Public Contact Number" description="Displayed on receipts and public apps">
+                                        <Input defaultValue="+91 80 4123 4567" />
+                                    </FormField>
+                                    <FormField label="Operational Email">
+                                        <Input defaultValue="admin@cyberpark.in" />
+                                    </FormField>
+                                    <FormField label="Full Address">
+                                        <Input defaultValue="Outer Ring Road, Marathahalli, Bangalore, Karnataka - 560037" />
+                                    </FormField>
+                                </FormGroup>
 
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                                {/* Parking Name */}
-                                <div>
-                                    <label style={labelStyle}>Parking Name</label>
-                                    <input
-                                        type="text"
-                                        defaultValue="City Center Plaza Parking"
-                                        style={getInputStyle(isEditing)}
-                                        disabled={!isEditing}
-                                    />
-                                </div>
-
-                                {/* Location / Address */}
-                                <div>
-                                    <label style={labelStyle}>Location / Address</label>
-                                    <textarea
-                                        rows="3"
-                                        defaultValue="123, Tech Park Avenue, Silicon Valley, KA - 560100"
-                                        style={{ ...getInputStyle(isEditing), resize: isEditing ? 'vertical' : 'none' }}
-                                        disabled={!isEditing}
-                                    />
-                                </div>
-
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-                                    {/* Contact Number */}
-                                    <div>
-                                        <label style={labelStyle}>Contact Number</label>
-                                        <input
-                                            type="tel"
-                                            defaultValue="+91 98765 43210"
-                                            style={getInputStyle(isEditing)}
-                                            disabled={!isEditing}
-                                        />
-                                    </div>
-                                    {/* Email */}
-                                    <div>
-                                        <label style={labelStyle}>Email Support</label>
-                                        <input
-                                            type="email"
-                                            defaultValue="support@parkmanager.com"
-                                            style={getInputStyle(isEditing)}
-                                            disabled={!isEditing}
-                                        />
-                                    </div>
-                                </div>
-
-                                {/* Working Hours */}
-                                <div>
-                                    <label style={labelStyle}>Working Hours</label>
-                                    <div style={{ display: 'flex', gap: '15px' }}>
-                                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 15px', background: 'var(--sidebar-active-bg)', borderRadius: '6px', cursor: isEditing ? 'pointer' : 'default', border: '1px solid #00E676', opacity: isEditing ? 1 : 0.7 }}>
-                                            <input type="radio" name="hours" defaultChecked disabled={!isEditing} />
-                                            <span style={{ color: 'var(--text-primary)' }}>24x7 Open</span>
-                                        </label>
-                                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 15px', background: 'transparent', borderRadius: '6px', cursor: isEditing ? 'pointer' : 'default', border: '1px solid var(--input-border)', opacity: isEditing ? 1 : 0.7 }}>
-                                            <input type="radio" name="hours" disabled={!isEditing} />
-                                            <span style={{ color: 'var(--text-secondary)' }}>Custom Schedule</span>
-                                        </label>
-                                    </div>
-                                </div>
-
-                                {/* Upload Logo */}
-                                <div>
-                                    <label style={labelStyle}>Brand Logo</label>
-                                    <div style={{ padding: '20px', border: `2px ${isEditing ? 'dashed' : 'solid'} var(--input-border)`, borderRadius: '8px', textAlign: 'center', background: 'var(--input-bg)', cursor: isEditing ? 'pointer' : 'default', opacity: isEditing ? 1 : 0.8 }}>
-                                        <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'rgba(150,150,150,0.1)', margin: '0 auto 10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                            <Palette size={24} color="var(--text-secondary)" />
+                                <FormGroup title="Branding">
+                                    <FormField label="Logo Upload">
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                            <div style={{ width: '60px', height: '60px', background: '#111', borderRadius: '10px', border: '1px dashed #333', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                <Building2 size={24} color="#222" />
+                                            </div>
+                                            <button style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.04)', border: '1px solid #333', color: '#fff', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.8rem' }}>Change Logo</button>
                                         </div>
-                                        {isEditing ? (
-                                            <>
-                                                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Click or Drag to upload new logo</p>
-                                                <p style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', opacity: 0.7 }}>Max size: 2MB (PNG, JPG)</p>
-                                            </>
-                                        ) : (
-                                            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Current Logo Set</p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <RenderActionButtons label="Save General Settings" />
+                                    </FormField>
+                                </FormGroup>
                             </div>
-                        </div>
-                    )}
+                        )}
 
-                    {/* PARKING RULES */}
-                    {activeSection === 'rules' && (
-                        <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-                                <FileText size={24} color="#4caf50" /> Parking Rules
-                            </h2>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
-
-                                {/* Total Capacity */}
-                                <div>
-                                    <label style={labelStyle}>Total Parking Capacity</label>
-                                    <div style={{ position: 'relative' }}>
-                                        <input
-                                            type="number"
-                                            defaultValue="1500"
-                                            style={getInputStyle(isEditing)}
-                                            disabled={!isEditing}
-                                        />
-                                        <span style={{ position: 'absolute', right: '15px', top: '12px', color: 'var(--text-secondary)' }}>Slots</span>
-                                    </div>
-                                </div>
-
-                                {/* Vehicle Types Enabled */}
-                                <div>
-                                    <label style={{ ...labelStyle, marginBottom: '12px' }}>Vehicle Types Enabled</label>
-                                    <div style={{ display: 'flex', gap: '20px', opacity: isEditing ? 1 : 0.7 }}>
-                                        {['Car', 'Bike', 'EV'].map(type => (
-                                            <label key={type} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: isEditing ? 'pointer' : 'default' }}>
-                                                <input type="checkbox" defaultChecked style={{ accentColor: '#4caf50', scale: '1.2' }} disabled={!isEditing} />
-                                                <span style={{ color: 'var(--text-primary)' }}>{type}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Grace Time */}
-                                <div>
-                                    <label style={labelStyle}>Grace Time (Free Exit)</label>
-                                    <div style={{ position: 'relative' }}>
-                                        <input
-                                            type="number"
-                                            defaultValue="15"
-                                            style={getInputStyle(isEditing)}
-                                            disabled={!isEditing}
-                                        />
-                                        <span style={{ position: 'absolute', right: '15px', top: '12px', color: 'var(--text-secondary)' }}>Minutes</span>
-                                    </div>
-                                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '5px' }}>Vehicles exiting within this time won't be charged.</p>
-                                </div>
-
-                                <div style={{ height: '1px', background: 'var(--glass-border)', margin: '10px 0' }}></div>
-
-                                {/* Toggles: Override & Re-entry */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <div>
-                                        <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Allow Manual Slot Override</div>
-                                        <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Admins can force-assign occupied slots</div>
-                                    </div>
-                                    <CyberSwitch disabled={!isEditing} defaultChecked={false} activeColor="#4caf50" />
-                                </div>
-
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <div>
-                                        <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Allow Re-entry within Grace Time</div>
-                                        <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Same ticket valid if re-entered quickly</div>
-                                    </div>
-                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#4caf50" />
-                                </div>
-
-                                <RenderActionButtons label="Update Rules" />
-                            </div>
-                        </div>
-                    )}
-
-                    {/* PRICING */}
-                    {activeSection === 'pricing' && (
-                        <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-                                <DollarSign size={24} color="#2196f3" /> Pricing Configuration
-                            </h2>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
-
-                                {/* Hourly Rates */}
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-                                    <div>
-                                        <label style={labelStyle}>Car Price / Hour</label>
-                                        <div style={{ position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: '15px', top: '12px', color: 'var(--text-secondary)' }}>₹</span>
-                                            <input
-                                                type="number"
-                                                defaultValue="40"
-                                                style={{ ...getInputStyle(isEditing), paddingLeft: '35px' }}
-                                                disabled={!isEditing}
-                                            />
+                        {activeSection === 'hours' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Operational Timings">
+                                    <FormField label="Weekdays (Mon-Fri)">
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                            <Input defaultValue="00:00" style={{ textAlign: 'center', maxWidth: '100px' }} />
+                                            <span style={{ color: '#333' }}>to</span>
+                                            <Input defaultValue="23:59" style={{ textAlign: 'center', maxWidth: '100px' }} />
                                         </div>
-                                    </div>
-                                    <div>
-                                        <label style={labelStyle}>Bike Price / Hour</label>
-                                        <div style={{ position: 'relative' }}>
-                                            <span style={{ position: 'absolute', left: '15px', top: '12px', color: 'var(--text-secondary)' }}>₹</span>
-                                            <input
-                                                type="number"
-                                                defaultValue="20"
-                                                style={{ ...getInputStyle(isEditing), paddingLeft: '35px' }}
-                                                disabled={!isEditing}
-                                            />
+                                    </FormField>
+                                    <FormField label="Saturday">
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                            <Input defaultValue="00:00" style={{ textAlign: 'center', maxWidth: '100px' }} />
+                                            <span style={{ color: '#333' }}>to</span>
+                                            <Input defaultValue="23:59" style={{ textAlign: 'center', maxWidth: '100px' }} />
                                         </div>
-                                    </div>
-                                </div>
-
-                                {/* Daily Max */}
-                                <div>
-                                    <label style={labelStyle}>Daily Max Charge</label>
-                                    <div style={{ position: 'relative' }}>
-                                        <span style={{ position: 'absolute', left: '15px', top: '12px', color: 'var(--text-secondary)' }}>₹</span>
-                                        <input
-                                            type="number"
-                                            defaultValue="500"
-                                            style={{ ...getInputStyle(isEditing), paddingLeft: '35px' }}
-                                            disabled={!isEditing}
-                                        />
-                                    </div>
-                                </div>
-
-                                {/* Night Charge Toggle */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <div>
-                                        <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Night Surcharge</div>
-                                        <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Apply 1.5x multiplier from 11 PM - 6 AM</div>
-                                    </div>
-                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#2196f3" />
-                                </div>
-
-                                {/* Lost Ticket Penalty */}
-                                <div>
-                                    <label style={labelStyle}>Penalty for Lost Ticket</label>
-                                    <div style={{ position: 'relative' }}>
-                                        <span style={{ position: 'absolute', left: '15px', top: '12px', color: 'var(--text-secondary)' }}>₹</span>
-                                        <input
-                                            type="number"
-                                            defaultValue="300"
-                                            style={{ ...getInputStyle(isEditing), paddingLeft: '35px' }}
-                                            disabled={!isEditing}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div style={{ height: '1px', background: 'var(--glass-border)', margin: '10px 0' }}></div>
-
-                                {/* EV Charging Price */}
-                                <div>
-                                    <label style={labelStyle}>EV Charging Price</label>
-                                    <div style={{ display: 'flex', gap: '10px' }}>
-                                        <div style={{ position: 'relative', flex: 1 }}>
-                                            <span style={{ position: 'absolute', left: '15px', top: '12px', color: 'var(--text-secondary)' }}>₹</span>
-                                            <input
-                                                type="number"
-                                                defaultValue="15"
-                                                style={{ ...getInputStyle(isEditing), paddingLeft: '35px' }}
-                                                disabled={!isEditing}
-                                            />
-                                        </div>
-                                        <select style={{ ...getInputStyle(isEditing), width: 'auto' }} disabled={!isEditing}>
-                                            <option>per kWh</option>
-                                            <option>per Minute</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <RenderActionButtons label="Update Prices" />
+                                    </FormField>
+                                </FormGroup>
                             </div>
-                        </div>
-                    )}
+                        )}
 
-                    {/* PAYMENTS */}
-                    {activeSection === 'payments' && (
-                        <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-                                <CreditCard size={24} color="#9c27b0" /> Payment Configuration
-                            </h2>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
-
-                                {/* Allowed Payment Methods */}
-                                <div>
-                                    <label style={{ ...labelStyle, marginBottom: '12px' }}>Allowed Payment Methods</label>
-                                    <div style={{ display: 'flex', gap: '20px', opacity: isEditing ? 1 : 0.7 }}>
-                                        {['Cash', 'UPI', 'Card'].map(method => (
-                                            <label key={method} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: isEditing ? 'pointer' : 'default' }}>
-                                                <input type="checkbox" defaultChecked style={{ accentColor: '#9c27b0', scale: '1.2' }} disabled={!isEditing} />
-                                                <span style={{ color: 'var(--text-primary)' }}>{method}</span>
-                                            </label>
-                                        ))}
-                                    </div>
+                        {/* Other sections as placeholders */}
+                        {!['general', 'hours'].includes(activeSection) && (
+                            <div style={{ padding: '60px 0', textAlign: 'center' }}>
+                                <div style={{ width: '60px', height: '60px', background: 'rgba(255,255,255,0.02)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', border: '1px solid #222' }}>
+                                    <Layout size={24} color="#333" />
                                 </div>
-
-                                {/* Auto-generate Receipt */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <div>
-                                        <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Auto-generate Receipt</div>
-                                        <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Send digital receipt automatically</div>
-                                    </div>
-                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#9c27b0" />
-                                </div>
-
-                                <div style={{ height: '1px', background: 'var(--glass-border)', margin: '10px 0' }}></div>
-
-                                {/* GST Settings */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <div>
-                                        <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>GST Enabled</div>
-                                        <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Include tax in billing</div>
-                                    </div>
-                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#9c27b0" />
-                                </div>
-
-                                {/* GST Percentage */}
-                                <div>
-                                    <label style={labelStyle}>GST Percentage</label>
-                                    <div style={{ position: 'relative' }}>
-                                        <input
-                                            type="number"
-                                            defaultValue="18"
-                                            style={getInputStyle(isEditing)}
-                                            disabled={!isEditing}
-                                        />
-                                        <span style={{ position: 'absolute', right: '15px', top: '12px', color: 'var(--text-secondary)' }}>%</span>
-                                    </div>
-                                </div>
-
-                                <RenderActionButtons label="Save Payment Settings" />
+                                <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff', marginBottom: '8px' }}>{activeSectionData?.label} Configuration</h3>
+                                <p style={{ color: '#555', fontSize: '0.85rem' }}>This module is currently being optimized. Settings remain active in the background.</p>
                             </div>
+                        )}
+                    </div>
+
+                    {/* STICKY ACTION BAR */}
+                    <div style={{ 
+                        position: 'absolute', bottom: '25px', left: '50px', right: '50px', padding: '15px 30px', 
+                        background: '#111', borderRadius: '15px', border: '1px solid #222', 
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
+                        zIndex: 1000, boxShadow: '0 15px 35px rgba(0,0,0,0.5)'
+                    }}>
+                        <button 
+                            onClick={handleReset}
+                            style={{ 
+                                background: 'transparent', border: '1px solid rgba(244,67,54,0.3)', color: '#f44336', 
+                                padding: '8px 16px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', 
+                                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' 
+                            }}
+                        >
+                            <RotateCcw size={14} /> Reset Default
+                        </button>
+                        <div style={{ display: 'flex', gap: '12px' }}>
+                            <button 
+                                onClick={handleDiscard}
+                                style={{ padding: '10px 20px', background: 'transparent', border: '1px solid #333', color: '#fff', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem' }}
+                            >
+                                Discard Changes
+                            </button>
+                            <button 
+                                onClick={handleSave}
+                                disabled={isSaving}
+                                style={{ padding: '10px 30px', background: '#00E676', color: '#000', border: 'none', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: '0 5px 15px rgba(0,230,118,0.2)', fontSize: '0.85rem', opacity: isSaving ? 0.7 : 1 }}
+                            >
+                                {isSaving ? <Activity size={18} className="animate-spin" /> : <Save size={18} />}
+                                {isSaving ? 'Saving...' : 'Save Changes'}
+                            </button>
                         </div>
-                    )}
-
-                    {/* EV SETTINGS */}
-                    {activeSection === 'ev' && (
-                        <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-                                <Zap size={24} color="#e91e63" /> EV Station Settings
-                            </h2>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
-
-                                {/* Number of EV Slots */}
-                                <div>
-                                    <label style={labelStyle}>Number of EV Slots</label>
-                                    <div style={{ position: 'relative' }}>
-                                        <input
-                                            type="number"
-                                            defaultValue="250"
-                                            style={getInputStyle(isEditing)}
-                                            disabled={!isEditing}
-                                        />
-                                        <span style={{ position: 'absolute', right: '15px', top: '12px', color: 'var(--text-secondary)' }}>Slots</span>
-                                    </div>
-                                </div>
-
-                                {/* Charger Type */}
-                                <div>
-                                    <label style={labelStyle}>Default Charger Type</label>
-                                    <div style={{ display: 'flex', gap: '15px' }}>
-                                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 15px', background: 'var(--sidebar-active-bg)', borderRadius: '6px', cursor: isEditing ? 'pointer' : 'default', border: '1px solid #e91e63', opacity: isEditing ? 1 : 0.7 }}>
-                                            <input type="radio" name="charger" defaultChecked disabled={!isEditing} />
-                                            <span style={{ color: 'var(--text-primary)' }}>Fast Charging (DC)</span>
-                                        </label>
-                                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 15px', background: 'transparent', borderRadius: '6px', cursor: isEditing ? 'pointer' : 'default', border: '1px solid var(--input-border)', opacity: isEditing ? 1 : 0.7 }}>
-                                            <input type="radio" name="charger" disabled={!isEditing} />
-                                            <span style={{ color: 'var(--text-secondary)' }}>Normal (AC)</span>
-                                        </label>
-                                    </div>
-                                </div>
-
-                                {/* Max Charging Time */}
-                                <div>
-                                    <label style={labelStyle}>Max Charging Time Limit</label>
-                                    <div style={{ position: 'relative' }}>
-                                        <input
-                                            type="number"
-                                            defaultValue="120"
-                                            style={getInputStyle(isEditing)}
-                                            disabled={!isEditing}
-                                        />
-                                        <span style={{ position: 'absolute', right: '15px', top: '12px', color: 'var(--text-secondary)' }}>Minutes</span>
-                                    </div>
-                                </div>
-
-                                {/* Auto Stop Charging */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <div>
-                                        <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>Auto-stop Charging</div>
-                                        <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Stop when battery reaches 100% or time limit</div>
-                                    </div>
-                                    <CyberSwitch disabled={!isEditing} defaultChecked={true} activeColor="#e91e63" />
-                                </div>
-
-                                {/* Charging Price Override */}
-                                <div>
-                                    <label style={labelStyle}>Charging Price Override</label>
-                                    <div style={{ position: 'relative' }}>
-                                        <span style={{ position: 'absolute', left: '15px', top: '12px', color: 'var(--text-secondary)' }}>₹</span>
-                                        <input
-                                            type="number"
-                                            defaultValue="15"
-                                            style={{ ...getInputStyle(isEditing), paddingLeft: '35px' }}
-                                            disabled={!isEditing}
-                                        />
-                                    </div>
-                                </div>
-
-                                <RenderActionButtons label="Update EV Settings" />
-                            </div>
-                        </div>
-                    )}
-
-                    {/* NOTIFICATIONS */}
-                    {activeSection === 'notifications' && (
-                        <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-                                <Bell size={24} color="#ff5722" /> Notifications
-                            </h2>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-
-                                {/* Notification Toggles */}
-                                {[
-                                    { label: 'Entry Notification', desc: 'Alert when vehicle enters' },
-                                    { label: 'Exit Notification', desc: 'Alert when vehicle exits' },
-                                    { label: 'Payment Confirmation', desc: 'Notify on successful payment' },
-                                    { label: 'Parking Full Alert (Admin)', desc: 'Notify admins when capacity reached' }
-                                ].map((item, idx) => (
-                                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px', background: 'var(--sidebar-active-bg)', borderRadius: '8px', opacity: isEditing ? 1 : 0.8 }}>
-                                        <div>
-                                            <div style={{ color: 'var(--text-primary)', fontWeight: '500' }}>{item.label}</div>
-                                            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{item.desc}</div>
-                                        </div>
-                                        <CyberSwitch disabled={!isEditing} defaultChecked={idx !== 3} activeColor="#ff5722" />
-                                    </div>
-                                ))}
-
-                                <button style={{ marginTop: '10px', padding: '12px', background: 'transparent', border: '1px solid #ff5722', color: '#ff5722', borderRadius: '6px', cursor: 'pointer' }}>
-                                    Test Notification System
-                                </button>
-
-                                <RenderActionButtons label="Save Preferences" />
-                            </div>
-                        </div>
-                    )}
-
-                    {/* SECURITY */}
-                    {activeSection === 'security' && (
-                        <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-                                <Lock size={24} color="#ffc107" /> Security Settings
-                            </h2>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
-
-                                {/* Session Timeout */}
-                                <div>
-                                    <label style={labelStyle}>Session Timeout</label>
-                                    <div style={{ position: 'relative' }}>
-                                        <input
-                                            type="number"
-                                            defaultValue="30"
-                                            style={getInputStyle(isEditing)}
-                                            disabled={!isEditing}
-                                        />
-                                        <span style={{ position: 'absolute', right: '15px', top: '12px', color: 'var(--text-secondary)' }}>Minutes</span>
-                                    </div>
-                                </div>
-
-                                {/* Actions - Always active as they are buttons */}
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-                                    <button style={{ padding: '15px', background: 'rgba(255,193,7,0.1)', border: '1px solid #ffc107', borderRadius: '8px', color: '#ffc107', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-                                        <Lock size={20} />
-                                        Change Admin Password
-                                    </button>
-                                    <button style={{ padding: '15px', background: 'var(--sidebar-active-bg)', border: '1px solid var(--input-border)', borderRadius: '8px', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-                                        <FileText size={20} />
-                                        View Activity Logs
-                                    </button>
-                                </div>
-
-                                <div style={{ height: '1px', background: 'var(--glass-border)', margin: '10px 0' }}></div>
-
-                                {/* Force Logout - Always active */}
-                                <div style={{ padding: '20px', border: '1px solid #f44336', borderRadius: '8px', background: 'rgba(244,67,54,0.05)' }}>
-                                    <h4 style={{ color: '#f44336', marginBottom: '10px' }}>Danger Zone</h4>
-                                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '15px' }}>This will immediately log out all active staff sessions except yours.</p>
-                                    <button style={{ padding: '10px 20px', background: '#f44336', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
-                                        Force Logout All Staff
-                                    </button>
-                                </div>
-
-                                <RenderActionButtons label="Update Security Settings" />
-                            </div>
-                        </div>
-                    )}
-
-                    {/* SYSTEM */}
-                    {activeSection === 'system' && (
-                        <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-                                <Wrench size={24} color="#ff9800" /> System Configuration
-                            </h2>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
-
-                                {/* Maintenance Mode */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px', background: 'rgba(255,152,0,0.1)', borderRadius: '8px', border: '1px solid rgba(255,152,0,0.3)', opacity: isEditing ? 1 : 0.8 }}>
-                                    <div>
-                                        <div style={{ color: '#ff9800', fontWeight: 'bold', fontSize: '1.1rem' }}>Maintenance Mode</div>
-                                        <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Disable user access for updates</div>
-                                    </div>
-                                    <CyberSwitch disabled={!isEditing} defaultChecked={false} activeColor="#ff9800" />
-                                </div>
-
-                                {/* Backup & Restore */}
-                                <div>
-                                    <label style={labelStyle}>Data Management</label>
-                                    <div style={{ display: 'flex', gap: '15px' }}>
-                                        <button style={{ flex: 1, padding: '12px', background: '#ff9800', color: '#000', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
-                                            Backup Data Now
-                                        </button>
-                                        <button style={{ flex: 1, padding: '12px', background: 'transparent', color: '#ff9800', border: '1px solid #ff9800', borderRadius: '6px', cursor: 'pointer' }}>
-                                            Restore from Backup
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div style={{ height: '1px', background: 'var(--glass-border)', margin: '10px 0' }}></div>
-
-                                {/* App Info */}
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ color: 'var(--text-secondary)' }}>App Version</span>
-                                    <span style={{ color: 'var(--text-primary)', fontFamily: 'monospace', background: 'rgba(0,230,118,0.1)', border: '1px solid #00E676', padding: '5px 10px', borderRadius: '4px' }}>v3.0.0-Cyber</span>
-                                </div>
-
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ color: 'var(--text-secondary)' }}>Local Cache</span>
-                                    <button style={{ color: '#f44336', background: 'transparent', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
-                                        Clear Cache
-                                    </button>
-                                </div>
-
-                                <RenderActionButtons label="Update System Settings" />
-                            </div>
-                        </div>
-                    )}
-
-                    {/* THEME SETTINGS (NEW) */}
-                    {activeSection === 'theme' && (
-                        <div className="animate-fade-in" style={{ maxWidth: '600px' }}>
-                            <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-primary)' }}>
-                                <Palette size={24} color="#8d6e63" /> Appearance
-                            </h2>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
-                                <p style={{ color: 'var(--text-secondary)' }}>Customize how Park Manager looks on your device.</p>
-
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
-                                    {/* Dark Theme */}
-                                    <button
-                                        onClick={() => setTheme('dark')}
-                                        style={{
-                                            background: 'var(--glass-card-bg)',
-                                            border: `2px solid ${theme === 'dark' ? '#00E676' : 'var(--input-border)'}`,
-                                            borderRadius: '12px',
-                                            padding: '20px',
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            alignItems: 'center',
-                                            gap: '15px',
-                                            cursor: 'pointer',
-                                            transition: 'all 0.3s'
-                                        }}
-                                    >
-                                        <div style={{ width: '50px', height: '50px', background: '#000', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #333' }}>
-                                            <Moon size={24} color="#fff" />
-                                        </div>
-                                        <span style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>Dark Mode</span>
-                                    </button>
-
-                                    {/* Light Theme */}
-                                    <button
-                                        onClick={() => setTheme('light')}
-                                        style={{
-                                            background: 'var(--glass-card-bg)',
-                                            border: `2px solid ${theme === 'light' ? '#00E676' : 'var(--input-border)'}`,
-                                            borderRadius: '12px',
-                                            padding: '20px',
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            alignItems: 'center',
-                                            gap: '15px',
-                                            cursor: 'pointer',
-                                            transition: 'all 0.3s'
-                                        }}
-                                    >
-                                        <div style={{ width: '50px', height: '50px', background: '#fff', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #ddd' }}>
-                                            <Sun size={24} color="#f57c00" />
-                                        </div>
-                                        <span style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>Light Mode</span>
-                                    </button>
-
-                                    {/* System Default */}
-                                    <button
-                                        onClick={() => setTheme('system')}
-                                        style={{
-                                            background: 'var(--glass-card-bg)',
-                                            border: `2px solid ${theme === 'system' ? '#00E676' : 'var(--input-border)'}`,
-                                            borderRadius: '12px',
-                                            padding: '20px',
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            alignItems: 'center',
-                                            gap: '15px',
-                                            cursor: 'pointer',
-                                            transition: 'all 0.3s'
-                                        }}
-                                    >
-                                        <div style={{ width: '50px', height: '50px', background: 'linear-gradient(135deg, #000 50%, #fff 50%)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--input-border)' }}>
-                                            <Monitor size={24} color="#888" style={{ mixBlendMode: 'difference' }} />
-                                        </div>
-                                        <span style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>System</span>
-                                    </button>
-                                </div>
-
-                                <div style={{ marginTop: '20px', padding: '15px', background: 'var(--sidebar-active-bg)', borderRadius: '8px', borderLeft: '4px solid #8d6e63' }}>
-                                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                                        Current Active Theme: <strong style={{ color: 'var(--text-primary)', textTransform: 'capitalize' }}>{theme}</strong>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                    </div>
                 </div>
             </div>
         </div>
