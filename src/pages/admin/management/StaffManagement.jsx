@@ -40,7 +40,7 @@ const generateMockStaff = () => {
             deductions: Math.floor(Math.random() * 1000),
             bonus: Math.random() > 0.8 ? Math.floor(Math.random() * 3000) : 0,
             joinDate: `202${3 + Math.floor(Math.random())}-${Math.floor(1 + Math.random() * 12).toString().padStart(2, '0')}-${Math.floor(1 + Math.random() * 28).toString().padStart(2, '0')}`,
-            paymentStatus: Math.random() > 0.7 ? 'Paid' : 'Pending',
+            paymentStatus: Math.random() > 0.6 ? 'Paid' : Math.random() > 0.5 ? 'Processing' : 'Pending',
             avatarColor: ['#00E676', '#2979FF', '#FFC107', '#ba68c8', '#FF5722', '#00BCD4'][Math.floor(Math.random() * 6)],
             performance: Math.random() > 0.9 ? 'Top Performer' : null
         };
@@ -179,10 +179,24 @@ const StaffManagement = () => {
     };
 
     const handlePaySalary = (id) => {
-        if (window.confirm('Confirm salary payment for this employee?')) {
+        const member = staff.find(s => s.id === id);
+        if (window.confirm(`Confirm salary payment of ${formatCurrency(member.salary + (member.ot || 0) + (member.bonus || 0) - (member.deductions || 0))} to ${member.name}?`)) {
             actions.updateStaff(id, { paymentStatus: 'Paid' });
-            // In a real app, this would trigger a payment gateway or API call
-            alert('Salary payment processed successfully!');
+            alert(`Salary payment for ${member.name} processed successfully!`);
+        }
+    };
+
+    const handlePayAll = () => {
+        const pendingCount = staff.filter(s => s.paymentStatus !== 'Paid').length;
+        if (pendingCount === 0) return alert('All salaries are already paid.');
+        
+        if (window.confirm(`Are you sure you want to process payroll for ${pendingCount} employees? This action will initiate bank transfers.`)) {
+            staff.forEach(s => {
+                if (s.paymentStatus !== 'Paid') {
+                    actions.updateStaff(s.id, { paymentStatus: 'Paid' });
+                }
+            });
+            alert(`Successfully processed payroll for ${pendingCount} employees.`);
         }
     };
 
@@ -338,12 +352,15 @@ const StaffManagement = () => {
             stats.totalDeductions += s.deductions;
 
             const dept = s.role.split(' ')[0];
-            stats.deptCosts[dept] = (stats.deptCosts[dept] || 0) + s.salary + s.ot + (s.bonus || 0);
+            if (!stats.deptCosts[dept]) stats.deptCosts[dept] = { total: 0, count: 0 };
+            stats.deptCosts[dept].total += s.salary + s.ot + (s.bonus || 0);
+            stats.deptCosts[dept].count += 1;
         });
 
         const deptChartData = Object.keys(stats.deptCosts).map(key => ({
             name: key,
-            value: stats.deptCosts[key],
+            value: stats.deptCosts[key].total,
+            count: stats.deptCosts[key].count,
             color: key === 'Valet' ? '#00E676' :
                 key === 'Security' ? '#2979FF' :
                     key === 'Admin' ? '#ba68c8' :
@@ -351,9 +368,9 @@ const StaffManagement = () => {
         }));
 
         const pieData = [
-            { name: 'Base Salary', value: stats.totalPayroll, color: '#00E676' },
-            { name: 'Overtime', value: stats.totalOT, color: '#FFC107' },
-            { name: 'Bonuses', value: stats.totalBonus, color: '#2979FF' },
+            { name: 'Base Salary', value: stats.totalPayroll, amount: formatCurrency(stats.totalPayroll), color: '#00E676' },
+            { name: 'Overtime', value: stats.totalOT, amount: formatCurrency(stats.totalOT), color: '#FFC107' },
+            { name: 'Bonuses', value: stats.totalBonus, amount: formatCurrency(stats.totalBonus), color: '#2979FF' },
         ];
 
         return { ...stats, deptChartData, pieData };
@@ -610,17 +627,17 @@ const StaffManagement = () => {
                             </div>
                             <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div style={{ color: '#888', display: 'flex', alignItems: 'center', gap: '8px' }}><Clock size={16} /> Overtime Payout</div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#FFC107' }}>{formatCurrency(financialMetrics.totalOT)}</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(financialMetrics.totalOT)}</div>
                                 <div style={{ fontSize: '0.8rem', color: '#888' }}>This Month</div>
                             </div>
                             <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div style={{ color: '#888', display: 'flex', alignItems: 'center', gap: '8px' }}><TrendingUp size={16} /> Avg Salary</div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#00E676' }}>{formatCurrency(Math.floor(financialMetrics.totalPayroll / staff.length))}</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(Math.floor(financialMetrics.totalPayroll / staff.length))}</div>
                                 <div style={{ fontSize: '0.8rem', color: '#888' }}>Per Employee</div>
                             </div>
                             <div className="glass-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div style={{ color: '#888', display: 'flex', alignItems: 'center', gap: '8px' }}><Briefcase size={16} /> Total Deductions</div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#FF5252' }}>{formatCurrency(financialMetrics.totalDeductions)}</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#fff' }}>{formatCurrency(financialMetrics.totalDeductions)}</div>
                                 <div style={{ fontSize: '0.8rem', color: '#888' }}>PF / Tax</div>
                             </div>
                         </div>
@@ -635,8 +652,14 @@ const StaffManagement = () => {
                                             <XAxis dataKey="name" stroke="#555" />
                                             <YAxis stroke="#555" tickFormatter={(val) => `₹${val / 1000}k`} />
                                             <Tooltip
-                                                contentStyle={{ background: '#1a1a1a', border: '1px solid #333', borderRadius: '8px' }}
-                                                formatter={(val) => [formatCurrency(val), 'Cost']}
+                                                contentStyle={{ background: '#111', border: '1px solid #333', borderRadius: '8px' }}
+                                                formatter={(val, name, props) => [
+                                                    <div key="tip">
+                                                        <div style={{ color: '#fff', fontWeight: 'bold' }}>{formatCurrency(val)}</div>
+                                                        <div style={{ color: '#888', fontSize: '0.75rem' }}>Staff Count: {props.payload.count}</div>
+                                                    </div>,
+                                                    'Budget Allocation'
+                                                ]}
                                             />
                                             <Bar dataKey="value" fill="#00E676" radius={[4, 4, 0, 0]}>
                                                 {financialMetrics.deptChartData.map((entry, index) => (
@@ -681,9 +704,15 @@ const StaffManagement = () => {
                                         </div>
                                     </div>
                                     <div style={{ marginLeft: '20px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><div style={{ width: '12px', height: '12px', background: '#00E676', borderRadius: '2px' }} /> Base Salary</div>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><div style={{ width: '12px', height: '12px', background: '#FFC107', borderRadius: '2px' }} /> Overtime</div>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><div style={{ width: '12px', height: '12px', background: '#2979FF', borderRadius: '2px' }} /> Bonuses</div>
+                                        {financialMetrics.pieData.map((d, i) => (
+                                            <div key={i} style={{ display: 'flex', flexDirection: 'column' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem' }}>
+                                                    <div style={{ width: '8px', height: '8px', background: d.color, borderRadius: '2px' }} /> 
+                                                    {d.name}
+                                                </div>
+                                                <div style={{ fontSize: '0.9rem', fontWeight: 'bold', marginLeft: '16px', color: '#ccc' }}>{d.amount}</div>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                             </div>
@@ -691,7 +720,15 @@ const StaffManagement = () => {
 
                         {/* Detailed Salary Slips Table */}
                         <div className="glass-card" style={{ padding: '20px' }}>
-                            <h3 style={{ marginBottom: '20px', fontWeight: 'bold' }}>Payroll Entries (All Staff)</h3>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                                <h3 style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>Payroll Entries (All Staff)</h3>
+                                <button 
+                                    onClick={handlePayAll}
+                                    style={{ padding: '8px 16px', background: '#00E676', color: '#000', border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', boxShadow: '0 4px 10px rgba(0,230,118,0.2)' }}
+                                >
+                                    Pay All Pending
+                                </button>
+                            </div>
                             <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
                                 <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
                                     <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-secondary)', zIndex: 10 }}>
@@ -717,27 +754,27 @@ const StaffManagement = () => {
                                                 <td style={{ padding: '15px', fontWeight: 'bold' }}>{formatCurrency(s.salary + s.ot + s.bonus - s.deductions)}</td>
                                                 <td style={{ padding: '15px' }}>
                                                     <span style={{
-                                                        padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold',
-                                                        background: s.paymentStatus === 'Paid' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 193, 7, 0.1)',
-                                                        color: s.paymentStatus === 'Paid' ? '#00E676' : '#FFC107'
+                                                        padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px',
+                                                        background: s.paymentStatus === 'Paid' ? 'rgba(0, 230, 118, 0.1)' : s.paymentStatus === 'Processing' ? 'rgba(41, 121, 255, 0.1)' : 'rgba(255, 193, 7, 0.1)',
+                                                        color: s.paymentStatus === 'Paid' ? '#00E676' : s.paymentStatus === 'Processing' ? '#2979FF' : '#FFC107'
                                                     }}>
                                                         {s.paymentStatus || 'Pending'}
                                                     </span>
                                                 </td>
-                                                <td style={{ padding: '15px', display: 'flex', gap: '10px' }}>
-                                                    <button onClick={() => openEditModal(s)} style={{ color: '#aaa', background: 'none', border: 'none', cursor: 'pointer', marginRight: '5px' }}>Edit</button>
+                                                <td style={{ padding: '15px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                                    <button onClick={() => openEditModal(s)} style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #444', background: 'transparent', color: '#fff', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer' }}>Edit</button>
                                                     {s.paymentStatus !== 'Paid' && (
                                                         <button
                                                             onClick={() => handlePaySalary(s.id)}
                                                             style={{
                                                                 background: '#00E676', color: '#000', border: 'none', borderRadius: '4px',
-                                                                padding: '6px 12px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer'
+                                                                padding: '5px 12px', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer'
                                                             }}
                                                         >
                                                             Pay Salary
                                                         </button>
                                                     )}
-                                                    <button style={{ background: 'none', border: 'none', color: '#2979FF', cursor: 'pointer' }} title="Download Slip"><Download size={16} /></button>
+                                                    <button style={{ background: 'none', border: 'none', color: '#2979FF', cursor: 'pointer', padding: '5px' }} title="Download Payslip"><Download size={16} /></button>
                                                 </td>
                                             </tr>
                                         ))}
