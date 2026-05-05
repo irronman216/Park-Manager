@@ -36,7 +36,13 @@ import {
     Edit2,
     Trash2,
     Info as InfoIcon,
-    Layout
+    Layout,
+    Eye,
+    EyeOff,
+    CheckCircle2,
+    XCircle,
+    Wifi,
+    Wallet
 } from 'lucide-react';
 
 const Settings = () => {
@@ -44,6 +50,7 @@ const Settings = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [isSaving, setIsSaving] = useState(false);
     const [expandedFloor, setExpandedFloor] = useState('floor-1');
+    const [showApiKey, setShowApiKey] = useState(false);
 
     // INITIAL DEFAULTS (Base Data)
     const initialData = {
@@ -67,7 +74,22 @@ const Settings = () => {
             carRate: "40",
             bikeRate: "20",
             peakMultiplier: "1.5x",
-            evSurcharge: "10"
+            peakRange: "09:00 - 11:00, 17:00 - 20:00",
+            dynamicPricing: true,
+            minCharge: "Minimum 1 Hour",
+            evKwh: "15",
+            evIdle: "5",
+            evSeparate: true,
+            valetFee: "100",
+            washBasic: "250",
+            washHybrid: "500",
+            washDeep: "1200",
+            allowServiceOverride: true,
+            goldDiscount: "10",
+            onyxDiscount: "25",
+            firstTimeDiscount: true,
+            firstTimePercent: "15",
+            promoCodes: true
         },
         rules: {
             maxDuration: "24",
@@ -86,6 +108,27 @@ const Settings = () => {
             slotTransfer: false,
             maxVehicles: "3",
             blockBlacklist: true
+        },
+        payments: {
+            fastag: true,
+            fastagKey: "pk_live_51MhX8SJ...",
+            wallet: true,
+            minTopup: "500",
+            upi: true,
+            merchantId: "cyberpark@ybl",
+            cash: true,
+            card: true,
+            minWalletAlert: "100",
+            maxWalletLimit: "10000",
+            allowRefunds: true,
+            refundTime: "24 Hours",
+            apiEndpoint: "https://api.netc.org.in/v2/deduct",
+            autoDeductExit: true,
+            allowFastagBooking: true,
+            retryAttempts: "3",
+            fallbackMethod: "UPI / QR",
+            allowFailExit: false,
+            notifyFail: true
         },
         security: {
             timeout: "30 Minutes",
@@ -106,7 +149,7 @@ const Settings = () => {
     const [formData, setFormData] = useState(JSON.parse(JSON.stringify(initialData)));
     const [baseData, setBaseData] = useState(JSON.parse(JSON.stringify(initialData)));
 
-    // Floor & Zone State (Special handling)
+    // Floor & Zone State
     const [floors, setFloors] = useState([
         { id: 'floor-1', name: 'Basement 1', level: 'B1', total: 150, active: 145, status: 'Active' },
         { id: 'floor-2', name: 'Basement 2', level: 'B2', total: 200, active: 190, status: 'Active' },
@@ -115,16 +158,16 @@ const Settings = () => {
 
     const [zones, setZones] = useState({
         'floor-1': [
-            { id: 'z1', name: 'Zone A', type: 'General', slots: 100, pricingOverride: false },
-            { id: 'z2', name: 'Zone B', type: 'EV', slots: 50, pricingOverride: true },
+            { id: 'z1', name: 'Zone A', type: 'General', rate: '40', override: false },
+            { id: 'z2', name: 'Zone B', type: 'EV', rate: '50', override: true },
         ],
         'floor-2': [
-            { id: 'z3', name: 'Zone C', type: 'Premium', slots: 100, pricingOverride: true },
-            { id: 'z4', name: 'Zone D', type: 'Disabled', slots: 50, pricingOverride: false },
-            { id: 'z5', name: 'Zone E', type: 'VIP', slots: 50, pricingOverride: true },
+            { id: 'z3', name: 'Zone C', type: 'Premium', rate: '80', override: true },
+            { id: 'z4', name: 'Zone D', type: 'Disabled', rate: '40', override: false },
+            { id: 'z5', name: 'Zone E', type: 'VIP', rate: '150', override: true },
         ],
         'floor-3': [
-            { id: 'z6', name: 'Public G', type: 'General', slots: 100, pricingOverride: false },
+            { id: 'z6', name: 'Public G', type: 'General', rate: '40', override: false },
         ]
     });
 
@@ -227,19 +270,42 @@ const Settings = () => {
 
     const handleResetToFactory = () => {
         if (window.confirm('Reset this section to factory defaults?')) {
+            const defaultSection = initialData[activeSection] || {};
             setFormData(prev => ({
                 ...prev,
-                [activeSection]: JSON.parse(JSON.stringify(initialData[activeSection]))
+                [activeSection]: JSON.parse(JSON.stringify(defaultSection))
             }));
             alert('Section reset to default.');
         }
     };
 
     const handleZoneToggle = (floorId, zoneId) => {
-        setZones(prev => ({
-            ...prev,
-            [floorId]: prev[floorId].map(z => z.id === zoneId ? { ...z, pricingOverride: !z.pricingOverride } : z)
-        }));
+        setZones(prev => {
+            const newZones = { ...prev };
+            if (floorId) {
+                newZones[floorId] = prev[floorId].map(z => z.id === zoneId ? { ...z, override: !z.override } : z);
+            } else {
+                // Search all floors if floorId not provided
+                Object.keys(newZones).forEach(f => {
+                    newZones[f] = newZones[f].map(z => z.id === zoneId ? { ...z, override: !z.override } : z);
+                });
+            }
+            return newZones;
+        });
+    };
+
+    const handleZoneRateChange = (floorId, zoneId, value) => {
+        setZones(prev => {
+            const newZones = { ...prev };
+            if (floorId) {
+                newZones[floorId] = prev[floorId].map(z => z.id === zoneId ? { ...z, rate: value } : z);
+            } else {
+                Object.keys(newZones).forEach(f => {
+                    newZones[f] = newZones[f].map(z => z.id === zoneId ? { ...z, rate: value } : z);
+                });
+            }
+            return newZones;
+        });
     };
 
     // UI COMPONENTS
@@ -264,7 +330,7 @@ const Settings = () => {
     const Input = ({ value, onChange, ...props }) => (
         <input 
             {...props}
-            value={value}
+            value={value || ''}
             onChange={(e) => onChange(e.target.value)}
             style={{ 
                 width: '100%', padding: '12px 16px', background: 'rgba(0,0,0,0.4)', border: '1px solid #222', borderRadius: '10px', color: '#fff', fontSize: '0.95rem', outline: 'none', transition: 'all 0.2s',
@@ -300,13 +366,13 @@ const Settings = () => {
     const SelectInput = ({ options, value, onChange }) => (
         <div style={{ position: 'relative' }}>
             <select 
-                value={value}
+                value={value || ''}
                 onChange={(e) => onChange(e.target.value)}
                 style={{ width: '100%', padding: '12px 16px', background: 'rgba(0,0,0,0.4)', border: '1px solid #222', borderRadius: '10px', color: '#fff', outline: 'none', cursor: 'pointer', appearance: 'none', fontSize: '0.9rem' }}
             >
                 {options.map(opt => <option key={opt} value={opt} style={{ background: '#111' }}>{opt}</option>)}
             </select>
-            <ChevronRight size={14} color="#555" style={{ position: 'absolute', right: '15px', top: '16px', transform: 'rotate(90deg)' }} />
+            <ChevronRight size={14} color="#555" style={{ position: 'absolute', right: '15px', top: '16px', transform: 'rotate(90deg)', pointerEvents: 'none' }} />
         </div>
     );
 
@@ -469,6 +535,221 @@ const Settings = () => {
                             </div>
                         )}
 
+                        {/* SECTION: PRICING ENGINE */}
+                        {activeSection === 'pricing' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Rate Logic" subtitle="Core hourly billing parameters.">
+                                    <FormField label="Base Rate (Car/hr)">
+                                        <div style={{ position: 'relative' }}>
+                                            <span style={{ position: 'absolute', left: '15px', top: '14px', color: '#444', fontSize: '0.9rem' }}>₹</span>
+                                            <Input value={formData.pricing.carRate} onChange={(v) => handleInputChange('pricing', 'carRate', v)} style={{ paddingLeft: '30px', maxWidth: '250px' }} />
+                                        </div>
+                                    </FormField>
+                                    <FormField label="Base Rate (Bike/hr)">
+                                        <div style={{ position: 'relative' }}>
+                                            <span style={{ position: 'absolute', left: '15px', top: '14px', color: '#444', fontSize: '0.9rem' }}>₹</span>
+                                            <Input value={formData.pricing.bikeRate} onChange={(v) => handleInputChange('pricing', 'bikeRate', v)} style={{ paddingLeft: '30px', maxWidth: '250px' }} />
+                                        </div>
+                                    </FormField>
+                                    <FormField label="Peak Hour Time Range Picker" description="Define custom windows for multiplier applications">
+                                        <Input value={formData.pricing.peakRange} onChange={(v) => handleInputChange('pricing', 'peakRange', v)} />
+                                    </FormField>
+                                    <FormField label="Peak Multiplier">
+                                        <Input value={formData.pricing.peakMultiplier} onChange={(v) => handleInputChange('pricing', 'peakMultiplier', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Enable Dynamic/Surge Pricing" description="System automatically adjusts rates based on occupancy">
+                                        <Toggle active={formData.pricing.dynamicPricing} onClick={() => handleInputChange('pricing', 'dynamicPricing', !formData.pricing.dynamicPricing)} />
+                                    </FormField>
+                                    <FormField label="Minimum Charge Policy" description="e.g. Charge minimum 1 hour even if parked less">
+                                        <SelectInput options={['No Minimum', 'Minimum 1 Hour', 'Minimum 2 Hours']} value={formData.pricing.minCharge} onChange={(v) => handleInputChange('pricing', 'minCharge', v)} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: Zone-Based Pricing" subtitle="Custom overrides for specific physical areas.">
+                                    <div style={{ width: '100%', borderRadius: '12px', border: '1px solid #222', overflow: 'hidden' }}>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                                            <thead style={{ background: 'rgba(255,255,255,0.02)' }}>
+                                                <tr style={{ borderBottom: '1px solid #222' }}>
+                                                    {['Zone Name', 'Rate Override', 'Premium Surcharge', 'Logic'].map(h => (
+                                                        <th key={h} style={{ padding: '12px 20px', fontSize: '0.7rem', color: '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>{h}</th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {Object.keys(zones).flatMap(fId => zones[fId].map(z => ({...z, floorId: fId}))).map(z => (
+                                                    <tr key={z.id} style={{ borderBottom: '1px solid #111' }}>
+                                                        <td style={{ padding: '12px 20px', fontSize: '0.85rem', color: '#fff' }}>{z.name} <span style={{ fontSize: '0.7rem', color: '#333' }}>({z.type})</span></td>
+                                                        <td style={{ padding: '12px 20px' }}>
+                                                            <div style={{ position: 'relative' }}>
+                                                                <span style={{ position: 'absolute', left: '10px', top: '10px', color: '#333', fontSize: '0.8rem' }}>₹</span>
+                                                                <Input 
+                                                                    value={z.rate} 
+                                                                    onChange={(v) => handleZoneRateChange(z.floorId, z.id, v)} 
+                                                                    disabled={!z.override}
+                                                                    style={{ padding: '8px 10px 8px 25px', fontSize: '0.8rem', maxWidth: '100px', opacity: z.override ? 1 : 0.3 }} 
+                                                                />
+                                                            </div>
+                                                        </td>
+                                                        <td style={{ padding: '12px 20px', fontSize: '0.8rem', color: '#444' }}>{z.type === 'Premium' ? '₹40' : '—'}</td>
+                                                        <td style={{ padding: '12px 20px' }}>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                                <span style={{ fontSize: '0.7rem', color: z.override ? '#444' : '#00E676' }}>Base</span>
+                                                                <Toggle active={z.override} onClick={() => handleZoneToggle(z.floorId, z.id)} />
+                                                                <span style={{ fontSize: '0.7rem', color: z.override ? '#00E676' : '#444' }}>Custom</span>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 3: EV Charging Rates">
+                                    <FormField label="Rate per kWh (₹)">
+                                        <Input value={formData.pricing.evKwh} onChange={(v) => handleInputChange('pricing', 'evKwh', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Idle Penalty (₹/min)" description="Applied after charging is 100% complete">
+                                        <Input value={formData.pricing.evIdle} onChange={(v) => handleInputChange('pricing', 'evIdle', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Charge Parking Fee Separately">
+                                        <Toggle active={formData.pricing.evSeparate} onClick={() => handleInputChange('pricing', 'evSeparate', !formData.pricing.evSeparate)} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 4: Service Pricing">
+                                    <FormField label="Valet Base Fee (₹)">
+                                        <Input value={formData.pricing.valetFee} onChange={(v) => handleInputChange('pricing', 'valetFee', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Car Wash Tiers (₹)">
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
+                                            <div style={{ position: 'relative' }}>
+                                                <span style={{ position: 'absolute', left: '10px', top: '12px', color: '#333', fontSize: '0.8rem' }}>B:</span>
+                                                <Input value={formData.pricing.washBasic} onChange={(v) => handleInputChange('pricing', 'washBasic', v)} style={{ paddingLeft: '30px' }} />
+                                            </div>
+                                            <div style={{ position: 'relative' }}>
+                                                <span style={{ position: 'absolute', left: '10px', top: '12px', color: '#333', fontSize: '0.8rem' }}>H:</span>
+                                                <Input value={formData.pricing.washHybrid} onChange={(v) => handleInputChange('pricing', 'washHybrid', v)} style={{ paddingLeft: '30px' }} />
+                                            </div>
+                                            <div style={{ position: 'relative' }}>
+                                                <span style={{ position: 'absolute', left: '10px', top: '12px', color: '#333', fontSize: '0.8rem' }}>D:</span>
+                                                <Input value={formData.pricing.washDeep} onChange={(v) => handleInputChange('pricing', 'washDeep', v)} style={{ paddingLeft: '30px' }} />
+                                            </div>
+                                        </div>
+                                    </FormField>
+                                    <FormField label="Allow Admin Override per Booking">
+                                        <Toggle active={formData.pricing.allowServiceOverride} onClick={() => handleInputChange('pricing', 'allowServiceOverride', !formData.pricing.allowServiceOverride)} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 5: Discount Rules">
+                                    <FormField label="ParkPass Gold Discount (%)">
+                                        <Input value={formData.pricing.goldDiscount} onChange={(v) => handleInputChange('pricing', 'goldDiscount', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="ParkPass Onyx Discount (%)">
+                                        <Input value={formData.pricing.onyxDiscount} onChange={(v) => handleInputChange('pricing', 'onyxDiscount', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="First-time User Discount">
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                            <Toggle active={formData.pricing.firstTimeDiscount} onClick={() => handleInputChange('pricing', 'firstTimeDiscount', !formData.pricing.firstTimeDiscount)} />
+                                            {formData.pricing.firstTimeDiscount && <Input value={formData.pricing.firstTimePercent} onChange={(v) => handleInputChange('pricing', 'firstTimePercent', v)} style={{ maxWidth: '80px', textAlign: 'center' }} />}
+                                            {formData.pricing.firstTimeDiscount && <span style={{ color: '#333' }}>%</span>}
+                                        </div>
+                                    </FormField>
+                                    <FormField label="Enable Promo Code Engine">
+                                        <Toggle active={formData.pricing.promoCodes} onClick={() => handleInputChange('pricing', 'promoCodes', !formData.pricing.promoCodes)} />
+                                    </FormField>
+                                </FormGroup>
+                            </div>
+                        )}
+
+                        {/* SECTION: PAYMENT METHODS */}
+                        {activeSection === 'payments' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Accepted Methods" subtitle="Enable or disable customer payment options.">
+                                    {[
+                                        { id: 'fastag', label: 'FASTag Integration', icon: <Wifi size={18} color="#00E676" />, detail: 'Auto-deduction at gantry' },
+                                        { id: 'wallet', label: 'In-App Wallet', icon: <Wallet size={18} color="#2979FF" />, detail: 'Virtual credits' },
+                                        { id: 'upi', label: 'UPI / Static QR', icon: <DollarSign size={18} color="#FFD600" />, detail: 'Direct transfers' },
+                                        { id: 'cash', label: 'Cash Payments', icon: <DollarSign size={18} color="#666" />, detail: 'Manual gate entry' },
+                                        { id: 'card', label: 'Card (POS)', icon: <CreditCard size={18} color="#f44336" />, detail: 'Physical terminal' },
+                                    ].map(method => (
+                                        <div key={method.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '650px', padding: '15px 20px', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid #222', marginBottom: '10px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                                <div style={{ padding: '8px', background: '#000', borderRadius: '8px', border: '1px solid #222' }}>{method.icon}</div>
+                                                <div>
+                                                    <h4 style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 'bold' }}>{method.label}</h4>
+                                                    <p style={{ color: '#444', fontSize: '0.75rem' }}>{method.detail}</p>
+                                                </div>
+                                            </div>
+                                            <Toggle active={formData.payments[method.id]} onClick={() => handleInputChange('payments', method.id, !formData.payments[method.id])} />
+                                        </div>
+                                    ))}
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: Wallet Settings">
+                                    <FormField label="Min Balance Alert (₹)" description="Notify user when balance drops below this">
+                                        <Input value={formData.payments.minWalletAlert} onChange={(v) => handleInputChange('payments', 'minWalletAlert', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Max Top-up Limit (₹)">
+                                        <Input value={formData.payments.maxWalletLimit} onChange={(v) => handleInputChange('payments', 'maxWalletLimit', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Allow Wallet Refunds">
+                                        <Toggle active={formData.payments.allowRefunds} onClick={() => handleInputChange('payments', 'allowRefunds', !formData.payments.allowRefunds)} />
+                                    </FormField>
+                                    <FormField label="Refund Processing Time">
+                                        <SelectInput options={['Instant', '24 Hours', '3-5 Working Days']} value={formData.payments.refundTime} onChange={(v) => handleInputChange('payments', 'refundTime', v)} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 3: FASTag Integration">
+                                    <FormField label="API Gateway URL">
+                                        <Input value={formData.payments.apiEndpoint} onChange={(v) => handleInputChange('payments', 'apiEndpoint', v)} />
+                                    </FormField>
+                                    <FormField label="Secret API Key">
+                                        <div style={{ position: 'relative' }}>
+                                            <Input 
+                                                type={showApiKey ? "text" : "password"} 
+                                                value={formData.payments.fastagKey} 
+                                                onChange={(v) => handleInputChange('payments', 'fastagKey', v)} 
+                                                style={{ paddingRight: '45px' }}
+                                            />
+                                            <button onClick={() => setShowApiKey(!showApiKey)} style={{ position: 'absolute', right: '15px', top: '12px', background: 'none', border: 'none', color: '#444', cursor: 'pointer' }}>
+                                                {showApiKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                                            </button>
+                                        </div>
+                                    </FormField>
+                                    <div style={{ display: 'flex', gap: '30px', marginTop: '10px' }}>
+                                        <FormField label="Auto-deduct on Exit">
+                                            <Toggle active={formData.payments.autoDeductExit} onClick={() => handleInputChange('payments', 'autoDeductExit', !formData.payments.autoDeductExit)} />
+                                        </FormField>
+                                        <FormField label="Allow for Advance Bookings">
+                                            <Toggle active={formData.payments.allowFastagBooking} onClick={() => handleInputChange('payments', 'allowFastagBooking', !formData.payments.allowFastagBooking)} />
+                                        </FormField>
+                                    </div>
+                                    <div style={{ marginTop: '20px', padding: '12px 20px', background: 'rgba(0,230,118,0.03)', borderRadius: '10px', border: '1px solid rgba(0,230,118,0.1)', display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                                        <CheckCircle2 size={16} color="#00E676" />
+                                        <span style={{ fontSize: '0.8rem', color: '#00E676', fontWeight: 'bold' }}>Gateway Connected: Production Mode</span>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 4: Failure Handling">
+                                    <FormField label="Max Retry Attempts">
+                                        <Input value={formData.payments.retryAttempts} onChange={(v) => handleInputChange('payments', 'retryAttempts', v)} style={{ maxWidth: '100px' }} />
+                                    </FormField>
+                                    <FormField label="Fallback Method">
+                                        <SelectInput options={['Manual Cash', 'UPI / QR', 'Decline Exit']} value={formData.payments.fallbackMethod} onChange={(v) => handleInputChange('payments', 'fallbackMethod', v)} />
+                                    </FormField>
+                                    <FormField label="Allow Exit on System Failure" description="Log for manual recovery later">
+                                        <Toggle active={formData.payments.allowFailExit} onClick={() => handleInputChange('payments', 'allowFailExit', !formData.payments.allowFailExit)} />
+                                    </FormField>
+                                    <FormField label="Failure Alert to Admin">
+                                        <Toggle active={formData.payments.notifyFail} onClick={() => handleInputChange('payments', 'notifyFail', !formData.payments.notifyFail)} />
+                                    </FormField>
+                                </FormGroup>
+                            </div>
+                        )}
+
                         {/* SECTION: ZONES & FLOORS */}
                         {activeSection === 'zones' && (
                             <div className="animate-fade-in">
@@ -538,7 +819,7 @@ const Settings = () => {
                                                                                         </td>
                                                                                         <td style={{ padding: '12px 10px', fontSize: '0.85rem', color: '#888' }}>{z.slots}</td>
                                                                                         <td style={{ padding: '12px 10px' }}>
-                                                                                            <Toggle active={z.pricingOverride} onClick={() => handleZoneToggle(f.id, z.id)} />
+                                                                                            <Toggle active={z.override} onClick={() => handleZoneToggle(f.id, z.id)} />
                                                                                         </td>
                                                                                         <td style={{ padding: '12px 10px', textAlign: 'right' }}>
                                                                                             <button style={{ background: 'transparent', border: 'none', color: '#333', cursor: 'pointer' }}><Trash2 size={16} /></button>
@@ -641,39 +922,8 @@ const Settings = () => {
                             </div>
                         )}
 
-                        {/* SECTION: PRICING */}
-                        {activeSection === 'pricing' && (
-                            <div className="animate-fade-in">
-                                <FormGroup title="Rate Logic">
-                                    <FormField label="Base Rate (Car/hr)">
-                                        <Input value={formData.pricing.carRate} onChange={(v) => handleInputChange('pricing', 'carRate', v)} style={{ maxWidth: '200px' }} />
-                                    </FormField>
-                                    <FormField label="Peak Multiplier">
-                                        <Input value={formData.pricing.peakMultiplier} onChange={(v) => handleInputChange('pricing', 'peakMultiplier', v)} style={{ maxWidth: '150px' }} />
-                                    </FormField>
-                                </FormGroup>
-                            </div>
-                        )}
-
-                        {/* SECTION: SECURITY */}
-                        {(activeSection === 'security' || activeSection === 'sessions' || activeSection === 'access') && (
-                            <div className="animate-fade-in">
-                                <FormGroup title="Administrative Security">
-                                    <FormField label="Auto-Logout Policy">
-                                        <SelectInput options={['15 Minutes', '30 Minutes', '1 Hour', '24 Hours']} value={formData.security.timeout} onChange={(v) => handleInputChange('security', 'timeout', v)} />
-                                    </FormField>
-                                    <FormField label="Two-Factor Authentication">
-                                        <Toggle active={formData.security.twoFactor} onClick={() => handleInputChange('security', 'twoFactor', !formData.security.twoFactor)} />
-                                    </FormField>
-                                    <FormField label="Enforce ANPR Sensitivity">
-                                        <SelectInput options={['Low', 'Medium', 'High (Recommended)', 'Ultra']} value={formData.security.anprSensitivity} onChange={(v) => handleInputChange('security', 'anprSensitivity', v)} />
-                                    </FormField>
-                                </FormGroup>
-                            </div>
-                        )}
-
-                        {/* Fallback for Dev */}
-                        {!['general', 'hours', 'zones', 'rules', 'pricing', 'security', 'sessions', 'access'].includes(activeSection) && (
+                        {/* Fallback Section */}
+                        {!['general', 'hours', 'pricing', 'payments', 'zones', 'rules', 'security', 'access', 'sessions'].includes(activeSection) && (
                             <div style={{ padding: '80px 20px', textAlign: 'center' }}>
                                 <div style={{ width: '70px', height: '70px', background: 'rgba(255,255,255,0.02)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 25px', border: '1px solid #222' }}>
                                     <Wrench size={28} color="#222" />
