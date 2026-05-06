@@ -142,6 +142,95 @@ const Settings = () => {
             overbooking: true,
             buffer: "5%",
             reserved: "25"
+        },
+        tax: {
+            businessName: "CyberPark Global Center",
+            gstNumber: "29AAAAA0000A1Z5",
+            panNumber: "ABCDE1234F",
+            businessType: "Pvt Ltd",
+            registrationState: "Karnataka",
+            displayGstOnInvoice: true,
+            gstRateParking: "18",
+            gstRateServices: "12",
+            showTaxBreakup: true,
+            applyGstOnSubscriptions: true,
+            exemptDisabledTax: false,
+            invoicePrefix: "PKM-INV-",
+            invoiceFormat: "Sequential",
+            invoiceFooter: "Thank you for parking with us",
+            autoSendEmail: true,
+            autoSendWhatsapp: false,
+            includeItemizedBreakdown: true,
+            receiptFormat: "PDF",
+            sendReceiptImmediately: true,
+            allowDownloadPast: true,
+            receiptValidity: "365 Days"
+        },
+        fines: {
+            overstayGrace: "15",
+            fineRateAfterGrace: "100",
+            maxFineCap: "500",
+            escalateFine: true,
+            escalatedFineRate: "200",
+            unauthorizedZoneFine: "250",
+            wrongVehicleFine: "150",
+            vipUnauthorizedFine: "1000",
+            autoIssueFineAnpr: true,
+            requirePhotoEvidence: true,
+            notifApp: true,
+            notifSms: true,
+            notifWhatsapp: false,
+            paymentDeadline: "24 Hours",
+            blockEntryIfUnpaid: true,
+            allowDispute: true,
+            disputeReviewPeriod: "72",
+            reminderHours: "12",
+            escalateLegalDays: "30",
+            escalateLegalEnabled: false,
+            notifyAdminDispute: true,
+            autoWaiveGoldFirst: true
+        },
+        access: {
+            allowMultiLogin: false,
+            sessionLimit: "3",
+            idleTimeout: "30",
+            requireMfaAdmin: true,
+            roles: [
+                { id: 1, name: 'Super Admin', permissions: ['all'] },
+                { id: 2, name: 'Facility Manager', permissions: ['pricing', 'zones', 'reports'] },
+                { id: 3, name: 'Operator', permissions: ['fines', 'surveillance'] }
+            ]
+        },
+        security: {
+            passwordRotation: "90",
+            minPasswordLength: "12",
+            accountLockout: "5",
+            lockoutDuration: "15",
+            ipWhitelistEnabled: false,
+            anprSensitivity: "High (Recommended)",
+            cctvRetention: "30",
+            encryptionLevel: "AES-256",
+            twoFactor: true,
+            rotation: false,
+            retention: "90 Days"
+        },
+        audit: {
+            logRetention: "180",
+            trackIp: true,
+            trackDevice: true,
+            notifyCriticalChanges: true,
+            autoExportLogs: false,
+            exportFrequency: "Weekly"
+        },
+        surveillance: {
+            anprEnabled: true,
+            faceDetection: false,
+            cloudBackup: true,
+            cameraFeeds: [
+                { id: 'cam-1', name: 'Entry Gantry 1', status: 'Online', ip: '192.168.1.50' },
+                { id: 'cam-2', name: 'Exit Gantry 1', status: 'Online', ip: '192.168.1.51' },
+                { id: 'cam-3', name: 'Basement A1', status: 'Offline', ip: '192.168.1.60' }
+            ]
         }
     };
 
@@ -352,13 +441,13 @@ const Settings = () => {
         <div 
             onClick={onClick}
             style={{ 
-                width: '46px', height: '24px', background: active ? '#00E676' : '#222', borderRadius: '13px', position: 'relative', cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                border: `1px solid ${active ? '#00E676' : '#333'}`
+                width: '46px', height: '24px', background: !!active ? '#00E676' : '#222', borderRadius: '13px', position: 'relative', cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                border: `1px solid ${!!active ? '#00E676' : '#333'}`
             }}
         >
             <div style={{ 
-                width: '18px', height: '18px', background: active ? '#000' : '#666', borderRadius: '50%', position: 'absolute', top: '2px', left: active ? '25px' : '3px', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                boxShadow: active ? '0 2px 4px rgba(0,0,0,0.3)' : 'none'
+                width: '18px', height: '18px', background: !!active ? '#000' : '#666', borderRadius: '50%', position: 'absolute', top: '2px', left: !!active ? '25px' : '3px', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                boxShadow: !!active ? '0 2px 4px rgba(0,0,0,0.3)' : 'none'
             }} />
         </div>
     );
@@ -750,6 +839,181 @@ const Settings = () => {
                             </div>
                         )}
 
+                        {/* SECTION: TAX & INVOICING */}
+                        {activeSection === 'tax' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Business & Tax Identity" subtitle="Core identification for fiscal compliance.">
+                                    <FormField label="Legal Business Name">
+                                        <Input value={formData.tax.businessName} onChange={(v) => handleInputChange('tax', 'businessName', v)} />
+                                    </FormField>
+                                    <FormField label="GST Registration Number">
+                                        <Input value={formData.tax.gstNumber} onChange={(v) => handleInputChange('tax', 'gstNumber', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="PAN Number">
+                                        <Input value={formData.tax.panNumber} onChange={(v) => handleInputChange('tax', 'panNumber', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="Business Type">
+                                        <SelectInput options={['Pvt Ltd', 'LLP', 'Proprietorship', 'Partnership']} value={formData.tax.businessType} onChange={(v) => handleInputChange('tax', 'businessType', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="State of Registration">
+                                        <SelectInput options={['Karnataka', 'Maharashtra', 'Delhi', 'Tamil Nadu', 'Telangana']} value={formData.tax.registrationState} onChange={(v) => handleInputChange('tax', 'registrationState', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="Display GST number on all invoices">
+                                        <Toggle active={formData.tax.displayGstOnInvoice} onClick={() => handleInputChange('tax', 'displayGstOnInvoice', !formData.tax.displayGstOnInvoice)} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: Tax Configuration" subtitle="Define applicable GST rates and rules.">
+                                    <FormField label="GST Rate on Parking (%)">
+                                        <Input value={formData.tax.gstRateParking} onChange={(v) => handleInputChange('tax', 'gstRateParking', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="GST Rate on Services (%)">
+                                        <Input value={formData.tax.gstRateServices} onChange={(v) => handleInputChange('tax', 'gstRateServices', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Show tax breakup separately (CGST + SGST)">
+                                        <Toggle active={formData.tax.showTaxBreakup} onClick={() => handleInputChange('tax', 'showTaxBreakup', !formData.tax.showTaxBreakup)} />
+                                    </FormField>
+                                    <FormField label="Apply GST on ParkPass subscriptions">
+                                        <Toggle active={formData.tax.applyGstOnSubscriptions} onClick={() => handleInputChange('tax', 'applyGstOnSubscriptions', !formData.tax.applyGstOnSubscriptions)} />
+                                    </FormField>
+                                    <FormField label="Exempt disabled/accessibility slots from tax">
+                                        <Toggle active={formData.tax.exemptDisabledTax} onClick={() => handleInputChange('tax', 'exemptDisabledTax', !formData.tax.exemptDisabledTax)} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 3: Invoice Settings">
+                                    <FormField label="Invoice Prefix">
+                                        <Input value={formData.tax.invoicePrefix} onChange={(v) => handleInputChange('tax', 'invoicePrefix', v)} style={{ maxWidth: '200px' }} />
+                                    </FormField>
+                                    <FormField label="Invoice Number Format">
+                                        <SelectInput options={['Sequential', 'Date-based', 'Randomized']} value={formData.tax.invoiceFormat} onChange={(v) => handleInputChange('tax', 'invoiceFormat', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="Invoice Footer Note">
+                                        <Input value={formData.tax.invoiceFooter} onChange={(v) => handleInputChange('tax', 'invoiceFooter', v)} placeholder="e.g. Thank you for parking with us" />
+                                    </FormField>
+                                    <div style={{ display: 'flex', gap: '30px' }}>
+                                        <FormField label="Auto-send to Email">
+                                            <Toggle active={formData.tax.autoSendEmail} onClick={() => handleInputChange('tax', 'autoSendEmail', !formData.tax.autoSendEmail)} />
+                                        </FormField>
+                                        <FormField label="Auto-send via WhatsApp">
+                                            <Toggle active={formData.tax.autoSendWhatsapp} onClick={() => handleInputChange('tax', 'autoSendWhatsapp', !formData.tax.autoSendWhatsapp)} />
+                                        </FormField>
+                                    </div>
+                                    <FormField label="Include itemized service breakdown">
+                                        <Toggle active={formData.tax.includeItemizedBreakdown} onClick={() => handleInputChange('tax', 'includeItemizedBreakdown', !formData.tax.includeItemizedBreakdown)} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 4: Receipt Settings">
+                                    <FormField label="Receipt Format">
+                                        <SelectInput options={['PDF', 'SMS', 'Both']} value={formData.tax.receiptFormat} onChange={(v) => handleInputChange('tax', 'receiptFormat', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="Send immediately on payment">
+                                        <Toggle active={formData.tax.sendReceiptImmediately} onClick={() => handleInputChange('tax', 'sendReceiptImmediately', !formData.tax.sendReceiptImmediately)} />
+                                    </FormField>
+                                    <FormField label="Allow download of past receipts from app">
+                                        <Toggle active={formData.tax.allowDownloadPast} onClick={() => handleInputChange('tax', 'allowDownloadPast', !formData.tax.allowDownloadPast)} />
+                                    </FormField>
+                                    <FormField label="Receipt Storage Validity">
+                                        <Input value={formData.tax.receiptValidity} onChange={(v) => handleInputChange('tax', 'receiptValidity', v)} style={{ maxWidth: '200px' }} />
+                                    </FormField>
+                                </FormGroup>
+                            </div>
+                        )}
+
+                        {/* SECTION: FINE MANAGEMENT */}
+                        {activeSection === 'fines' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Overstay Fines" subtitle="Automated penalties for duration violations.">
+                                    <FormField label="Overstay Grace Period (Mins)">
+                                        <Input value={formData.fines.overstayGrace} onChange={(v) => handleInputChange('fines', 'overstayGrace', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Fine Rate after Grace Period (₹/hr)">
+                                        <Input value={formData.fines.fineRateAfterGrace} onChange={(v) => handleInputChange('fines', 'fineRateAfterGrace', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Maximum Overstay Fine Cap (₹)">
+                                        <Input value={formData.fines.maxFineCap} onChange={(v) => handleInputChange('fines', 'maxFineCap', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Escalate fine if overstay exceeds 4 hours">
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                            <Toggle active={formData.fines.escalateFine} onClick={() => handleInputChange('fines', 'escalateFine', !formData.fines.escalateFine)} />
+                                            {formData.fines.escalateFine && <Input value={formData.fines.escalatedFineRate} onChange={(v) => handleInputChange('fines', 'escalatedFineRate', v)} style={{ maxWidth: '120px', textAlign: 'center' }} />}
+                                            {formData.fines.escalateFine && <span style={{ color: '#333', fontSize: '0.8rem' }}>₹/hr (Escalated)</span>}
+                                        </div>
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: Unauthorized Parking Fines">
+                                    <FormField label="Unauthorized Zone Fine (Flat ₹)" description="e.g. Petrol car in EV slot">
+                                        <Input value={formData.fines.unauthorizedZoneFine} onChange={(v) => handleInputChange('fines', 'unauthorizedZoneFine', v)} style={{ maxWidth: '200px' }} />
+                                    </FormField>
+                                    <FormField label="Wrong Vehicle Type Fine (Flat ₹)" description="e.g. Truck in car slot">
+                                        <Input value={formData.fines.wrongVehicleFine} onChange={(v) => handleInputChange('fines', 'wrongVehicleFine', v)} style={{ maxWidth: '200px' }} />
+                                    </FormField>
+                                    <FormField label="VIP Slot Unauthorized Use (Flat ₹)">
+                                        <Input value={formData.fines.vipUnauthorizedFine} onChange={(v) => handleInputChange('fines', 'vipUnauthorizedFine', v)} style={{ maxWidth: '200px' }} />
+                                    </FormField>
+                                    <div style={{ display: 'flex', gap: '30px' }}>
+                                        <FormField label="Auto-issue via ANPR">
+                                            <Toggle active={formData.fines.autoIssueFineAnpr} onClick={() => handleInputChange('fines', 'autoIssueFineAnpr', !formData.fines.autoIssueFineAnpr)} />
+                                        </FormField>
+                                        <FormField label="Require Photo Evidence">
+                                            <Toggle active={formData.fines.requirePhotoEvidence} onClick={() => handleInputChange('fines', 'requirePhotoEvidence', !formData.fines.requirePhotoEvidence)} />
+                                        </FormField>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 3: Fine Delivery">
+                                    <FormField label="Fine Notification Channels">
+                                        <div style={{ display: 'flex', gap: '25px' }}>
+                                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#fff', fontSize: '0.85rem' }}>
+                                                <input type="checkbox" checked={formData.fines.notifApp} onChange={(e) => handleInputChange('fines', 'notifApp', e.target.checked)} /> App
+                                            </label>
+                                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#fff', fontSize: '0.85rem' }}>
+                                                <input type="checkbox" checked={formData.fines.notifSms} onChange={(e) => handleInputChange('fines', 'notifSms', e.target.checked)} /> SMS
+                                            </label>
+                                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#fff', fontSize: '0.85rem' }}>
+                                                <input type="checkbox" checked={formData.fines.notifWhatsapp} onChange={(e) => handleInputChange('fines', 'notifWhatsapp', e.target.checked)} /> WhatsApp
+                                            </label>
+                                        </div>
+                                    </FormField>
+                                    <FormField label="Payment Deadline">
+                                        <SelectInput options={['Immediate', '24 Hours', '48 Hours', '7 Days']} value={formData.fines.paymentDeadline} onChange={(v) => handleInputChange('fines', 'paymentDeadline', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="Block vehicle entry if unpaid fine exists">
+                                        <Toggle active={formData.fines.blockEntryIfUnpaid} onClick={() => handleInputChange('fines', 'blockEntryIfUnpaid', !formData.fines.blockEntryIfUnpaid)} />
+                                    </FormField>
+                                    <FormField label="Allow fine dispute submission from app">
+                                        <Toggle active={formData.fines.allowDispute} onClick={() => handleInputChange('fines', 'allowDispute', !formData.fines.allowDispute)} />
+                                    </FormField>
+                                    {formData.fines.allowDispute && (
+                                        <FormField label="Dispute Review Period (Hours)">
+                                            <Input value={formData.fines.disputeReviewPeriod} onChange={(v) => handleInputChange('fines', 'disputeReviewPeriod', v)} style={{ maxWidth: '100px' }} />
+                                        </FormField>
+                                    )}
+                                </FormGroup>
+
+                                <FormGroup title="Section 4: Fine Escalation">
+                                    <FormField label="Reminder after X hours if unpaid">
+                                        <Input value={formData.fines.reminderHours} onChange={(v) => handleInputChange('fines', 'reminderHours', v)} style={{ maxWidth: '100px' }} />
+                                    </FormField>
+                                    <FormField label="Escalate to legal after X days">
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                            <Toggle active={formData.fines.escalateLegalEnabled} onClick={() => handleInputChange('fines', 'escalateLegalEnabled', !formData.fines.escalateLegalEnabled)} />
+                                            {formData.fines.escalateLegalEnabled && <Input value={formData.fines.escalateLegalDays} onChange={(v) => handleInputChange('fines', 'escalateLegalDays', v)} style={{ maxWidth: '80px', textAlign: 'center' }} />}
+                                            {formData.fines.escalateLegalEnabled && <span style={{ color: '#333', fontSize: '0.8rem' }}>Days</span>}
+                                        </div>
+                                    </FormField>
+                                    <FormField label="Notify admin when fine dispute is raised">
+                                        <Toggle active={formData.fines.notifyAdminDispute} onClick={() => handleInputChange('fines', 'notifyAdminDispute', !formData.fines.notifyAdminDispute)} />
+                                    </FormField>
+                                    <FormField label="Auto-waive for Gold/Onyx (First offense)">
+                                        <Toggle active={formData.fines.autoWaiveGoldFirst} onClick={() => handleInputChange('fines', 'autoWaiveGoldFirst', !formData.fines.autoWaiveGoldFirst)} />
+                                    </FormField>
+                                </FormGroup>
+                            </div>
+                        )}
+
                         {/* SECTION: ZONES & FLOORS */}
                         {activeSection === 'zones' && (
                             <div className="animate-fade-in">
@@ -922,8 +1186,172 @@ const Settings = () => {
                             </div>
                         )}
 
+                        {/* SECTION: ADMIN ACCESS */}
+                        {activeSection === 'access' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Role Based Access Control" subtitle="Manage administrative permissions and roles.">
+                                    <div style={{ width: '100%', borderRadius: '12px', border: '1px solid #222', overflow: 'hidden', marginBottom: '20px' }}>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                                            <thead style={{ background: 'rgba(255,255,255,0.02)' }}>
+                                                <tr style={{ borderBottom: '1px solid #222' }}>
+                                                    {['Role Name', 'Permissions', 'Actions'].map(h => (
+                                                        <th key={h} style={{ padding: '12px 20px', fontSize: '0.7rem', color: '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>{h}</th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {formData.access.roles.map(role => (
+                                                    <tr key={role.id} style={{ borderBottom: '1px solid #111' }}>
+                                                        <td style={{ padding: '12px 20px', fontSize: '0.85rem', color: '#fff', fontWeight: '600' }}>{role.name}</td>
+                                                        <td style={{ padding: '12px 20px' }}>
+                                                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                                                {(role.permissions || []).map(p => (
+                                                                    <span key={p} style={{ padding: '3px 8px', background: 'rgba(255,255,255,0.05)', border: '1px solid #222', borderRadius: '4px', fontSize: '0.65rem', color: '#aaa', textTransform: 'uppercase' }}>{p}</span>
+                                                                ))}
+                                                            </div>
+                                                        </td>
+                                                        <td style={{ padding: '12px 20px' }}>
+                                                            <button style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }}><Edit2 size={14} /></button>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <button style={{ padding: '10px 20px', background: 'rgba(0,230,118,0.1)', border: '1px solid #00E676', color: '#00E676', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Plus size={16} /> Create Custom Role
+                                    </button>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: Session Policies">
+                                    <FormField label="Idle Timeout (Minutes)">
+                                        <Input value={formData.access.idleTimeout} onChange={(v) => handleInputChange('access', 'idleTimeout', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Maximum Concurrent Sessions">
+                                        <Input value={formData.access.sessionLimit} onChange={(v) => handleInputChange('access', 'sessionLimit', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Allow multiple logins from same user">
+                                        <Toggle active={formData.access.allowMultiLogin} onClick={() => handleInputChange('access', 'allowMultiLogin', !formData.access.allowMultiLogin)} />
+                                    </FormField>
+                                    <FormField label="Require MFA for all Admin users">
+                                        <Toggle active={formData.access.requireMfaAdmin} onClick={() => handleInputChange('access', 'requireMfaAdmin', !formData.access.requireMfaAdmin)} />
+                                    </FormField>
+                                </FormGroup>
+                            </div>
+                        )}
+
+                        {/* SECTION: SECURITY AUTH */}
+                        {activeSection === 'security' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Password & Security" subtitle="Configure system-wide security protocols.">
+                                    <FormField label="Password Rotation Policy (Days)">
+                                        <Input value={formData.security.passwordRotation} onChange={(v) => handleInputChange('security', 'passwordRotation', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Minimum Password Length">
+                                        <Input value={formData.security.minPasswordLength} onChange={(v) => handleInputChange('security', 'minPasswordLength', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Account Lockout Threshold (Attempts)">
+                                        <Input value={formData.security.accountLockout} onChange={(v) => handleInputChange('security', 'accountLockout', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <FormField label="Lockout Duration (Minutes)">
+                                        <Input value={formData.security.lockoutDuration} onChange={(v) => handleInputChange('security', 'lockoutDuration', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: Advanced Auth">
+                                    <FormField label="Enable IP Whitelisting">
+                                        <Toggle active={formData.security.ipWhitelistEnabled} onClick={() => handleInputChange('security', 'ipWhitelistEnabled', !formData.security.ipWhitelistEnabled)} />
+                                    </FormField>
+                                    <FormField label="Data Encryption Standard">
+                                        <SelectInput options={['AES-256', 'RSA-4096', 'ChaCha20']} value={formData.security.encryptionLevel} onChange={(v) => handleInputChange('security', 'encryptionLevel', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="Two-Factor Authentication (2FA)">
+                                        <Toggle active={formData.security.twoFactor} onClick={() => handleInputChange('security', 'twoFactor', !formData.security.twoFactor)} />
+                                    </FormField>
+                                </FormGroup>
+                            </div>
+                        )}
+
+                        {/* SECTION: AUDIT LOGS */}
+                        {activeSection === 'audit' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Log Retention" subtitle="Compliance and data storage policies.">
+                                    <FormField label="Log Retention Period (Days)">
+                                        <Input value={formData.audit.logRetention} onChange={(v) => handleInputChange('audit', 'logRetention', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <div style={{ display: 'flex', gap: '30px' }}>
+                                        <FormField label="Track Client IP">
+                                            <Toggle active={formData.audit.trackIp} onClick={() => handleInputChange('audit', 'trackIp', !formData.audit.trackIp)} />
+                                        </FormField>
+                                        <FormField label="Track Device Identity">
+                                            <Toggle active={formData.audit.trackDevice} onClick={() => handleInputChange('audit', 'trackDevice', !formData.audit.trackDevice)} />
+                                        </FormField>
+                                    </div>
+                                    <FormField label="Notify Admin on critical policy changes">
+                                        <Toggle active={formData.audit.notifyCriticalChanges} onClick={() => handleInputChange('audit', 'notifyCriticalChanges', !formData.audit.notifyCriticalChanges)} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: Automated Exports">
+                                    <FormField label="Enable Cloud Backup of Logs">
+                                        <Toggle active={formData.audit.autoExportLogs} onClick={() => handleInputChange('audit', 'autoExportLogs', !formData.audit.autoExportLogs)} />
+                                    </FormField>
+                                    <FormField label="Export Frequency">
+                                        <SelectInput options={['Daily', 'Weekly', 'Monthly']} value={formData.audit.exportFrequency} onChange={(v) => handleInputChange('audit', 'exportFrequency', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <button style={{ marginTop: '20px', padding: '12px 25px', background: '#111', border: '1px solid #333', color: '#fff', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <Database size={18} /> Export Current Audit Logs (CSV)
+                                    </button>
+                                </FormGroup>
+                            </div>
+                        )}
+
+                        {/* SECTION: SURVEILLANCE */}
+                        {activeSection === 'surveillance' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Hardware Status" subtitle="Live connectivity of gantry and floor cameras.">
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+                                        {formData.surveillance.cameraFeeds.map(cam => (
+                                            <div key={cam.id} style={{ padding: '20px', background: 'rgba(255,255,255,0.02)', borderRadius: '15px', border: '1px solid #222' }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
+                                                    <Video size={20} color={cam.status === 'Online' ? '#00E676' : '#f44336'} />
+                                                    <span style={{ fontSize: '0.65rem', fontWeight: 'bold', padding: '2px 8px', background: cam.status === 'Online' ? 'rgba(0,230,118,0.1)' : 'rgba(244,67,54,0.1)', color: cam.status === 'Online' ? '#00E676' : '#f44336', borderRadius: '4px' }}>{cam.status}</span>
+                                                </div>
+                                                <h4 style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 'bold', marginBottom: '5px' }}>{cam.name}</h4>
+                                                <p style={{ color: '#444', fontSize: '0.75rem' }}>IP: {cam.ip}</p>
+                                                <div style={{ marginTop: '15px', display: 'flex', gap: '10px' }}>
+                                                    <button style={{ flex: 1, padding: '6px', background: 'rgba(255,255,255,0.04)', border: '1px solid #333', color: '#aaa', borderRadius: '6px', fontSize: '0.7rem', cursor: 'pointer' }}>View Feed</button>
+                                                    <button style={{ padding: '6px', background: 'transparent', border: '1px solid #333', color: '#444', borderRadius: '6px', cursor: 'pointer' }}><RotateCcw size={14} /></button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: AI Sensitivity" subtitle="Fine-tune ANPR and violation detection.">
+                                    <FormField label="ANPR Detection Sensitivity">
+                                        <SelectInput options={['Low', 'Medium', 'High (Recommended)', 'Ultra']} value={formData.security.anprSensitivity} onChange={(v) => handleInputChange('security', 'anprSensitivity', v)} />
+                                    </FormField>
+                                    <FormField label="CCTV Video Retention (Days)">
+                                        <Input value={formData.security.cctvRetention} onChange={(v) => handleInputChange('security', 'cctvRetention', v)} style={{ maxWidth: '150px' }} />
+                                    </FormField>
+                                    <div style={{ display: 'flex', gap: '30px' }}>
+                                        <FormField label="Enable ANPR Engine">
+                                            <Toggle active={formData.surveillance.anprEnabled} onClick={() => handleInputChange('surveillance', 'anprEnabled', !formData.surveillance.anprEnabled)} />
+                                        </FormField>
+                                        <FormField label="Enable Face Detection (Beta)">
+                                            <Toggle active={formData.surveillance.faceDetection} onClick={() => handleInputChange('surveillance', 'faceDetection', !formData.surveillance.faceDetection)} />
+                                        </FormField>
+                                    </div>
+                                    <FormField label="Cloud Backup of Event Clips">
+                                        <Toggle active={formData.surveillance.cloudBackup} onClick={() => handleInputChange('surveillance', 'cloudBackup', !formData.surveillance.cloudBackup)} />
+                                    </FormField>
+                                </FormGroup>
+                            </div>
+                        )}
+
                         {/* Fallback Section */}
-                        {!['general', 'hours', 'pricing', 'payments', 'zones', 'rules', 'security', 'access', 'sessions'].includes(activeSection) && (
+                        {!['general', 'hours', 'pricing', 'payments', 'zones', 'rules', 'security', 'access', 'sessions', 'tax', 'fines'].includes(activeSection) && (
                             <div style={{ padding: '80px 20px', textAlign: 'center' }}>
                                 <div style={{ width: '70px', height: '70px', background: 'rgba(255,255,255,0.02)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 25px', border: '1px solid #222' }}>
                                     <Wrench size={28} color="#222" />
