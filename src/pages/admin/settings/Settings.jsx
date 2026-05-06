@@ -192,11 +192,11 @@ const Settings = () => {
         },
         access: {
             roles: [
-                { id: 1, name: 'Super Admin', permissions: 24, users: 2, isDefault: true },
-                { id: 2, name: 'Facility Manager', permissions: 18, users: 5, isDefault: true },
-                { id: 3, name: 'Security Staff', permissions: 8, users: 12, isDefault: true },
-                { id: 4, name: 'Valet Supervisor', permissions: 6, users: 4, isDefault: true },
-                { id: 5, name: 'Finance Admin', permissions: 12, users: 3, isDefault: true }
+                { id: 1, name: 'Super Admin', permissions: [true, true, true, true, true, true, true, true], users: 2, isDefault: true },
+                { id: 2, name: 'Facility Manager', permissions: [true, true, true, true, true, true, false, false], users: 5, isDefault: true },
+                { id: 3, name: 'Security Staff', permissions: [false, true, true, false, true, false, false, false], users: 12, isDefault: true },
+                { id: 4, name: 'Valet Supervisor', permissions: [false, false, false, true, false, false, false, false], users: 4, isDefault: true },
+                { id: 5, name: 'Finance Admin', permissions: [true, false, false, false, false, true, true, false], users: 3, isDefault: true }
             ],
             admins: [
                 { id: 101, name: 'Krish S.', role: 'Super Admin', lastLogin: '10 mins ago', status: 'Active', isYou: true },
@@ -246,6 +246,27 @@ const Settings = () => {
                 { id: 'cam-2', name: 'Exit Gantry 1', status: 'Online', ip: '192.168.1.51' },
                 { id: 'cam-3', name: 'Basement A1', status: 'Offline', ip: '192.168.1.60' }
             ]
+        },
+        facility: {
+            floors: [
+                { id: 'floor-1', name: 'Basement 1', level: 'B1', total: 150, active: 145, status: 'Active' },
+                { id: 'floor-2', name: 'Basement 2', level: 'B2', total: 200, active: 190, status: 'Active' },
+                { id: 'floor-3', name: 'Ground Floor', level: 'G', total: 100, active: 80, status: 'Active' },
+            ],
+            zones: {
+                'floor-1': [
+                    { id: 'z1', name: 'Zone A', type: 'General', rate: '40', override: false },
+                    { id: 'z2', name: 'Zone B', type: 'EV', rate: '50', override: true },
+                ],
+                'floor-2': [
+                    { id: 'z3', name: 'Zone C', type: 'Premium', rate: '80', override: true },
+                    { id: 'z4', name: 'Zone D', type: 'Disabled', rate: '40', override: false },
+                    { id: 'z5', name: 'Zone E', type: 'VIP', rate: '150', override: true },
+                ],
+                'floor-3': [
+                    { id: 'z6', name: 'Public G', type: 'General', rate: '40', override: false },
+                ]
+            }
         }
     };
 
@@ -253,27 +274,6 @@ const Settings = () => {
     const [formData, setFormData] = useState(JSON.parse(JSON.stringify(initialData)));
     const [baseData, setBaseData] = useState(JSON.parse(JSON.stringify(initialData)));
 
-    // Floor & Zone State
-    const [floors, setFloors] = useState([
-        { id: 'floor-1', name: 'Basement 1', level: 'B1', total: 150, active: 145, status: 'Active' },
-        { id: 'floor-2', name: 'Basement 2', level: 'B2', total: 200, active: 190, status: 'Active' },
-        { id: 'floor-3', name: 'Ground Floor', level: 'G', total: 100, active: 80, status: 'Active' },
-    ]);
-
-    const [zones, setZones] = useState({
-        'floor-1': [
-            { id: 'z1', name: 'Zone A', type: 'General', rate: '40', override: false },
-            { id: 'z2', name: 'Zone B', type: 'EV', rate: '50', override: true },
-        ],
-        'floor-2': [
-            { id: 'z3', name: 'Zone C', type: 'Premium', rate: '80', override: true },
-            { id: 'z4', name: 'Zone D', type: 'Disabled', rate: '40', override: false },
-            { id: 'z5', name: 'Zone E', type: 'VIP', rate: '150', override: true },
-        ],
-        'floor-3': [
-            { id: 'z6', name: 'Public G', type: 'General', rate: '40', override: false },
-        ]
-    });
 
     const zoneColors = {
         'General': '#00E676',
@@ -384,32 +384,15 @@ const Settings = () => {
     };
 
     const handleZoneToggle = (floorId, zoneId) => {
-        setZones(prev => {
-            const newZones = { ...prev };
-            if (floorId) {
-                newZones[floorId] = prev[floorId].map(z => z.id === zoneId ? { ...z, override: !z.override } : z);
-            } else {
-                // Search all floors if floorId not provided
-                Object.keys(newZones).forEach(f => {
-                    newZones[f] = newZones[f].map(z => z.id === zoneId ? { ...z, override: !z.override } : z);
-                });
-            }
-            return newZones;
-        });
+        const newZones = { ...formData.facility.zones };
+        newZones[floorId] = newZones[floorId].map(z => z.id === zoneId ? { ...z, override: !z.override } : z);
+        handleInputChange('facility', 'zones', newZones);
     };
 
     const handleZoneRateChange = (floorId, zoneId, value) => {
-        setZones(prev => {
-            const newZones = { ...prev };
-            if (floorId) {
-                newZones[floorId] = prev[floorId].map(z => z.id === zoneId ? { ...z, rate: value } : z);
-            } else {
-                Object.keys(newZones).forEach(f => {
-                    newZones[f] = newZones[f].map(z => z.id === zoneId ? { ...z, rate: value } : z);
-                });
-            }
-            return newZones;
-        });
+        const newZones = { ...formData.facility.zones };
+        newZones[floorId] = newZones[floorId].map(z => z.id === zoneId ? { ...z, rate: value } : z);
+        handleInputChange('facility', 'zones', newZones);
     };
 
     // UI COMPONENTS
@@ -486,7 +469,7 @@ const Settings = () => {
             <div style={{ display: 'flex', flex: 1, gap: '2px', background: 'rgba(255,255,255,0.01)', border: '1px solid #222', borderRadius: '24px', overflow: 'hidden' }}>
                 
                 {/* LEFT NAVIGATION */}
-                <div style={{ width: '330px', display: 'flex', flexDirection: 'column', background: 'rgba(0,0,0,0.3)', borderRight: '1px solid #222' }}>
+                <div style={{ width: '330px', flexShrink: 0, display: 'flex', flexDirection: 'column', background: 'rgba(0,0,0,0.3)', borderRight: '1px solid #222' }}>
                     <style>
                         {`
                             .settings-nav::-webkit-scrollbar { width: 3px; }
@@ -540,8 +523,8 @@ const Settings = () => {
                 </div>
 
                 {/* RIGHT PANEL */}
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative', background: '#080808' }}>
-                    <div style={{ flex: 1, overflowY: 'auto', padding: '50px 60px 150px' }}>
+                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', position: 'relative', background: '#080808' }}>
+                    <div style={{ flex: 1, minWidth: 0, overflowY: 'auto', padding: '50px 60px 150px' }}>
                         <div style={{ marginBottom: '50px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
                                 <div style={{ color: '#00E676' }}>{activeSectionData?.icon}</div>
@@ -1029,84 +1012,134 @@ const Settings = () => {
                             </div>
                         )}
 
-                        {/* SECTION: ZONES & FLOORS */}
+                        {/* SECTION: FLOORS & ZONES */}
                         {activeSection === 'zones' && (
                             <div className="animate-fade-in">
-                                <FormGroup title="Section 1: Floor List" subtitle="Manage physical levels within the facility.">
-                                    <div style={{ width: '100%', overflow: 'hidden', borderRadius: '15px', border: '1px solid #222', background: 'rgba(0,0,0,0.2)' }}>
+                                <FormGroup title="Section 1: Floor List" subtitle="Manage vertical structural layout.">
+                                    <div style={{ width: '100%', borderRadius: '15px', border: '1px solid #222', overflow: 'hidden' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '15px 25px', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid #222' }}>
-                                            <span style={{ color: '#666', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1px' }}>FLOOR OVERVIEW</span>
-                                            <button style={{ background: '#00E676', border: 'none', color: '#000', padding: '6px 15px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                                            <span style={{ color: '#666', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1px' }}>FLOOR INVENTORY</span>
+                                            <button 
+                                                onClick={() => {
+                                                    const newFloor = { id: `floor-${Date.now()}`, name: 'New Floor', level: '?', total: 100, active: 0, status: 'Active' };
+                                                    const newFloors = [...formData.facility.floors, newFloor];
+                                                    const newZones = { ...formData.facility.zones, [newFloor.id]: [] };
+                                                    handleInputChange('facility', 'floors', newFloors);
+                                                    handleInputChange('facility', 'zones', newZones);
+                                                }}
+                                                style={{ background: '#00E676', border: 'none', color: '#000', padding: '6px 15px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+                                            >
                                                 <Plus size={14} /> Add Floor
                                             </button>
                                         </div>
                                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                                            <thead>
+                                            <thead style={{ background: 'rgba(255,255,255,0.01)' }}>
                                                 <tr style={{ borderBottom: '1px solid #222' }}>
-                                                    {['Floor Name', 'Level', 'Slots', 'Status', 'Actions'].map(h => (
+                                                    {['Floor Name', 'Level', 'Total Slots', 'Active Slots', 'Status', 'Actions'].map(h => (
                                                         <th key={h} style={{ padding: '15px 25px', fontSize: '0.7rem', color: '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>{h}</th>
                                                     ))}
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {floors.map(f => (
-                                                    <React.Fragment key={f.id}>
+                                                {formData.facility.floors.map(floor => (
+                                                    <React.Fragment key={floor.id}>
                                                         <tr 
-                                                            onClick={() => setExpandedFloor(expandedFloor === f.id ? null : f.id)}
-                                                            style={{ borderBottom: '1px solid #111', background: expandedFloor === f.id ? 'rgba(0,230,118,0.02)' : 'transparent', cursor: 'pointer', transition: 'background 0.2s' }}
+                                                            onClick={() => setExpandedFloor(expandedFloor === floor.id ? null : floor.id)}
+                                                            style={{ borderBottom: '1px solid #111', cursor: 'pointer', background: expandedFloor === floor.id ? 'rgba(0,230,118,0.02)' : 'transparent' }}
                                                         >
-                                                            <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#fff', fontWeight: '600' }}>{f.name}</td>
-                                                            <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#777' }}>{f.level}</td>
-                                                            <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#777' }}>{f.active} / {f.total}</td>
+                                                            <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#fff', fontWeight: 'bold' }}>{floor.name}</td>
+                                                            <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#777' }}>{floor.level}</td>
+                                                            <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#777' }}>{floor.total}</td>
+                                                            <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#00E676' }}>{floor.active}</td>
                                                             <td style={{ padding: '15px 25px' }}>
-                                                                <span style={{ padding: '4px 10px', background: 'rgba(0,230,118,0.08)', color: '#00E676', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 'bold' }}>{f.status}</span>
+                                                                <span style={{ padding: '4px 10px', background: floor.status === 'Active' ? 'rgba(0,230,118,0.1)' : 'rgba(244,67,54,0.1)', color: floor.status === 'Active' ? '#00E676' : '#f44336', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 'bold' }}>{floor.status}</span>
                                                             </td>
                                                             <td style={{ padding: '15px 25px' }}>
                                                                 <div style={{ display: 'flex', gap: '15px' }}>
-                                                                    <button style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }}><Edit2 size={16} /></button>
-                                                                    <button style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer', opacity: 0.5 }}><Power size={16} /></button>
+                                                                    <button 
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            const name = prompt('Enter floor name:', floor.name);
+                                                                            if (name) {
+                                                                                const newFloors = formData.facility.floors.map(f => f.id === floor.id ? { ...f, name } : f);
+                                                                                handleInputChange('facility', 'floors', newFloors);
+                                                                            }
+                                                                        }}
+                                                                        style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }}
+                                                                    ><Edit2 size={16} /></button>
+                                                                    <button 
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            const newFloors = formData.facility.floors.map(f => f.id === floor.id ? { ...f, status: f.status === 'Active' ? 'Inactive' : 'Active' } : f);
+                                                                            handleInputChange('facility', 'floors', newFloors);
+                                                                        }}
+                                                                        style={{ background: 'transparent', border: 'none', color: floor.status === 'Active' ? '#444' : '#00E676', cursor: 'pointer' }}
+                                                                    ><Power size={16} /></button>
+                                                                    <button 
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            if (confirm('Delete floor and all its zones?')) {
+                                                                                const newFloors = formData.facility.floors.filter(f => f.id !== floor.id);
+                                                                                const newZones = { ...formData.facility.zones };
+                                                                                delete newZones[floor.id];
+                                                                                handleInputChange('facility', 'floors', newFloors);
+                                                                                handleInputChange('facility', 'zones', newZones);
+                                                                            }
+                                                                        }}
+                                                                        style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer', opacity: 0.5 }}
+                                                                    ><Trash2 size={16} /></button>
                                                                 </div>
                                                             </td>
                                                         </tr>
-                                                        {expandedFloor === f.id && (
+                                                        {expandedFloor === floor.id && (
                                                             <tr>
-                                                                <td colSpan="5" style={{ padding: '0', background: 'rgba(0,0,0,0.3)' }}>
-                                                                    <div style={{ padding: '25px 50px', borderBottom: '1px solid #222' }}>
+                                                                <td colSpan={6} style={{ padding: '0 0 20px 0', background: 'rgba(0,0,0,0.1)' }}>
+                                                                    <div style={{ padding: '25px', background: 'rgba(255,255,255,0.01)', border: '1px solid #222', borderRadius: '0 0 15px 15px', margin: '0 25px' }}>
                                                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                                                                            <h4 style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#00E676', textTransform: 'uppercase' }}>Zone Config: {f.name}</h4>
-                                                                            <button style={{ background: 'transparent', border: '1px solid #333', color: '#555', padding: '6px 12px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                                                <Plus size={14} /> Add Zone
-                                                                            </button>
+                                                                            <h4 style={{ color: '#00E676', fontSize: '0.8rem', fontWeight: 'bold', textTransform: 'uppercase' }}>Zone Configuration - {floor.name}</h4>
+                                                                            <button 
+                                                                                onClick={() => {
+                                                                                    const newZone = { id: `z${Date.now()}`, name: 'New Zone', type: 'General', rate: '40', override: false };
+                                                                                    const newZones = { ...formData.facility.zones };
+                                                                                    newZones[floor.id] = [...(newZones[floor.id] || []), newZone];
+                                                                                    handleInputChange('facility', 'zones', newZones);
+                                                                                }}
+                                                                                style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#aaa', padding: '5px 12px', borderRadius: '6px', fontSize: '0.7rem', cursor: 'pointer' }}
+                                                                            >+ Add Zone</button>
                                                                         </div>
-                                                                        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                                                                            <thead>
-                                                                                <tr style={{ borderBottom: '1px solid #222' }}>
-                                                                                    {['Zone Name', 'Type', 'Slots', 'Pricing Override', ''].map(h => (
-                                                                                        <th key={h} style={{ padding: '10px', fontSize: '0.7rem', color: '#333', fontWeight: 'bold' }}>{h}</th>
-                                                                                    ))}
-                                                                                </tr>
-                                                                            </thead>
-                                                                            <tbody>
-                                                                                {zones[f.id]?.map(z => (
-                                                                                    <tr key={z.id}>
-                                                                                        <td style={{ padding: '12px 10px', fontSize: '0.85rem', color: '#ccc' }}>{z.name}</td>
-                                                                                        <td style={{ padding: '12px 10px' }}>
-                                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: '#666' }}>
-                                                                                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: zoneColors[z.type] }} />
-                                                                                                {z.type}
+                                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                                                            {(formData.facility.zones[floor.id] || []).map(zone => (
+                                                                                <div key={zone.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: 'rgba(0,0,0,0.2)', borderRadius: '10px', border: '1px solid #222' }}>
+                                                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                                                                        <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: zoneColors[zone.type] || '#fff' }} />
+                                                                                        <div>
+                                                                                            <div style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 'bold' }}>{zone.name}</div>
+                                                                                            <div style={{ color: '#444', fontSize: '0.7rem' }}>Type: {zone.type}</div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '25px' }}>
+                                                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                                                            <span style={{ color: '#444', fontSize: '0.75rem' }}>Override</span>
+                                                                                            <Toggle active={zone.override} onClick={() => handleZoneToggle(floor.id, zone.id)} />
+                                                                                        </div>
+                                                                                        {zone.override && (
+                                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                                                                <span style={{ color: '#fff', fontSize: '0.8rem' }}>₹</span>
+                                                                                                <Input value={zone.rate} onChange={(v) => handleZoneRateChange(floor.id, zone.id, v)} style={{ maxWidth: '60px', padding: '6px 10px', fontSize: '0.8rem' }} />
                                                                                             </div>
-                                                                                        </td>
-                                                                                        <td style={{ padding: '12px 10px', fontSize: '0.85rem', color: '#888' }}>{z.slots}</td>
-                                                                                        <td style={{ padding: '12px 10px' }}>
-                                                                                            <Toggle active={z.override} onClick={() => handleZoneToggle(f.id, z.id)} />
-                                                                                        </td>
-                                                                                        <td style={{ padding: '12px 10px', textAlign: 'right' }}>
-                                                                                            <button style={{ background: 'transparent', border: 'none', color: '#333', cursor: 'pointer' }}><Trash2 size={16} /></button>
-                                                                                        </td>
-                                                                                    </tr>
-                                                                                ))}
-                                                                            </tbody>
-                                                                        </table>
+                                                                                        )}
+                                                                                        <button 
+                                                                                            onClick={() => {
+                                                                                                const newZones = { ...formData.facility.zones };
+                                                                                                newZones[floor.id] = newZones[floor.id].filter(z => z.id !== zone.id);
+                                                                                                handleInputChange('facility', 'zones', newZones);
+                                                                                            }}
+                                                                                            style={{ color: '#f44336', background: 'transparent', border: 'none', cursor: 'pointer', opacity: 0.5 }}
+                                                                                        ><Trash2 size={14} /></button>
+                                                                                    </div>
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
                                                                     </div>
                                                                 </td>
                                                             </tr>
@@ -1121,7 +1154,7 @@ const Settings = () => {
                                 <FormGroup title="Section 3: Slot Capacity Overrides">
                                     <div style={{ padding: '20px 25px', background: 'rgba(0,230,118,0.03)', borderRadius: '12px', border: '1px solid rgba(0,230,118,0.1)', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '15px' }}>
                                         <InfoIcon size={18} color="#00E676" />
-                                        <span style={{ color: '#fff', fontSize: '0.9rem' }}>Capacity Summary: <strong style={{ color: '#00E676' }}>450 slots</strong> operational</span>
+                                        <span style={{ color: '#fff', fontSize: '0.9rem' }}>Capacity Summary: <strong style={{ color: '#00E676' }}>{formData.facility.floors.reduce((acc, f) => acc + (parseInt(f.total) || 0), 0)} slots</strong> operational</span>
                                     </div>
                                     <FormField label="Allow Overbooking Buffer" description="Allow booking beyond 100% capacity during peak events">
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
@@ -1208,7 +1241,17 @@ const Settings = () => {
                                     <div style={{ width: '100%', borderRadius: '15px', border: '1px solid #222', overflow: 'hidden', background: 'rgba(0,0,0,0.2)' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '15px 25px', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid #222' }}>
                                             <span style={{ color: '#666', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1px' }}>ROLE HIERARCHY</span>
-                                            <button style={{ background: '#00E676', border: 'none', color: '#000', padding: '6px 15px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                                            <button 
+                                                onClick={() => {
+                                                    const name = prompt('Enter role name:');
+                                                    if (name) {
+                                                        const newRole = { id: Date.now(), name, permissions: [false, false, false, false, false, false, false, false], users: 0, isDefault: false };
+                                                        const newRoles = [...formData.access.roles, newRole];
+                                                        handleInputChange('access', 'roles', newRoles);
+                                                    }
+                                                }}
+                                                style={{ background: '#00E676', border: 'none', color: '#000', padding: '6px 15px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+                                            >
                                                 <Plus size={14} /> Create New Role
                                             </button>
                                         </div>
@@ -1224,12 +1267,31 @@ const Settings = () => {
                                                 {formData.access.roles.map(role => (
                                                     <tr key={role.id} style={{ borderBottom: '1px solid #111', transition: 'background 0.2s' }}>
                                                         <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#fff', fontWeight: '600' }}>{role.name}</td>
-                                                        <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#777' }}>{role.permissions} Capabilities</td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#777' }}>{role.permissions.filter(Boolean).length} Capabilities</td>
                                                         <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#777' }}>{role.users} Users</td>
                                                         <td style={{ padding: '15px 25px' }}>
                                                             <div style={{ display: 'flex', gap: '15px' }}>
-                                                                <button style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }} title="Edit Role"><Edit2 size={16} /></button>
-                                                                {!role.isDefault && <button style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer', opacity: 0.5 }} title="Delete Role"><Trash2 size={16} /></button>}
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        const name = prompt('Edit role name:', role.name);
+                                                                        if (name) {
+                                                                            const newRoles = formData.access.roles.map(r => r.id === role.id ? { ...r, name } : r);
+                                                                            handleInputChange('access', 'roles', newRoles);
+                                                                        }
+                                                                    }}
+                                                                    style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }} title="Edit Role"
+                                                                ><Edit2 size={16} /></button>
+                                                                {!role.isDefault && (
+                                                                    <button 
+                                                                        onClick={() => {
+                                                                            if (confirm('Delete this role?')) {
+                                                                                const newRoles = formData.access.roles.filter(r => r.id !== role.id);
+                                                                                handleInputChange('access', 'roles', newRoles);
+                                                                            }
+                                                                        }}
+                                                                        style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer', opacity: 0.5 }} title="Delete Role"
+                                                                    ><Trash2 size={16} /></button>
+                                                                )}
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -1240,8 +1302,8 @@ const Settings = () => {
                                 </FormGroup>
 
                                 <FormGroup title="Section 2: Permission Matrix" subtitle="Granular control over specific module capabilities per role.">
-                                    <div style={{ width: '100%', borderRadius: '15px', border: '1px solid #222', overflowX: 'auto', background: 'rgba(0,0,0,0.2)' }}>
-                                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
+                                    <div style={{ width: '100%', borderRadius: '15px', border: '1px solid #222', overflowX: 'auto', background: 'rgba(0,0,0,0.2)', position: 'relative' }}>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '900px' }}>
                                             <thead style={{ background: 'rgba(255,255,255,0.02)' }}>
                                                 <tr style={{ borderBottom: '1px solid #222' }}>
                                                     <th style={{ padding: '15px 25px', fontSize: '0.7rem', color: '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>Module Permissions</th>
@@ -1268,7 +1330,22 @@ const Settings = () => {
                                                         </td>
                                                         {formData.access.roles.map(role => (
                                                             <td key={role.id} style={{ padding: '15px 25px', textAlign: 'center' }}>
-                                                                <input type="checkbox" checked={role.permissions > (pIdx * 2)} readOnly style={{ accentColor: '#00E676', cursor: 'pointer' }} />
+                                                                <input 
+                                                                    type="checkbox" 
+                                                                    checked={role.permissions[pIdx]} 
+                                                                    onChange={() => {
+                                                                        const newRoles = formData.access.roles.map(r => {
+                                                                            if (r.id === role.id) {
+                                                                                const newPerms = [...r.permissions];
+                                                                                newPerms[pIdx] = !newPerms[pIdx];
+                                                                                return { ...r, permissions: newPerms };
+                                                                            }
+                                                                            return r;
+                                                                        });
+                                                                        handleInputChange('access', 'roles', newRoles);
+                                                                    }}
+                                                                    style={{ accentColor: '#00E676', cursor: 'pointer', width: '18px', height: '18px' }} 
+                                                                />
                                                             </td>
                                                         ))}
                                                     </tr>
@@ -1306,18 +1383,40 @@ const Settings = () => {
                                                         <td style={{ padding: '15px 25px', fontSize: '0.85rem', color: '#777' }}>{admin.role}</td>
                                                         <td style={{ padding: '15px 25px', fontSize: '0.85rem', color: '#777' }}>{admin.lastLogin}</td>
                                                         <td style={{ padding: '15px 25px' }}>
-                                                            <span style={{ 
-                                                                padding: '4px 10px', 
-                                                                background: admin.status === 'Active' ? 'rgba(0,230,118,0.1)' : 'rgba(244,67,54,0.1)', 
-                                                                color: admin.status === 'Active' ? '#00E676' : '#f44336', 
-                                                                borderRadius: '6px', fontSize: '0.7rem', fontWeight: 'bold' 
-                                                            }}>{admin.status}</span>
+                                                            <span 
+                                                                onClick={() => {
+                                                                    const newAdmins = formData.access.admins.map(a => a.id === admin.id ? { ...a, status: a.status === 'Active' ? 'Suspended' : 'Active' } : a);
+                                                                    handleInputChange('access', 'admins', newAdmins);
+                                                                }}
+                                                                style={{ 
+                                                                    padding: '4px 10px', 
+                                                                    background: admin.status === 'Active' ? 'rgba(0,230,118,0.1)' : 'rgba(244,67,54,0.1)', 
+                                                                    color: admin.status === 'Active' ? '#00E676' : '#f44336', 
+                                                                    borderRadius: '6px', fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer' 
+                                                                }}
+                                                            >{admin.status}</span>
                                                         </td>
                                                         <td style={{ padding: '15px 25px' }}>
                                                             <div style={{ display: 'flex', gap: '15px' }}>
                                                                 <button style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }} title="Edit Role"><UserCheck size={16} /></button>
-                                                                <button style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }} title="Suspend Account"><Power size={16} /></button>
-                                                                <button style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer', opacity: 0.5 }} title="Remove"><Trash2 size={16} /></button>
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        const newAdmins = formData.access.admins.map(a => a.id === admin.id ? { ...a, status: a.status === 'Active' ? 'Suspended' : 'Active' } : a);
+                                                                        handleInputChange('access', 'admins', newAdmins);
+                                                                    }}
+                                                                    style={{ background: 'transparent', border: 'none', color: admin.status === 'Active' ? '#444' : '#00E676', cursor: 'pointer' }} title="Toggle Status"
+                                                                >
+                                                                    <Power size={16} />
+                                                                </button>
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        const newAdmins = formData.access.admins.filter(a => a.id !== admin.id);
+                                                                        handleInputChange('access', 'admins', newAdmins);
+                                                                    }}
+                                                                    style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer', opacity: 0.5 }} title="Remove"
+                                                                >
+                                                                    <Trash2 size={16} />
+                                                                </button>
                                                             </div>
                                                         </td>
                                                     </tr>
