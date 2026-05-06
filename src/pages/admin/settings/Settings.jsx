@@ -130,14 +130,6 @@ const Settings = () => {
             allowFailExit: false,
             notifyFail: true
         },
-        security: {
-            timeout: "30 Minutes",
-            twoFactor: true,
-            rotation: false,
-            retention: "90 Days",
-            anprSensitivity: "High (Recommended)",
-            cctvRetention: "30"
-        },
         capacity: {
             overbooking: true,
             buffer: "5%",
