@@ -191,28 +191,43 @@ const Settings = () => {
             autoWaiveGoldFirst: true
         },
         access: {
-            allowMultiLogin: false,
-            sessionLimit: "3",
-            idleTimeout: "30",
-            requireMfaAdmin: true,
             roles: [
-                { id: 1, name: 'Super Admin', permissions: ['all'] },
-                { id: 2, name: 'Facility Manager', permissions: ['pricing', 'zones', 'reports'] },
-                { id: 3, name: 'Operator', permissions: ['fines', 'surveillance'] }
-            ]
+                { id: 1, name: 'Super Admin', permissions: 24, users: 2, isDefault: true },
+                { id: 2, name: 'Facility Manager', permissions: 18, users: 5, isDefault: true },
+                { id: 3, name: 'Security Staff', permissions: 8, users: 12, isDefault: true },
+                { id: 4, name: 'Valet Supervisor', permissions: 6, users: 4, isDefault: true },
+                { id: 5, name: 'Finance Admin', permissions: 12, users: 3, isDefault: true }
+            ],
+            admins: [
+                { id: 101, name: 'Krish S.', role: 'Super Admin', lastLogin: '10 mins ago', status: 'Active', isYou: true },
+                { id: 102, name: 'Ananya R.', role: 'Facility Manager', lastLogin: '2 hours ago', status: 'Active' },
+                { id: 103, name: 'Rahul K.', role: 'Operator', lastLogin: '1 day ago', status: 'Suspended' }
+            ],
+            sessionTimeout: "30min",
+            forceRelogin24h: true,
+            allowMultiSession: false
         },
         security: {
-            passwordRotation: "90",
-            minPasswordLength: "12",
-            accountLockout: "5",
-            lockoutDuration: "15",
-            ipWhitelistEnabled: false,
-            anprSensitivity: "High (Recommended)",
-            cctvRetention: "30",
-            encryptionLevel: "AES-256",
-            twoFactor: true,
-            rotation: false,
-            retention: "90 Days"
+            mfaRequiredAll: true,
+            mfaMethod: 'Authenticator App',
+            mfaSensitiveOnly: false,
+            trustedDevicePeriod: '30 days',
+            loginAlertNewDevice: true,
+            minPasswordLength: 12,
+            complexPassword: true,
+            passwordExpiry: '90 days',
+            preventReuse: true,
+            lockoutThreshold: 5,
+            lockoutDuration: '30min',
+            restrictIp: false,
+            ipWhitelist: "192.168.1.1, 10.0.0.5",
+            blockUnrecognizedDevices: true,
+            alertNewLocation: true,
+            allowedCountries: ['India', 'United States', 'Singapore'],
+            logAdminActions: true,
+            alertSettingsChanged: true,
+            alertEmergencyLockdown: true,
+            auditRetention: '1 year'
         },
         audit: {
             logRetention: "180",
@@ -1189,53 +1204,144 @@ const Settings = () => {
                         {/* SECTION: ADMIN ACCESS */}
                         {activeSection === 'access' && (
                             <div className="animate-fade-in">
-                                <FormGroup title="Section 1: Role Based Access Control" subtitle="Manage administrative permissions and roles.">
-                                    <div style={{ width: '100%', borderRadius: '12px', border: '1px solid #222', overflow: 'hidden', marginBottom: '20px' }}>
+                                <FormGroup title="Section 1: Admin Roles" subtitle="Define and manage structural access levels.">
+                                    <div style={{ width: '100%', borderRadius: '15px', border: '1px solid #222', overflow: 'hidden', background: 'rgba(0,0,0,0.2)' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '15px 25px', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid #222' }}>
+                                            <span style={{ color: '#666', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1px' }}>ROLE HIERARCHY</span>
+                                            <button style={{ background: '#00E676', border: 'none', color: '#000', padding: '6px 15px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                                                <Plus size={14} /> Create New Role
+                                            </button>
+                                        </div>
                                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                                            <thead style={{ background: 'rgba(255,255,255,0.02)' }}>
+                                            <thead style={{ background: 'rgba(255,255,255,0.01)' }}>
                                                 <tr style={{ borderBottom: '1px solid #222' }}>
-                                                    {['Role Name', 'Permissions', 'Actions'].map(h => (
-                                                        <th key={h} style={{ padding: '12px 20px', fontSize: '0.7rem', color: '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>{h}</th>
+                                                    {['Role Name', 'Permissions', 'Assigned Users', 'Actions'].map(h => (
+                                                        <th key={h} style={{ padding: '15px 25px', fontSize: '0.7rem', color: '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>{h}</th>
                                                     ))}
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {formData.access.roles.map(role => (
-                                                    <tr key={role.id} style={{ borderBottom: '1px solid #111' }}>
-                                                        <td style={{ padding: '12px 20px', fontSize: '0.85rem', color: '#fff', fontWeight: '600' }}>{role.name}</td>
-                                                        <td style={{ padding: '12px 20px' }}>
-                                                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                                                                {(role.permissions || []).map(p => (
-                                                                    <span key={p} style={{ padding: '3px 8px', background: 'rgba(255,255,255,0.05)', border: '1px solid #222', borderRadius: '4px', fontSize: '0.65rem', color: '#aaa', textTransform: 'uppercase' }}>{p}</span>
-                                                                ))}
+                                                    <tr key={role.id} style={{ borderBottom: '1px solid #111', transition: 'background 0.2s' }}>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#fff', fontWeight: '600' }}>{role.name}</td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#777' }}>{role.permissions} Capabilities</td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.9rem', color: '#777' }}>{role.users} Users</td>
+                                                        <td style={{ padding: '15px 25px' }}>
+                                                            <div style={{ display: 'flex', gap: '15px' }}>
+                                                                <button style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }} title="Edit Role"><Edit2 size={16} /></button>
+                                                                {!role.isDefault && <button style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer', opacity: 0.5 }} title="Delete Role"><Trash2 size={16} /></button>}
                                                             </div>
-                                                        </td>
-                                                        <td style={{ padding: '12px 20px' }}>
-                                                            <button style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }}><Edit2 size={14} /></button>
                                                         </td>
                                                     </tr>
                                                 ))}
                                             </tbody>
                                         </table>
                                     </div>
-                                    <button style={{ padding: '10px 20px', background: 'rgba(0,230,118,0.1)', border: '1px solid #00E676', color: '#00E676', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <Plus size={16} /> Create Custom Role
-                                    </button>
                                 </FormGroup>
 
-                                <FormGroup title="Section 2: Session Policies">
-                                    <FormField label="Idle Timeout (Minutes)">
-                                        <Input value={formData.access.idleTimeout} onChange={(v) => handleInputChange('access', 'idleTimeout', v)} style={{ maxWidth: '150px' }} />
+                                <FormGroup title="Section 2: Permission Matrix" subtitle="Granular control over specific module capabilities per role.">
+                                    <div style={{ width: '100%', borderRadius: '15px', border: '1px solid #222', overflowX: 'auto', background: 'rgba(0,0,0,0.2)' }}>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
+                                            <thead style={{ background: 'rgba(255,255,255,0.02)' }}>
+                                                <tr style={{ borderBottom: '1px solid #222' }}>
+                                                    <th style={{ padding: '15px 25px', fontSize: '0.7rem', color: '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>Module Permissions</th>
+                                                    {formData.access.roles.map(role => (
+                                                        <th key={role.id} style={{ padding: '15px 25px', fontSize: '0.7rem', color: '#fff', fontWeight: 'bold', textAlign: 'center' }}>{role.name.split(' ')[0]}</th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {[
+                                                    { category: 'Dashboard', sub: 'View Analytics / Operations' },
+                                                    { category: 'Tickets', sub: 'Issue / Manage / Override' },
+                                                    { category: 'Gate Control', sub: 'Manual Open / Emergency' },
+                                                    { category: 'Service Hub', sub: 'Car Wash / Valet Ops' },
+                                                    { category: 'Security', sub: 'ANPR / CCTV / Lockdown' },
+                                                    { category: 'Analytics', sub: 'Export Reports' },
+                                                    { category: 'Staff Management', sub: 'Payroll / Attendance' },
+                                                    { category: 'Settings', sub: 'Full System Config' }
+                                                ].map((perm, pIdx) => (
+                                                    <tr key={pIdx} style={{ borderBottom: '1px solid #111' }}>
+                                                        <td style={{ padding: '15px 25px' }}>
+                                                            <div style={{ color: '#fff', fontSize: '0.85rem', fontWeight: '600' }}>{perm.category}</div>
+                                                            <div style={{ color: '#444', fontSize: '0.7rem' }}>{perm.sub}</div>
+                                                        </td>
+                                                        {formData.access.roles.map(role => (
+                                                            <td key={role.id} style={{ padding: '15px 25px', textAlign: 'center' }}>
+                                                                <input type="checkbox" checked={role.permissions > (pIdx * 2)} readOnly style={{ accentColor: '#00E676', cursor: 'pointer' }} />
+                                                            </td>
+                                                        ))}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 3: Admin User List" subtitle="Invite and manage individual administrative accounts.">
+                                    <div style={{ width: '100%', borderRadius: '15px', border: '1px solid #222', overflow: 'hidden', background: 'rgba(0,0,0,0.2)' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '15px 25px', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid #222' }}>
+                                            <span style={{ color: '#666', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1px' }}>ACTIVE ADMINISTRATORS</span>
+                                            <button style={{ background: '#fff', border: 'none', color: '#000', padding: '6px 15px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                                                <Plus size={14} /> Invite Admin
+                                            </button>
+                                        </div>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                                            <thead>
+                                                <tr style={{ borderBottom: '1px solid #222' }}>
+                                                    {['Name', 'Role', 'Last Login', 'Status', 'Actions'].map(h => (
+                                                        <th key={h} style={{ padding: '15px 25px', fontSize: '0.7rem', color: '#444', fontWeight: 'bold', textTransform: 'uppercase' }}>{h}</th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {formData.access.admins.map(admin => (
+                                                    <tr key={admin.id} style={{ borderBottom: '1px solid #111' }}>
+                                                        <td style={{ padding: '15px 25px' }}>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                                <span style={{ color: '#fff', fontSize: '0.9rem', fontWeight: '600' }}>{admin.name}</span>
+                                                                {admin.isYou && <span style={{ padding: '2px 8px', background: '#00E676', color: '#000', borderRadius: '100px', fontSize: '0.6rem', fontWeight: '900' }}>YOU</span>}
+                                                            </div>
+                                                        </td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.85rem', color: '#777' }}>{admin.role}</td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.85rem', color: '#777' }}>{admin.lastLogin}</td>
+                                                        <td style={{ padding: '15px 25px' }}>
+                                                            <span style={{ 
+                                                                padding: '4px 10px', 
+                                                                background: admin.status === 'Active' ? 'rgba(0,230,118,0.1)' : 'rgba(244,67,54,0.1)', 
+                                                                color: admin.status === 'Active' ? '#00E676' : '#f44336', 
+                                                                borderRadius: '6px', fontSize: '0.7rem', fontWeight: 'bold' 
+                                                            }}>{admin.status}</span>
+                                                        </td>
+                                                        <td style={{ padding: '15px 25px' }}>
+                                                            <div style={{ display: 'flex', gap: '15px' }}>
+                                                                <button style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }} title="Edit Role"><UserCheck size={16} /></button>
+                                                                <button style={{ background: 'transparent', border: 'none', color: '#444', cursor: 'pointer' }} title="Suspend Account"><Power size={16} /></button>
+                                                                <button style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer', opacity: 0.5 }} title="Remove"><Trash2 size={16} /></button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 4: Session Management">
+                                    <FormField label="Auto Logout After Inactivity">
+                                        <SelectInput options={['15min', '30min', '1hr', 'Never']} value={formData.access.sessionTimeout} onChange={(v) => handleInputChange('access', 'sessionTimeout', v)} style={{ maxWidth: '300px' }} />
                                     </FormField>
-                                    <FormField label="Maximum Concurrent Sessions">
-                                        <Input value={formData.access.sessionLimit} onChange={(v) => handleInputChange('access', 'sessionLimit', v)} style={{ maxWidth: '150px' }} />
+                                    <FormField label="Force re-login after 24 hours regardless of activity">
+                                        <Toggle active={formData.access.forceRelogin24h} onClick={() => handleInputChange('access', 'forceRelogin24h', !formData.access.forceRelogin24h)} />
                                     </FormField>
-                                    <FormField label="Allow multiple logins from same user">
-                                        <Toggle active={formData.access.allowMultiLogin} onClick={() => handleInputChange('access', 'allowMultiLogin', !formData.access.allowMultiLogin)} />
+                                    <FormField label="Allow multiple simultaneous sessions per admin">
+                                        <Toggle active={formData.access.allowMultiSession} onClick={() => handleInputChange('access', 'allowMultiSession', !formData.access.allowMultiSession)} />
                                     </FormField>
-                                    <FormField label="Require MFA for all Admin users">
-                                        <Toggle active={formData.access.requireMfaAdmin} onClick={() => handleInputChange('access', 'requireMfaAdmin', !formData.access.requireMfaAdmin)} />
-                                    </FormField>
+                                    <div style={{ marginTop: '10px' }}>
+                                        <button style={{ padding: '12px 25px', background: 'transparent', border: '1px solid #f44336', color: '#f44336', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                            <Lock size={18} /> Log Out All Active Sessions
+                                        </button>
+                                    </div>
                                 </FormGroup>
                             </div>
                         )}
@@ -1243,31 +1349,109 @@ const Settings = () => {
                         {/* SECTION: SECURITY AUTH */}
                         {activeSection === 'security' && (
                             <div className="animate-fade-in">
-                                <FormGroup title="Section 1: Password & Security" subtitle="Configure system-wide security protocols.">
-                                    <FormField label="Password Rotation Policy (Days)">
-                                        <Input value={formData.security.passwordRotation} onChange={(v) => handleInputChange('security', 'passwordRotation', v)} style={{ maxWidth: '150px' }} />
+                                <FormGroup title="Section 1: Authentication" subtitle="Control how administrators access the facility dashboard.">
+                                    <FormField label="Require Two-Factor Authentication (2FA) for all admins">
+                                        <Toggle active={formData.security.mfaRequiredAll} onClick={() => handleInputChange('security', 'mfaRequiredAll', !formData.security.mfaRequiredAll)} />
                                     </FormField>
-                                    <FormField label="Minimum Password Length">
-                                        <Input value={formData.security.minPasswordLength} onChange={(v) => handleInputChange('security', 'minPasswordLength', v)} style={{ maxWidth: '150px' }} />
+                                    <FormField label="2FA Verification Method">
+                                        <div style={{ display: 'flex', gap: '25px', marginTop: '5px' }}>
+                                            {['SMS OTP', 'Authenticator App', 'Both'].map(method => (
+                                                <label key={method} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: '#fff', fontSize: '0.85rem' }}>
+                                                    <input 
+                                                        type="radio" 
+                                                        name="mfaMethod" 
+                                                        checked={formData.security.mfaMethod === method} 
+                                                        onChange={() => handleInputChange('security', 'mfaMethod', method)}
+                                                        style={{ accentColor: '#00E676' }}
+                                                    /> {method}
+                                                </label>
+                                            ))}
+                                        </div>
                                     </FormField>
-                                    <FormField label="Account Lockout Threshold (Attempts)">
-                                        <Input value={formData.security.accountLockout} onChange={(v) => handleInputChange('security', 'accountLockout', v)} style={{ maxWidth: '150px' }} />
+                                    <FormField label="Require 2FA for sensitive actions only" description="Applies to payments, lockdown, and record deletion">
+                                        <Toggle active={formData.security.mfaSensitiveOnly} onClick={() => handleInputChange('security', 'mfaSensitiveOnly', !formData.security.mfaSensitiveOnly)} />
                                     </FormField>
-                                    <FormField label="Lockout Duration (Minutes)">
-                                        <Input value={formData.security.lockoutDuration} onChange={(v) => handleInputChange('security', 'lockoutDuration', v)} style={{ maxWidth: '150px' }} />
+                                    <FormField label="Trusted Device Period">
+                                        <SelectInput options={['7 days', '30 days', 'Always ask']} value={formData.security.trustedDevicePeriod} onChange={(v) => handleInputChange('security', 'trustedDevicePeriod', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="Send login alert email on new device">
+                                        <Toggle active={formData.security.loginAlertNewDevice} onClick={() => handleInputChange('security', 'loginAlertNewDevice', !formData.security.loginAlertNewDevice)} />
                                     </FormField>
                                 </FormGroup>
 
-                                <FormGroup title="Section 2: Advanced Auth">
-                                    <FormField label="Enable IP Whitelisting">
-                                        <Toggle active={formData.security.ipWhitelistEnabled} onClick={() => handleInputChange('security', 'ipWhitelistEnabled', !formData.security.ipWhitelistEnabled)} />
+                                <FormGroup title="Section 2: Password Policy" subtitle="Enforce strong credential standards across the staff.">
+                                    <FormField label="Minimum Password Length">
+                                        <Input type="number" value={formData.security.minPasswordLength} onChange={(v) => handleInputChange('security', 'minPasswordLength', v)} style={{ maxWidth: '120px' }} />
                                     </FormField>
-                                    <FormField label="Data Encryption Standard">
-                                        <SelectInput options={['AES-256', 'RSA-4096', 'ChaCha20']} value={formData.security.encryptionLevel} onChange={(v) => handleInputChange('security', 'encryptionLevel', v)} style={{ maxWidth: '300px' }} />
+                                    <FormField label="Require complex characters (Uppercase + Number + Special)">
+                                        <Toggle active={formData.security.complexPassword} onClick={() => handleInputChange('security', 'complexPassword', !formData.security.complexPassword)} />
                                     </FormField>
-                                    <FormField label="Two-Factor Authentication (2FA)">
-                                        <Toggle active={formData.security.twoFactor} onClick={() => handleInputChange('security', 'twoFactor', !formData.security.twoFactor)} />
+                                    <FormField label="Password Expiry Window">
+                                        <SelectInput options={['Never', '30 days', '60 days', '90 days']} value={formData.security.passwordExpiry} onChange={(v) => handleInputChange('security', 'passwordExpiry', v)} style={{ maxWidth: '300px' }} />
                                     </FormField>
+                                    <FormField label="Prevent reuse of last 5 passwords">
+                                        <Toggle active={formData.security.preventReuse} onClick={() => handleInputChange('security', 'preventReuse', !formData.security.preventReuse)} />
+                                    </FormField>
+                                    <FormField label="Lock account after failed attempts">
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                                            <Input type="number" value={formData.security.lockoutThreshold} onChange={(v) => handleInputChange('security', 'lockoutThreshold', v)} style={{ maxWidth: '80px', textAlign: 'center' }} />
+                                            <span style={{ color: '#444', fontSize: '0.8rem' }}>Attempts before lockout</span>
+                                        </div>
+                                    </FormField>
+                                    <FormField label="Lockout Duration">
+                                        <SelectInput options={['15min', '30min', '1hr', 'Manual unlock only']} value={formData.security.lockoutDuration} onChange={(v) => handleInputChange('security', 'lockoutDuration', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 3: IP & Device Restrictions">
+                                    <FormField label="Restrict admin login to whitelisted IPs only">
+                                        <Toggle active={formData.security.restrictIp} onClick={() => handleInputChange('security', 'restrictIp', !formData.security.restrictIp)} />
+                                    </FormField>
+                                    {formData.security.restrictIp && (
+                                        <FormField label="IP Whitelist (Comma separated)">
+                                            <textarea 
+                                                value={formData.security.ipWhitelist} 
+                                                onChange={(e) => handleInputChange('security', 'ipWhitelist', e.target.value)}
+                                                style={{ width: '100%', padding: '12px', background: 'rgba(0,0,0,0.4)', border: '1px solid #222', borderRadius: '10px', color: '#fff', fontSize: '0.9rem', outline: 'none', minHeight: '80px' }}
+                                            />
+                                        </FormField>
+                                    )}
+                                    <FormField label="Block login from unrecognized devices">
+                                        <Toggle active={formData.security.blockUnrecognizedDevices} onClick={() => handleInputChange('security', 'blockUnrecognizedDevices', !formData.security.blockUnrecognizedDevices)} />
+                                    </FormField>
+                                    <FormField label="Alert on login from new location">
+                                        <Toggle active={formData.security.alertNewLocation} onClick={() => handleInputChange('security', 'alertNewLocation', !formData.security.alertNewLocation)} />
+                                    </FormField>
+                                    <FormField label="Allowed Countries (Multi-select simulation)">
+                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                                            {formData.security.allowedCountries.map(c => (
+                                                <span key={c} style={{ padding: '4px 12px', background: 'rgba(0,230,118,0.1)', color: '#00E676', border: '1px solid #00E676', borderRadius: '100px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    {c} <XCircle size={14} style={{ cursor: 'pointer' }} />
+                                                </span>
+                                            ))}
+                                            <button style={{ padding: '4px 12px', background: 'rgba(255,255,255,0.05)', border: '1px solid #333', color: '#aaa', borderRadius: '100px', fontSize: '0.75rem', cursor: 'pointer' }}>+ Add</button>
+                                        </div>
+                                    </FormField>
+                                </FormGroup>
+
+                                <FormGroup title="Section 4: Audit & Monitoring">
+                                    <FormField label="Log all admin actions to audit trail">
+                                        <Toggle active={formData.security.logAdminActions} onClick={() => handleInputChange('security', 'logAdminActions', !formData.security.logAdminActions)} />
+                                    </FormField>
+                                    <FormField label="Alert super admin when Settings are changed">
+                                        <Toggle active={formData.security.alertSettingsChanged} onClick={() => handleInputChange('security', 'alertSettingsChanged', !formData.security.alertSettingsChanged)} />
+                                    </FormField>
+                                    <FormField label="Alert on Emergency Open / Lockdown activation">
+                                        <Toggle active={formData.security.alertEmergencyLockdown} onClick={() => handleInputChange('security', 'alertEmergencyLockdown', !formData.security.alertEmergencyLockdown)} />
+                                    </FormField>
+                                    <FormField label="Audit log retention period">
+                                        <SelectInput options={['30 days', '90 days', '1 year', 'Forever']} value={formData.security.auditRetention} onChange={(v) => handleInputChange('security', 'auditRetention', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <div style={{ marginTop: '20px' }}>
+                                        <button style={{ padding: '12px 25px', background: '#00E676', color: '#000', borderRadius: '10px', fontWeight: 'bold', border: 'none', cursor: 'pointer', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                            <ShieldCheck size={18} /> View Full Audit Log
+                                        </button>
+                                    </div>
                                 </FormGroup>
                             </div>
                         )}
