@@ -1639,34 +1639,52 @@ const Settings = () => {
 
                     {/* STICKY ACTION BAR */}
                     <div style={{ 
-                        position: 'absolute', bottom: '0', left: '0', right: '0', padding: '25px 60px', background: '#0a0a0a', 
-                        borderTop: '1px solid #222', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 1000,
-                        boxShadow: '0 -10px 40px rgba(0,0,0,0.8)'
+                        position: 'absolute', bottom: '0', left: '0', right: '0', padding: '30px 60px', background: 'rgba(10,10,10,0.95)', 
+                        backdropFilter: 'blur(20px)', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 1000,
+                        boxShadow: '0 -20px 50px rgba(0,0,0,0.9)'
                     }}>
                         <button 
                             onClick={handleResetToFactory}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(244,67,54,0.08)'; e.currentTarget.style.borderColor = '#f44336'; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'rgba(244,67,54,0.3)'; }}
                             style={{ 
-                                background: 'transparent', border: '1px solid rgba(244,67,54,0.4)', color: '#f44336', 
-                                padding: '10px 20px', borderRadius: '10px', fontSize: '0.75rem', fontWeight: 'bold', 
-                                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap'
+                                background: 'transparent', border: '1px solid rgba(244,67,54,0.3)', color: '#f44336', 
+                                padding: '12px 24px', borderRadius: '14px', fontSize: '0.8rem', fontWeight: '800', 
+                                cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', whiteSpace: 'nowrap',
+                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', letterSpacing: '0.5px', textTransform: 'uppercase'
                             }}
                         >
-                            <RotateCcw size={15} /> Reset Default
+                            <RotateCcw size={16} /> Reset Default
                         </button>
+                        
                         <div style={{ display: 'flex', gap: '20px' }}>
                             <button 
                                 onClick={handleDiscard}
-                                style={{ padding: '12px 28px', background: 'transparent', border: '1px solid #333', color: '#fff', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem', transition: 'all 0.2s' }}
+                                onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.borderColor = '#555'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.02)'; e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.transform = 'translateY(0)'; }}
+                                style={{ 
+                                    padding: '14px 32px', background: 'rgba(255,255,255,0.02)', border: '1px solid #333', color: '#ccc', borderRadius: '14px', 
+                                    fontWeight: '700', cursor: 'pointer', fontSize: '0.9rem', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                    display: 'flex', alignItems: 'center', gap: '10px'
+                                }}
                             >
                                 Discard Changes
                             </button>
+                            
                             <button 
                                 onClick={handleSave}
                                 disabled={isSaving}
-                                style={{ padding: '12px 45px', background: '#00E676', color: '#000', border: 'none', borderRadius: '12px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: '0 8px 25px rgba(0,230,118,0.2)', fontSize: '0.9rem', opacity: isSaving ? 0.7 : 1 }}
+                                onMouseEnter={(e) => { if(!isSaving) { e.currentTarget.style.transform = 'translateY(-2px) scale(1.02)'; e.currentTarget.style.boxShadow = '0 12px 35px rgba(0,230,118,0.4)'; } }}
+                                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.boxShadow = '0 8px 25px rgba(0,230,118,0.2)'; }}
+                                style={{ 
+                                    padding: '14px 50px', background: 'linear-gradient(135deg, #00E676 0%, #00C853 100%)', color: '#000', border: 'none', borderRadius: '14px', 
+                                    fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', 
+                                    boxShadow: '0 8px 25px rgba(0,230,118,0.2)', fontSize: '0.95rem', opacity: isSaving ? 0.7 : 1,
+                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', letterSpacing: '0.3px'
+                                }}
                             >
                                 {isSaving ? <Activity size={20} className="animate-spin" /> : <Save size={20} />}
-                                {isSaving ? 'Updating...' : 'Save Changes'}
+                                {isSaving ? 'UPDATING...' : 'SAVE CHANGES'}
                             </button>
                         </div>
                     </div>
