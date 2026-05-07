@@ -42,7 +42,13 @@ import {
     CheckCircle2,
     XCircle,
     Wifi,
-    Wallet
+    Wallet,
+    Moon,
+    Sun,
+    Monitor,
+    Download,
+    Filter,
+    X
 } from 'lucide-react';
 
 const Settings = () => {
@@ -55,6 +61,11 @@ const Settings = () => {
     // INITIAL DEFAULTS (Base Data)
     const initialData = {
         general: {
+            appearance: {
+                theme: 'Dark',
+                applyGlobal: false,
+                accentColor: '#00E676'
+            },
             name: "CyberPark Global Center",
             legalName: "CyberPark Real Estate Management Solutions Ltd.",
             contact: "+91 80 4123 4567",
@@ -222,22 +233,64 @@ const Settings = () => {
             auditRetention: '1 year'
         },
         audit: {
-            logRetention: "180",
-            trackIp: true,
-            trackDevice: true,
-            notifyCriticalChanges: true,
-            autoExportLogs: false,
-            exportFrequency: "Weekly"
+            logs: [
+                { id: 1, time: '2026-05-07 14:22:10', user: 'Krish S.', action: 'Login', type: 'Login/Logout', target: 'Dashboard', ip: '192.168.1.1', status: 'Success' },
+                { id: 2, time: '2026-05-07 14:25:45', user: 'Ananya R.', action: 'Edit', type: 'Edit', target: 'Pricing Engine', ip: '192.168.1.15', status: 'Success' },
+                { id: 3, time: '2026-05-07 15:01:12', user: 'Krish S.', action: 'Override', type: 'Delete/Override', target: 'Gate B2 Exit', ip: '192.168.1.1', status: 'Success' },
+                { id: 4, time: '2026-05-07 15:10:05', user: 'System', action: 'Failed Login', type: 'Login/Logout', target: 'Admin Portal', ip: '203.0.113.42', status: 'Failed' },
+                { id: 5, time: '2026-05-07 15:30:00', user: 'Finance Admin', action: 'View', type: 'View', target: 'Tax Records', ip: '192.168.1.22', status: 'Success' }
+            ],
+            categories: {
+                logins: true,
+                settings: true,
+                gates: true,
+                payments: true,
+                fines: true,
+                staff: true,
+                emergency: true,
+                exports: true
+            },
+            retention: '90 days',
+            autoDelete: true,
+            archiveBeforeDelete: true,
+            alertOnDeletion: true,
+            alertFailedLogin: true,
+            weeklySummary: false,
+            alertRecipients: ['admin@cyberpark.com']
         },
         surveillance: {
-            anprEnabled: true,
-            faceDetection: false,
-            cloudBackup: true,
-            cameraFeeds: [
-                { id: 'cam-1', name: 'Entry Gantry 1', status: 'Online', ip: '192.168.1.50' },
-                { id: 'cam-2', name: 'Exit Gantry 1', status: 'Online', ip: '192.168.1.51' },
-                { id: 'cam-3', name: 'Basement A1', status: 'Offline', ip: '192.168.1.60' }
-            ]
+            cameras: [
+                { id: 'CAM-001', name: 'Main Entry Gantry', location: 'Level 0', type: 'ANPR', status: 'Online', lastPing: '2s ago' },
+                { id: 'CAM-002', name: 'Basement A North', location: 'Level B1', type: 'CCTV', status: 'Online', lastPing: '15s ago' },
+                { id: 'CAM-003', name: 'Loading Bay 1', location: 'Level B1', type: 'CCTV', status: 'Offline', lastPing: '2h ago' },
+                { id: 'CAM-004', name: 'Exit Ramp 1', location: 'Level 0', type: 'ANPR', status: 'Online', lastPing: '5s ago' }
+            ],
+            anpr: {
+                enableEntry: true,
+                enableExit: true,
+                confidence: 92,
+                flagLowConfidence: true,
+                stolenCheck: true,
+                syncFreq: 'Every 6hrs',
+                blockBlacklist: true,
+                alertBlacklist: true
+            },
+            recording: {
+                mode: 'Continuous',
+                retention: '30 days',
+                autoDelete: true,
+                storageUsed: 742,
+                storageTotal: 1024,
+                alertThreshold: true,
+                cloudBackup: true
+            },
+            threats: {
+                aiDetection: true,
+                sensitivity: 'Medium',
+                alertSecurity: true,
+                responseTimeout: '5',
+                autoSaveClip: true
+            }
         },
         facility: {
             floors: [
@@ -265,6 +318,30 @@ const Settings = () => {
     // LIVE STATE
     const [formData, setFormData] = useState(JSON.parse(JSON.stringify(initialData)));
     const [baseData, setBaseData] = useState(JSON.parse(JSON.stringify(initialData)));
+
+    // CSS Variable Injection for Live Theme/Accent Updates
+    useEffect(() => {
+        const root = document.documentElement;
+        if (formData?.general?.appearance) {
+            root.style.setProperty('--accent', formData.general.appearance.accentColor);
+            root.style.setProperty('--accent-glow', `${formData.general.appearance.accentColor}33`); 
+            root.style.setProperty('--accent-glow-strong', `${formData.general.appearance.accentColor}66`); 
+            
+            if (formData.general.appearance.theme === 'Light') {
+                root.style.setProperty('--bg-main', '#f8f9fa');
+                root.style.setProperty('--bg-panel', '#ffffff');
+                root.style.setProperty('--text-main', '#1a1a1a');
+                root.style.setProperty('--text-muted', '#666666');
+                root.style.setProperty('--border-main', '#e0e0e0');
+            } else {
+                root.style.setProperty('--bg-main', '#050505');
+                root.style.setProperty('--bg-panel', '#0a0a0a');
+                root.style.setProperty('--text-main', '#ffffff');
+                root.style.setProperty('--text-muted', '#555555');
+                root.style.setProperty('--border-main', '#222222');
+            }
+        }
+    }, [formData?.general?.appearance?.accentColor, formData?.general?.appearance?.theme]);
 
 
     const zoneColors = {
@@ -389,10 +466,10 @@ const Settings = () => {
 
     // UI COMPONENTS
     const FormGroup = ({ title, children, subtitle }) => (
-        <div style={{ marginBottom: '45px', background: 'rgba(255,255,255,0.01)', padding: '30px', borderRadius: '15px', border: '1px solid #222', borderLeft: '4px solid #00E676' }}>
+        <div style={{ marginBottom: '45px', background: 'rgba(255,255,255,0.01)', padding: '30px', borderRadius: '15px', border: '1px solid var(--border-main)', borderLeft: '4px solid var(--accent)' }}>
             <div style={{ marginBottom: '25px' }}>
-                <h3 style={{ fontSize: '1rem', fontWeight: 'bold', color: '#fff', textTransform: 'uppercase', letterSpacing: '1.2px', marginBottom: '6px' }}>{title}</h3>
-                {subtitle && <p style={{ color: '#444', fontSize: '0.8rem' }}>{subtitle}</p>}
+                <h3 style={{ fontSize: '1rem', fontWeight: 'bold', color: 'var(--text-main)', textTransform: 'uppercase', letterSpacing: '1.2px', marginBottom: '6px' }}>{title}</h3>
+                {subtitle && <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>{subtitle}</p>}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>{children}</div>
         </div>
@@ -400,9 +477,9 @@ const Settings = () => {
 
     const FormField = ({ label, children, description }) => (
         <div style={{ width: '100%' }}>
-            <label style={{ display: 'block', color: '#aaa', marginBottom: '10px', fontSize: '0.85rem', fontWeight: '600', letterSpacing: '0.5px' }}>{label}</label>
+            <label style={{ display: 'block', color: 'var(--text-muted)', marginBottom: '10px', fontSize: '0.85rem', fontWeight: '600', letterSpacing: '0.5px' }}>{label}</label>
             <div style={{ maxWidth: '650px' }}>{children}</div>
-            {description && <p style={{ color: '#555', fontSize: '0.75rem', marginTop: '8px', lineHeight: '1.4' }}>{description}</p>}
+            {description && <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginTop: '8px', lineHeight: '1.4', opacity: 0.7 }}>{description}</p>}
         </div>
     );
 
@@ -412,16 +489,16 @@ const Settings = () => {
             value={value || ''}
             onChange={(e) => onChange(e.target.value)}
             style={{ 
-                width: '100%', padding: '12px 16px', background: 'rgba(0,0,0,0.4)', border: '1px solid #222', borderRadius: '10px', color: '#fff', fontSize: '0.95rem', outline: 'none', transition: 'all 0.2s',
+                width: '100%', padding: '12px 16px', background: 'rgba(0,0,0,0.4)', border: '1px solid var(--border-main)', borderRadius: '10px', color: 'var(--text-main)', fontSize: '0.95rem', outline: 'none', transition: 'all 0.2s',
                 boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.2)',
                 ...props.style 
             }}
             onFocus={(e) => {
-                e.target.style.borderColor = '#00E676';
-                e.target.style.boxShadow = '0 0 0 2px rgba(0,230,118,0.1)';
+                e.target.style.borderColor = 'var(--accent)';
+                e.target.style.boxShadow = '0 0 0 2px var(--accent-glow)';
             }}
             onBlur={(e) => {
-                e.target.style.borderColor = '#222';
+                e.target.style.borderColor = 'var(--border-main)';
                 e.target.style.boxShadow = 'inset 0 2px 4px rgba(0,0,0,0.2)';
             }}
         />
@@ -431,8 +508,9 @@ const Settings = () => {
         <div 
             onClick={onClick}
             style={{ 
-                width: '46px', height: '24px', background: !!active ? '#00E676' : '#222', borderRadius: '13px', position: 'relative', cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                border: `1px solid ${!!active ? '#00E676' : '#333'}`
+                width: '46px', height: '24px', background: !!active ? 'var(--accent)' : '#222', borderRadius: '13px', position: 'relative', cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                border: `1px solid ${!!active ? 'var(--accent)' : '#333'}`,
+                boxShadow: !!active ? '0 0 15px var(--accent-glow)' : 'none'
             }}
         >
             <div style={{ 
@@ -442,12 +520,12 @@ const Settings = () => {
         </div>
     );
 
-    const SelectInput = ({ options, value, onChange }) => (
-        <div style={{ position: 'relative' }}>
+    const SelectInput = ({ options, value, onChange, style }) => (
+        <div style={{ position: 'relative', ...style }}>
             <select 
                 value={value || ''}
                 onChange={(e) => onChange(e.target.value)}
-                style={{ width: '100%', padding: '12px 16px', background: 'rgba(0,0,0,0.4)', border: '1px solid #222', borderRadius: '10px', color: '#fff', outline: 'none', cursor: 'pointer', appearance: 'none', fontSize: '0.9rem' }}
+                style={{ width: '100%', padding: '12px 16px', background: 'rgba(0,0,0,0.4)', border: '1px solid var(--border-main)', borderRadius: '10px', color: 'var(--text-main)', outline: 'none', cursor: 'pointer', appearance: 'none', fontSize: '0.9rem' }}
             >
                 {options.map(opt => <option key={opt} value={opt} style={{ background: '#111' }}>{opt}</option>)}
             </select>
@@ -455,32 +533,43 @@ const Settings = () => {
         </div>
     );
 
+    const Slider = ({ value, onChange, min, max, unit }) => (
+        <div style={{ width: '100%', maxWidth: '400px', display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <input 
+                type="range" min={min} max={max} value={value} 
+                onChange={(e) => onChange(parseInt(e.target.value))}
+                style={{ flex: 1, accentColor: 'var(--accent)', cursor: 'pointer' }}
+            />
+            <span style={{ color: 'var(--accent)', fontWeight: 'bold', minWidth: '45px' }}>{value}{unit}</span>
+        </div>
+    );
+
     return (
-        <div className="animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <div className="animate-fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--bg-main)', color: 'var(--text-main)' }}>
             
-            <div style={{ display: 'flex', flex: 1, gap: '2px', background: 'rgba(255,255,255,0.01)', border: '1px solid #222', borderRadius: '24px', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', flex: 1, gap: '2px', background: 'rgba(255,255,255,0.01)', border: '1px solid var(--border-main)', borderRadius: '24px', overflow: 'hidden' }}>
                 
                 {/* LEFT NAVIGATION */}
-                <div style={{ width: '330px', flexShrink: 0, display: 'flex', flexDirection: 'column', background: 'rgba(0,0,0,0.3)', borderRight: '1px solid #222' }}>
+                <div style={{ width: '330px', flexShrink: 0, display: 'flex', flexDirection: 'column', background: 'var(--bg-panel)', borderRight: '1px solid var(--border-main)' }}>
                     <style>
                         {`
                             .settings-nav::-webkit-scrollbar { width: 3px; }
                             .settings-nav::-webkit-scrollbar-track { background: transparent; }
-                            .settings-nav::-webkit-scrollbar-thumb { background: #222; borderRadius: 10px; }
+                            .settings-nav::-webkit-scrollbar-thumb { background: var(--border-main); borderRadius: 10px; }
                         `}
                     </style>
                     <div style={{ padding: '30px 25px 20px' }}>
-                        <h1 style={{ fontSize: '1.3rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <SettingsIcon size={22} color="#00E676" /> Admin Settings
+                        <h1 style={{ fontSize: '1.3rem', fontWeight: 'bold', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-main)' }}>
+                            <SettingsIcon size={22} color="var(--accent)" /> Admin Settings
                         </h1>
-                        <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.4)', padding: '0 15px', borderRadius: '12px', border: '1px solid #333' }}>
-                            <Search size={16} color="#555" />
+                        <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(128,128,128,0.05)', padding: '0 15px', borderRadius: '12px', border: '1px solid var(--border-main)' }}>
+                            <Search size={16} color="var(--text-muted)" />
                             <input 
                                 type="text" 
                                 placeholder="Find a setting..." 
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                style={{ background: 'transparent', border: 'none', padding: '12px', color: '#fff', width: '100%', outline: 'none', fontSize: '0.9rem' }}
+                                style={{ background: 'transparent', border: 'none', padding: '12px', color: 'var(--text-main)', width: '100%', outline: 'none', fontSize: '0.9rem' }}
                             />
                         </div>
                     </div>
@@ -498,13 +587,13 @@ const Settings = () => {
                                             onClick={() => setActiveSection(item.id)}
                                             style={{
                                                 display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 15px', borderRadius: '10px', border: 'none', textAlign: 'left', cursor: 'pointer', transition: 'all 0.2s',
-                                                background: activeSection === item.id ? 'rgba(0,230,118,0.06)' : 'transparent',
-                                                color: activeSection === item.id ? '#00E676' : '#777',
-                                                borderLeft: activeSection === item.id ? '2px solid #00E676' : '2px solid transparent',
+                                                background: activeSection === item.id ? 'var(--accent-glow)' : 'transparent',
+                                                color: activeSection === item.id ? 'var(--accent)' : 'var(--text-muted)',
+                                                borderLeft: activeSection === item.id ? '2px solid var(--accent)' : '2px solid transparent',
                                                 borderTopLeftRadius: '0', borderBottomLeftRadius: '0'
                                             }}
                                         >
-                                            <span style={{ color: activeSection === item.id ? '#00E676' : '#444', display: 'flex' }}>{item.icon}</span>
+                                            <span style={{ color: activeSection === item.id ? 'var(--accent)' : 'var(--text-muted)', display: 'flex' }}>{item.icon}</span>
                                             <span style={{ fontSize: '0.88rem', fontWeight: activeSection === item.id ? '700' : '500' }}>{item.label}</span>
                                         </button>
                                     ))}
@@ -515,20 +604,71 @@ const Settings = () => {
                 </div>
 
                 {/* RIGHT PANEL */}
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', position: 'relative', background: '#080808' }}>
+                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', position: 'relative', background: 'var(--bg-main)' }}>
                     <div style={{ flex: 1, minWidth: 0, overflowY: 'auto', padding: '50px 60px 150px' }}>
                         <div style={{ marginBottom: '50px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-                                <div style={{ color: '#00E676' }}>{activeSectionData?.icon}</div>
-                                <h2 style={{ fontSize: '1.6rem', fontWeight: 'bold', color: '#fff' }}>{activeSectionData?.label}</h2>
+                                <div style={{ color: 'var(--accent)' }}>{activeSectionData?.icon}</div>
+                                <h2 style={{ fontSize: '1.6rem', fontWeight: 'bold', color: 'var(--text-main)' }}>{activeSectionData?.label}</h2>
                             </div>
-                            <p style={{ color: '#555', fontSize: '0.95rem' }}>{activeSectionData?.description}</p>
-                            <div style={{ height: '1px', background: 'linear-gradient(90deg, #222 0%, transparent 100%)', width: '100%', marginTop: '15px' }} />
+                            <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>{activeSectionData?.description}</p>
+                            <div style={{ height: '1px', background: 'linear-gradient(90deg, var(--border-main) 0%, transparent 100%)', width: '100%', marginTop: '15px' }} />
                         </div>
 
                         {/* SECTION: GENERAL */}
                         {activeSection === 'general' && (
                             <div className="animate-fade-in">
+                                <FormGroup title="Appearance" subtitle="Personalize your dashboard experience.">
+                                    <FormField label="Preferred Theme">
+                                        <div style={{ display: 'flex', gap: '15px', maxWidth: '500px' }}>
+                                            {[
+                                                { id: 'Dark', icon: <Moon size={18} />, label: 'Dark' },
+                                                { id: 'Light', icon: <Sun size={18} />, label: 'Light' },
+                                                { id: 'System', icon: <Monitor size={18} />, label: 'System' }
+                                            ].map(mode => (
+                                                <button 
+                                                    key={mode.id}
+                                                    onClick={() => handleInputChange('general', 'appearance', { ...formData.general.appearance, theme: mode.id })}
+                                                    style={{ 
+                                                        flex: 1, padding: '15px', background: formData.general.appearance.theme === mode.id ? 'rgba(0,230,118,0.05)' : 'rgba(255,255,255,0.02)', 
+                                                        border: `1px solid ${formData.general.appearance.theme === mode.id ? '#00E676' : '#222'}`,
+                                                        borderRadius: '12px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px',
+                                                        transition: 'all 0.2s'
+                                                    }}
+                                                >
+                                                    <span style={{ color: formData.general.appearance.theme === mode.id ? '#00E676' : '#555' }}>{mode.icon}</span>
+                                                    <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: formData.general.appearance.theme === mode.id ? '#fff' : '#444' }}>{mode.label}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <div style={{ marginTop: '15px', padding: '10px', background: '#000', borderRadius: '8px', border: '1px solid #111', maxWidth: '500px' }}>
+                                            <div style={{ height: '40px', width: '100%', borderRadius: '4px', background: formData.general.appearance.theme === 'Light' ? '#eee' : '#111', display: 'flex', alignItems: 'center', padding: '0 10px', gap: '5px' }}>
+                                                <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#00E676' }} />
+                                                <div style={{ width: '30px', height: '4px', borderRadius: '2px', background: formData.general.appearance.theme === 'Light' ? '#ccc' : '#222' }} />
+                                            </div>
+                                        </div>
+                                    </FormField>
+
+                                    <FormField label="Color Accent" description="Primary action and indicator colors.">
+                                        <div style={{ display: 'flex', gap: '12px' }}>
+                                            {['#00E676', '#2979FF', '#AA00FF', '#FFAB00'].map(color => (
+                                                <button 
+                                                    key={color}
+                                                    onClick={() => handleInputChange('general', 'appearance', { ...formData.general.appearance, accentColor: color })}
+                                                    style={{ 
+                                                        width: '32px', height: '32px', borderRadius: '50%', background: color, border: formData.general.appearance.accentColor === color ? '3px solid #fff' : 'none',
+                                                        cursor: 'pointer', boxShadow: formData.general.appearance.accentColor === color ? `0 0 15px ${color}` : 'none'
+                                                    }}
+                                                />
+                                            ))}
+                                        </div>
+                                    </FormField>
+
+                                    <FormField label="Apply theme to all admin sessions">
+                                        <Toggle active={formData.general.appearance.applyGlobal} onClick={() => handleInputChange('general', 'appearance', { ...formData.general.appearance, applyGlobal: !formData.general.appearance.applyGlobal })} />
+                                    </FormField>
+                                </FormGroup>
+
                                 <FormGroup title="Facility Identity" subtitle="Update how your facility appears to customers and in reports.">
                                     <FormField label="Facility Name">
                                         <Input value={formData.general.name} onChange={(v) => handleInputChange('general', 'name', v)} />
@@ -1625,23 +1765,276 @@ const Settings = () => {
                             </div>
                         )}
 
-                        {/* Fallback Section */}
-                        {!['general', 'hours', 'pricing', 'payments', 'zones', 'rules', 'security', 'access', 'sessions', 'tax', 'fines'].includes(activeSection) && (
-                            <div style={{ padding: '80px 20px', textAlign: 'center' }}>
-                                <div style={{ width: '70px', height: '70px', background: 'rgba(255,255,255,0.02)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 25px', border: '1px solid #222' }}>
-                                    <Wrench size={28} color="#222" />
-                                </div>
-                                <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', marginBottom: '10px' }}>{activeSectionData?.label} Configuration</h3>
-                                <p style={{ color: '#555', maxWidth: '400px', margin: '0 auto', fontSize: '0.9rem' }}>Module optimization in progress. All core protocols remain active.</p>
+                        {/* SECTION: AUDIT LOGS */}
+                        {activeSection === 'audit' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Log Viewer" subtitle="Monitor all administrative activity across the platform.">
+                                    <div style={{ display: 'flex', gap: '15px', marginBottom: '20px' }}>
+                                        <div style={{ flex: 1, position: 'relative' }}>
+                                            <Search size={16} color="#444" style={{ position: 'absolute', left: '15px', top: '14px' }} />
+                                            <input placeholder="Search admin, action or date..." style={{ width: '100%', padding: '12px 15px 12px 45px', background: 'rgba(255,255,255,0.02)', border: '1px solid #222', borderRadius: '10px', color: '#fff', outline: 'none' }} />
+                                        </div>
+                                        <SelectInput options={['All Types', 'Login/Logout', 'Edit', 'Delete/Override', 'View']} style={{ width: '200px' }} />
+                                        <button style={{ padding: '12px 20px', background: 'rgba(255,255,255,0.02)', border: '1px solid #222', color: '#777', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <Filter size={16} /> Filters
+                                        </button>
+                                    </div>
+
+                                    <div style={{ width: '100%', borderRadius: '15px', border: '1px solid var(--border-main)', overflow: 'hidden', background: 'rgba(128,128,128,0.03)' }}>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                                            <thead style={{ background: 'rgba(128,128,128,0.05)' }}>
+                                                <tr style={{ borderBottom: '1px solid var(--border-main)' }}>
+                                                    {['Timestamp', 'Admin User', 'Action', 'Target', 'IP Address', 'Status'].map(h => (
+                                                        <th key={h} style={{ padding: '15px 25px', fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 'bold', textTransform: 'uppercase' }}>{h}</th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {formData.audit.logs.map(log => (
+                                                    <tr key={log.id} style={{ borderBottom: '1px solid var(--border-main)', opacity: 0.9 }}>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{log.time}</td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.85rem', color: 'var(--text-main)', fontWeight: '600' }}>{log.user}</td>
+                                                        <td style={{ padding: '15px 25px' }}>
+                                                            <span style={{ 
+                                                                padding: '4px 10px', borderRadius: '6px', fontSize: '0.65rem', fontWeight: 'bold', textTransform: 'uppercase',
+                                                                background: log.type === 'Login/Logout' ? 'rgba(41,121,255,0.1)' : log.type === 'Edit' ? 'rgba(255,171,0,0.1)' : log.type === 'Delete/Override' ? 'rgba(244,67,54,0.1)' : 'rgba(0,230,118,0.1)',
+                                                                color: log.type === 'Login/Logout' ? '#2979FF' : log.type === 'Edit' ? '#FFAB00' : log.type === 'Delete/Override' ? '#f44336' : '#00E676'
+                                                            }}>{log.action}</span>
+                                                        </td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{log.target}</td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{log.ip}</td>
+                                                        <td style={{ padding: '15px 25px' }}>
+                                                            <span style={{ color: log.status === 'Success' ? '#00E676' : '#f44336', fontSize: '0.8rem' }}>{log.status}</span>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: Log Categories Toggle" subtitle="Select which system activities should be recorded in the audit trail.">
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', maxWidth: '650px' }}>
+                                        {Object.keys(formData.audit.categories).map(cat => (
+                                            <div key={cat} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: 'rgba(255,255,255,0.01)', border: '1px solid #222', borderRadius: '10px' }}>
+                                                <span style={{ fontSize: '0.85rem', color: '#ccc', textTransform: 'capitalize' }}>{cat.replace(/([A-Z])/g, ' $1')}</span>
+                                                <Toggle active={formData.audit.categories[cat]} onClick={() => handleInputChange('audit', 'categories', { ...formData.audit.categories, [cat]: !formData.audit.categories[cat] })} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 3: Retention & Export">
+                                    <FormField label="Log Retention Period">
+                                        <SelectInput options={['30 days', '90 days', '1 year', 'Forever']} value={formData.audit.retention} onChange={(v) => handleInputChange('audit', 'retention', v)} style={{ maxWidth: '300px' }} />
+                                    </FormField>
+                                    <FormField label="Auto-delete logs after retention period">
+                                        <Toggle active={formData.audit.autoDelete} onClick={() => handleInputChange('audit', 'autoDelete', !formData.audit.autoDelete)} />
+                                    </FormField>
+                                    <FormField label="Archive logs to external storage before deletion">
+                                        <Toggle active={formData.audit.archiveBeforeDelete} onClick={() => handleInputChange('audit', 'archiveBeforeDelete', !formData.audit.archiveBeforeDelete)} />
+                                    </FormField>
+                                    <div style={{ display: 'flex', gap: '15px', marginTop: '10px' }}>
+                                        <button 
+                                            onClick={() => alert('Preparing Log Export Package (CSV/PDF)... Check your downloads folder in 5 seconds.')}
+                                            style={{ padding: '12px 25px', background: '#fff', color: '#000', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                                        >
+                                            <Download size={18} /> Export Logs (CSV/PDF)
+                                        </button>
+                                        <button 
+                                            onClick={() => { if(confirm('Are you sure? This will permanently wipe all system logs.')) { const reason = prompt('Reason for log deletion:'); if(reason) alert('Logs cleared successfully. Action logged.'); } }}
+                                            style={{ padding: '12px 25px', background: 'transparent', border: '1px solid #f44336', color: '#f44336', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+                                        >
+                                            Clear All Logs
+                                        </button>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 4: Alerts">
+                                    <FormField label="Alert Super Admin when a log deletion occurs">
+                                        <Toggle active={formData.audit.alertOnDeletion} onClick={() => handleInputChange('audit', 'alertOnDeletion', !formData.audit.alertOnDeletion)} />
+                                    </FormField>
+                                    <FormField label="Alert on consecutive failed login attempts">
+                                        <Toggle active={formData.audit.alertFailedLogin} onClick={() => handleInputChange('audit', 'alertFailedLogin', !formData.audit.alertFailedLogin)} />
+                                    </FormField>
+                                    <FormField label="Weekly audit summary email to Super Admin">
+                                        <Toggle active={formData.audit.weeklySummary} onClick={() => handleInputChange('audit', 'weeklySummary', !formData.audit.weeklySummary)} />
+                                    </FormField>
+                                    <FormField label="Alert Email Recipients">
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                            {formData.audit.alertRecipients.map(email => (
+                                                <div key={email} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 15px', background: 'rgba(128,128,128,0.05)', borderRadius: '8px', border: '1px solid var(--border-main)', maxWidth: '400px' }}>
+                                                    <span style={{ fontSize: '0.85rem', color: 'var(--text-main)' }}>{email}</span>
+                                                    <button onClick={() => handleInputChange('audit', 'alertRecipients', formData.audit.alertRecipients.filter(e => e !== email))} style={{ color: '#f44336', background: 'transparent', border: 'none', cursor: 'pointer' }}><X size={14} /></button>
+                                                </div>
+                                            ))}
+                                            <button style={{ alignSelf: 'flex-start', color: 'var(--accent)', fontSize: '0.8rem', background: 'transparent', border: 'none', cursor: 'pointer' }}>+ Add Email Address</button>
+                                        </div>
+                                    </FormField>
+                                </FormGroup>
+                            </div>
+                        )}
+
+                        {/* SECTION: CCTV & ANPR */}
+                        {activeSection === 'surveillance' && (
+                            <div className="animate-fade-in">
+                                <FormGroup title="Section 1: Camera Management" subtitle="Configure and monitor optical hardware health.">
+                                    <div style={{ width: '100%', borderRadius: '15px', border: '1px solid var(--border-main)', overflow: 'hidden', background: 'rgba(128,128,128,0.03)' }}>
+                                        <div style={{ padding: '15px 25px', borderBottom: '1px solid var(--border-main)', display: 'flex', justifyContent: 'space-between', background: 'rgba(128,128,128,0.05)' }}>
+                                            <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1px' }}>HARDWARE STATUS</span>
+                                            <button 
+                                                onClick={() => { const name = prompt('New Camera Name:'); if(name) alert('Camera registered to DHCP. Finalizing encryption...'); }}
+                                                style={{ background: 'var(--accent)', border: 'none', color: '#000', padding: '6px 15px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold' }}
+                                            >+ Add Camera</button>
+                                        </div>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                                            <thead style={{ background: 'rgba(128,128,128,0.05)' }}>
+                                                <tr style={{ borderBottom: '1px solid var(--border-main)' }}>
+                                                    {['Camera ID', 'Name', 'Location', 'Type', 'Status', 'Actions'].map(h => (
+                                                        <th key={h} style={{ padding: '15px 25px', fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 'bold', textTransform: 'uppercase' }}>{h}</th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {formData.surveillance.cameras.map(cam => (
+                                                    <tr key={cam.id} style={{ borderBottom: '1px solid var(--border-main)' }}>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>{cam.id}</td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.85rem', color: 'var(--text-main)', fontWeight: '600' }}>{cam.name}</td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{cam.location}</td>
+                                                        <td style={{ padding: '15px 25px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{cam.type}</td>
+                                                        <td style={{ padding: '15px 25px' }}>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: cam.status === 'Online' ? '#00E676' : cam.status === 'Offline' ? '#f44336' : '#FFAB00' }} />
+                                                                <span style={{ fontSize: '0.8rem', color: 'var(--text-main)' }}>{cam.status}</span>
+                                                            </div>
+                                                        </td>
+                                                        <td style={{ padding: '15px 25px' }}>
+                                                            <div style={{ display: 'flex', gap: '15px' }}>
+                                                                <button 
+                                                                    onClick={() => alert(`Connecting to ${cam.name} stream... Buffer success. [Status: ${cam.status}]`)}
+                                                                    style={{ color: 'var(--accent)', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                                                                ><Video size={16} /></button>
+                                                                <button 
+                                                                    onClick={() => alert(`Configuring hardware parameters for ${cam.id}...`)}
+                                                                    style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                                                                ><Edit2 size={16} /></button>
+                                                                <button 
+                                                                    onClick={() => { if(confirm(`Power cycle ${cam.name}?`)) alert('Hardware rebooting...'); }}
+                                                                    style={{ color: '#f44336', background: 'transparent', border: 'none', cursor: 'pointer', opacity: 0.5 }}
+                                                                ><Power size={16} /></button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: ANPR Configuration" subtitle="Fine-tune Automated Number Plate Recognition protocols.">
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '25px', maxWidth: '900px' }}>
+                                        <div>
+                                            <FormField label="Enable ANPR at Entry Gates">
+                                                <Toggle active={formData.surveillance.anpr.enableEntry} onClick={() => handleInputChange('surveillance', 'anpr', { ...formData.surveillance.anpr, enableEntry: !formData.surveillance.anpr.enableEntry })} />
+                                            </FormField>
+                                            <FormField label="Enable ANPR at Exit Gates">
+                                                <Toggle active={formData.surveillance.anpr.enableExit} onClick={() => handleInputChange('surveillance', 'anpr', { ...formData.surveillance.anpr, enableExit: !formData.surveillance.anpr.enableExit })} />
+                                            </FormField>
+                                            <FormField label="Match Confidence Threshold" description="Plates identified below this score trigger manual review.">
+                                                <Slider value={formData.surveillance.anpr.confidence} min={85} max={99} unit="%" onChange={(v) => handleInputChange('surveillance', 'anpr', { ...formData.surveillance.anpr, confidence: v })} />
+                                            </FormField>
+                                        </div>
+                                        <div>
+                                            <FormField label="Auto-flag low confidence plates">
+                                                <Toggle active={formData.surveillance.anpr.flagLowConfidence} onClick={() => handleInputChange('surveillance', 'anpr', { ...formData.surveillance.anpr, flagLowConfidence: !formData.surveillance.anpr.flagLowConfidence })} />
+                                            </FormField>
+                                            <FormField label="Cross-check National Database">
+                                                <Toggle active={formData.surveillance.anpr.stolenCheck} onClick={() => handleInputChange('surveillance', 'anpr', { ...formData.surveillance.anpr, stolenCheck: !formData.surveillance.anpr.stolenCheck })} />
+                                            </FormField>
+                                            <FormField label="Database Sync Frequency">
+                                                <SelectInput options={['Real-time', 'Every 6hrs', 'Daily']} value={formData.surveillance.anpr.syncFreq} onChange={(v) => handleInputChange('surveillance', 'anpr', { ...formData.surveillance.anpr, syncFreq: v })} />
+                                            </FormField>
+                                            <FormField label="Block Blacklisted Plates automatically">
+                                                <Toggle active={formData.surveillance.anpr.blockBlacklist} onClick={() => handleInputChange('surveillance', 'anpr', { ...formData.surveillance.anpr, blockBlacklist: !formData.surveillance.anpr.blockBlacklist })} />
+                                            </FormField>
+                                        </div>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 3: Recording Settings">
+                                    <div style={{ maxWidth: '650px' }}>
+                                        <FormField label="Recording Mode">
+                                            <SelectInput options={['Continuous', 'Motion-triggered', 'Schedule-based']} value={formData.surveillance.recording.mode} onChange={(v) => handleInputChange('surveillance', 'recording', { ...formData.surveillance.recording, mode: v })} />
+                                        </FormField>
+                                        <FormField label="Video Retention Period">
+                                            <SelectInput options={['7 days', '14 days', '30 days', '90 days']} value={formData.surveillance.recording.retention} onChange={(v) => handleInputChange('surveillance', 'recording', { ...formData.surveillance.recording, retention: v })} />
+                                        </FormField>
+                                        <FormField label="Auto-delete footage after retention">
+                                            <Toggle active={formData.surveillance.recording.autoDelete} onClick={() => handleInputChange('surveillance', 'recording', { ...formData.surveillance.recording, autoDelete: !formData.surveillance.recording.autoDelete })} />
+                                        </FormField>
+                                        <FormField label="Storage Consumption">
+                                            <div style={{ marginTop: '10px' }}>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.8rem' }}>
+                                                    <span style={{ color: '#444' }}>{formData.surveillance.recording.storageUsed} GB used</span>
+                                                    <span style={{ color: '#777' }}>Total: {formData.surveillance.recording.storageTotal} GB</span>
+                                                </div>
+                                                <div style={{ height: '6px', background: '#111', borderRadius: '3px', overflow: 'hidden' }}>
+                                                    <div style={{ height: '100%', background: '#00E676', width: `${(formData.surveillance.recording.storageUsed / formData.surveillance.recording.storageTotal) * 100}%`, boxShadow: '0 0 10px rgba(0,230,118,0.3)' }} />
+                                                </div>
+                                            </div>
+                                        </FormField>
+                                        <div style={{ display: 'flex', gap: '40px', marginTop: '20px' }}>
+                                            <FormField label="Alert on >80% usage">
+                                                <Toggle active={formData.surveillance.recording.alertThreshold} onClick={() => handleInputChange('surveillance', 'recording', { ...formData.surveillance.recording, alertThreshold: !formData.surveillance.recording.alertThreshold })} />
+                                            </FormField>
+                                            <FormField label="Backup to Cloud">
+                                                <Toggle active={formData.surveillance.recording.cloudBackup} onClick={() => handleInputChange('surveillance', 'recording', { ...formData.surveillance.recording, cloudBackup: !formData.surveillance.recording.cloudBackup })} />
+                                            </FormField>
+                                        </div>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 4: Surveillance Alerts">
+                                    <div style={{ maxWidth: '650px' }}>
+                                        <FormField label="AI Threat Detection (Tailgating/Loitering)">
+                                            <Toggle active={formData.surveillance.threats.aiDetection} onClick={() => handleInputChange('surveillance', 'threats', { ...formData.surveillance.threats, aiDetection: !formData.surveillance.threats.aiDetection })} />
+                                        </FormField>
+                                        <FormField label="Detection Sensitivity">
+                                            <div style={{ display: 'flex', gap: '10px' }}>
+                                                {['Low', 'Medium', 'High'].map(level => (
+                                                    <button 
+                                                        key={level}
+                                                        onClick={() => handleInputChange('surveillance', 'threats', { ...formData.surveillance.threats, sensitivity: level })}
+                                                        style={{ 
+                                                            padding: '8px 20px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer',
+                                                            background: formData.surveillance.threats.sensitivity === level ? 'rgba(0,230,118,0.1)' : 'rgba(255,255,255,0.02)',
+                                                            border: `1px solid ${formData.surveillance.threats.sensitivity === level ? '#00E676' : '#222'}`,
+                                                            color: formData.surveillance.threats.sensitivity === level ? '#00E676' : '#444'
+                                                        }}
+                                                    >{level}</button>
+                                                ))}
+                                            </div>
+                                        </FormField>
+                                        <FormField label="Alert security staff on detection">
+                                            <Toggle active={formData.surveillance.threats.alertSecurity} onClick={() => handleInputChange('surveillance', 'threats', { ...formData.surveillance.threats, alertSecurity: !formData.surveillance.threats.alertSecurity })} />
+                                        </FormField>
+                                        <FormField label="Alert Response Timeout (Mins)" description="Escalate if unacknowledged after this time.">
+                                            <Input value={formData.surveillance.threats.responseTimeout} onChange={(v) => handleInputChange('surveillance', 'threats', { ...formData.surveillance.threats, responseTimeout: v })} style={{ maxWidth: '100px' }} />
+                                        </FormField>
+                                        <FormField label="Auto-save clip when threat detected">
+                                            <Toggle active={formData.surveillance.threats.autoSaveClip} onClick={() => handleInputChange('surveillance', 'threats', { ...formData.surveillance.threats, autoSaveClip: !formData.surveillance.threats.autoSaveClip })} />
+                                        </FormField>
+                                    </div>
+                                </FormGroup>
                             </div>
                         )}
                     </div>
 
                     {/* STICKY ACTION BAR */}
                     <div style={{ 
-                        position: 'absolute', bottom: '0', left: '0', right: '0', padding: '30px 60px', background: 'rgba(10,10,10,0.95)', 
-                        backdropFilter: 'blur(20px)', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 1000,
-                        boxShadow: '0 -20px 50px rgba(0,0,0,0.9)'
+                        position: 'absolute', bottom: '0', left: '0', right: '0', padding: '30px 60px', background: 'var(--bg-panel)', 
+                        backdropFilter: 'blur(20px)', borderTop: '1px solid var(--border-main)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 1000,
+                        boxShadow: '0 -20px 50px rgba(0,0,0,0.3)'
                     }}>
                         <button 
                             onClick={handleResetToFactory}
@@ -1674,12 +2067,12 @@ const Settings = () => {
                             <button 
                                 onClick={handleSave}
                                 disabled={isSaving}
-                                onMouseEnter={(e) => { if(!isSaving) { e.currentTarget.style.transform = 'translateY(-2px) scale(1.02)'; e.currentTarget.style.boxShadow = '0 12px 35px rgba(0,230,118,0.4)'; } }}
-                                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.boxShadow = '0 8px 25px rgba(0,230,118,0.2)'; }}
+                                onMouseEnter={(e) => { if(!isSaving) { e.currentTarget.style.transform = 'translateY(-2px) scale(1.02)'; e.currentTarget.style.boxShadow = `0 12px 35px var(--accent-glow-strong)`; } }}
+                                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.boxShadow = `0 8px 25px var(--accent-glow)`; }}
                                 style={{ 
-                                    padding: '14px 50px', background: 'linear-gradient(135deg, #00E676 0%, #00C853 100%)', color: '#000', border: 'none', borderRadius: '14px', 
+                                    padding: '14px 50px', background: `linear-gradient(135deg, var(--accent) 0%, var(--accent) 100%)`, color: '#000', border: 'none', borderRadius: '14px', 
                                     fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', 
-                                    boxShadow: '0 8px 25px rgba(0,230,118,0.2)', fontSize: '0.95rem', opacity: isSaving ? 0.7 : 1,
+                                    boxShadow: `0 8px 25px var(--accent-glow)`, fontSize: '0.95rem', opacity: isSaving ? 0.7 : 1,
                                     transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', letterSpacing: '0.3px'
                                 }}
                             >
