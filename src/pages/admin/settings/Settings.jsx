@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useSettings } from '../../../context/SettingsContext';
 import {
     Settings as SettingsIcon,
     Building2,
@@ -52,36 +53,29 @@ import {
 } from 'lucide-react';
 
 const Settings = () => {
+    const { settings, updateSettings, isLoading: isSyncing } = useSettings();
     const [activeSection, setActiveSection] = useState('general');
     const [searchTerm, setSearchTerm] = useState('');
     const [isSaving, setIsSaving] = useState(false);
     const [expandedFloor, setExpandedFloor] = useState('floor-1');
     const [showApiKey, setShowApiKey] = useState(false);
 
+    /**
+     * DATABASE MAPPING SCHEMA (FOR POSTGRESQL INTEGRATION)
+     * ---------------------------------------------------
+     * @group Facility -> TABLE: facility_identity (columns: name, legal_name, contact, email, address)
+     * @group Hours -> TABLE: operating_hours (columns: day_of_week, open_time, close_time, is_247)
+     * @group Zones -> TABLE: facility_zones (columns: floor_id, zone_name, type_id, capacity, base_rate)
+     * @group Security -> TABLE: auth_policies (columns: mfa_required, auth_ttl_seconds, lockout_threshold)
+     * @group Audit -> TABLE: audit_logs (columns: timestamp, user_id, action_type, target_entity, ip_address)
+     */
+
     // INITIAL DEFAULTS (Base Data)
     const initialData = {
-        general: {
-            appearance: {
-                theme: 'Dark',
-                applyGlobal: false,
-                accentColor: '#00E676'
-            },
-            name: "CyberPark Global Center",
-            legalName: "CyberPark Real Estate Management Solutions Ltd.",
-            contact: "+91 80 4123 4567",
-            email: "admin@cyberpark.in",
-            address: "Outer Ring Road, Marathahalli, Bangalore, KA - 560037"
-        },
-        hours: {
-            is247: true,
-            weekdays: { open: "00:00", close: "23:59" },
-            saturday: { open: "00:00", close: "23:59" },
-            sunday: { open: "08:00", close: "22:00" },
-            peakStart: "17:00",
-            peakEnd: "21:00",
-            holidays: "Follow Sunday Schedule"
-        },
-        pricing: {
+        // REDUNDANT - REPLACED BY CONTEXT
+        // HOURS - REPLACED
+        // PRICING REPLACED
+        pricing_old: {
             carRate: "40",
             bikeRate: "20",
             peakMultiplier: "1.5x",
@@ -315,9 +309,15 @@ const Settings = () => {
         }
     };
 
-    // LIVE STATE
-    const [formData, setFormData] = useState(JSON.parse(JSON.stringify(initialData)));
-    const [baseData, setBaseData] = useState(JSON.parse(JSON.stringify(initialData)));
+    // LIVE STATE - Initialized from Global Context (DB Ready)
+    const [formData, setFormData] = useState(settings);
+    const [baseData, setBaseData] = useState(settings);
+
+    // SYNC WITH CONTEXT IF REMOTE DATA CHANGES
+    useEffect(() => {
+        setFormData(settings);
+        setBaseData(settings);
+    }, [settings]);
 
     // CSS Variable Injection for Live Theme/Accent Updates
     useEffect(() => {
@@ -425,13 +425,17 @@ const Settings = () => {
         }));
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         setIsSaving(true);
-        setTimeout(() => {
+        // DB SYNC: Call the context's update function
+        const result = await updateSettings(formData);
+        if (result.success) {
             setBaseData(JSON.parse(JSON.stringify(formData)));
-            setIsSaving(false);
-            alert('Settings updated successfully!');
-        }, 1200);
+            alert('Settings successfully synced to Database!');
+        } else {
+            alert('Database Sync Failed: ' + result.error);
+        }
+        setIsSaving(false);
     };
 
     const handleDiscard = () => {

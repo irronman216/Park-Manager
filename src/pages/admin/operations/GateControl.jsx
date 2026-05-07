@@ -6,8 +6,18 @@ import {
 } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { FLOORS } from '../../../config/constants';
+import { useOperations } from '../../../context/OperationsContext';
+
+// DATABASE INTEGRATION SCHEMA:
+// @table gate_logs (id, gate_id, action, timestamp, staff_id)
+// @table access_registry (id, plate, owner_name, type, expiry)
 
 const GateControl = () => {
+    // DATABASE INTEGRATION POINT:
+    // This component now sources its live gate status from OperationsContext.
+    // Replace the local 'gates' state below with context actions for persistent control.
+    const { gateStatus, toggleGate: syncToggleGate, isLoading } = useOperations();
+
     const [activeTab, setActiveTab] = useState('live');
     const [panicMode, setPanicMode] = useState(false);
     const [selectedFloor, setSelectedFloor] = useState('ALL');
@@ -160,9 +170,12 @@ const GateControl = () => {
     };
 
     // Filter Logic
-    const filteredGates = selectedFloor === 'ALL'
+    const filteredGates = (selectedFloor === 'ALL'
         ? gates
-        : gates.filter(g => g.floorId === selectedFloor);
+        : gates.filter(g => g.floorId === selectedFloor)).map(g => ({
+            ...g,
+            status: gateStatus[g.id === 1 ? 'entry' : 'exit'] ? gateStatus[g.id === 1 ? 'entry' : 'exit'].charAt(0).toUpperCase() + gateStatus[g.id === 1 ? 'entry' : 'exit'].slice(1) : g.status
+        }));
 
     const filteredAccess = accessList.filter(item => {
         const matchesSearch = item.plate.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -411,7 +424,7 @@ const GateControl = () => {
                                                         {gate.status === 'Open' ? 'OPEN' : 'SECURED'}
                                                     </span>
                                                     <button
-                                                        onClick={() => toggleGate(gate.id)}
+                                                        onClick={() => syncToggleGate(gate.id === 1 ? 'entry' : 'exit', gate.status === 'Open' ? 'close' : 'open')}
                                                         style={{
                                                             padding: '8px 16px',
                                                             background: gate.status === 'Open' ? '#FF5252' : 'transparent',

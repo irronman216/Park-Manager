@@ -3,6 +3,12 @@ import { Users, Search, Filter, Plus, Mail, Phone, Shield, DollarSign, Clock, Tr
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, PieChart, Pie } from 'recharts';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { useAdmin } from '../../../context/AdminContext';
+import { useStaff } from '../../../context/StaffContext';
+
+// DATABASE INTEGRATION SCHEMA:
+// @table staff_members (id, full_name, role_id, status, salary, etc.)
+// @table roles (id, role_name, permissions)
+// @table shift_logs (id, staff_id, clock_in, clock_out)
 
 // --- MOCK DATA GENERATOR ---
 const generateMockStaff = () => {
@@ -50,12 +56,17 @@ const generateMockStaff = () => {
 };
 
 const StaffManagement = () => {
+    // DATABASE INTEGRATION POINT:
+    // Use the useStaff() context to fetch and manage persistent data.
+    // Replace generateMockStaff() calls with actual state from PostgreSQL.
+    const { staffList, addStaffMember, updateStaffMember, deleteStaffMember, isLoading: isStaffLoading } = useStaff();
+
     const [activeTab, setActiveTab] = useState('overview');
     const { data: stats, actions } = useAdmin();
     const [searchTerm, setSearchTerm] = useState('');
     const [shiftFilter, setShiftFilter] = useState('All');
 
-    const staff = stats.shiftRoster || [];
+    const staff = staffList || [];
 
     // --- ATTENDANCE STATE ---
     const [attendanceData, setAttendanceData] = useState(() => {

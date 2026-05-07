@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, FileText, CheckCircle, RefreshCw, XCircle, CreditCard, Download, Car, Bike, Zap, ArrowUp, ArrowDown, Copy, ChevronRight, AlertTriangle, BatteryCharging, FileOutput } from 'lucide-react';
 import { PRICING } from '../../../config/constants';
+import { useTickets } from '../../../context/TicketsContext';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const TicketManagement = () => {
     const [activeTab, setActiveTab] = useState('active');
     const [searchTerm, setSearchTerm] = useState('');
-    const [activeTickets, setActiveTickets] = useState([]);
-    const [historyLogs, setHistoryLogs] = useState([]);
+    // Local state removed - now using TicketsContext
     const [sortConfig, setSortConfig] = useState({ key: 'entryTime', direction: 'descending' });
     const [selectedTicket, setSelectedTicket] = useState(null);
     const [copiedText, setCopiedText] = useState('');
@@ -19,7 +19,13 @@ const TicketManagement = () => {
     const [statusFilter, setStatusFilter] = useState('All');
     const [typeFilter, setTypeFilter] = useState('All');
 
-    // Generate Mock Data on Load
+    // DATABASE INTEGRATION POINT: 
+    // This component now relies on TicketsContext for persistent data.
+    // Replace mock generator logic below with context-driven data once the API is ready.
+    // @see TicketsContext.jsx for the SQL schema.
+    const { activeTickets, historyLogs, isLoading, setActiveTickets, setHistoryLogs } = useTickets();
+
+    // Generate Mock Data on Load (DEPRECATED: Sync with PostgreSQL instead)
     useEffect(() => {
         const names = ['Rahul K.', 'Priya S.', 'Vikram R.', 'Amit B.', 'Sneha J.', 'Kavyaa P.', 'Rohan D.', 'Anjali M.', 'Suresh T.', 'Deepak L.', 'Meera W.', 'Arjun K.', 'Pooja V.', 'Karan S.'];
 
@@ -139,6 +145,11 @@ const TicketManagement = () => {
                 
                 // Remove closed tickets
                 updatedTickets = updatedTickets.filter(t => !toClose.some(ct => ct.id === t.id));
+
+                // DB INTEGRATION POINT:
+                // When a ticket is 'closed', a POST request should be sent to:
+                // /api/v1/admin/tickets/close
+                // This will move the record from active_tickets to ticket_history table.
 
                 // 3. Determine New Arrival
                 if (Math.random() < 0.15) {

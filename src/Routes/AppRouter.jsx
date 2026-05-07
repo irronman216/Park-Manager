@@ -11,6 +11,10 @@ import { VehiclesProvider } from '../context/VehiclesContext';
 import { BookingsProvider } from '../context/BookingsContext';
 import { AdminProvider } from '../context/AdminContext';
 import { MaintenanceProvider } from '../context/MaintenanceContext';
+import { SettingsProvider } from '../context/SettingsContext';
+import { TicketsProvider } from '../context/TicketsContext';
+import { StaffProvider } from '../context/StaffContext';
+import { OperationsProvider } from '../context/OperationsContext';
 
 // ═══════════════════════════════════════════════════
 // LAZY-LOADED PAGES — Only loaded when the route is hit
@@ -127,7 +131,15 @@ const AdminContextWrapper = ({ children }) => (
     <AdminProvider>
         <FacilityProvider>
             <MaintenanceProvider>
-                {children}
+                <SettingsProvider>
+                    <TicketsProvider>
+                        <StaffProvider>
+                            <OperationsProvider>
+                                {children}
+                            </OperationsProvider>
+                        </StaffProvider>
+                    </TicketsProvider>
+                </SettingsProvider>
             </MaintenanceProvider>
         </FacilityProvider>
     </AdminProvider>
@@ -138,7 +150,15 @@ const EmployeeContextWrapper = ({ children }) => (
     <AdminProvider>
         <FacilityProvider>
             <MaintenanceProvider>
-                {children}
+                <SettingsProvider>
+                    <TicketsProvider>
+                        <StaffProvider>
+                            <OperationsProvider>
+                                {children}
+                            </OperationsProvider>
+                        </StaffProvider>
+                    </TicketsProvider>
+                </SettingsProvider>
             </MaintenanceProvider>
         </FacilityProvider>
     </AdminProvider>

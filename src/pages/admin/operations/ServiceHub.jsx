@@ -5,15 +5,21 @@ import ValetHub from './ValetHub';
 import Financials from '../management/Financials';
 import Maintenance from './Maintenance';
 import { useAdmin } from '../../../context/AdminContext'; // Synced Store
+import { useOperations } from '../../../context/OperationsContext';
+
+// DATABASE INTEGRATION SCHEMA:
+// @table service_orders (id, vehicle_plate, service_type, status, timestamp)
+// @table ev_stations (id, power_draw, status, last_maintenance)
 
 const ServiceHub = () => {
     const [activeTab, setActiveTab] = useState('ev');
 
     // SYNC STATE WITH LIVE STORE
     const { data, actions } = useAdmin();
+    const { washQueue: opsWashQueue, evChargers, updateServiceStatus, isLoading } = useOperations();
 
-    const chargers = data.chargers; // Use global list
-    const washQueue = data.washQueue; // Use global list
+    const chargers = evChargers || data.chargers; // Use global list
+    const washQueue = opsWashQueue || data.washQueue; // Use global list
     const queue = data.smartQueue; // Use global smart queue
 
     // Queue Input State
@@ -537,7 +543,7 @@ const ServiceHub = () => {
                                                                     + Upload Pre-Wash Photo
                                                                 </button>
                                                                 <button 
-                                                                    onClick={() => actions.updateWashStatus(item.id, 'In Progress')}
+                                                                    onClick={() => updateServiceStatus('wash', item.id, 'In Progress')}
                                                                     style={{ padding: '8px', background: '#2196f3', border: 'none', borderRadius: '4px', color: '#fff', fontSize: '0.75rem', cursor: 'pointer' }}
                                                                 >
                                                                     Start
@@ -547,7 +553,7 @@ const ServiceHub = () => {
                                                         {status === 'In Progress' && (
                                                             <>
                                                                 <button 
-                                                                    onClick={() => actions.updateWashStatus(item.id, 'Ready')}
+                                                                    onClick={() => updateServiceStatus('wash', item.id, 'Ready')}
                                                                     style={{ flex: 1, padding: '8px', background: '#4caf50', border: 'none', borderRadius: '4px', color: '#fff', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }}
                                                                 >
                                                                     Mark Complete
