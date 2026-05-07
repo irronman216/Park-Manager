@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useSettings } from '../../../context/SettingsContext';
+import { useSettings, FACTORY_DEFAULTS } from '../../../context/SettingsContext';
 import {
     Settings as SettingsIcon,
     Building2,
@@ -71,243 +71,6 @@ const Settings = () => {
      */
 
     // INITIAL DEFAULTS (Base Data)
-    const initialData = {
-        // REDUNDANT - REPLACED BY CONTEXT
-        // HOURS - REPLACED
-        // PRICING REPLACED
-        pricing_old: {
-            carRate: "40",
-            bikeRate: "20",
-            peakMultiplier: "1.5x",
-            peakRange: "09:00 - 11:00, 17:00 - 20:00",
-            dynamicPricing: true,
-            minCharge: "Minimum 1 Hour",
-            evKwh: "15",
-            evIdle: "5",
-            evSeparate: true,
-            valetFee: "100",
-            washBasic: "250",
-            washHybrid: "500",
-            washDeep: "1200",
-            allowServiceOverride: true,
-            goldDiscount: "10",
-            onyxDiscount: "25",
-            firstTimeDiscount: true,
-            firstTimePercent: "15",
-            promoCodes: true
-        },
-        rules: {
-            maxDuration: "24",
-            gracePeriod: "15",
-            bookingWindow: "2",
-            sameDayBooking: true,
-            overstayFine: "100",
-            detectionThreshold: "30",
-            autoNotify: true,
-            autoIssueFine: true,
-            fineThreshold: "2",
-            freeCancel: "1",
-            cancelFee: "50",
-            waiveParkPass: true,
-            vehicleSwap: false,
-            slotTransfer: false,
-            maxVehicles: "3",
-            blockBlacklist: true
-        },
-        payments: {
-            fastag: true,
-            fastagKey: "pk_live_51MhX8SJ...",
-            wallet: true,
-            minTopup: "500",
-            upi: true,
-            merchantId: "cyberpark@ybl",
-            cash: true,
-            card: true,
-            minWalletAlert: "100",
-            maxWalletLimit: "10000",
-            allowRefunds: true,
-            refundTime: "24 Hours",
-            apiEndpoint: "https://api.netc.org.in/v2/deduct",
-            autoDeductExit: true,
-            allowFastagBooking: true,
-            retryAttempts: "3",
-            fallbackMethod: "UPI / QR",
-            allowFailExit: false,
-            notifyFail: true
-        },
-        capacity: {
-            overbooking: true,
-            buffer: "5%",
-            reserved: "25"
-        },
-        tax: {
-            businessName: "CyberPark Global Center",
-            gstNumber: "29AAAAA0000A1Z5",
-            panNumber: "ABCDE1234F",
-            businessType: "Pvt Ltd",
-            registrationState: "Karnataka",
-            displayGstOnInvoice: true,
-            gstRateParking: "18",
-            gstRateServices: "12",
-            showTaxBreakup: true,
-            applyGstOnSubscriptions: true,
-            exemptDisabledTax: false,
-            invoicePrefix: "PKM-INV-",
-            invoiceFormat: "Sequential",
-            invoiceFooter: "Thank you for parking with us",
-            autoSendEmail: true,
-            autoSendWhatsapp: false,
-            includeItemizedBreakdown: true,
-            receiptFormat: "PDF",
-            sendReceiptImmediately: true,
-            allowDownloadPast: true,
-            receiptValidity: "365 Days"
-        },
-        fines: {
-            overstayGrace: "15",
-            fineRateAfterGrace: "100",
-            maxFineCap: "500",
-            escalateFine: true,
-            escalatedFineRate: "200",
-            unauthorizedZoneFine: "250",
-            wrongVehicleFine: "150",
-            vipUnauthorizedFine: "1000",
-            autoIssueFineAnpr: true,
-            requirePhotoEvidence: true,
-            notifApp: true,
-            notifSms: true,
-            notifWhatsapp: false,
-            paymentDeadline: "24 Hours",
-            blockEntryIfUnpaid: true,
-            allowDispute: true,
-            disputeReviewPeriod: "72",
-            reminderHours: "12",
-            escalateLegalDays: "30",
-            escalateLegalEnabled: false,
-            notifyAdminDispute: true,
-            autoWaiveGoldFirst: true
-        },
-        access: {
-            roles: [
-                { id: 1, name: 'Super Admin', permissions: [true, true, true, true, true, true, true, true], users: 2, isDefault: true },
-                { id: 2, name: 'Facility Manager', permissions: [true, true, true, true, true, true, false, false], users: 5, isDefault: true },
-                { id: 3, name: 'Security Staff', permissions: [false, true, true, false, true, false, false, false], users: 12, isDefault: true },
-                { id: 4, name: 'Valet Supervisor', permissions: [false, false, false, true, false, false, false, false], users: 4, isDefault: true },
-                { id: 5, name: 'Finance Admin', permissions: [true, false, false, false, false, true, true, false], users: 3, isDefault: true }
-            ],
-            admins: [
-                { id: 101, name: 'Krish S.', role: 'Super Admin', lastLogin: '10 mins ago', status: 'Active', isYou: true },
-                { id: 102, name: 'Ananya R.', role: 'Facility Manager', lastLogin: '2 hours ago', status: 'Active' },
-                { id: 103, name: 'Rahul K.', role: 'Operator', lastLogin: '1 day ago', status: 'Suspended' }
-            ],
-            sessionTimeout: "30min",
-            forceRelogin24h: true,
-            allowMultiSession: false
-        },
-        security: {
-            mfaRequiredAll: true,
-            mfaMethod: 'Authenticator App',
-            mfaSensitiveOnly: false,
-            trustedDevicePeriod: '30 days',
-            loginAlertNewDevice: true,
-            minPasswordLength: 12,
-            complexPassword: true,
-            passwordExpiry: '90 days',
-            preventReuse: true,
-            lockoutThreshold: 5,
-            lockoutDuration: '30min',
-            restrictIp: false,
-            ipWhitelist: "192.168.1.1, 10.0.0.5",
-            blockUnrecognizedDevices: true,
-            alertNewLocation: true,
-            allowedCountries: ['India', 'United States', 'Singapore'],
-            logAdminActions: true,
-            alertSettingsChanged: true,
-            alertEmergencyLockdown: true,
-            auditRetention: '1 year'
-        },
-        audit: {
-            logs: [
-                { id: 1, time: '2026-05-07 14:22:10', user: 'Krish S.', action: 'Login', type: 'Login/Logout', target: 'Dashboard', ip: '192.168.1.1', status: 'Success' },
-                { id: 2, time: '2026-05-07 14:25:45', user: 'Ananya R.', action: 'Edit', type: 'Edit', target: 'Pricing Engine', ip: '192.168.1.15', status: 'Success' },
-                { id: 3, time: '2026-05-07 15:01:12', user: 'Krish S.', action: 'Override', type: 'Delete/Override', target: 'Gate B2 Exit', ip: '192.168.1.1', status: 'Success' },
-                { id: 4, time: '2026-05-07 15:10:05', user: 'System', action: 'Failed Login', type: 'Login/Logout', target: 'Admin Portal', ip: '203.0.113.42', status: 'Failed' },
-                { id: 5, time: '2026-05-07 15:30:00', user: 'Finance Admin', action: 'View', type: 'View', target: 'Tax Records', ip: '192.168.1.22', status: 'Success' }
-            ],
-            categories: {
-                logins: true,
-                settings: true,
-                gates: true,
-                payments: true,
-                fines: true,
-                staff: true,
-                emergency: true,
-                exports: true
-            },
-            retention: '90 days',
-            autoDelete: true,
-            archiveBeforeDelete: true,
-            alertOnDeletion: true,
-            alertFailedLogin: true,
-            weeklySummary: false,
-            alertRecipients: ['admin@cyberpark.com']
-        },
-        surveillance: {
-            cameras: [
-                { id: 'CAM-001', name: 'Main Entry Gantry', location: 'Level 0', type: 'ANPR', status: 'Online', lastPing: '2s ago' },
-                { id: 'CAM-002', name: 'Basement A North', location: 'Level B1', type: 'CCTV', status: 'Online', lastPing: '15s ago' },
-                { id: 'CAM-003', name: 'Loading Bay 1', location: 'Level B1', type: 'CCTV', status: 'Offline', lastPing: '2h ago' },
-                { id: 'CAM-004', name: 'Exit Ramp 1', location: 'Level 0', type: 'ANPR', status: 'Online', lastPing: '5s ago' }
-            ],
-            anpr: {
-                enableEntry: true,
-                enableExit: true,
-                confidence: 92,
-                flagLowConfidence: true,
-                stolenCheck: true,
-                syncFreq: 'Every 6hrs',
-                blockBlacklist: true,
-                alertBlacklist: true
-            },
-            recording: {
-                mode: 'Continuous',
-                retention: '30 days',
-                autoDelete: true,
-                storageUsed: 742,
-                storageTotal: 1024,
-                alertThreshold: true,
-                cloudBackup: true
-            },
-            threats: {
-                aiDetection: true,
-                sensitivity: 'Medium',
-                alertSecurity: true,
-                responseTimeout: '5',
-                autoSaveClip: true
-            }
-        },
-        facility: {
-            floors: [
-                { id: 'floor-1', name: 'Basement 1', level: 'B1', total: 150, active: 145, status: 'Active' },
-                { id: 'floor-2', name: 'Basement 2', level: 'B2', total: 200, active: 190, status: 'Active' },
-                { id: 'floor-3', name: 'Ground Floor', level: 'G', total: 100, active: 80, status: 'Active' },
-            ],
-            zones: {
-                'floor-1': [
-                    { id: 'z1', name: 'Zone A', type: 'General', rate: '40', override: false },
-                    { id: 'z2', name: 'Zone B', type: 'EV', rate: '50', override: true },
-                ],
-                'floor-2': [
-                    { id: 'z3', name: 'Zone C', type: 'Premium', rate: '80', override: true },
-                    { id: 'z4', name: 'Zone D', type: 'Disabled', rate: '40', override: false },
-                    { id: 'z5', name: 'Zone E', type: 'VIP', rate: '150', override: true },
-                ],
-                'floor-3': [
-                    { id: 'z6', name: 'Public G', type: 'General', rate: '40', override: false },
-                ]
-            }
-        }
-    };
 
     // LIVE STATE - Initialized from Global Context (DB Ready)
     const [formData, setFormData] = useState(settings);
@@ -447,7 +210,7 @@ const Settings = () => {
 
     const handleResetToFactory = () => {
         if (window.confirm('Reset this section to factory defaults?')) {
-            const defaultSection = initialData[activeSection] || {};
+            const defaultSection = FACTORY_DEFAULTS[activeSection] || {};
             setFormData(prev => ({
                 ...prev,
                 [activeSection]: JSON.parse(JSON.stringify(defaultSection))
@@ -1691,79 +1454,55 @@ const Settings = () => {
                             </div>
                         )}
 
-                        {/* SECTION: AUDIT LOGS */}
-                        {activeSection === 'audit' && (
-                            <div className="animate-fade-in">
-                                <FormGroup title="Section 1: Log Retention" subtitle="Compliance and data storage policies.">
-                                    <FormField label="Log Retention Period (Days)">
-                                        <Input value={formData.audit.logRetention} onChange={(v) => handleInputChange('audit', 'logRetention', v)} style={{ maxWidth: '150px' }} />
-                                    </FormField>
-                                    <div style={{ display: 'flex', gap: '30px' }}>
-                                        <FormField label="Track Client IP">
-                                            <Toggle active={formData.audit.trackIp} onClick={() => handleInputChange('audit', 'trackIp', !formData.audit.trackIp)} />
-                                        </FormField>
-                                        <FormField label="Track Device Identity">
-                                            <Toggle active={formData.audit.trackDevice} onClick={() => handleInputChange('audit', 'trackDevice', !formData.audit.trackDevice)} />
-                                        </FormField>
-                                    </div>
-                                    <FormField label="Notify Admin on critical policy changes">
-                                        <Toggle active={formData.audit.notifyCriticalChanges} onClick={() => handleInputChange('audit', 'notifyCriticalChanges', !formData.audit.notifyCriticalChanges)} />
-                                    </FormField>
-                                </FormGroup>
-
-                                <FormGroup title="Section 2: Automated Exports">
-                                    <FormField label="Enable Cloud Backup of Logs">
-                                        <Toggle active={formData.audit.autoExportLogs} onClick={() => handleInputChange('audit', 'autoExportLogs', !formData.audit.autoExportLogs)} />
-                                    </FormField>
-                                    <FormField label="Export Frequency">
-                                        <SelectInput options={['Daily', 'Weekly', 'Monthly']} value={formData.audit.exportFrequency} onChange={(v) => handleInputChange('audit', 'exportFrequency', v)} style={{ maxWidth: '300px' }} />
-                                    </FormField>
-                                    <button style={{ marginTop: '20px', padding: '12px 25px', background: '#111', border: '1px solid #333', color: '#fff', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                        <Database size={18} /> Export Current Audit Logs (CSV)
-                                    </button>
-                                </FormGroup>
-                            </div>
-                        )}
 
                         {/* SECTION: SURVEILLANCE */}
                         {activeSection === 'surveillance' && (
                             <div className="animate-fade-in">
                                 <FormGroup title="Section 1: Hardware Status" subtitle="Live connectivity of gantry and floor cameras.">
                                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
-                                        {formData.surveillance.cameraFeeds.map(cam => (
-                                            <div key={cam.id} style={{ padding: '20px', background: 'rgba(255,255,255,0.02)', borderRadius: '15px', border: '1px solid #222' }}>
+                                        {(formData.surveillance?.cameras || []).map(cam => (
+                                            <div key={cam.id} style={{ padding: '20px', background: 'var(--bg-panel)', borderRadius: '15px', border: '1px solid var(--border-main)' }}>
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '15px' }}>
                                                     <Video size={20} color={cam.status === 'Online' ? '#00E676' : '#f44336'} />
                                                     <span style={{ fontSize: '0.65rem', fontWeight: 'bold', padding: '2px 8px', background: cam.status === 'Online' ? 'rgba(0,230,118,0.1)' : 'rgba(244,67,54,0.1)', color: cam.status === 'Online' ? '#00E676' : '#f44336', borderRadius: '4px' }}>{cam.status}</span>
                                                 </div>
-                                                <h4 style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 'bold', marginBottom: '5px' }}>{cam.name}</h4>
-                                                <p style={{ color: '#444', fontSize: '0.75rem' }}>IP: {cam.ip}</p>
+                                                <h4 style={{ color: 'var(--text-main)', fontSize: '0.9rem', fontWeight: 'bold', marginBottom: '5px' }}>{cam.name}</h4>
+                                                <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Location: {cam.location}</p>
                                                 <div style={{ marginTop: '15px', display: 'flex', gap: '10px' }}>
-                                                    <button style={{ flex: 1, padding: '6px', background: 'rgba(255,255,255,0.04)', border: '1px solid #333', color: '#aaa', borderRadius: '6px', fontSize: '0.7rem', cursor: 'pointer' }}>View Feed</button>
-                                                    <button style={{ padding: '6px', background: 'transparent', border: '1px solid #333', color: '#444', borderRadius: '6px', cursor: 'pointer' }}><RotateCcw size={14} /></button>
+                                                    <button style={{ flex: 1, padding: '6px', background: 'rgba(128,128,128,0.05)', border: '1px solid var(--border-main)', color: 'var(--text-main)', borderRadius: '6px', fontSize: '0.7rem', cursor: 'pointer' }}>View Feed</button>
+                                                    <button style={{ padding: '6px', background: 'transparent', border: '1px solid var(--border-main)', color: 'var(--text-muted)', borderRadius: '6px', cursor: 'pointer' }}><RotateCcw size={14} /></button>
                                                 </div>
                                             </div>
                                         ))}
                                     </div>
                                 </FormGroup>
 
-                                <FormGroup title="Section 2: AI Sensitivity" subtitle="Fine-tune ANPR and violation detection.">
-                                    <FormField label="ANPR Detection Sensitivity">
-                                        <SelectInput options={['Low', 'Medium', 'High (Recommended)', 'Ultra']} value={formData.security.anprSensitivity} onChange={(v) => handleInputChange('security', 'anprSensitivity', v)} />
+                                <FormGroup title="Section 2: AI & Recording" subtitle="Fine-tune ANPR confidence and storage retention.">
+                                    <FormField label="ANPR Confidence Threshold (%)">
+                                        <Slider 
+                                            min={50} max={100} unit="%" 
+                                            value={formData.surveillance?.anpr?.confidence || 95} 
+                                            onChange={(v) => handleNestedChange('surveillance', 'anpr', 'confidence', v)} 
+                                        />
                                     </FormField>
-                                    <FormField label="CCTV Video Retention (Days)">
-                                        <Input value={formData.security.cctvRetention} onChange={(v) => handleInputChange('security', 'cctvRetention', v)} style={{ maxWidth: '150px' }} />
+                                    <FormField label="Video Retention Period">
+                                        <SelectInput 
+                                            options={['7 Days', '15 Days', '30 Days', '90 Days', 'Forever']} 
+                                            value={formData.surveillance?.recording?.retention || '30 Days'} 
+                                            onChange={(v) => handleNestedChange('surveillance', 'recording', 'retention', v)} 
+                                            style={{ maxWidth: '300px' }}
+                                        />
                                     </FormField>
                                     <div style={{ display: 'flex', gap: '30px' }}>
-                                        <FormField label="Enable ANPR Engine">
-                                            <Toggle active={formData.surveillance.anprEnabled} onClick={() => handleInputChange('surveillance', 'anprEnabled', !formData.surveillance.anprEnabled)} />
+                                        <FormField label="Enable ANPR Entry Engine">
+                                            <Toggle active={formData.surveillance?.anpr?.enableEntry} onClick={() => handleNestedChange('surveillance', 'anpr', 'enableEntry', !formData.surveillance?.anpr?.enableEntry)} />
                                         </FormField>
-                                        <FormField label="Enable Face Detection (Beta)">
-                                            <Toggle active={formData.surveillance.faceDetection} onClick={() => handleInputChange('surveillance', 'faceDetection', !formData.surveillance.faceDetection)} />
+                                        <FormField label="Tailgating Detection (AI)">
+                                            <Toggle active={formData.surveillance?.ai?.tailgating} onClick={() => handleNestedChange('surveillance', 'ai', 'tailgating', !formData.surveillance?.ai?.tailgating)} />
                                         </FormField>
                                     </div>
                                     <FormField label="Cloud Backup of Event Clips">
-                                        <Toggle active={formData.surveillance.cloudBackup} onClick={() => handleInputChange('surveillance', 'cloudBackup', !formData.surveillance.cloudBackup)} />
+                                        <Toggle active={formData.surveillance?.recording?.cloudBackup} onClick={() => handleNestedChange('surveillance', 'recording', 'cloudBackup', !formData.surveillance?.recording?.cloudBackup)} />
                                     </FormField>
                                 </FormGroup>
                             </div>
@@ -1772,14 +1511,33 @@ const Settings = () => {
                         {/* SECTION: AUDIT LOGS */}
                         {activeSection === 'audit' && (
                             <div className="animate-fade-in">
-                                <FormGroup title="Section 1: Log Viewer" subtitle="Monitor all administrative activity across the platform.">
+                                <FormGroup title="Section 1: Log Retention & Backup" subtitle="Compliance and automated data storage policies.">
+                                    <FormField label="Log Retention Period">
+                                        <SelectInput 
+                                            options={['30 Days', '90 Days', '1 Year', 'Forever']} 
+                                            value={formData.audit?.retention || '1 Year'} 
+                                            onChange={(v) => handleInputChange('audit', 'retention', v)} 
+                                            style={{ maxWidth: '300px' }}
+                                        />
+                                    </FormField>
+                                    <div style={{ display: 'flex', gap: '30px' }}>
+                                        <FormField label="Auto-Delete Logs">
+                                            <Toggle active={formData.audit?.autoDelete} onClick={() => handleInputChange('audit', 'autoDelete', !formData.audit?.autoDelete)} />
+                                        </FormField>
+                                        <FormField label="Cloud Backup of Logs">
+                                            <Toggle active={formData.audit?.archiveBeforeDelete} onClick={() => handleInputChange('audit', 'archiveBeforeDelete', !formData.audit?.archiveBeforeDelete)} />
+                                        </FormField>
+                                    </div>
+                                </FormGroup>
+
+                                <FormGroup title="Section 2: Log Viewer" subtitle="Monitor all administrative activity across the platform.">
                                     <div style={{ display: 'flex', gap: '15px', marginBottom: '20px' }}>
                                         <div style={{ flex: 1, position: 'relative' }}>
-                                            <Search size={16} color="#444" style={{ position: 'absolute', left: '15px', top: '14px' }} />
-                                            <input placeholder="Search admin, action or date..." style={{ width: '100%', padding: '12px 15px 12px 45px', background: 'rgba(255,255,255,0.02)', border: '1px solid #222', borderRadius: '10px', color: '#fff', outline: 'none' }} />
+                                            <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '15px', top: '14px' }} />
+                                            <input placeholder="Search admin, action or date..." style={{ width: '100%', padding: '12px 15px 12px 45px', background: 'var(--bg-panel)', border: '1px solid var(--border-main)', borderRadius: '10px', color: 'var(--text-main)', outline: 'none' }} />
                                         </div>
                                         <SelectInput options={['All Types', 'Login/Logout', 'Edit', 'Delete/Override', 'View']} style={{ width: '200px' }} />
-                                        <button style={{ padding: '12px 20px', background: 'rgba(255,255,255,0.02)', border: '1px solid #222', color: '#777', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <button style={{ padding: '12px 20px', background: 'var(--bg-panel)', border: '1px solid var(--border-main)', color: 'var(--text-muted)', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                             <Filter size={16} /> Filters
                                         </button>
                                     </div>
