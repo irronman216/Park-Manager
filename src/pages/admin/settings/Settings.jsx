@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSettings, FACTORY_DEFAULTS } from '../../../context/SettingsContext';
+import { useTheme } from '../../../context/ThemeContext';
 import {
     Settings as SettingsIcon,
     Building2,
@@ -54,6 +55,7 @@ import {
 
 const Settings = () => {
     const { settings, updateSettings, isLoading: isSyncing } = useSettings();
+    const { setAccentColor } = useTheme();
     const [activeSection, setActiveSection] = useState('general');
     const [searchTerm, setSearchTerm] = useState('');
     const [isSaving, setIsSaving] = useState(false);
@@ -448,7 +450,10 @@ const Settings = () => {
                                             {['#00E676', '#2979FF', '#AA00FF', '#FFAB00'].map(color => (
                                                 <button 
                                                     key={color}
-                                                    onClick={() => handleInputChange('general', 'appearance', { ...formData.general.appearance, accentColor: color })}
+                                                    onClick={() => {
+                                                        handleInputChange('general', 'appearance', { ...formData.general.appearance, accentColor: color });
+                                                        setAccentColor(color);
+                                                    }}
                                                     style={{ 
                                                         width: '32px', height: '32px', borderRadius: '50%', background: color, border: formData.general.appearance.accentColor === color ? '3px solid #fff' : 'none',
                                                         cursor: 'pointer', boxShadow: formData.general.appearance.accentColor === color ? `0 0 15px ${color}` : 'none'

@@ -11,6 +11,10 @@ export const ThemeProvider = ({ children }) => {
         return stored || 'dark';
     });
 
+    const [accentColor, setAccentColor] = useState(() => {
+        return localStorage.getItem('accentColor') || '#FFC107'; // Default branding yellow
+    });
+
     useEffect(() => {
         const root = document.documentElement;
         const body = document.body;
@@ -23,31 +27,17 @@ export const ThemeProvider = ({ children }) => {
                 body.classList.add('light-mode');
                 body.style.backgroundColor = '#f0f2f5'; // Fallback
             } else {
-                // System default
                 const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                 if (systemPrefersDark) {
                     body.classList.remove('light-mode');
                     body.style.backgroundColor = '#050505';
                 } else {
-                    // Even if system is light, the user REQUESTED black default.
-                    // But if the user selects 'system' explicitly, we usually respect it.
-                    // However, to fix "white" issues, let's default the "system" check failure to dark??
-                    // No, better to just modify the default state in useState above.
-                    // Let's force 'dark' if the stored value is 'light' just once to reset? 
-                    // Or better: ensure index.css defaults are dark (which they are).
-
-                    // Use the passed user rule "by default black".
                     body.classList.add('light-mode');
                 }
             }
         };
 
         if (theme === 'system') {
-            // For strict black default, maybe we should just ignore system light preference?
-            // Let's just treat 'system' as dark for now if the user is complaining?
-            // No, that breaks functionality.
-            // I will set the default useState to 'dark' (already done).
-            // I will ensure the 'light-mode' class is NOT present by default in index.html or body.
             const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             applyTheme(systemPrefersDark ? 'dark' : 'light');
 
@@ -62,8 +52,19 @@ export const ThemeProvider = ({ children }) => {
         localStorage.setItem('theme', theme);
     }, [theme]);
 
+    // Apply Accent Color globally
+    useEffect(() => {
+        const root = document.documentElement;
+        if (accentColor) {
+            root.style.setProperty('--accent', accentColor);
+            root.style.setProperty('--accent-glow', `${accentColor}33`); 
+            root.style.setProperty('--accent-glow-strong', `${accentColor}66`); 
+            localStorage.setItem('accentColor', accentColor);
+        }
+    }, [accentColor]);
+
     return (
-        <ThemeContext.Provider value={{ theme, setTheme }}>
+        <ThemeContext.Provider value={{ theme, setTheme, accentColor, setAccentColor }}>
             {children}
         </ThemeContext.Provider>
     );
