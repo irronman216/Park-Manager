@@ -70,16 +70,43 @@ const Settings = () => {
      * @group Audit -> TABLE: audit_logs (columns: timestamp, user_id, action_type, target_entity, ip_address)
      */
 
-    // INITIAL DEFAULTS (Base Data)
+    // Helper to deeply merge settings with defaults for known sections
+    const getMergedSettings = (currentSettings) => {
+        return {
+            ...FACTORY_DEFAULTS,
+            ...currentSettings,
+            general: { ...FACTORY_DEFAULTS.general, ...currentSettings?.general },
+            hours: { ...FACTORY_DEFAULTS.hours, ...currentSettings?.hours },
+            facility: { ...FACTORY_DEFAULTS.facility, ...currentSettings?.facility },
+            pricing: { ...FACTORY_DEFAULTS.pricing, ...currentSettings?.pricing },
+            rules: { ...FACTORY_DEFAULTS.rules, ...currentSettings?.rules },
+            payments: { ...FACTORY_DEFAULTS.payments, ...currentSettings?.payments },
+            capacity: { ...FACTORY_DEFAULTS.capacity, ...currentSettings?.capacity },
+            tax: { ...FACTORY_DEFAULTS.tax, ...currentSettings?.tax },
+            fines: { ...FACTORY_DEFAULTS.fines, ...currentSettings?.fines },
+            access: { ...FACTORY_DEFAULTS.access, ...currentSettings?.access },
+            security: { ...FACTORY_DEFAULTS.security, ...currentSettings?.security },
+            audit: { ...FACTORY_DEFAULTS.audit, ...currentSettings?.audit },
+            surveillance: { 
+                ...FACTORY_DEFAULTS.surveillance, 
+                ...currentSettings?.surveillance,
+                anpr: { ...FACTORY_DEFAULTS.surveillance?.anpr, ...currentSettings?.surveillance?.anpr },
+                recording: { ...FACTORY_DEFAULTS.surveillance?.recording, ...currentSettings?.surveillance?.recording },
+                ai: { ...FACTORY_DEFAULTS.surveillance?.ai, ...currentSettings?.surveillance?.ai },
+                threats: { ...FACTORY_DEFAULTS.surveillance?.threats, ...currentSettings?.surveillance?.threats }
+            }
+        };
+    };
 
     // LIVE STATE - Initialized from Global Context (DB Ready)
-    const [formData, setFormData] = useState(settings);
-    const [baseData, setBaseData] = useState(settings);
+    const [formData, setFormData] = useState(getMergedSettings(settings));
+    const [baseData, setBaseData] = useState(getMergedSettings(settings));
 
     // SYNC WITH CONTEXT IF REMOTE DATA CHANGES
     useEffect(() => {
-        setFormData(settings);
-        setBaseData(settings);
+        const merged = getMergedSettings(settings);
+        setFormData(merged);
+        setBaseData(merged);
     }, [settings]);
 
     // CSS Variable Injection for Live Theme/Accent Updates
@@ -562,7 +589,7 @@ const Settings = () => {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {Object.keys(zones).flatMap(fId => zones[fId].map(z => ({...z, floorId: fId}))).map(z => (
+                                                {Object.keys(formData.facility?.zones || {}).flatMap(fId => (formData.facility?.zones[fId] || []).map(z => ({...z, floorId: fId}))).map(z => (
                                                     <tr key={z.id} style={{ borderBottom: '1px solid #111' }}>
                                                         <td style={{ padding: '12px 20px', fontSize: '0.85rem', color: '#fff' }}>{z.name} <span style={{ fontSize: '0.7rem', color: '#333' }}>({z.type})</span></td>
                                                         <td style={{ padding: '12px 20px' }}>
@@ -1053,7 +1080,7 @@ const Settings = () => {
                                 <FormGroup title="Section 3: Slot Capacity Overrides">
                                     <div style={{ padding: '20px 25px', background: 'rgba(0,230,118,0.03)', borderRadius: '12px', border: '1px solid rgba(0,230,118,0.1)', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '15px' }}>
                                         <InfoIcon size={18} color="#00E676" />
-                                        <span style={{ color: '#fff', fontSize: '0.9rem' }}>Capacity Summary: <strong style={{ color: '#00E676' }}>{formData.facility.floors.reduce((acc, f) => acc + (parseInt(f.total) || 0), 0)} slots</strong> operational</span>
+                                        <span style={{ color: '#fff', fontSize: '0.9rem' }}>Capacity Summary: <strong style={{ color: '#00E676' }}>{(formData.facility?.floors || []).reduce((acc, f) => acc + (parseInt(f.total) || 0), 0)} slots</strong> operational</span>
                                     </div>
                                     <FormField label="Allow Overbooking Buffer" description="Allow booking beyond 100% capacity during peak events">
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
