@@ -52,9 +52,9 @@ const MOCK_INSPECTIONS = [
         ]
     },
     { id: 'INS-8004', plate: 'KA-01-MJ-5001', model: 'Audi A4', time: '09:50 AM', date: 'Today', condition: 'Clean', valetId: 'Ramesh P.', evidence: '4/4 Uploaded', images: [] },
-    { id: 'INS-8005', plate: 'MH-12-RS-2022', model: 'Hyundai Creta', time: '09:30 AM', date: 'Today', condition: 'Minor Wear', valetId: 'Vikram S.', evidence: '4/4 Uploaded', images: [] },
-    { id: 'INS-8006', plate: 'DL-01-CP-1111', model: 'Honda City', time: '09:15 AM', date: 'Today', condition: 'Clean', valetId: 'Suresh K.', evidence: '4/4 Uploaded', images: [] },
-    { id: 'INS-8007', plate: 'GA-03-XX-7777', model: 'Mahindra Thar', time: '08:45 AM', date: 'Today', condition: 'Damaged', valetId: 'Ramesh P.', evidence: '⚠️ Missing Photos', images: [] },
+    { id: 'INS-8005', plate: 'MH-12-RS-2022', model: 'Hyundai Creta', time: '09:30 AM', date: 'Apr 28', condition: 'Pre-existing Damage', valetId: 'Vikram S.', evidence: '2/4 Uploaded', images: [] },
+    { id: 'INS-8006', plate: 'DL-01-CP-1111', model: 'Honda City', time: '09:15 AM', date: 'Apr 27', condition: 'Clean', valetId: 'Suresh K.', evidence: '4/4 Uploaded', images: [] },
+    { id: 'INS-8007', plate: 'GA-03-XX-7777', model: 'Mahindra Thar', time: '08:45 AM', date: 'Apr 25', condition: 'Damaged', valetId: 'Ramesh P.', evidence: '⚠️ Missing Photos', images: [] },
     { id: 'INS-8008', plate: 'MH-02-GT-8888', model: 'Toyota Fortuner', time: '08:20 AM', date: 'Today', condition: 'Clean', valetId: 'Vikram S.', evidence: '4/4 Uploaded', images: [] },
     { id: 'INS-8009', plate: 'UP-16-BZ-4321', model: 'Kia Seltos', time: '07:55 AM', date: 'Today', condition: 'Minor Wear', valetId: 'Suresh K.', evidence: '4/4 Uploaded', images: [] },
     { id: 'INS-8010', plate: 'HR-26-DQ-0001', model: 'MG Hector', time: '07:30 AM', date: 'Today', condition: 'Clean', valetId: 'Ramesh P.', evidence: '4/4 Uploaded', images: [] }
@@ -77,6 +77,7 @@ const ValetInspections = () => {
             case 'Clean': return { bg: 'rgba(0, 230, 118, 0.1)', color: '#00E676', border: 'rgba(0, 230, 118, 0.2)' };
             case 'Minor Wear': return { bg: 'rgba(255, 193, 7, 0.1)', color: '#FFC107', border: 'rgba(255, 193, 7, 0.2)' };
             case 'Damaged': return { bg: 'rgba(255, 82, 82, 0.1)', color: '#FF5252', border: 'rgba(255, 82, 82, 0.2)' };
+            case 'Pre-existing Damage': return { bg: 'rgba(170, 0, 255, 0.1)', color: '#AA00FF', border: 'rgba(170, 0, 255, 0.2)' };
             default: return { bg: 'rgba(255,255,255,0.05)', color: '#888', border: 'rgba(255,255,255,0.1)' };
         }
     };
@@ -85,8 +86,8 @@ const ValetInspections = () => {
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', gap: '1.5rem', color: '#fff', position: 'relative', paddingBottom: '2rem' }}>
             
             {/* 1. ACTIVE INTAKE ACTION ZONE */}
-            <div className="glass-card animate-fade-in" style={{ padding: '1.5rem', border: '2px dashed rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.02)', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.8rem', flexShrink: 0 }}>
-                <div style={{ padding: '15px', background: 'rgba(0, 230, 118, 0.1)', borderRadius: '50%', color: '#00E676' }}>
+            <div className="glass-card animate-fade-in" style={{ padding: '1.5rem', border: '1px solid rgba(0, 230, 118, 0.3)', background: 'rgba(255,255,255,0.02)', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.8rem', flexShrink: 0, boxShadow: '0 0 15px rgba(0, 230, 118, 0.15)' }}>
+                <div className="animate-pulse" style={{ padding: '15px', background: 'rgba(0, 230, 118, 0.1)', borderRadius: '50%', color: '#00E676' }}>
                     <Camera size={32} />
                 </div>
                 <div>
@@ -112,7 +113,7 @@ const ValetInspections = () => {
                         boxShadow: '0 10px 20px rgba(0, 230, 118, 0.2)'
                     }}
                 >
-                    <Plus size={24} strokeWidth={3} /> START NEW VEHICLE INSPECTION
+                    <Plus size={24} strokeWidth={3} /> Start New Vehicle Inspection
                 </button>
             </div>
 
@@ -122,25 +123,27 @@ const ValetInspections = () => {
                     <h1 style={{ fontSize: '1.8rem', fontWeight: 'bold' }}>Inspection Log</h1>
                     <p style={{ color: '#888', fontSize: '0.9rem' }}>Comprehensive liability proof and status tracking.</p>
                 </div>
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                    <div style={{ position: 'relative' }}>
-                        <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#666' }} size={18} />
-                        <input 
-                            type="text" 
-                            placeholder="Plate or ID..." 
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            style={{ 
-                                padding: '10px 15px 10px 40px', 
-                                background: 'rgba(255,255,255,0.05)', 
-                                border: '1px solid rgba(255,255,255,0.1)', 
-                                borderRadius: '10px', 
-                                color: '#fff',
-                                width: '250px',
-                                outline: 'none'
-                            }} 
-                        />
-                    </div>
+            </div>
+
+            {/* Toolbar Row */}
+            <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                <div style={{ position: 'relative', width: '300px' }}>
+                    <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#666' }} size={18} />
+                    <input 
+                        type="text" 
+                        placeholder="Search plate or ID..." 
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        style={{ 
+                            padding: '10px 15px 10px 40px', 
+                            background: 'rgba(255,255,255,0.05)', 
+                            border: '1px solid rgba(255,255,255,0.1)', 
+                            borderRadius: '10px', 
+                            color: '#fff',
+                            width: '100%',
+                            outline: 'none'
+                        }} 
+                    />
                 </div>
             </div>
 
@@ -173,11 +176,16 @@ const ValetInspections = () => {
                                         key={ins.id} 
                                         onClick={() => setSelectedIns(ins)}
                                         className="table-row-hover"
-                                        style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', cursor: 'pointer', transition: 'background 0.2s' }}
+                                        style={{ 
+                                            borderBottom: '1px solid rgba(255,255,255,0.03)', 
+                                            cursor: 'pointer', 
+                                            transition: 'background 0.2s',
+                                            background: ins.condition === 'Damaged' ? 'rgba(255, 82, 82, 0.05)' : 'transparent'
+                                        }}
                                     >
                                         <td style={{ padding: '15px 20px' }}>
                                             <div style={{ fontWeight: 'bold', fontSize: '1rem', color: '#fff' }}>{ins.plate}</div>
-                                            <div style={{ fontSize: '0.75rem', color: '#666', fontFamily: 'monospace', marginTop: '2px' }}>{ins.id}</div>
+                                            <div style={{ fontSize: '0.7rem', color: '#666', fontFamily: 'monospace', marginTop: '2px', opacity: 0.6 }}>{ins.id}</div>
                                         </td>
                                         <td style={{ padding: '15px 20px' }}>
                                             <span style={{ 
@@ -197,7 +205,7 @@ const ValetInspections = () => {
                                                 <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', color: '#fff' }}>
                                                     {ins.valetId.charAt(0)}
                                                 </div>
-                                                Intake: {ins.valetId}
+                                                {ins.valetId}
                                             </div>
                                         </td>
                                         <td style={{ padding: '15px 20px' }}>
@@ -212,20 +220,41 @@ const ValetInspections = () => {
                                         <td style={{ padding: '15px 20px' }}>
                                             <div style={{ 
                                                 fontSize: '0.85rem', 
-                                                color: ins.evidence.includes('⚠️') ? '#FF5252' : '#00E676', 
+                                                color: ins.evidence === '4/4 Uploaded' ? '#00E676' : ins.evidence === '⚠️ Missing Photos' ? '#FF5252' : '#FFC107', 
                                                 display: 'flex', 
-                                                alignItems: 'center', 
+                                                flexDirection: 'column',
+                                                alignItems: 'flex-start', 
                                                 gap: '6px',
                                                 fontWeight: '500'
                                             }}>
-                                                {ins.evidence.includes('⚠️') ? <AlertCircle size={14} /> : <CheckCircle size={14} />}
-                                                {ins.evidence}
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                    {ins.evidence === '4/4 Uploaded' ? <CheckCircle size={14} /> : ins.evidence === '⚠️ Missing Photos' ? <AlertCircle size={14} /> : <Clock size={14} />}
+                                                    {ins.evidence}
+                                                </div>
+                                                {ins.evidence === '⚠️ Missing Photos' && (
+                                                    <button style={{ 
+                                                        marginTop: '5px',
+                                                        padding: '4px 8px', 
+                                                        background: '#FF5252', 
+                                                        border: 'none', 
+                                                        borderRadius: '4px', 
+                                                        color: '#fff', 
+                                                        fontSize: '0.75rem', 
+                                                        fontWeight: 'bold',
+                                                        cursor: 'pointer',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        gap: '4px'
+                                                    }}>
+                                                        Complete Now <ChevronRight size={12} />
+                                                    </button>
+                                                )}
                                             </div>
                                         </td>
                                         <td style={{ padding: '15px 20px', textAlign: 'right' }}>
                                             <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', color: '#888' }}>
-                                                <button title="View Detail" className="icon-btn-hover" style={{ padding: '8px', background: 'transparent', border: 'none', color: 'inherit', cursor: 'pointer', transition: 'all 0.2s' }}><Eye size={18} /></button>
-                                                <button title="Share PDF Proof" className="icon-btn-hover" style={{ padding: '8px', background: 'transparent', border: 'none', color: 'inherit', cursor: 'pointer', transition: 'all 0.2s' }}><Share2 size={18} /></button>
+                                                <button title="View Evidence" className="icon-btn-hover" style={{ padding: '8px', background: 'transparent', border: 'none', color: 'inherit', cursor: 'pointer', transition: 'all 0.2s' }}><Eye size={18} /></button>
+                                                <button title="Share Report" className="icon-btn-hover" style={{ padding: '8px', background: 'transparent', border: 'none', color: 'inherit', cursor: 'pointer', transition: 'all 0.2s' }}><Share2 size={18} /></button>
                                             </div>
                                         </td>
                                     </tr>
