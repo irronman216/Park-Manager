@@ -73,7 +73,7 @@ const KeyPegboard = () => {
                         <p style={{ color: '#00E676', fontSize: '1.2rem', fontWeight: 'bold' }}>{hooks.filter(h => h.status === 'present').length}</p>
                         <p style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase' }}>Present</p>
                     </div>
-                    <div style={{ background: 'rgba(255, 193, 7, 0.1)', border: '1px solid rgba(255, 193, 7, 0.3)', padding: '10px 20px', borderRadius: '12px', textAlign: 'center' }}>
+                    <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 193, 7, 0.5)', padding: '10px 20px', borderRadius: '12px', textAlign: 'center' }}>
                         <p style={{ color: '#FFC107', fontSize: '1.2rem', fontWeight: 'bold' }}>{hooks.filter(h => h.status === 'out').length}</p>
                         <p style={{ color: '#888', fontSize: '0.75rem', textTransform: 'uppercase' }}>Out With Valet</p>
                     </div>
@@ -83,7 +83,7 @@ const KeyPegboard = () => {
             {/* Controls Bar */}
             <div style={{ display: 'flex', gap: '20px', marginBottom: '30px', alignItems: 'center' }}>
                 {/* Search */}
-                <div style={{ flex: 1, position: 'relative' }}>
+                <div style={{ flex: '0 1 400px', position: 'relative' }}>
                     <Search size={20} color="#888" style={{ position: 'absolute', left: '15px', top: '50%', transform: 'translateY(-50%)' }} />
                     <input
                         type="text"
@@ -104,46 +104,52 @@ const KeyPegboard = () => {
                 {/* Filters & Add Action */}
                 <div style={{ display: 'flex', gap: '15px' }}>
                     <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', padding: '5px', borderRadius: '12px', gap: '5px' }}>
-                        {['all', 'present', 'out', 'empty'].map(f => (
-                            <button
-                                key={f}
-                                onClick={() => setFilter(f)}
-                                style={{
-                                    padding: '10px 20px',
-                                    background: filter === f ? 'rgba(255,255,255,0.1)' : 'transparent',
-                                    color: filter === f ? '#fff' : '#888',
-                                    border: 'none',
-                                    borderRadius: '8px',
-                                    cursor: 'pointer',
-                                    fontWeight: filter === f ? 'bold' : 'normal',
-                                    textTransform: 'capitalize',
-                                    transition: 'all 0.2s'
-                                }}
-                            >
-                                {f}
-                            </button>
-                        ))}
+                        {['all', 'present', 'out', 'empty'].map(f => {
+                            const count = f === 'all' ? hooks.length : hooks.filter(h => h.status === f).length;
+                            return (
+                                <button
+                                    key={f}
+                                    onClick={() => setFilter(f)}
+                                    style={{
+                                        padding: '10px 15px',
+                                        background: filter === f ? 'rgba(255,255,255,0.1)' : 'transparent',
+                                        color: filter === f ? '#fff' : '#888',
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        cursor: 'pointer',
+                                        fontWeight: filter === f ? 'bold' : 'normal',
+                                        textTransform: 'capitalize',
+                                        transition: 'all 0.2s',
+                                        fontSize: '0.85rem'
+                                    }}
+                                >
+                                    {f} <span style={{ opacity: 0.6, fontSize: '0.75rem' }}>({count})</span>
+                                </button>
+                            );
+                        })}
                     </div>
 
-                    <button
-                        onClick={handleOpenAddModal}
-                        className="hover-scale"
-                        style={{
-                            padding: '10px 20px',
-                            background: '#00E676',
-                            color: '#000',
-                            border: 'none',
-                            borderRadius: '12px',
-                            fontWeight: 'bold',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            boxShadow: '0 4px 15px rgba(0, 230, 118, 0.3)'
-                        }}
-                    >
-                        <Plus size={18} /> Add New Hook
-                    </button>
+                    {sessionStorage.getItem('userRole') === 'admin' && (
+                        <button
+                            onClick={handleOpenAddModal}
+                            className="hover-scale"
+                            style={{
+                                padding: '10px 20px',
+                                background: '#00E676',
+                                color: '#000',
+                                border: 'none',
+                                borderRadius: '12px',
+                                fontWeight: 'bold',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                boxShadow: '0 4px 15px rgba(0, 230, 118, 0.3)'
+                            }}
+                        >
+                            <Plus size={18} /> Add New Hook
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -168,7 +174,7 @@ const KeyPegboard = () => {
                 ) : (
                     filteredHooks.map(hook => {
                         // Determine styling based on status
-                        let statusColor = '#333';
+                        let statusColor = '#888';
                         let bgGlow = 'transparent';
                         if (hook.status === 'present') {
                             statusColor = '#00E676';
@@ -184,7 +190,7 @@ const KeyPegboard = () => {
                                 className="hover-scale"
                                 onClick={() => handleEditHook(hook)}
                                 style={{
-                                    minHeight: '130px',
+                                    minHeight: '150px',
                                     background: 'rgba(255,255,255,0.02)',
                                     border: `1px solid rgba(255,255,255,0.05)`,
                                     borderLeft: `4px solid ${statusColor}`,
@@ -207,12 +213,19 @@ const KeyPegboard = () => {
                                             <span style={{ fontSize: '1.1rem', fontWeight: '900', color: 'rgba(255,255,255,0.9)' }}>
                                                 Hook #{String(hook.id).padStart(2, '0')}
                                             </span>
-                                            <span style={{ fontSize: '0.7rem', color: '#888', fontWeight: 'bold' }}>
-                                                Level {hook.zone}
-                                            </span>
                                         </div>
                                     </div>
-                                    <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: statusColor, fontWeight: 'bold', letterSpacing: '0.5px', background: `rgba(${statusColor === '#00E676' ? '0,230,118' : statusColor === '#FFC107' ? '255,193,7' : '255,255,255'}, 0.1)`, padding: '3px 6px', borderRadius: '4px' }}>
+                                    <div style={{ 
+                                        fontSize: '0.65rem', 
+                                        textTransform: 'uppercase', 
+                                        color: hook.status === 'empty' ? '#888' : statusColor, 
+                                        fontWeight: 'bold', 
+                                        letterSpacing: '0.5px', 
+                                        background: hook.status === 'empty' ? 'transparent' : `rgba(${statusColor === '#00E676' ? '0,230,118' : '255,193,7'}, 0.1)`, 
+                                        border: hook.status === 'empty' ? '1px solid #444' : 'none',
+                                        padding: '3px 6px', 
+                                        borderRadius: '4px' 
+                                    }}>
                                         {hook.status}
                                     </div>
                                 </div>
@@ -220,8 +233,9 @@ const KeyPegboard = () => {
                                 {/* Hook Content */}
                                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                                     {hook.status === 'empty' ? (
-                                        <div style={{ color: '#555', fontSize: '0.8rem', fontStyle: 'italic' }}>
-                                            Select to assign...
+                                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#555', border: '1px dashed rgba(255,255,255,0.1)', borderRadius: '8px', padding: '10px' }}>
+                                            <Plus size={16} style={{ marginBottom: '5px' }} />
+                                            <span style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>+ Assign</span>
                                         </div>
                                     ) : (
                                         <>
@@ -237,10 +251,13 @@ const KeyPegboard = () => {
                                                 display: 'inline-block',
                                                 fontFamily: 'monospace',
                                                 letterSpacing: '1px',
-                                                marginBottom: '10px'
+                                                marginBottom: '5px'
                                             }}>
                                                 {hook.plate}
                                             </div>
+                                            <p style={{ color: '#666', fontSize: '0.7rem', marginBottom: '10px' }}>
+                                                {hook.status === 'present' ? 'Checked in: 14 mins ago' : 'Taken out: 32 mins ago'}
+                                            </p>
 
                                             {/* Attendant Details & Contact */}
                                             {(hook.status === 'out' || hook.status === 'present') && hook.employee && (
@@ -278,7 +295,7 @@ const KeyPegboard = () => {
                                                             color: '#2196f3',
                                                             cursor: 'pointer'
                                                         }}
-                                                        title={`Contact ${hook.employee}`}
+                                                        title={`Message ${hook.employee}`}
                                                     >
                                                         <MessageCircle size={12} />
                                                     </button>
