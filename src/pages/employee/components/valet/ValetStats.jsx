@@ -18,22 +18,22 @@ const ValetStats = () => {
                     <p style={{ color: '#00E676', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '5px' }}>Parked</p>
                     <h3 style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 'bold' }}>{parkedCount}</h3>
                 </div>
-                <div className="hover-scale" style={{ background: 'linear-gradient(135deg, rgba(255, 82, 82, 0.2), rgba(255, 82, 82, 0.05))', padding: '15px', borderRadius: '12px', border: '1px solid rgba(255, 82, 82, 0.4)' }}>
-                    <p style={{ color: '#FF5252', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '5px' }}>Returned</p>
+                <div className="hover-scale" style={{ background: 'rgba(255, 255, 255, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                    <p style={{ color: '#fff', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '5px' }}>Returned</p>
                     <h3 style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 'bold' }}>{returnedCount}</h3>
                 </div>
-                <div className="hover-scale" style={{ background: 'linear-gradient(135deg, rgba(41, 121, 255, 0.2), rgba(41, 121, 255, 0.05))', padding: '15px', borderRadius: '12px', border: '1px solid rgba(41, 121, 255, 0.4)', gridColumn: 'span 2' }}>
-                    <p style={{ color: '#2979FF', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="hover-scale" style={{ background: 'rgba(255, 255, 255, 0.05)', padding: '15px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.1)', gridColumn: 'span 2' }}>
+                    <p style={{ color: '#888', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Activity size={14} /> Avg Return Time
                     </p>
-                    <h3 style={{ color: '#fff', fontSize: '1.5rem', fontWeight: 'bold' }}>04m 12s</h3>
+                    <h3 style={{ color: '#00E676', fontSize: '1.5rem', fontWeight: 'bold' }}>04m 12s</h3>
                 </div>
             </div>
 
             {/* VIP Alerts Widget */}
-            <div className="glass-card hover-lift" style={{ background: 'linear-gradient(180deg, rgba(255, 215, 0, 0.1), transparent)', padding: '20px', borderRadius: '15px', marginTop: '10px', borderTop: '2px solid rgba(255, 215, 0, 0.5)' }}>
+            <div className="glass-card hover-lift" style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '20px', borderRadius: '15px', marginTop: '10px', border: '1px solid rgba(255,255,255,0.05)', borderLeft: '4px solid #FFD700' }}>
                 <h4 style={{ color: '#FFD700', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px', fontWeight: 'bold' }}>
-                    <Star size={18} /> VIP Arrivals
+                    <Star size={18} color="#FFD700" /> VIP Arrivals
                 </h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
@@ -44,7 +44,9 @@ const ValetStats = () => {
                         <span style={{ fontSize: '0.8rem', color: '#00E676' }}>5 mins away</span>
                     </div>
                 </div>
-                <p style={{ fontSize: '0.8rem', color: '#888', marginTop: '15px', fontStyle: 'italic' }}>* Reserve Level A Lobby slots</p>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: 'rgba(255, 171, 0, 0.1)', color: '#FFAB00', padding: '6px 12px', borderRadius: '20px', fontSize: '0.8rem', marginTop: '15px' }}>
+                    <span>⚠️ Reserve Level A Lobby slots</span>
+                </div>
             </div>
 
             {/* Zone Capacity Widget */}
@@ -59,6 +61,7 @@ const ValetStats = () => {
                     <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
                         <div style={{ width: '95%', height: '100%', background: '#FF5252' }}></div>
                     </div>
+                    <p style={{ fontSize: '0.75rem', color: '#FF5252', marginTop: '5px' }}>Only 3 slots left</p>
                 </div>
 
                 <div style={{ marginBottom: '10px' }}>

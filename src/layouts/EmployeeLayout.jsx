@@ -23,7 +23,7 @@ const EmployeeLayout = () => {
         roleTitle = 'Valet Operations';
         roleColor = '#00E676';
         menuItems = [
-            { name: 'Valet Command Center', path: '/employee/valet', icon: <Activity size={20} /> },
+            { name: 'Command Center', path: '/employee/valet', icon: <Activity size={20} /> },
             { name: 'Key Tracking', path: '/employee/valet/keys', icon: <Key size={20} /> },
             { name: 'LOGISTICS', isHeader: true },
             { name: 'Vehicle Inspections', path: '/employee/valet/inspections', icon: <Camera size={20} /> },
@@ -228,9 +228,10 @@ const EmployeeLayout = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div style={{
                             width: '36px', height: '36px', borderRadius: '50%', background: `rgba(${roleColor === '#00E676' ? '0,230,118' : roleColor === '#2979FF' ? '41,121,255' : '255,193,7'}, 0.2)`,
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', color: roleColor
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', color: roleColor,
+                            fontSize: '0.9rem', fontWeight: 'bold'
                         }}>
-                            <User size={18} />
+                            EM
                         </div>
                         <div style={{
                             opacity: isCollapsed ? 0 : 1,

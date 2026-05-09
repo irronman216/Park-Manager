@@ -16,7 +16,7 @@ const ValetLiveQueue = () => {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', height: '100%', overflowY: 'auto', paddingRight: '10px' }}>
             <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <ArrowRight size={20} color="#FF5252" /> Outbound Retrievals
+                <ArrowRight size={20} color="#ffffff" /> Outbound Retrievals
             </h2>
 
             {outboundRequests.length === 0 ? (
@@ -25,15 +25,19 @@ const ValetLiveQueue = () => {
                 </div>
             ) : (
                 outboundRequests.map(req => {
-                    const isOverdue = parseInt(req.timeWait.split(':')[0]) >= 10;
+                    const waitMins = parseInt(req.timeWait.split(':')[0]);
+                    const isOverdue = waitMins >= 10;
+                    const isWarning = waitMins >= 5 && waitMins < 10;
+                    
+                    const timerColor = isOverdue ? '#FF5252' : isWarning ? '#FFAB00' : '#ffffff';
 
                     return (
-                        <div key={req.id} className="glass-card animate-fade-in hover-lift" style={{
+                        <div key={req.id} className={`glass-card animate-fade-in hover-lift ${isOverdue ? 'animate-pulse' : ''}`} style={{
                             background: 'rgba(255,255,255,0.03)',
-                            border: `1px solid ${isOverdue ? 'rgba(255, 82, 82, 0.5)' : req.isVip ? 'rgba(255, 215, 0, 0.5)' : 'rgba(255,255,255,0.1)'}`,
+                            border: `1px solid ${isOverdue ? 'rgba(255, 171, 0, 0.5)' : req.isVip ? 'rgba(255, 215, 0, 0.5)' : 'rgba(255,255,255,0.1)'}`,
                             borderRadius: '15px',
                             padding: '20px',
-                            boxShadow: isOverdue ? '0 0 20px rgba(255, 82, 82, 0.2)' : 'none',
+                            boxShadow: isOverdue ? '0 0 20px rgba(255, 171, 0, 0.3)' : 'none',
                             transition: 'all 0.3s ease'
                         }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '15px' }}>
@@ -45,7 +49,7 @@ const ValetLiveQueue = () => {
                                     <p style={{ color: '#888', fontSize: '1rem' }}>{req.model}</p>
                                 </div>
                                 <div style={{ textAlign: 'right' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: isOverdue ? '#FF5252' : '#00E676', fontWeight: 'bold', fontSize: '1.2rem' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: timerColor, fontWeight: 'bold', fontSize: '1.2rem' }}>
                                         <Clock size={16} className={isOverdue ? 'animate-pulse' : ''} /> {req.timeWait}
                                     </div>
                                     <p style={{ color: '#888', fontSize: '0.8rem', marginTop: '2px' }}>Waiting</p>
@@ -54,7 +58,6 @@ const ValetLiveQueue = () => {
 
                             <div style={{ display: 'flex', gap: '15px', marginBottom: '20px' }}>
                                 <div style={{ flex: 1, background: 'rgba(255,255,255,0.05)', padding: '10px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#2979FF' }}></div>
                                     <div>
                                         <p style={{ color: '#888', fontSize: '0.7rem', textTransform: 'uppercase' }}>Parked Slot</p>
                                         <p style={{ color: '#fff', fontWeight: 'bold' }}>{req.slot}</p>

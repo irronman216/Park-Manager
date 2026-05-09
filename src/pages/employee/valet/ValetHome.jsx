@@ -57,7 +57,7 @@ const ValetHome = () => {
                             justifyContent: 'center',
                             gap: '10px',
                             cursor: 'pointer',
-                            boxShadow: '0 10px 30px rgba(0, 230, 118, 0.3)',
+                            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
                             flexShrink: 0
                         }}>
                         <Plus size={24} /> Park New Vehicle
