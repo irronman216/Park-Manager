@@ -98,10 +98,10 @@ const ValetIncidentLog = () => {
 
     const getStatusStyles = (status) => {
         switch(status) {
-            case 'Open': return { bg: 'rgba(239, 68, 68, 0.1)', color: '#ff4d4d', glow: '0 0 10px rgba(239, 68, 68, 0.15)' };
-            case 'Investigating': return { bg: 'rgba(255, 193, 7, 0.1)', color: '#ffc107', glow: 'none' };
-            case 'Resolved': return { bg: 'rgba(0, 230, 118, 0.1)', color: '#00e676', glow: 'none' };
-            default: return { bg: 'rgba(255, 255, 255, 0.05)', color: '#888', glow: 'none' };
+            case 'Open': return { bg: 'rgba(239, 68, 68, 0.2)', color: '#ff4d4d', glow: '0 0 10px rgba(239, 68, 68, 0.15)' };
+            case 'Investigating': return { bg: 'rgba(255, 193, 7, 0.2)', color: '#ffc107', glow: 'none' };
+            case 'Resolved': return { bg: 'rgba(0, 230, 118, 0.2)', color: '#00e676', glow: 'none' };
+            default: return { bg: 'rgba(255, 255, 255, 0.1)', color: '#888', glow: 'none' };
         }
     };
 
@@ -126,7 +126,7 @@ const ValetIncidentLog = () => {
                         <AlertOctagon size={36} color={VALET_GREEN} /> Incident Command
                     </h1>
                     <p style={{ color: '#666', fontSize: '0.9rem', marginTop: '5px' }}>
-                        Immutable emergency log • {incidents.filter(i => i.status === 'Open').length} Active Alerts
+                        Immutable emergency log • {incidents.filter(i => i.status === 'Open').length} Active Alert{incidents.filter(i => i.status === 'Open').length !== 1 ? 's' : ''}
                     </p>
                 </div>
 
@@ -172,14 +172,20 @@ const ValetIncidentLog = () => {
                             {unresolvedCount} incidents require your immediate attention
                         </span>
                     </div>
+                    <button 
+                        onClick={() => setFilter('Open')}
+                        style={{ background: 'none', border: 'none', color: '#ff4d4d', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+                    >
+                        Jump to Open →
+                    </button>
                 </div>
             )}
 
             {/* QUICK STATS */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem' }}>
-                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: `4px solid ${VALET_GREEN}` }}>
+                <div className="glass-card" style={{ padding: '1.5rem', borderLeft: `4px solid #ef4444` }}>
                     <div style={{ color: '#666', fontSize: '0.75rem', fontWeight: '500', letterSpacing: '0.5px' }}>Unresolved</div>
-                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '8px' }}>02</div>
+                    <div style={{ fontSize: '2rem', fontWeight: 'bold', marginTop: '8px', color: '#ef4444' }}>02</div>
                 </div>
                 <div className="glass-card" style={{ padding: '1.5rem', borderLeft: `4px solid ${VALET_GREEN}` }}>
                     <div style={{ color: '#666', fontSize: '0.75rem', fontWeight: '500', letterSpacing: '0.5px' }}>Items recovered</div>
@@ -197,20 +203,24 @@ const ValetIncidentLog = () => {
 
             {/* FILTER BAR */}
             <div id="incident-table-section" style={{ display: 'flex', gap: '10px' }}>
-                {['All', 'Open', 'Investigating', 'Resolved'].map(tab => (
-                    <button 
-                        key={tab}
-                        onClick={() => setFilter(tab)}
-                        style={{ 
-                            padding: '8px 20px', borderRadius: '20px', fontSize: '0.8rem',
-                            background: filter === tab ? VALET_GREEN : 'rgba(255,255,255,0.05)',
-                            border: 'none', color: filter === tab ? '#000' : '#888',
-                            fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s'
-                        }}
-                    >
-                        {tab}
-                    </button>
-                ))}
+                {['All', 'Open', 'Investigating', 'Resolved'].map(tab => {
+                    const count = tab === 'All' ? incidents.length : incidents.filter(i => i.status === tab).length;
+                    return (
+                        <button 
+                            key={tab}
+                            onClick={() => setFilter(tab)}
+                            style={{ 
+                                padding: '8px 20px', borderRadius: '20px', fontSize: '0.8rem',
+                                background: filter === tab ? VALET_GREEN : 'rgba(255,255,255,0.05)',
+                                border: 'none', color: filter === tab ? '#000' : '#888',
+                                fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s',
+                                display: 'flex', alignItems: 'center', gap: '5px'
+                            }}
+                        >
+                            {tab} <span style={{ opacity: 0.6 }}>({count})</span>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* INCIDENT TABLE */}
@@ -243,7 +253,7 @@ const ValetIncidentLog = () => {
                                     >
                                         <td style={{ padding: '24px 20px' }}>
                                             <div style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>{incident.id}</div>
-                                            <div style={{ fontSize: '0.7rem', color: VALET_GREEN, marginTop: '2px' }}>Ref: {incident.ticket}</div>
+                                            <div style={{ fontSize: '0.7rem', color: VALET_GREEN, marginTop: '2px', cursor: 'pointer', textDecoration: 'underline' }} onClick={() => alert(`Opening ticket ${incident.ticket}`)}>Ref: {incident.ticket}</div>
                                         </td>
                                         <td style={{ padding: '24px 20px' }}>
                                             <div style={{ 
@@ -258,7 +268,7 @@ const ValetIncidentLog = () => {
                                         </td>
                                         <td style={{ padding: '24px 20px' }}>
                                             <div style={{ fontSize: '0.85rem', fontWeight: '500' }}>{incident.reportedBy}</div>
-                                            <div style={{ fontSize: '0.7rem', color: '#555' }}>{incident.time}</div>
+                                            <div style={{ fontSize: '0.7rem', color: '#888' }}>{incident.time}</div>
                                         </td>
                                         <td style={{ padding: '24px 20px' }}>
                                             <div style={{ 
@@ -272,23 +282,40 @@ const ValetIncidentLog = () => {
                                         </td>
                                         <td style={{ padding: '24px 20px' }} onClick={(e) => e.stopPropagation()}>
                                             <div style={{ display: 'flex', gap: '15px', alignItems: 'center', position: 'relative' }}>
-                                                <button style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', padding: 0 }}>
+                                                <button style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', padding: 0 }} onClick={() => handleRowClick(incident)}>
                                                     <Eye size={18} />
                                                 </button>
-                                                {incident.hasAttachments && <Paperclip size={16} color="#444" />}
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: incident.hasAttachments ? VALET_GREEN : '#444' }}>
+                                                    <Paperclip size={16} />
+                                                    <span style={{ fontSize: '0.7rem' }}>{incident.hasAttachments ? '2' : '0'}</span>
+                                                </div>
                                                 
                                                 <div style={{ position: 'relative' }}>
-                                                    <button 
-                                                        onClick={() => setUpdatingStatusId(updatingStatusId === incident.id ? null : incident.id)}
-                                                        style={{ 
-                                                            fontSize: '0.7rem', fontWeight: 'bold', color: VALET_GREEN,
-                                                            background: 'rgba(0, 230, 118, 0.05)', border: `1px solid ${VALET_GREEN}44`,
-                                                            padding: '6px 10px', borderRadius: '6px', cursor: 'pointer',
-                                                            transition: 'all 0.2s'
-                                                        }}
-                                                    >
-                                                        Update Status
-                                                    </button>
+                                                    {incident.status === 'Resolved' ? (
+                                                        <button 
+                                                            onClick={() => handleRowClick(incident)}
+                                                            style={{ 
+                                                                fontSize: '0.7rem', fontWeight: 'bold', color: '#888',
+                                                                background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)',
+                                                                padding: '6px 10px', borderRadius: '6px', cursor: 'pointer',
+                                                                transition: 'all 0.2s'
+                                                            }}
+                                                        >
+                                                            View Report
+                                                        </button>
+                                                    ) : (
+                                                        <button 
+                                                            onClick={() => setUpdatingStatusId(updatingStatusId === incident.id ? null : incident.id)}
+                                                            style={{ 
+                                                                fontSize: '0.7rem', fontWeight: 'bold', color: VALET_GREEN,
+                                                                background: 'rgba(0, 230, 118, 0.05)', border: `1px solid ${VALET_GREEN}44`,
+                                                                padding: '6px 10px', borderRadius: '6px', cursor: 'pointer',
+                                                                transition: 'all 0.2s'
+                                                            }}
+                                                        >
+                                                            Update Status
+                                                        </button>
+                                                    )}
 
                                                     {updatingStatusId === incident.id && (
                                                         <div className="glass-card animate-pop-in" style={{ 
