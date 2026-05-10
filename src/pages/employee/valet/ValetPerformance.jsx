@@ -79,17 +79,17 @@ const ValetPerformance = () => {
                     <div style={{ textAlign: 'right' }}>
                         <div style={{ fontSize: '0.7rem', color: '#666', fontWeight: 'bold', letterSpacing: '1px' }}>SHIFTS & BREAKS</div>
                         <div style={{ display: 'flex', gap: '15px', marginTop: '4px' }}>
-                            <div style={{ fontSize: '0.85rem' }}>Next Break: <span style={{ color: '#00E676', fontWeight: 'bold' }}>{calculateCountdown(13)}</span></div>
-                            <div style={{ fontSize: '0.85rem' }}>Ends in: <span style={{ color: '#00E676', fontWeight: 'bold' }}>{calculateCountdown(17)}</span></div>
+                            <div style={{ fontSize: '0.85rem' }}>Next Break: <span style={{ color: '#00E676', fontWeight: 'bold' }}>45m</span></div>
+                            <div style={{ fontSize: '0.85rem' }}>Ends in: <span style={{ color: '#00E676', fontWeight: 'bold' }}>4h 15m</span></div>
                         </div>
                     </div>
                     <button 
-                        className="hover-glow-red"
+                        className="hover-glow"
                         style={{ 
                             padding: '12px 24px', 
-                            background: 'rgba(239, 68, 68, 0.1)', 
-                            border: '1px solid rgba(239, 68, 68, 0.3)', 
-                            color: '#ef4444', 
+                            background: 'transparent', 
+                            border: '1px solid rgba(255, 255, 255, 0.2)', 
+                            color: '#fff', 
                             borderRadius: '12px', 
                             fontWeight: 'bold',
                             display: 'flex', alignItems: 'center', gap: '10px',
@@ -144,14 +144,17 @@ const ValetPerformance = () => {
                         <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '12px' }}>
                             <Activity size={22} color="#00E676" /> 24h Performance Trend
                         </h3>
-                        <div style={{ fontSize: '0.8rem', color: '#666', border: '1px solid #333', padding: '4px 12px', borderRadius: '6px', background: 'rgba(255,255,255,0.02)' }}>
-                            METRIC: VEHICLES / HOUR
-                        </div>
+                        <select style={{ fontSize: '0.8rem', color: '#ccc', border: '1px solid #333', padding: '4px 12px', borderRadius: '6px', background: '#0a0a0a', cursor: 'pointer', outline: 'none' }}>
+                            <option>Metric: Vehicles / hour</option>
+                            <option>Metric: Tips</option>
+                            <option>Metric: Return time</option>
+                        </select>
                     </div>
                     
                     <div style={{ flex: 1, display: 'flex', gap: '20px', paddingBottom: '20px' }}>
                         {/* Y-Axis Labels */}
-                        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingBottom: '35px', color: '#444', fontSize: '0.8rem', fontWeight: 'bold', width: '30px', textAlign: 'right' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingBottom: '35px', color: '#444', fontSize: '0.8rem', fontWeight: 'bold', width: '60px', textAlign: 'right', position: 'relative' }}>
+                            <div style={{ position: 'absolute', top: '-25px', right: 0, fontSize: '0.7rem', color: '#666', whiteSpace: 'nowrap' }}>Vehicles/hr</div>
                             <span>10</span>
                             <span>8</span>
                             <span>6</span>
@@ -229,19 +232,19 @@ const ValetPerformance = () => {
                                     background: 'rgba(255,255,255,0.03)', 
                                     padding: '16px', 
                                     borderRadius: '12px', 
-                                    borderLeft: '4px solid #fbbf24',
+                                    borderLeft: `4px solid ${tip.amount >= 100 ? '#00E676' : tip.amount >= 50 ? '#fbbf24' : '#444'}`,
                                     transition: 'transform 0.2s'
                                 }}
                                 onMouseOver={(e) => e.currentTarget.style.transform = 'translateX(5px)'}
                                 onMouseOut={(e) => e.currentTarget.style.transform = 'translateX(0)'}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                        <span style={{ color: '#fbbf24', fontWeight: 'bold', fontSize: '1.1rem' }}>+ ₹{tip.amount}</span>
+                                        <span style={{ color: '#00E676', fontWeight: 'bold', fontSize: '1.1rem' }}>+ ₹{tip.amount}</span>
                                         <span style={{ fontSize: '0.75rem', color: '#666' }}>{tip.time}</span>
                                     </div>
                                     <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#ccc' }}>{tip.plate} • {tip.car}</div>
                                     {tip.comment && (
-                                        <div style={{ fontSize: '0.85rem', color: '#888', fontStyle: 'italic', marginTop: '8px', display: 'flex', gap: '8px', background: 'rgba(0,0,0,0.2)', padding: '10px', borderRadius: '8px' }}>
-                                            <MessageSquare size={14} /> "{tip.comment}"
+                                        <div style={{ fontSize: '0.85rem', color: '#fff', fontStyle: 'italic', marginTop: '8px', display: 'flex', gap: '8px', background: 'rgba(0,0,0,0.2)', padding: '10px', borderRadius: '8px' }}>
+                                            <MessageSquare size={14} color="#00E676" /> "{tip.comment}"
                                         </div>
                                     )}
                                 </div>
@@ -259,17 +262,17 @@ const ValetPerformance = () => {
                                 <div key={user.id} style={{ 
                                     display: 'flex', alignItems: 'center', gap: '15px', 
                                     padding: '20px', borderRadius: '15px',
-                                    background: user.name === 'You' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255,255,255,0.03)',
-                                    border: user.name === 'You' ? '1px solid rgba(0, 230, 118, 0.3)' : '1px solid transparent',
+                                    background: 'rgba(255,255,255,0.03)',
+                                    border: user.name === 'You' ? '2px solid #00E676' : '1px solid transparent',
                                     transition: 'all 0.3s'
                                 }}>
                                     <div style={{ 
-                                        width: '40px', height: '40px', borderRadius: '50%', 
-                                        background: user.rank === 1 ? '#fbbf24' : user.rank === 2 ? '#e5e7eb' : '#cd7f32',
+                                        width: '32px', height: '32px', borderRadius: '50%', 
+                                        background: user.rank === 1 ? '#fbbf24' : user.rank === 2 ? '#a0a0a0' : '#cd7f32',
                                         color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                        fontWeight: 'bold', fontSize: '1.2rem'
+                                        fontWeight: 'bold', fontSize: '0.9rem'
                                     }}>
-                                        {user.rank === 1 ? '🥇' : user.rank === 2 ? '🥈' : '🥉'}
+                                        #{user.rank}
                                     </div>
                                     <div style={{ flex: 1 }}>
                                         <div style={{ fontSize: '1rem', fontWeight: 'bold' }}>{user.name}</div>
@@ -279,7 +282,22 @@ const ValetPerformance = () => {
                                 </div>
                             ))}
                             
-                            <div style={{ marginTop: 'auto', padding: '1.5rem', background: 'rgba(0, 230, 118, 0.05)', borderRadius: '12px', fontSize: '0.9rem', color: '#888', border: '1px dashed rgba(0, 230, 118, 0.2)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            {/* Sticky Hustle Alert */}
+                            <div style={{ 
+                                position: 'sticky', 
+                                bottom: 0, 
+                                marginTop: 'auto', 
+                                padding: '1.2rem', 
+                                background: '#0a0a0a', 
+                                borderRadius: '12px', 
+                                fontSize: '0.85rem', 
+                                color: '#ccc', 
+                                border: '1px solid rgba(0, 230, 118, 0.2)', 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                gap: '12px',
+                                boxShadow: '0 -10px 20px rgba(0,0,0,0.5)'
+                            }}>
                                 <Zap size={20} color="#00E676" />
                                 <div>
                                     <span style={{ color: '#00E676', fontWeight: 'bold' }}>Hustle Alert:</span> Shaving off 27 seconds from your next return puts you at <span style={{ color: '#fbbf24' }}>Rank #1!</span>
@@ -306,7 +324,7 @@ const ValetPerformance = () => {
                     background: rgba(255,255,255,0.03);
                     box-shadow: 0 10px 30px -10px var(--color);
                 }
-                .metric-card .icon { color: var(--color); margin-bottom: 0.8rem; }
+                .metric-card .icon { color: #fff; margin-bottom: 0.8rem; }
                 .metric-card .label { font-size: 0.65rem; font-weight: 800; color: #666; letter-spacing: 1px; }
                 .metric-card .value { font-size: 1.8rem; font-weight: 800; color: #fff; margin: 0.2rem 0; }
                 .metric-card .subtext { font-size: 0.75rem; color: #666; }
