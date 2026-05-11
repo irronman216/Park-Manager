@@ -27,6 +27,81 @@ const ServiceHome = () => {
         return () => clearInterval(timer);
     }, []);
 
+    const [feedItems, setFeedItems] = useState([
+        { type: 'CRITICAL', time: '14:22:01', text: 'Sector B2 Occupancy Sensor (Node 44) Offline. Auto-creating Work Order...', color: COLORS.neonRed },
+        { type: 'INFO', time: '14:21:45', text: 'Level A1 HVAC recalibration completed. Systems optimal.', color: '#444', textColor: '#fff' },
+        { type: 'ALERT', time: '14:20:12', text: 'Gate B motor heat spike detected (68°C). Monitoring...', color: COLORS.safetyYellow },
+        { type: 'STATUS', time: '14:18:30', text: 'EV Supercharger EV-104 handshake successful. Charging started.', color: COLORS.neonGreen }
+    ]);
+
+    const handleDispatch = (id) => {
+        alert(`Tech dispatched for ${id}!`);
+    };
+
+    const handlePingValet = (bay) => {
+        alert(`Valet pinged for Bay ${bay}!`);
+    };
+
+    useEffect(() => {
+        const events = [
+            { type: 'INFO', text: 'Sector C3 lighting switched to power-save mode.' },
+            { type: 'ALERT', text: 'Drainage pump 2 running above normal load.' },
+            { type: 'STATUS', text: 'Wash Bay A soap levels refilled.' },
+            { type: 'CRITICAL', text: 'Fire door 3 unlatched. Security notified.' }
+        ];
+
+        const interval = setInterval(() => {
+            const randomEvent = events[Math.floor(Math.random() * events.length)];
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            setFeedItems(prev => [
+                { 
+                    type: randomEvent.type, 
+                    time: timeStr, 
+                    text: randomEvent.text,
+                    color: randomEvent.type === 'CRITICAL' ? COLORS.neonRed : 
+                           randomEvent.type === 'ALERT' ? COLORS.safetyYellow : 
+                           randomEvent.type === 'STATUS' ? COLORS.neonGreen : '#444',
+                    textColor: randomEvent.type === 'INFO' ? '#fff' : '#000'
+                },
+                ...prev.slice(0, 5) // Keep last 6 items
+            ]);
+        }, 5000); // Every 5 seconds
+
+        return () => clearInterval(interval);
+    }, []);
+
+    const [alerts, setAlerts] = useState([
+        { id: 'HW-44', type: 'CRITICAL', title: 'Boom Barrier Gate B - Motor Jammed', loc: 'Level B2 Entry', color: COLORS.neonRed, status: 'Pending', progress: 0 },
+        { id: 'SRV-12', type: 'REQUEST', title: 'Customer Requested Jump-Start', loc: 'Slot C4 - Level B2', color: COLORS.safetyYellow, status: 'Pending', progress: 0 },
+        { id: 'EV-03', type: 'HARDWARE', title: 'EV-Station 03 - Comm Failure', loc: 'Level B1 - EV Zone', color: COLORS.neonRed, status: 'Pending', progress: 0 },
+        { id: 'WSH-05', type: 'QUEUE', title: 'Wash Bay 2 - Water Pressure Drop', loc: 'Level B1 - Wash Zone', color: COLORS.safetyYellow, status: 'Pending', progress: 0 }
+    ]);
+
+    const handleDispatchClick = (id) => {
+        setAlerts(prev => prev.map(alert => 
+            alert.id === id ? { ...alert, status: 'In Progress' } : alert
+        ));
+    };
+
+    const handleCompleteClick = (id) => {
+        setAlerts(prev => prev.filter(alert => alert.id !== id));
+    };
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setAlerts(prev => prev.map(alert => {
+                if (alert.status === 'In Progress' && alert.progress < 100) {
+                    return { ...alert, progress: Math.min(alert.progress + 10, 100) };
+                }
+                return alert;
+            }));
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, []);
+
     // 1. FACILITY VITALS
     const VitalsRow = () => (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem' }}>
@@ -63,12 +138,7 @@ const ServiceHome = () => {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {[
-                    { id: 'HW-44', type: 'CRITICAL', title: 'Boom Barrier Gate B - Motor Jammed', loc: 'Level B2 Entry', color: COLORS.neonRed },
-                    { id: 'SRV-12', type: 'REQUEST', title: 'Customer Requested Jump-Start', loc: 'Slot C4 - Level B2', color: COLORS.safetyYellow },
-                    { id: 'EV-03', type: 'HARDWARE', title: 'EV-Station 03 - Comm Failure', loc: 'Level B1 - EV Zone', color: COLORS.neonRed },
-                    { id: 'WSH-05', type: 'QUEUE', title: 'Wash Bay 2 - Water Pressure Drop', loc: 'Level B1 - Wash Zone', color: COLORS.safetyYellow }
-                ].map((alert, idx) => (
+                {alerts.map((alert, idx) => (
                     <div key={idx} style={{ 
                         background: '#050505', border: '1px solid #1a1a1a', borderRadius: '20px', 
                         padding: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -94,14 +164,42 @@ const ServiceHome = () => {
                                 <Clock size={12} /> Live since {idx + 2}m ago • {alert.loc}
                             </div>
                         </div>
-                        <button style={{ 
-                            background: COLORS.safetyYellow, color: '#050505', border: 'none', 
-                            padding: '12px 20px', borderRadius: '12px', fontWeight: '900', fontSize: '0.75rem',
-                            cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
-                            boxShadow: `0 0 20px ${COLORS.safetyYellow}22`
-                        }}>
-                            DISPATCH TECH <ArrowRight size={14} />
-                        </button>
+                        {alert.status === 'Pending' ? (
+                            <button 
+                                onClick={() => handleDispatchClick(alert.id)}
+                                style={{ 
+                                    background: COLORS.safetyYellow, color: '#050505', border: 'none', 
+                                    padding: '12px 20px', borderRadius: '12px', fontWeight: '900', fontSize: '0.75rem',
+                                    cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
+                                    boxShadow: `0 0 20px ${COLORS.safetyYellow}22`
+                                }}
+                            >
+                                DISPATCH TECH <ArrowRight size={14} />
+                            </button>
+                        ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <div style={{ height: '6px', width: '100px', background: '#111', borderRadius: '10px', overflow: 'hidden' }}>
+                                        <div style={{ width: `${alert.progress}%`, height: '100%', background: COLORS.neonGreen }} />
+                                    </div>
+                                    <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: COLORS.neonGreen }}>{alert.progress}%</span>
+                                </div>
+                                <button 
+                                    onClick={() => handleCompleteClick(alert.id)}
+                                    style={{ 
+                                        background: alert.progress === 100 ? COLORS.neonGreen : '#222', 
+                                        color: alert.progress === 100 ? '#000' : '#666', 
+                                        border: 'none', 
+                                        padding: '8px 16px', borderRadius: '8px', fontWeight: '900', fontSize: '0.7rem',
+                                        cursor: alert.progress === 100 ? 'pointer' : 'not-allowed',
+                                        display: 'flex', alignItems: 'center', gap: '6px'
+                                    }}
+                                    disabled={alert.progress < 100}
+                                >
+                                    {alert.progress === 100 ? 'CLEAR LOG' : 'IN PROGRESS'} <CheckCircle2 size={12} />
+                                </button>
+                            </div>
+                        )}
                     </div>
                 ))}
             </div>
@@ -134,11 +232,14 @@ const ServiceHome = () => {
                                 <Battery size={20} color={getBatteryColor(bay.val)} style={{ marginBottom: '4px' }} />
                                 <div style={{ fontSize: '0.8rem', fontWeight: '900', color: '#fff' }}>{bay.val}%</div>
                                 {bay.val === 100 && (
-                                    <button style={{ 
-                                        marginTop: '8px', width: '100%', background: 'linear-gradient(45deg, #FFC107, #FF8F00)', border: 'none',
-                                        padding: '6px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 'bold', color: '#000', cursor: 'pointer',
-                                        boxShadow: '0 4px 10px rgba(255, 193, 7, 0.3)'
-                                    }}>
+                                    <button 
+                                        onClick={() => handlePingValet(bay.id)}
+                                        style={{ 
+                                            marginTop: '8px', width: '100%', background: 'linear-gradient(45deg, #FFC107, #FF8F00)', border: 'none',
+                                            padding: '6px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 'bold', color: '#000', cursor: 'pointer',
+                                            boxShadow: '0 4px 10px rgba(255, 193, 7, 0.3)'
+                                        }}
+                                    >
                                         🛎️ PING VALET
                                     </button>
                                 )}
@@ -182,22 +283,12 @@ const ServiceHome = () => {
                 <span style={{ fontSize: '0.75rem', fontWeight: 'bold', letterSpacing: '1px' }}>LIVE MAINTENANCE INFRASTRUCTURE FEED</span>
             </div>
             <div style={{ fontFamily: '"Cascadia Code", "Fira Code", monospace', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ background: COLORS.neonRed, color: '#000', padding: '2px 6px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 'bold' }}>CRITICAL</span>
-                    <span style={{ color: '#aaa' }}>14:22:01 - Sector B2 Occupancy Sensor (Node 44) Offline. Auto-creating Work Order...</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ background: '#444', color: '#fff', padding: '2px 6px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 'bold' }}>INFO</span>
-                    <span style={{ color: '#aaa' }}>14:21:45 - Level A1 HVAC recalibration completed. Systems optimal.</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ background: COLORS.safetyYellow, color: '#000', padding: '2px 6px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 'bold' }}>ALERT</span>
-                    <span style={{ color: '#aaa' }}>14:20:12 - Gate B motor heat spike detected (68°C). Monitoring...</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ background: COLORS.neonGreen, color: '#000', padding: '2px 6px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 'bold' }}>STATUS</span>
-                    <span style={{ color: '#aaa' }}>14:18:30 - EV Supercharger EV-104 handshake successful. Charging started.</span>
-                </div>
+                {feedItems.map((item, idx) => (
+                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ background: item.color, color: item.textColor || '#000', padding: '2px 6px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: 'bold' }}>{item.type}</span>
+                        <span style={{ color: '#aaa' }}>{item.time} - {item.text}</span>
+                    </div>
+                ))}
             </div>
         </div>
     );
