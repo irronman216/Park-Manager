@@ -62,6 +62,12 @@ const TelemetryGrid = () => {
         ));
     };
 
+    const handleAcceptCar = (bayId) => {
+        setWashBays(prev => prev.map(bay => 
+            bay.id === bayId ? { ...bay, status: 'FOAMING', active: true } : bay
+        ));
+    };
+
     useEffect(() => {
         const interval = setInterval(() => {
             setWashBays(prevBays => prevBays.map(bay => {
@@ -83,7 +89,7 @@ const TelemetryGrid = () => {
         if (idleBay && washQueue.length > 0) {
             const nextCar = washQueue[0];
             setWashBays(prev => prev.map(b => 
-                b.id === idleBay.id ? { ...b, status: 'FOAMING', car: nextCar.car, p: 0, active: true } : b
+                b.id === idleBay.id ? { ...b, status: 'WAITING', car: nextCar.car, p: 0, active: false } : b
             ));
             setWashQueue(prev => prev.slice(1));
         }
@@ -153,7 +159,7 @@ const TelemetryGrid = () => {
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                                 <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#888' }}>{bay.id} : {bay.car}</span>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span style={{ fontSize: '0.65rem', fontWeight: '900', color: bay.active ? COLORS.safetyYellow : '#444' }}>{bay.status}</span>
+                                    <span style={{ fontSize: '0.65rem', fontWeight: '900', color: (bay.active || bay.status === 'WAITING') ? COLORS.safetyYellow : '#444' }}>{bay.status}</span>
                                     {bay.status === 'COMPLETE' && (
                                         <button 
                                             onClick={() => handleReleaseCar(bay.id)}
@@ -163,6 +169,17 @@ const TelemetryGrid = () => {
                                             }}
                                         >
                                             RELEASE
+                                        </button>
+                                    )}
+                                    {bay.status === 'WAITING' && (
+                                        <button 
+                                            onClick={() => handleAcceptCar(bay.id)}
+                                            style={{ 
+                                                background: COLORS.safetyYellow, color: '#000', border: 'none',
+                                                padding: '2px 6px', borderRadius: '4px', fontSize: '0.6rem', fontWeight: 'bold', cursor: 'pointer'
+                                            }}
+                                        >
+                                            ACCEPT
                                         </button>
                                     )}
                                 </div>
