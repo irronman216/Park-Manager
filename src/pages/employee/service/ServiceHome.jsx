@@ -7,20 +7,125 @@ import {
     Play, Info
 } from 'lucide-react';
 
+const COLORS = {
+    safetyYellow: '#FFC107',
+    neonRed: '#ef4444',
+    neonGreen: '#00E676',
+    securityBlue: '#2979FF',
+    bg: '#0a0a0a',
+    card: '#111',
+    border: '#1a1a1a',
+    textMuted: '#a1a1aa' // Brightened for visibility
+};
+
+const handlePingValet = (bay) => {
+    alert(`Valet pinged for Bay ${bay}!`);
+};
+
+const TelemetryGrid = () => {
+    const [searchQuery, setSearchQuery] = useState('');
+    
+    const getBatteryColor = (val) => {
+        if (val >= 80) return COLORS.neonGreen;
+        if (val >= 40) return COLORS.safetyYellow;
+        return COLORS.neonRed;
+    };
+
+    const allBays = [
+        { id: 'B1', val: 82 }, { id: 'B2', val: 45 }, { id: 'B3', val: 99 },
+        { id: 'B4', val: 12 }, { id: 'B5', val: 68 }, { id: 'B6', val: 100 },
+        { id: 'B7', val: 30 }, { id: 'B8', val: 55 }, { id: 'B9', val: 90 },
+        { id: 'B10', val: 5 }, { id: 'B11', val: 72 }, { id: 'B12', val: 100 }
+    ];
+
+    const filteredBays = allBays.filter(bay => 
+        bay.id.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            {/* EV GRID */}
+            <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: '32px', padding: '2rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 'bold', color: COLORS.neonGreen, margin: 0 }}>⚡ PREMIUM EV GRID</h3>
+                    <input 
+                        type="text" 
+                        placeholder="Search Bay..." 
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        style={{ 
+                            background: '#050505', 
+                            border: '1px solid #1a1a1a', 
+                            borderRadius: '8px', 
+                            padding: '6px 12px', 
+                            color: '#fff', 
+                            fontSize: '0.8rem',
+                            width: '120px'
+                        }}
+                    />
+                </div>
+                <div style={{ 
+                    display: 'grid', 
+                    gridTemplateColumns: 'repeat(3, 1fr)', 
+                    gap: '12px',
+                    maxHeight: '220px',
+                    overflowY: 'auto',
+                    paddingRight: '4px'
+                }} className="custom-scroll">
+                    {filteredBays.map(bay => (
+                        <div key={bay.id} style={{ 
+                            background: '#050505', border: '1px solid #1a1a1a', borderRadius: '16px', 
+                            padding: '12px', textAlign: 'center' 
+                        }}>
+                            <div style={{ fontSize: '0.6rem', color: '#444', fontWeight: 'bold', marginBottom: '6px' }}>BAY {bay.id}</div>
+                            <Battery size={20} color={getBatteryColor(bay.val)} style={{ marginBottom: '4px' }} />
+                            <div style={{ fontSize: '0.8rem', fontWeight: '900', color: '#fff' }}>{bay.val}%</div>
+                            {bay.val === 100 && (
+                                <button 
+                                    onClick={() => handlePingValet(bay.id)}
+                                    style={{ 
+                                        marginTop: '8px', width: '100%', background: 'linear-gradient(45deg, #FFC107, #FF8F00)', border: 'none',
+                                        padding: '6px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 'bold', color: '#000', cursor: 'pointer',
+                                        boxShadow: '0 4px 10px rgba(255, 193, 7, 0.3)'
+                                    }}
+                                >
+                                    🛎️ PING VALET
+                                </button>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* WASH PIPELINE */}
+            <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: '32px', padding: '2rem' }}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '1.5rem', color: COLORS.safetyYellow }}>💧 WASH PIPELINE</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    {[
+                        { id: 'BAY A', status: 'FOAMING', car: 'BMW MH-01', p: 40, active: true },
+                        { id: 'BAY B', status: 'DRYING', car: 'AUDI DL-8C', p: 85, active: true },
+                        { id: 'BAY C', status: 'IDLE', car: 'None', p: 0, active: false }
+                    ].map(bay => (
+                        <div key={bay.id} style={{ background: '#050505', borderRadius: '16px', padding: '16px', border: '1px solid #1a1a1a', opacity: bay.active ? 1 : 0.5 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                                <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#888' }}>{bay.id} : {bay.car}</span>
+                                <span style={{ fontSize: '0.65rem', fontWeight: '900', color: bay.active ? COLORS.safetyYellow : '#444' }}>{bay.status}</span>
+                            </div>
+                            {bay.active && (
+                                <div style={{ height: '6px', background: '#111', borderRadius: '10px', overflow: 'hidden' }}>
+                                    <div style={{ width: `${bay.p}%`, height: '100%', background: COLORS.safetyYellow }} />
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const ServiceHome = () => {
     const [currentTime, setCurrentTime] = useState(new Date());
-
-    // COLOR PALETTE
-    const COLORS = {
-        safetyYellow: '#FFC107',
-        neonRed: '#ef4444',
-        neonGreen: '#00E676',
-        securityBlue: '#2979FF',
-        bg: '#0a0a0a',
-        card: '#111',
-        border: '#1a1a1a',
-        textMuted: '#a1a1aa' // Brightened for visibility
-    };
 
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -38,9 +143,6 @@ const ServiceHome = () => {
         alert(`Tech dispatched for ${id}!`);
     };
 
-    const handlePingValet = (bay) => {
-        alert(`Valet pinged for Bay ${bay}!`);
-    };
 
     useEffect(() => {
         const events = [
@@ -206,74 +308,6 @@ const ServiceHome = () => {
         </div>
     );
 
-    // 3. PREMIUM SERVICES TELEMETRY (RIGHT)
-    const TelemetryGrid = () => {
-        const getBatteryColor = (val) => {
-            if (val >= 80) return COLORS.neonGreen;
-            if (val >= 40) return COLORS.safetyYellow;
-            return COLORS.neonRed;
-        };
-
-        return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                {/* EV GRID */}
-                <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: '32px', padding: '2rem' }}>
-                    <h3 style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '1.5rem', color: COLORS.neonGreen }}>⚡ PREMIUM EV GRID</h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
-                        {[
-                            { id: 'B1', val: 82 }, { id: 'B2', val: 45 }, { id: 'B3', val: 99 },
-                            { id: 'B4', val: 12 }, { id: 'B5', val: 68 }, { id: 'B6', val: 100 }
-                        ].map(bay => (
-                            <div key={bay.id} style={{ 
-                                background: '#050505', border: '1px solid #1a1a1a', borderRadius: '16px', 
-                                padding: '12px', textAlign: 'center' 
-                            }}>
-                                <div style={{ fontSize: '0.6rem', color: '#444', fontWeight: 'bold', marginBottom: '6px' }}>BAY {bay.id}</div>
-                                <Battery size={20} color={getBatteryColor(bay.val)} style={{ marginBottom: '4px' }} />
-                                <div style={{ fontSize: '0.8rem', fontWeight: '900', color: '#fff' }}>{bay.val}%</div>
-                                {bay.val === 100 && (
-                                    <button 
-                                        onClick={() => handlePingValet(bay.id)}
-                                        style={{ 
-                                            marginTop: '8px', width: '100%', background: 'linear-gradient(45deg, #FFC107, #FF8F00)', border: 'none',
-                                            padding: '6px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 'bold', color: '#000', cursor: 'pointer',
-                                            boxShadow: '0 4px 10px rgba(255, 193, 7, 0.3)'
-                                        }}
-                                    >
-                                        🛎️ PING VALET
-                                    </button>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* WASH PIPELINE */}
-                <div style={{ background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: '32px', padding: '2rem' }}>
-                    <h3 style={{ fontSize: '1rem', fontWeight: 'bold', marginBottom: '1.5rem', color: COLORS.safetyYellow }}>💧 WASH PIPELINE</h3>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                        {[
-                            { id: 'BAY A', status: 'FOAMING', car: 'BMW MH-01', p: 40, active: true },
-                            { id: 'BAY B', status: 'DRYING', car: 'AUDI DL-8C', p: 85, active: true },
-                            { id: 'BAY C', status: 'IDLE', car: 'None', p: 0, active: false }
-                        ].map(bay => (
-                            <div key={bay.id} style={{ background: '#050505', borderRadius: '16px', padding: '16px', border: '1px solid #1a1a1a', opacity: bay.active ? 1 : 0.5 }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                                    <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#888' }}>{bay.id} : {bay.car}</span>
-                                    <span style={{ fontSize: '0.65rem', fontWeight: '900', color: bay.active ? COLORS.safetyYellow : '#444' }}>{bay.status}</span>
-                                </div>
-                                {bay.active && (
-                                    <div style={{ height: '6px', background: '#111', borderRadius: '10px', overflow: 'hidden' }}>
-                                        <div style={{ width: `${bay.p}%`, height: '100%', background: COLORS.safetyYellow }} />
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        );
-    };
 
     // 4. MAINTENANCE FEED (BOTTOM)
     const MaintenanceFeed = () => (
