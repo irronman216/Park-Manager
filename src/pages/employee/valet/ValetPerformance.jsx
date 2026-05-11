@@ -4,40 +4,18 @@ import {
     LogOut, Activity, Star, ShieldCheck, Timer, ChevronRight, 
     MessageSquare, ThumbsUp, Trophy, User
 } from 'lucide-react';
+import { useValet } from '../../../context/ValetContext';
 
 const ValetPerformance = () => {
     const [currentTime, setCurrentTime] = useState(new Date());
     const [hoveredBar, setHoveredBar] = useState(null);
 
+    const { performanceMetrics: metrics, recentTips, leaderboard } = useValet();
+
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
         return () => clearInterval(timer);
     }, []);
-
-    // 1. MOCK DATA & STATE
-    const metrics = {
-        avgReturnTime: '4m 12s',
-        vehiclesParked: 24,
-        speedRank: '#2',
-        digitalTips: '450',
-        shiftStart: '08:00 AM',
-        safetyScore: '99.8%',
-        rating: 4.9,
-    };
-
-    const recentTips = [
-        { id: 1, amount: 100, plate: 'MH-07-LF-8307', car: 'BMW X5', comment: 'Super fast, thanks!', time: '10m ago' },
-        { id: 2, amount: 50, plate: 'MH-01-AB-1234', car: 'Tesla Model 3', comment: 'Perfect parking.', time: '25m ago' },
-        { id: 3, amount: 150, plate: 'MH-12-XY-9999', car: 'Mercedes S-Class', comment: 'Very professional.', time: '1h ago' },
-        { id: 4, amount: 80, plate: 'MH-04-DE-2022', car: 'Audi A6', comment: 'Always reliable!', time: '2h ago' },
-        { id: 5, amount: 70, plate: 'MH-02-ZZ-0001', car: 'Range Rover', comment: 'Great service.', time: '3h ago' },
-    ];
-
-    const leaderboard = [
-        { id: 1, name: 'Ramesh P.', avg: '3m 45s', rank: 1 },
-        { id: 2, name: 'You', avg: '4m 12s', rank: 2 },
-        { id: 3, name: 'Suresh D.', avg: '5m 10s', rank: 3 },
-    ];
 
     const chartData = [
         20, 15, 10, 5, 5, 10, 30, 50, 70, 85, 90, 80, 

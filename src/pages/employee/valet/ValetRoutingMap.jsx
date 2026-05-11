@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Navigation, Map as MapIcon, ShieldAlert, CheckCircle, Clock, Zap, AlertTriangle, Target, ChevronRight, CornerDownRight, TrendingUp, X } from 'lucide-react';
 import { findPath, getTurnByTurnInstructions } from '../../../utils/pathfinding';
+import { useValet } from '../../../context/ValetContext';
 
 // 1. DIMENSIONS & GRID SPEC (Logical Basement B1)
 const GRID_SIZE = { x: 30, y: 15 };
@@ -30,34 +31,9 @@ const BASE_GRID = Array.from({ length: GRID_SIZE.y }, (_, y) =>
     })
 );
 
-const MOCK_MISSIONS = [
-    {
-        start: { x: 2, y: 7 }, // Valet Desk
-        targetSlot: 'B1-C04',
-        target: { x: 15, y: 4 },
-        car: 'Tesla Model 3',
-        plate: 'MH-01-AB-1234',
-        type: 'Sedan'
-    },
-    {
-        start: { x: 2, y: 7 },
-        targetSlot: 'B1-A08',
-        target: { x: 5, y: 10 },
-        car: 'BMW 3 Series',
-        plate: 'KA-05-XX-9999',
-        type: 'Sedan'
-    },
-    {
-        start: { x: 2, y: 7 },
-        targetSlot: 'B1-D12',
-        target: { x: 25, y: 4 },
-        car: 'Audi A4',
-        plate: 'DL-04-AB-5555',
-        type: 'Sedan'
-    }
-];
 
 const ValetRoutingMap = () => {
+    const { missions } = useValet();
     const [currentFloor, setCurrentFloor] = useState('B1');
     const [missionActive, setMissionActive] = useState(false);
     const [obstacles, setObstacles] = useState([]);
@@ -67,9 +43,15 @@ const ValetRoutingMap = () => {
     
     // Interactive States
     const [missionIndex, setMissionIndex] = useState(0);
-    const [currentMission, setCurrentMission] = useState(MOCK_MISSIONS[0]);
+    const [currentMission, setCurrentMission] = useState(null);
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
     const [issueText, setIssueText] = useState('');
+
+    useEffect(() => {
+        if (missions.length > 0 && !currentMission) {
+            setCurrentMission(missions[missionIndex] || missions[0]);
+        }
+    }, [missions, missionIndex, currentMission]);
 
     // Mock stats for employee
     const stats = {
@@ -121,9 +103,9 @@ const ValetRoutingMap = () => {
         alert(`Vehicle ${currentMission.plate} marked as parked!`);
         setMissionActive(false);
         // Load next mission for next time
-        const nextIndex = (missionIndex + 1) % MOCK_MISSIONS.length;
+        const nextIndex = (missionIndex + 1) % missions.length;
         setMissionIndex(nextIndex);
-        setCurrentMission(MOCK_MISSIONS[nextIndex]);
+        setCurrentMission(missions[nextIndex]);
         setCurrentStep(0);
     };
 

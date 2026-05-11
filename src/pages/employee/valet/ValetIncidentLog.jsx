@@ -4,6 +4,7 @@ import {
     MessageSquare, Clock, MapPin, User, ChevronRight, X, 
     Mic, Camera, CheckCircle2, Inbox, Battery, Zap, AlertOctagon, UserX
 } from 'lucide-react';
+import { useValet } from '../../../context/ValetContext';
 
 const ValetIncidentLog = () => {
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -14,76 +15,7 @@ const ValetIncidentLog = () => {
     
     const VALET_GREEN = '#00E676';
 
-    // MOCK INCIDENTS DATA
-    const [incidents, setIncidents] = useState([
-        { 
-            id: 'INC-102', 
-            ticket: 'TKT-8000', 
-            plate: 'MH-07-LF-8307',
-            car: 'BMW X5',
-            category: 'Vehicle Damage', 
-            reportedBy: 'Ramesh P.', 
-            time: '8:14 PM',
-            status: 'Open',
-            location: 'Basement B1 - Slot C04',
-            description: 'Scuff mark found on rear bumper while retrieving vehicle.',
-            hasAttachments: true,
-            timeline: [
-                { user: 'Ramesh P.', time: '20:14', text: 'Reported damage detected.' },
-            ]
-        },
-        { 
-            id: 'INC-105', 
-            ticket: 'TKT-8122', 
-            plate: 'MH-01-AB-1234',
-            car: 'Tesla Model 3',
-            category: 'Lost & Found', 
-            reportedBy: 'You', 
-            time: '7:45 PM',
-            status: 'Investigating',
-            location: 'Valet Desk',
-            description: 'Black leather wallet found on passenger seat during intake.',
-            hasAttachments: false,
-            timeline: [
-                { user: 'Valet (You)', time: '19:45', text: 'Wallet found and logged.' },
-                { user: 'Manager', time: '20:05', text: 'Customer contacted, returning shortly.' },
-            ]
-        },
-        { 
-            id: 'INC-108', 
-            ticket: 'TKT-8345', 
-            plate: 'MH-12-XY-9999',
-            car: 'Mercedes S-Class',
-            category: 'Dead Battery', 
-            reportedBy: 'Suresh D.', 
-            time: '6:30 PM',
-            status: 'Resolved',
-            location: 'Slot D12',
-            description: 'Car wouldnt start. Service hub called for jump cables.',
-            hasAttachments: true,
-            timeline: [
-                { user: 'Suresh D.', time: '18:30', text: 'Vehicle dead on retrieval.' },
-                { user: 'Service Hub', time: '18:45', text: 'Jump cables applied, vehicle running.' },
-            ]
-        },
-        { 
-            id: 'INC-110', 
-            ticket: 'TKT-8500', 
-            plate: 'MH-04-DE-2022',
-            car: 'Audi A6',
-            category: 'Aggressive Customer', 
-            reportedBy: 'Ramesh P.', 
-            time: '5:15 PM',
-            status: 'Resolved',
-            location: 'Drop-off Zone',
-            description: 'Customer aggressive regarding wait time. Security intervention requested.',
-            hasAttachments: false,
-            timeline: [
-                { user: 'Ramesh P.', time: '17:15', text: 'Customer shouting. Panic button hit.' },
-                { user: 'Security', time: '17:20', text: 'Guard arrived, situation de-escalated.' },
-            ]
-        }
-    ]);
+    const { incidents, updateIncidentStatus } = useValet();
 
     const getCategoryStyles = (cat) => {
         switch(cat) {
@@ -335,7 +267,7 @@ const ValetIncidentLog = () => {
                                                                         if(opt.action === 'Escalate') {
                                                                             alert(`Incident ${incident.id} escalated to Manager.`);
                                                                         } else {
-                                                                            setIncidents(prev => prev.map(i => i.id === incident.id ? {...i, status: opt.action} : i));
+                                                                            updateIncidentStatus(incident.id, opt.action);
                                                                         }
                                                                         setUpdatingStatusId(null);
                                                                     }}

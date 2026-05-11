@@ -1,65 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Camera, Search, Filter, Calendar, ChevronRight, ShieldCheck, AlertCircle, Maximize2, X, Plus, Share2, Eye, User, Clock, CheckCircle, XCircle, MoreHorizontal, AlertTriangle } from 'lucide-react';
 import { formatCurrency } from '../../../utils/formatCurrency';
-
-const MOCK_INSPECTIONS = [
-    {
-        id: 'INS-8001',
-        plate: 'MH-01-AB-1234',
-        model: 'BMW 3 Series',
-        time: '10:45 AM',
-        date: 'Today',
-        condition: 'Clean',
-        valetId: 'Ramesh P.',
-        evidence: '4/4 Uploaded',
-        images: [
-            { pos: 'Front', src: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&q=80&w=600', note: 'No damage' },
-            { pos: 'Rear', src: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&q=80&w=600', note: 'Clear' },
-            { pos: 'Left', src: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&q=80&w=600', note: 'Clear' },
-            { pos: 'Right', src: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&q=80&w=600', note: 'Clear' }
-        ]
-    },
-    {
-        id: 'INS-8002',
-        plate: 'KA-05-XX-9999',
-        model: 'Tesla Model 3',
-        time: '10:30 AM',
-        date: 'Today',
-        condition: 'Minor Wear',
-        valetId: 'Vikram S.',
-        evidence: '4/4 Uploaded',
-        images: [
-            { pos: 'Front', src: 'https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&q=80&w=600', note: 'Clear' },
-            { pos: 'Rear', src: 'https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&q=80&w=600', note: 'Clear' },
-            { pos: 'Left', src: 'https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&q=80&w=600', note: 'Small scratch on door' },
-            { pos: 'Right', src: 'https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&q=80&w=600', note: 'Clear' }
-        ]
-    },
-    {
-        id: 'INS-8003',
-        plate: 'DL-04-AB-5555',
-        model: 'Mercedes C-Class',
-        time: '10:15 AM',
-        date: 'Today',
-        condition: 'Damaged',
-        valetId: 'Suresh K.',
-        evidence: '⚠️ Missing Photos',
-        images: [
-            { pos: 'Front', src: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=600', note: 'Clear' },
-            { pos: 'Rear', src: '', note: 'MISSING' },
-            { pos: 'Left', src: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=600', note: 'Clear' },
-            { pos: 'Right', src: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&q=80&w=600', note: 'Clear' }
-        ]
-    },
-    { id: 'INS-8004', plate: 'KA-01-MJ-5001', model: 'Audi A4', time: '09:50 AM', date: 'Today', condition: 'Clean', valetId: 'Ramesh P.', evidence: '4/4 Uploaded', images: [] },
-    { id: 'INS-8005', plate: 'MH-12-RS-2022', model: 'Hyundai Creta', time: '09:30 AM', date: 'Apr 28', condition: 'Pre-existing Damage', valetId: 'Vikram S.', evidence: '2/4 Uploaded', images: [] },
-    { id: 'INS-8006', plate: 'DL-01-CP-1111', model: 'Honda City', time: '09:15 AM', date: 'Apr 27', condition: 'Clean', valetId: 'Suresh K.', evidence: '4/4 Uploaded', images: [] },
-    { id: 'INS-8007', plate: 'GA-03-XX-7777', model: 'Mahindra Thar', time: '08:45 AM', date: 'Apr 25', condition: 'Damaged', valetId: 'Ramesh P.', evidence: '⚠️ Missing Photos', images: [] },
-    { id: 'INS-8008', plate: 'MH-02-GT-8888', model: 'Toyota Fortuner', time: '08:20 AM', date: 'Today', condition: 'Clean', valetId: 'Vikram S.', evidence: '4/4 Uploaded', images: [] },
-    { id: 'INS-8009', plate: 'UP-16-BZ-4321', model: 'Kia Seltos', time: '07:55 AM', date: 'Today', condition: 'Minor Wear', valetId: 'Suresh K.', evidence: '4/4 Uploaded', images: [] },
-    { id: 'INS-8010', plate: 'HR-26-DQ-0001', model: 'MG Hector', time: '07:30 AM', date: 'Today', condition: 'Clean', valetId: 'Ramesh P.', evidence: '4/4 Uploaded', images: [] }
-];
-
+import { useValet } from '../../../context/ValetContext';
 const ValetInspections = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedIns, setSelectedIns] = useState(null);
@@ -67,7 +9,9 @@ const ValetInspections = () => {
     const [damageDetected, setDamageDetected] = useState(false);
     const [damageNote, setDamageNote] = useState('');
 
-    const filteredInspections = MOCK_INSPECTIONS.filter(ins => 
+    const { inspections } = useValet();
+
+    const filteredInspections = inspections.filter(ins => 
         ins.plate.toLowerCase().includes(searchQuery.toLowerCase()) || 
         ins.id.toLowerCase().includes(searchQuery.toLowerCase())
     );

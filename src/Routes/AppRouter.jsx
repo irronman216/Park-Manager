@@ -15,6 +15,7 @@ import { SettingsProvider } from '../context/SettingsContext';
 import { TicketsProvider } from '../context/TicketsContext';
 import { StaffProvider } from '../context/StaffContext';
 import { OperationsProvider } from '../context/OperationsContext';
+import { ValetProvider } from '../context/ValetContext';
 
 // ═══════════════════════════════════════════════════
 // LAZY-LOADED PAGES — Only loaded when the route is hit
@@ -154,7 +155,9 @@ const EmployeeContextWrapper = ({ children }) => (
                     <TicketsProvider>
                         <StaffProvider>
                             <OperationsProvider>
-                                {children}
+                                <ValetProvider>
+                                    {children}
+                                </ValetProvider>
                             </OperationsProvider>
                         </StaffProvider>
                     </TicketsProvider>
