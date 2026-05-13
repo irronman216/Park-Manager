@@ -30,6 +30,43 @@ const EVCharging = () => {
         { plate: 'KA-05-DD-9101', type: 'Standard', tier: 'Regular', wait: '25m' },
     ]);
 
+    const [isDiagnosing, setIsDiagnosing] = useState(false);
+
+    const handleDispatchValet = (id) => {
+        setChargers(chargers.map(c => 
+            c.id === id ? { ...c, status: 'available' } : c
+        ));
+    };
+
+    const handleAssign = (id) => {
+        setChargers(chargers.map(c => 
+            c.id === id ? { 
+                id: c.id, status: 'active', percent: 5, timeLeft: '1h 30m', 
+                plate: 'MH-02-TS-1234', kw: 120, temp: 35 
+            } : c
+        ));
+    };
+
+    const handleLock = (id) => {
+        setChargers(chargers.map(c => 
+            c.id === id ? { ...c, status: c.status === 'locked' ? 'available' : 'locked' } : c
+        ));
+    };
+
+    const handleRepairTicket = (id) => {
+        setChargers(chargers.map(c => 
+            c.id === id ? { ...c, errorDesc: 'TICKET FILED' } : c
+        ));
+    };
+
+    const handleDiagnostic = () => {
+        setIsDiagnosing(true);
+        setTimeout(() => {
+            setIsDiagnosing(false);
+            alert('System Diagnostic Complete. All hardware within normal parameters.');
+        }, 2000);
+    };
+
     const COLORS = {
         bg: '#050505',
         card: '#0a0a0a',
@@ -70,13 +107,18 @@ const EVCharging = () => {
             </div>
             
             <div style={{ display: 'flex', gap: '10px' }}>
-                <button style={{ 
-                    background: COLORS.neutral, border: `1px solid ${COLORS.border}`, 
-                    padding: '10px 20px', borderRadius: '12px', color: '#fff', 
-                    fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', gap: '8px'
-                }}>
-                    <RefreshCw size={14} /> SYSTEM DIAGNOSTIC
+                <button 
+                    onClick={handleDiagnostic}
+                    disabled={isDiagnosing}
+                    style={{ 
+                        background: COLORS.neutral, border: `1px solid ${COLORS.border}`, 
+                        padding: '10px 20px', borderRadius: '12px', color: '#fff', 
+                        fontSize: '0.75rem', fontWeight: 'bold', cursor: isDiagnosing ? 'not-allowed' : 'pointer',
+                        display: 'flex', alignItems: 'center', gap: '8px',
+                        opacity: isDiagnosing ? 0.5 : 1
+                    }}
+                >
+                    <RefreshCw size={14} className={isDiagnosing ? "spin" : ""} /> {isDiagnosing ? "DIAGNOSING..." : "SYSTEM DIAGNOSTIC"}
                 </button>
             </div>
         </div>
@@ -147,9 +189,11 @@ const EVCharging = () => {
                             </div>
                         </div>
                     ) : (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', opacity: 0.3 }}>
-                            <Activity color="#444" size={20} />
-                            <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#444' }}>READY TO CONNECT</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px', opacity: pod.status === 'locked' ? 0.5 : 0.3 }}>
+                            {pod.status === 'locked' ? <Lock color="#444" size={20} /> : <Activity color="#444" size={20} />}
+                            <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#444' }}>
+                                {pod.status === 'locked' ? 'BAY LOCKED' : 'READY TO CONNECT'}
+                            </div>
                         </div>
                     )}
                 </div>
@@ -178,6 +222,7 @@ const EVCharging = () => {
                     {isIdle ? (
                         <button 
                             className="pulse-btn"
+                            onClick={() => handleDispatchValet(pod.id)}
                             style={{ 
                                 width: '100%', padding: '8px', borderRadius: '10px', 
                                 background: COLORS.warning, color: '#000', border: 'none', 
@@ -188,28 +233,37 @@ const EVCharging = () => {
                             <Bell size={12} /> DISPATCH VALET
                         </button>
                     ) : isFault ? (
-                        <button style={{ 
-                            width: '100%', padding: '8px', borderRadius: '10px', 
-                            background: `${COLORS.danger}22`, color: COLORS.danger, 
-                            border: `1px solid ${COLORS.danger}44`, 
-                            fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer'
-                        }}>
+                        <button 
+                            onClick={() => handleRepairTicket(pod.id)}
+                            style={{ 
+                                width: '100%', padding: '8px', borderRadius: '10px', 
+                                background: `${COLORS.danger}22`, color: COLORS.danger, 
+                                border: `1px solid ${COLORS.danger}44`, 
+                                fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer'
+                            }}
+                        >
                             REPAIR TICKET
                         </button>
-                    ) : isAvailable ? (
+                    ) : (pod.status === 'available' || pod.status === 'locked') ? (
                         <div style={{ display: 'flex', gap: '8px' }}>
-                            <button style={{ 
-                                flex: 1, padding: '8px', borderRadius: '10px', 
-                                background: COLORS.warning, color: '#000', border: 'none', 
-                                fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer'
-                            }}>
+                            <button 
+                                onClick={() => handleAssign(pod.id)}
+                                style={{ 
+                                    flex: 1, padding: '8px', borderRadius: '10px', 
+                                    background: COLORS.warning, color: '#000', border: 'none', 
+                                    fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer'
+                                }}
+                            >
                                 ASSIGN
                             </button>
-                            <button style={{ 
-                                padding: '8px', borderRadius: '10px', 
-                                background: '#111', color: '#888', border: '1px solid #222', 
-                                fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer'
-                            }}>
+                            <button 
+                                onClick={() => handleLock(pod.id)}
+                                style={{ 
+                                    padding: '8px', borderRadius: '10px', 
+                                    background: '#111', color: '#888', border: '1px solid #222', 
+                                    fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer'
+                                }}
+                            >
                                 <Lock size={12} />
                             </button>
                         </div>
@@ -287,6 +341,8 @@ const EVCharging = () => {
                     100% { transform: scale(1); }
                 }
                 .pulse-btn { animation: pulse 2s infinite ease-in-out; }
+                .spin { animation: spin 1s linear infinite; }
+                @keyframes spin { 100% { transform: rotate(360deg); } }
             `}</style>
         </div>
     );
