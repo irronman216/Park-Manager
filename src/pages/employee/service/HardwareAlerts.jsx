@@ -48,7 +48,6 @@ const HardwareAlerts = () => {
         warning: '#fbbf24',
         offline: '#52525b',
         stable: '#00E676',
-        info: '#3b82f6',
         border: '#222'
     };
 
@@ -72,27 +71,27 @@ const HardwareAlerts = () => {
                     <span style={{ fontSize: '0.6rem', color: COLORS.stable, fontWeight: 'bold' }}>STABLE</span>
                 </div>
                 <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#fff' }}>{stats.anpr.online}/{stats.anpr.total}</div>
-                <div style={{ fontSize: '0.65rem', color: '#555', fontWeight: '900' }}>ANPR CAMERAS</div>
+                <div style={{ fontSize: '0.65rem', color: '#555', fontWeight: '900' }}>ANPR Cameras</div>
             </div>
 
             {/* BARRIERS CARD */}
             <div style={{ background: COLORS.zinc900, padding: '1.25rem', borderRadius: '24px', border: `1px solid ${COLORS.border}` }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
                     <Zap size={18} color={COLORS.critical} />
-                    <span style={{ fontSize: '0.6rem', color: COLORS.critical, fontWeight: 'bold' }}>1 FAULT</span>
+                    <span style={{ fontSize: '0.6rem', color: COLORS.critical, fontWeight: 'bold' }}>1 Fault</span>
                 </div>
                 <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#fff' }}>{stats.barriers.online}/{stats.barriers.total}</div>
-                <div style={{ fontSize: '0.65rem', color: '#555', fontWeight: '900' }}>BOOM BARRIERS</div>
+                <div style={{ fontSize: '0.65rem', color: '#555', fontWeight: '900' }}>Boom Barriers</div>
             </div>
 
             {/* SENSORS CARD */}
             <div style={{ background: COLORS.zinc900, padding: '1.25rem', borderRadius: '24px', border: `1px solid ${COLORS.border}` }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
                     <Cpu size={18} color={COLORS.warning} />
-                    <span style={{ fontSize: '0.6rem', color: COLORS.warning, fontWeight: 'bold' }}>2 LOW BATTERY</span>
+                    <span style={{ fontSize: '0.6rem', color: COLORS.warning, fontWeight: 'bold' }}>2 Low Battery</span>
                 </div>
                 <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#fff' }}>{stats.sensors.online}/{stats.sensors.total}</div>
-                <div style={{ fontSize: '0.65rem', color: '#555', fontWeight: '900' }}>OCCUPANCY SENSORS</div>
+                <div style={{ fontSize: '0.65rem', color: '#555', fontWeight: '900' }}>Occupancy Sensors</div>
             </div>
         </div>
     );
@@ -103,12 +102,14 @@ const HardwareAlerts = () => {
             style={{ 
                 background: selectedFault?.id === item.id ? '#1a1a1a' : COLORS.zinc900,
                 borderRadius: '20px', padding: '1.25rem', 
-                border: `1px solid ${selectedFault?.id === item.id ? COLORS.info : COLORS.border}`,
+                border: `1px solid ${selectedFault?.id === item.id ? COLORS.warning : COLORS.border}`,
                 cursor: 'pointer', transition: 'all 0.2s ease',
                 display: 'flex', flexDirection: 'column', gap: '15px',
                 position: 'relative', overflow: 'hidden',
                 flexShrink: 0,
-                minHeight: '120px'
+                minHeight: '120px',
+                opacity: selectedFault?.id === item.id ? 1 : 0.8,
+                boxShadow: selectedFault?.id === item.id ? `0 4px 20px ${COLORS.warning}11` : 'none'
             }}>
             {/* SEVERITY ACCENT */}
             <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '4px', background: item.severity === 'CRITICAL' ? COLORS.critical : item.severity === 'WARNING' ? COLORS.warning : COLORS.offline }} />
@@ -133,7 +134,7 @@ const HardwareAlerts = () => {
                 <div>
                     <div style={{ fontSize: '0.6rem', color: '#555', fontWeight: '900', marginBottom: '4px', letterSpacing: '0.5px' }}>LOCATION</div>
                     <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#aaa', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <MapPin size={12} color={COLORS.info} /> {item.loc}
+                        <MapPin size={12} color={COLORS.warning} /> {item.loc}
                     </div>
                 </div>
                 <div>
@@ -163,11 +164,11 @@ const HardwareAlerts = () => {
                 {/* LEFT: FAULT FEED */}
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1.25rem', overflowY: 'auto' }} className="custom-scroll">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <h2 style={{ fontSize: '1rem', fontWeight: '900', color: '#fff', margin: 0 }}>ACTIVE FAULT FEED</h2>
+                        <h2 style={{ fontSize: '1rem', fontWeight: '900', color: '#fff', margin: 0 }}>Active Fault Feed</h2>
                         <div style={{ display: 'flex', gap: '10px' }}>
                             <div style={{ background: '#111', padding: '6px 12px', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <Filter size={14} color="#555" />
-                                <span style={{ fontSize: '0.7rem', color: '#888', fontWeight: 'bold' }}>SEVERITY: ALL</span>
+                                <span style={{ fontSize: '0.7rem', color: '#888', fontWeight: 'bold' }}>Severity: All</span>
                             </div>
                         </div>
                     </div>
@@ -187,7 +188,7 @@ const HardwareAlerts = () => {
                         <div style={{ background: '#111', padding: '12px 20px', borderBottom: `1px solid ${COLORS.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                 <Terminal size={16} color={COLORS.stable} />
-                                <span style={{ fontSize: '0.7rem', fontWeight: '900', color: '#fff', letterSpacing: '1px' }}>DIAGNOSTICS TERMINAL</span>
+                                <span style={{ fontSize: '0.7rem', fontWeight: '900', color: '#fff', letterSpacing: '1px' }}>Diagnostics Terminal</span>
                             </div>
                             <div style={{ display: 'flex', gap: '6px' }}>
                                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: COLORS.critical }} />
