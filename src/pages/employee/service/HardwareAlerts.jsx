@@ -15,6 +15,9 @@ const HardwareAlerts = () => {
         { id: 1, text: '> Initializing Diagnostic Terminal...', type: 'system' },
     ]);
 
+    const [isTerminalVisible, setIsTerminalVisible] = useState(true);
+    const [terminalSize, setTerminalSize] = useState('normal'); // 'normal', 'minimized', 'maximized'
+
     const terminalEndRef = useRef(null);
 
     // Default to first fault if none selected
@@ -28,14 +31,57 @@ const HardwareAlerts = () => {
     // SIMULATED PING LOGIC
     const runPing = () => {
         if (!currentFault) return;
-        const newLogs = [
-            ...logs,
-            { id: Date.now() + 1, text: `> Pinging ${currentFault.device} [${currentFault.mac}]...`, type: 'info' },
-            { id: Date.now() + 2, text: '> Request timed out.', type: 'error' },
-            { id: Date.now() + 3, text: '> Attempting remote power-cycle...', type: 'info' },
-            { id: Date.now() + 4, text: '> [ERROR] FAILED. Physical intervention required.', type: 'error' },
+        
+        const lines = [
+            { text: `> Pinging ${currentFault.device} [${currentFault.mac}]...`, type: 'info' },
+            { text: '> Request timed out.', type: 'error' },
+            { text: '> Attempting remote power-cycle...', type: 'info' },
+            { text: '> [ERROR] FAILED. Physical intervention required.', type: 'error' },
         ];
-        setLogs(newLogs);
+
+        setLogs(prev => [...prev, { id: Date.now(), text: `> Initiating ping sequence for ${currentFault.device}...`, type: 'system' }]);
+
+        lines.forEach((line, index) => {
+            setTimeout(() => {
+                setLogs(prev => [...prev, { id: Date.now() + index + 1, ...line }]);
+            }, (index + 1) * 800);
+        });
+    };
+
+    const runTracert = () => {
+        if (!currentFault) return;
+        
+        const lines = [
+            { text: `> Tracing route to ${currentFault.device} [${currentFault.mac}]...`, type: 'info' },
+            { text: '> Hop 1: 192.168.1.1 (Gateway) - 2ms', type: 'system' },
+            { text: '> Hop 2: 10.0.4.22 (Switch-B4) - 5ms', type: 'system' },
+            { text: '> Hop 3: * * * (Request timed out)', type: 'error' },
+            { text: '> Trace complete. Point of failure identified at Switch-B4.', type: 'error' },
+        ];
+
+        setLogs(prev => [...prev, { id: Date.now(), text: `> Initiating traceroute for ${currentFault.device}...`, type: 'system' }]);
+
+        lines.forEach((line, index) => {
+            setTimeout(() => {
+                setLogs(prev => [...prev, { id: Date.now() + index + 1, ...line }]);
+            }, (index + 1) * 600);
+        });
+    };
+
+    const handleDispatch = () => {
+        if (!currentFault) return;
+        
+        setLogs(prev => [...prev, { id: Date.now(), text: `> Dispatching work order for ${currentFault.device} to Active Taskboard...`, type: 'info' }]);
+        
+        setTimeout(() => {
+            setLogs(prev => [...prev, { id: Date.now() + 1, text: '> Work order #WO-2026-088 created successfully.', type: 'info' }]);
+            setLogs(prev => [...prev, { id: Date.now() + 2, text: `> Removing ${currentFault.device} from active fault feed.`, type: 'system' }]);
+            
+            setTimeout(() => {
+                resolveFault(currentFault.id);
+                setSelectedFault(null);
+            }, 1500);
+        }, 1000);
     };
 
     // UI COLORS
@@ -178,70 +224,133 @@ const HardwareAlerts = () => {
                 </div>
 
                 {/* RIGHT: REMOTE DIAGNOSTICS */}
-                <div style={{ width: '450px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                    <div style={{ 
-                        flex: 1, background: '#050505', borderRadius: '24px', 
-                        border: `1px solid ${COLORS.border}`, display: 'flex', 
-                        flexDirection: 'column', overflow: 'hidden'
-                    }}>
-                        {/* TERMINAL HEADER */}
-                        <div style={{ background: '#111', padding: '12px 20px', borderBottom: `1px solid ${COLORS.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <Terminal size={16} color={COLORS.stable} />
-                                <span style={{ fontSize: '0.7rem', fontWeight: '900', color: '#fff', letterSpacing: '1px' }}>Diagnostics Terminal</span>
-                            </div>
-                            <div style={{ display: 'flex', gap: '6px' }}>
-                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: COLORS.critical }} />
-                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: COLORS.warning }} />
-                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: COLORS.stable }} />
-                            </div>
-                        </div>
-
-                        {/* TERMINAL LOGS */}
-                        <div style={{ flex: 1, padding: '1.5rem', overflowY: 'auto', fontFamily: 'monospace' }} className="custom-scroll">
-                            {logs.map(log => (
-                                <div key={log.id} style={{ 
-                                    fontSize: '0.85rem', marginBottom: '8px', 
-                                    color: log.type === 'error' ? COLORS.critical : log.type === 'info' ? COLORS.stable : '#888',
-                                    textShadow: log.type === 'error' ? `0 0 5px ${COLORS.critical}44` : 'none'
-                                }}>
-                                    {log.text}
-                                </div>
-                            ))}
-                            <div ref={terminalEndRef} />
-                        </div>
-
-                        {/* TERMINAL FOOTER: ACTIONS */}
-                        <div style={{ padding: '1.5rem', background: '#0a0a0a', borderTop: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                                <button 
-                                    onClick={runPing}
-                                    style={{ 
-                                        background: 'transparent', border: `1px solid ${COLORS.border}`, 
-                                        borderRadius: '12px', padding: '12px', color: '#fff', 
-                                        fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer',
-                                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
-                                    }}>
-                                    <RefreshCw size={14} /> REMOTE REBOOT
-                                </button>
-                                <button style={{ 
-                                    background: 'transparent', border: `1px solid ${COLORS.border}`, 
-                                    borderRadius: '12px', padding: '12px', color: '#fff', 
-                                    fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer',
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
-                                }}>
-                                    <Play size={14} /> RUN TRACERT
-                                </button>
-                            </div>
-                            <button style={{ 
-                                background: COLORS.warning, color: '#000', border: 'none',
-                                borderRadius: '12px', padding: '14px', fontSize: '0.8rem', fontWeight: '900', 
-                                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px'
+                <div style={{ width: '450px', display: 'flex', flexDirection: 'column', gap: '1.5rem', position: 'relative' }}>
+                    {!isTerminalVisible ? (
+                        <button 
+                            onClick={() => setIsTerminalVisible(true)}
+                            style={{ 
+                                background: COLORS.zinc900, border: `1px solid ${COLORS.border}`, 
+                                borderRadius: '12px', padding: '15px', color: '#fff', 
+                                fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
+                                width: '100%'
                             }}>
-                                <RefreshCw size={16} /> DISPATCH TO TASKBOARD
-                            </button>
+                            <Terminal size={16} color={COLORS.stable} /> Open Diagnostics Terminal
+                        </button>
+                    ) : (
+                        <div style={{ 
+                            width: terminalSize === 'maximized' ? 'auto' : '100%',
+                            height: terminalSize === 'minimized' ? '45px' : '100%',
+                            flex: terminalSize === 'maximized' ? 1 : (terminalSize === 'minimized' ? 'none' : 1),
+                            position: terminalSize === 'maximized' ? 'fixed' : 'relative',
+                            top: terminalSize === 'maximized' ? '20px' : 'auto',
+                            left: terminalSize === 'maximized' ? '20px' : 'auto',
+                            right: terminalSize === 'maximized' ? '20px' : 'auto',
+                            bottom: terminalSize === 'maximized' ? '20px' : 'auto',
+                            zIndex: terminalSize === 'maximized' ? 1000 : 1,
+                            background: '#050505', borderRadius: '24px', 
+                            border: `1px solid ${COLORS.border}`, display: 'flex', 
+                            flexDirection: 'column', overflow: 'hidden',
+                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                            boxShadow: terminalSize === 'maximized' ? '0 20px 50px rgba(0,0,0,0.8)' : 'none'
+                        }}>
+                            {/* TERMINAL HEADER */}
+                            <div style={{ background: '#111', padding: '12px 20px', borderBottom: `1px solid ${COLORS.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <Terminal size={16} color={COLORS.stable} />
+                                    <span style={{ fontSize: '0.7rem', fontWeight: '900', color: '#fff', letterSpacing: '1px' }}>Diagnostics Terminal</span>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <div 
+                                        onClick={() => setIsTerminalVisible(false)}
+                                        style={{ width: '12px', height: '12px', borderRadius: '50%', background: COLORS.critical, cursor: 'pointer' }} 
+                                        title="Close"
+                                    />
+                                    <div 
+                                        onClick={() => setTerminalSize(terminalSize === 'minimized' ? 'normal' : 'minimized')}
+                                        style={{ width: '12px', height: '12px', borderRadius: '50%', background: COLORS.warning, cursor: 'pointer' }} 
+                                        title="Minimize"
+                                    />
+                                    <div 
+                                        onClick={() => setTerminalSize(terminalSize === 'maximized' ? 'normal' : 'maximized')}
+                                        style={{ width: '12px', height: '12px', borderRadius: '50%', background: COLORS.stable, cursor: 'pointer' }} 
+                                        title="Maximize"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* TERMINAL LOGS */}
+                            {terminalSize !== 'minimized' && (
+                                <div style={{ flex: 1, padding: '1.5rem', overflowY: 'auto', fontFamily: 'monospace', position: 'relative' }} className="custom-scroll">
+                                    {/* SCANLINE EFFECT */}
+                                    <div style={{ 
+                                        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, 
+                                        background: 'linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%)', 
+                                        backgroundSize: '100% 4px', pointerEvents: 'none', opacity: 0.15 
+                                    }} />
+                                    
+                                    {logs.map(log => (
+                                        <div key={log.id} 
+                                            className="log-line"
+                                            style={{ 
+                                                fontSize: '0.85rem', marginBottom: '8px', 
+                                                color: log.type === 'error' ? COLORS.critical : log.type === 'info' ? COLORS.stable : '#888',
+                                                textShadow: log.type === 'error' ? `0 0 5px ${COLORS.critical}44` : log.type === 'info' ? `0 0 5px ${COLORS.stable}44` : 'none'
+                                            }}>
+                                            {log.text}
+                                        </div>
+                                    ))}
+                                    <div style={{ display: 'flex', alignItems: 'center', fontSize: '0.85rem', color: '#888' }}>
+                                        {'>'} <span style={{ 
+                                            width: '8px', height: '14px', 
+                                            background: COLORS.stable, 
+                                            display: 'inline-block', 
+                                            animation: 'blink 1s step-end infinite',
+                                            marginLeft: '4px'
+                                        }} />
+                                    </div>
+                                    <div ref={terminalEndRef} />
+                                </div>
+                            )}
+
+                            {/* TERMINAL FOOTER: ACTIONS */}
+                            {terminalSize !== 'minimized' && (
+                                <div style={{ padding: '1.5rem', background: '#0a0a0a', borderTop: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                        <button 
+                                            onClick={runPing}
+                                            style={{ 
+                                                background: 'transparent', border: `1px solid ${COLORS.border}`, 
+                                                borderRadius: '12px', padding: '12px', color: '#fff', 
+                                                fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer',
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
+                                            }}>
+                                            <RefreshCw size={14} /> REMOTE REBOOT
+                                        </button>
+                                        <button 
+                                            onClick={runTracert}
+                                            style={{ 
+                                                background: 'transparent', border: `1px solid ${COLORS.border}`, 
+                                                borderRadius: '12px', padding: '12px', color: '#fff', 
+                                                fontSize: '0.7rem', fontWeight: 'bold', cursor: 'pointer',
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
+                                            }}>
+                                            <Play size={14} /> RUN TRACERT
+                                        </button>
+                                    </div>
+                                    <button 
+                                        onClick={handleDispatch}
+                                        style={{ 
+                                            background: COLORS.warning, color: '#000', border: 'none',
+                                            borderRadius: '12px', padding: '14px', fontSize: '0.8rem', fontWeight: '900', 
+                                            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px'
+                                        }}>
+                                        <RefreshCw size={16} color="#000" /> DISPATCH TO TASKBOARD
+                                    </button>
+                                </div>
+                            )}
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
 
@@ -249,6 +358,18 @@ const HardwareAlerts = () => {
                 .custom-scroll::-webkit-scrollbar { width: 4px; }
                 .custom-scroll::-webkit-scrollbar-track { background: transparent; }
                 .custom-scroll::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 10px; }
+                
+                .log-line {
+                    animation: fadeIn 0.2s ease-out forwards;
+                }
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(5px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes blink {
+                    from, to { opacity: 0; }
+                    50% { opacity: 1; }
+                }
             `}</style>
         </div>
     );
