@@ -54,7 +54,7 @@ const EVCharging = () => {
             <div style={{ display: 'flex', gap: '3rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '0.65rem', color: COLORS.textMuted, fontWeight: '900', letterSpacing: '1px' }}>GRID LOAD</span>
-                    <span style={{ fontSize: '1.25rem', fontWeight: '900', color: COLORS.accent }}>450.2 <span style={{ fontSize: '0.8rem', opacity: 0.5 }}>kW</span></span>
+                    <span style={{ fontSize: '1.25rem', fontWeight: '900', color: COLORS.accent }}>450.2 <span style={{ fontSize: '0.7rem', opacity: 0.5 }}>kW / 600 kW max</span></span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '0.65rem', color: COLORS.textMuted, fontWeight: '900', letterSpacing: '1px' }}>NETWORK STATS</span>
@@ -62,7 +62,10 @@ const EVCharging = () => {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '0.65rem', color: COLORS.textMuted, fontWeight: '900', letterSpacing: '1px' }}>MAINTENANCE TICKETS</span>
-                    <span style={{ fontSize: '1.25rem', fontWeight: '900', color: COLORS.danger }}>02 <span style={{ fontSize: '0.75rem', opacity: 0.8 }}>ACTIVE</span></span>
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                        <span style={{ fontSize: '1.25rem', fontWeight: '900', color: COLORS.danger }}>02 <span style={{ fontSize: '0.75rem', opacity: 0.8 }}>ACTIVE</span></span>
+                        <span style={{ fontSize: '0.65rem', color: COLORS.danger, cursor: 'pointer', fontWeight: 'bold', marginLeft: '8px' }}>View →</span>
+                    </div>
                 </div>
             </div>
             
@@ -136,8 +139,11 @@ const EVCharging = () => {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                             <AlertCircle color={COLORS.danger} size={20} />
                             <div>
-                                <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: COLORS.danger }}>{pod.errorCode}</div>
-                                <div style={{ fontSize: '0.65rem', color: COLORS.textMuted }}>{pod.errorDesc}</div>
+                                <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: COLORS.danger }}>
+                                    {pod.errorDesc === 'COMM_FAILURE' ? 'Communication Failure' : 
+                                     pod.errorDesc === 'VOLTAGE_SPIKE' ? 'Voltage Spike Detected' : pod.errorDesc}
+                                </div>
+                                <div style={{ fontSize: '0.65rem', color: COLORS.textMuted }}>Error: {pod.errorCode}</div>
                             </div>
                         </div>
                     ) : (
@@ -157,7 +163,12 @@ const EVCharging = () => {
                         </div>
                         <div>
                             <div style={{ fontSize: '0.5rem', color: COLORS.textMuted, fontWeight: '900' }}>TEMP</div>
-                            <div style={{ fontSize: '0.85rem', fontFamily: 'monospace', fontWeight: 'bold', color: COLORS.warning }}>{pod.temp || '--'} <span style={{ fontSize: '0.6rem' }}>°C</span></div>
+                            <div style={{ 
+                                fontSize: '0.85rem', fontFamily: 'monospace', fontWeight: 'bold', 
+                                color: pod.temp >= 65 ? COLORS.danger : pod.temp >= 50 ? COLORS.warning : '#fff'
+                            }}>
+                                {pod.temp || '--'} <span style={{ fontSize: '0.6rem' }}>°C</span>
+                            </div>
                         </div>
                     </div>
                 )}
@@ -165,12 +176,15 @@ const EVCharging = () => {
                 {/* 4. ACTIONS (RIGHT) */}
                 <div style={{ width: '180px' }}>
                     {isIdle ? (
-                        <button style={{ 
-                            width: '100%', padding: '8px', borderRadius: '10px', 
-                            background: COLORS.info, color: '#fff', border: 'none', 
-                            fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
-                        }}>
+                        <button 
+                            className="pulse-btn"
+                            style={{ 
+                                width: '100%', padding: '8px', borderRadius: '10px', 
+                                background: COLORS.warning, color: '#000', border: 'none', 
+                                fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
+                            }}
+                        >
                             <Bell size={12} /> DISPATCH VALET
                         </button>
                     ) : isFault ? (
@@ -183,15 +197,24 @@ const EVCharging = () => {
                             REPAIR TICKET
                         </button>
                     ) : isAvailable ? (
-                        <button style={{ 
-                            width: '100%', padding: '8px', borderRadius: '10px', 
-                            background: '#111', color: '#888', border: '1px solid #222', 
-                            fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer'
-                        }}>
-                            LOCK BAY
-                        </button>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                            <button style={{ 
+                                flex: 1, padding: '8px', borderRadius: '10px', 
+                                background: COLORS.warning, color: '#000', border: 'none', 
+                                fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer'
+                            }}>
+                                ASSIGN
+                            </button>
+                            <button style={{ 
+                                padding: '8px', borderRadius: '10px', 
+                                background: '#111', color: '#888', border: '1px solid #222', 
+                                fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer'
+                            }}>
+                                <Lock size={12} />
+                            </button>
+                        </div>
                     ) : (
-                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', cursor: 'pointer' }} title="More Options">
                             <MoreVertical size={16} color="#333" />
                         </div>
                     )}
@@ -235,19 +258,21 @@ const EVCharging = () => {
                             }}>
                                 <div>
                                     <div style={{ fontSize: '0.8rem', fontWeight: '900', color: '#fff' }}>{q.plate}</div>
-                                    <div style={{ fontSize: '0.6rem', color: q.tier === 'VIP' ? COLORS.warning : '#444', fontWeight: 'bold' }}>{q.tier} ACCESS</div>
+                                    <div style={{ fontSize: '0.6rem', color: q.tier === 'VIP' ? COLORS.warning : '#444', fontWeight: 'bold' }}>
+                                        {q.tier === 'VIP' ? 'VIP Access' : q.tier === 'Premium' ? 'Premium Access' : 'Regular Access'}
+                                    </div>
                                 </div>
                                 <div style={{ textAlign: 'right' }}>
                                     <div style={{ fontSize: '0.5rem', color: '#444', fontWeight: '900' }}>EST. WAIT</div>
-                                    <div style={{ fontSize: '0.75rem', fontWeight: '900', color: COLORS.info }}>{q.wait}</div>
+                                    <div style={{ fontSize: '0.75rem', fontWeight: '900', color: COLORS.warning }}>{q.wait}</div>
                                 </div>
                             </div>
                         ))}
                     </div>
 
-                    <div style={{ marginTop: 'auto', background: `${COLORS.info}11`, border: `1px solid ${COLORS.info}22`, padding: '1.25rem', borderRadius: '16px' }}>
-                        <div style={{ fontSize: '0.55rem', color: COLORS.info, fontWeight: '900', marginBottom: '4px', letterSpacing: '0.5px' }}>THROUGHPUT OPTIMIZATION</div>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff' }}>Next Bay Opening in <span style={{ color: COLORS.info }}>~4 mins</span></div>
+                    <div style={{ marginTop: 'auto', background: '#050505', border: `1px solid ${COLORS.border}`, padding: '1.25rem', borderRadius: '16px' }}>
+                        <div style={{ fontSize: '0.55rem', color: COLORS.warning, fontWeight: '900', marginBottom: '4px', letterSpacing: '0.5px' }}>THROUGHPUT OPTIMIZATION</div>
+                        <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff' }}>Next Bay Opening in <span style={{ color: COLORS.warning }}>~4 mins</span></div>
                     </div>
                 </div>
             </div>
@@ -256,6 +281,12 @@ const EVCharging = () => {
                 .custom-scroll::-webkit-scrollbar { width: 4px; }
                 .custom-scroll::-webkit-scrollbar-track { background: transparent; }
                 .custom-scroll::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 10px; }
+                @keyframes pulse {
+                    0% { transform: scale(1); }
+                    50% { transform: scale(1.02); box-shadow: 0 0 15px #FFC10766; }
+                    100% { transform: scale(1); }
+                }
+                .pulse-btn { animation: pulse 2s infinite ease-in-out; }
             `}</style>
         </div>
     );
