@@ -30,7 +30,6 @@ const WashDetailing = () => {
         bg: '#0a0a0a',
         zinc900: '#18181b',
         zinc800: '#27272a',
-        electricBlue: '#2196F3',
         neonGreen: '#00E676',
         neonRed: '#ef4444',
         safetyYellow: '#FFC107',
@@ -106,12 +105,13 @@ const WashDetailing = () => {
                 boxSizing: 'border-box',
                 alignSelf: 'stretch',
                 animation: car.isNew ? 'slideIn 0.4s ease-out' : 'none',
-                boxShadow: isDelayed ? `0 8px 30px ${COLORS.neonRed}22` : `0 8px 30px rgba(0,0,0,0.4)`
+                boxShadow: isDelayed ? `0 8px 30px ${COLORS.neonRed}22` : `0 8px 30px rgba(0,0,0,0.4)`,
+                opacity: car.status === 'done' ? 0.6 : 1
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                         <div style={{ fontSize: '1rem', fontWeight: '900', color: '#fff', fontFamily: 'monospace' }}>{car.plate}</div>
-                        <div style={{ fontSize: '0.65rem', color: '#666', fontWeight: 'bold' }}>{car.type.toUpperCase()}</div>
+                        <div style={{ fontSize: '0.65rem', color: '#aaa', fontWeight: 'bold' }}>{car.type}</div>
                     </div>
                     {isDelayed && (
                         <span style={{ fontSize: '0.6rem', background: `${COLORS.neonRed}22`, color: COLORS.neonRed, padding: '2px 8px', borderRadius: '4px', fontWeight: '900' }}>DELAYED</span>
@@ -120,22 +120,22 @@ const WashDetailing = () => {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#aaa' }}>
-                        <User size={12} color={COLORS.electricBlue} /> {car.worker}
+                        <User size={12} color={COLORS.safetyYellow} /> {car.worker}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#aaa' }}>
-                        <MapPin size={12} color={COLORS.electricBlue} /> {car.loc}
+                        <MapPin size={12} color={COLORS.safetyYellow} /> {car.loc}
                     </div>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: isDelayed ? COLORS.neonRed : COLORS.electricBlue, fontWeight: 'bold' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: isDelayed ? COLORS.neonRed : COLORS.safetyYellow, fontWeight: 'bold' }}>
                         <Clock size={12} /> {elapsed}m elapsed
                     </div>
                     {car.status !== 'done' ? (
                         <button 
                             onClick={() => handleNext(car.id)}
-                            style={{ background: COLORS.electricBlue, color: '#fff', border: 'none', borderRadius: '8px', padding: '6px 12px', fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            {car.status === 'wet' ? 'DRYING' : 'COMPLETE'} <ArrowRight size={10} />
+                            style={{ background: COLORS.safetyYellow, color: '#000', border: 'none', borderRadius: '8px', padding: '6px 12px', fontSize: '0.65rem', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            {car.status === 'wet' ? 'DRYING' : 'COMPLETE'} <ArrowRight size={10} color="#000" />
                         </button>
                     ) : (
                         <button 
@@ -164,8 +164,8 @@ const WashDetailing = () => {
                     </button>
                     <button 
                         onClick={() => document.getElementById('plateInput').focus()}
-                        style={{ background: COLORS.electricBlue, border: 'none', color: '#fff', padding: '10px 20px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                        <Plus size={16} /> Add Car to Queue
+                        style={{ background: COLORS.safetyYellow, border: 'none', color: '#000', padding: '10px 20px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                        <Plus size={16} color="#000" /> Add Car to Queue
                     </button>
                 </div>
             </div>
@@ -174,7 +174,7 @@ const WashDetailing = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem' }}>
                 {[
                     { label: 'CARS WASHED TODAY', val: '42', icon: CheckCircle2, color: COLORS.neonGreen },
-                    { label: 'IN QUEUE NOW', val: queue.length, icon: Clock, color: COLORS.electricBlue },
+                    { label: 'IN QUEUE NOW', val: queue.length, icon: Clock, color: COLORS.safetyYellow },
                     { label: 'AVG WASH TIME', val: '18m', icon: Clock, color: COLORS.safetyYellow },
                     { label: 'REVENUE TODAY', val: '₹12,450', icon: CreditCard, color: COLORS.neonGreen }
                 ].map((stat, i) => (
@@ -231,8 +231,8 @@ const WashDetailing = () => {
                     onClick={handleAdd}
                     style={{ 
                         marginTop: '20px', 
-                        background: isSuccess ? COLORS.neonGreen : COLORS.electricBlue, 
-                        color: isSuccess ? '#000' : '#fff', 
+                        background: isSuccess ? COLORS.neonGreen : COLORS.safetyYellow, 
+                        color: '#000', 
                         border: 'none', borderRadius: '12px', 
                         padding: '12px 24px', fontWeight: '900', 
                         fontSize: '0.8rem', cursor: 'pointer',
@@ -247,14 +247,23 @@ const WashDetailing = () => {
             {/* 4. KANBAN BOARD */}
             <div style={{ display: 'flex', gap: '1.5rem', flex: 1, minHeight: '600px', alignItems: 'stretch' }}>
                 {[
-                    { title: '💧 WET', type: 'wet' },
-                    { title: '🌬️ DRYING', type: 'drying' },
-                    { title: '✅ DONE', type: 'done' }
+                    { title: '💧 Wet', type: 'wet', color: COLORS.safetyYellow },
+                    { title: '🌬️ Drying', type: 'drying', color: COLORS.safetyYellow },
+                    { title: '✅ Done', type: 'done', color: COLORS.neonGreen }
                 ].map((col, i) => (
                     <div key={i} style={{ flex: 1, background: 'rgba(24, 24, 27, 0.4)', padding: '1.5rem', borderRadius: '24px', border: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', gap: '1.25rem', alignItems: 'stretch' }}>
-                        <div style={{ fontSize: '0.8rem', fontWeight: '900', color: '#fff', display: 'flex', justifyContent: 'space-between' }}>
+                        <div style={{ fontSize: '0.8rem', fontWeight: '900', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             {col.title}
-                            <span style={{ color: '#444' }}>{queue.filter(c => c.status === col.type).length}</span>
+                            <span style={{ 
+                                background: col.color, 
+                                color: '#000', 
+                                padding: '2px 8px', 
+                                borderRadius: '10px', 
+                                fontSize: '0.7rem',
+                                fontWeight: 'bold'
+                            }}>
+                                {queue.filter(c => c.status === col.type).length}
+                            </span>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'stretch', width: '100%' }}>
                             {queue.filter(c => c.status === col.type).map(car => (
@@ -268,7 +277,7 @@ const WashDetailing = () => {
             {/* 5. RECENTLY COMPLETED */}
             <div style={{ background: COLORS.zinc900, padding: '1.5rem', borderRadius: '24px', border: `1px solid ${COLORS.border}`, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div style={{ fontSize: '1rem', fontWeight: '900', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <History size={18} color={COLORS.electricBlue} /> Today's Completed
+                    <History size={18} color={COLORS.safetyYellow} /> Today's Completed
                 </div>
                 {completedLog.length > 0 ? (
                     <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
