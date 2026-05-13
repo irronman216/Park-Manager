@@ -118,10 +118,8 @@ const ActiveTaskboard = () => {
                     display: 'flex', 
                     flexDirection: 'column', 
                     gap: '1rem',
-                    maxHeight: '60vh',
-                    overflowY: 'auto',
                     paddingRight: '4px'
-                }} className="custom-scroll">
+                }}>
                     {columnTasks.map(task => (
                         <div key={task.id} style={{ 
                             background: '#111', border: '1px solid #222', borderRadius: '20px', 
