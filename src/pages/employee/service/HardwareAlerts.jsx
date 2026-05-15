@@ -6,10 +6,10 @@ import {
     ArrowRight, Terminal, X,
     Loader2, MapPin, Clock, Filter, Cpu, Play
 } from 'lucide-react';
-import { useMaintenance } from '../../../context/MaintenanceContext';
+import { useEmployeeServiceHub } from '../../../context/EmployeeServiceHUB';
 
 const HardwareAlerts = () => {
-    const { stats, faults, isLoading, resolveFault } = useMaintenance();
+    const { stats, faults, isLoading, resolveFault } = useEmployeeServiceHub();
     const [selectedFault, setSelectedFault] = useState(null);
     const [logs, setLogs] = useState([
         { id: 1, text: '> Initializing Diagnostic Terminal...', type: 'system' },

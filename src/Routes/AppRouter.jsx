@@ -10,7 +10,7 @@ import { FacilityProvider } from '../context/FacilityContext';
 import { VehiclesProvider } from '../context/VehiclesContext';
 import { BookingsProvider } from '../context/BookingsContext';
 import { AdminProvider } from '../context/AdminContext';
-import { MaintenanceProvider } from '../context/MaintenanceContext';
+import { EmployeeServiceHubProvider } from '../context/EmployeeServiceHUB';
 import { SettingsProvider } from '../context/SettingsContext';
 import { TicketsProvider } from '../context/TicketsContext';
 import { StaffProvider } from '../context/StaffContext';
@@ -150,7 +150,7 @@ const AdminContextWrapper = ({ children }) => (
 const EmployeeContextWrapper = ({ children }) => (
     <AdminProvider>
         <FacilityProvider>
-            <MaintenanceProvider>
+            <EmployeeServiceHubProvider>
                 <SettingsProvider>
                     <TicketsProvider>
                         <StaffProvider>
@@ -162,7 +162,7 @@ const EmployeeContextWrapper = ({ children }) => (
                         </StaffProvider>
                     </TicketsProvider>
                 </SettingsProvider>
-            </MaintenanceProvider>
+            </EmployeeServiceHubProvider>
         </FacilityProvider>
     </AdminProvider>
 );

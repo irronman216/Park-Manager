@@ -7,10 +7,10 @@ import {
     Droplets, Zap, Wrench, AlertCircle,
     Loader2
 } from 'lucide-react';
-import { useMaintenance } from '../../../context/MaintenanceContext';
+import { useEmployeeServiceHub } from '../../../context/EmployeeServiceHUB';
 
 const WorkOrderLogs = () => {
-    const { logs, isLoading } = useMaintenance();
+    const { logs, isLoading } = useEmployeeServiceHub();
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [filterDate, setFilterDate] = useState('Last 7 Days');
