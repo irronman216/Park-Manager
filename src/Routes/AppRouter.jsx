@@ -241,9 +241,11 @@ const AppRouter = () => {
                         <Route path="manager" element={<ManagerDashboard />} />
                         <Route path="manager/map" element={<ManagerDashboard />} />
                         <Route path="manager/shifts" element={<ManagerDashboard />} />
+                        <Route path="manager/performance" element={<ManagerDashboard />} />
                         <Route path="manager/incidents" element={<ManagerDashboard />} />
                         <Route path="manager/inventory" element={<ManagerDashboard />} />
                         <Route path="manager/compliance" element={<ManagerDashboard />} />
+                        <Route path="manager/reports" element={<ManagerDashboard />} />
                         <Route path="manager/broadcast" element={<ManagerDashboard />} />
                     </Route>
                 </Route>
