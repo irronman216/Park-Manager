@@ -9,7 +9,7 @@ import {
     Target, Compass, Crosshair, Navigation2, Box, Maximize2, 
     Shield, ZapOff, Info, ChevronUp, MessageSquare, Clock4, 
     Coffee, UserCheck, UserMinus, UserPlus, CalendarClock,
-    Plus, X, ChevronRight, AlertCircle
+    Plus, X, ChevronRight, AlertCircle, ArrowRight
 } from 'lucide-react';
 import UnderConstruction from '../../../components/UnderConstruction';
 import IncidentCommand from './IncidentCommand';
@@ -156,23 +156,11 @@ const ManagerDashboard = () => {
                 </div>
             )}
 
-            <header style={{ marginBottom: '2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative', zIndex: 5 }}>
-                <div>
-                    <h1 style={{ fontSize: '2.2rem', fontWeight: '900', marginBottom: '0.4rem', letterSpacing: '-0.5px' }}>
-                        Operations Dashboard
-                    </h1>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#888', fontSize: '0.95rem' }}>
-                        <CalendarClock size={16} />
-                        <span>{currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
-                        <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#444' }}></div>
-                        <span style={{ color: '#E91E63', fontWeight: 'bold' }}>SHIFT 02 · MORNING · 08:00–20:00</span>
-                    </div>
-                </div>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '15px' }}>
+            <header style={{ marginBottom: '2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 5 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                     <div style={{ 
-                        padding: '8px 16px', 
-                        background: 'rgba(0, 230, 118, 0.1)', 
+                        padding: '10px 16px', 
+                        background: 'rgba(0, 230, 118, 0.08)', 
                         border: '1px solid rgba(0, 230, 118, 0.2)', 
                         borderRadius: '30px', 
                         display: 'flex', 
@@ -180,14 +168,32 @@ const ManagerDashboard = () => {
                         gap: '10px' 
                     }}>
                         <div style={{ 
-                            width: '8px', height: '8px', borderRadius: '50%', background: '#00E676', 
+                            width: '10px', height: '10px', borderRadius: '50%', background: '#00E676', 
                             boxShadow: '0 0 10px #00E676',
                             animation: 'pulse 1.5s infinite' 
                         }}></div>
                         <span style={{ color: '#00E676', fontWeight: 'bold', fontSize: '0.8rem', letterSpacing: '1px' }}>ON DUTY: MANAGER</span>
                     </div>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 'bold', fontFamily: 'monospace', color: '#fff', letterSpacing: '2px' }}>
-                        {currentTime.toLocaleTimeString('en-US', { hour12: false })}
+                    <div style={{ width: '1px', height: '30px', background: 'rgba(255,255,255,0.1)' }}></div>
+                    <div>
+                        <h1 style={{ fontSize: '1.8rem', fontWeight: '900', letterSpacing: '-0.5px' }}>
+                            Operations Hub
+                        </h1>
+                    </div>
+                </div>
+                
+                <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+                    <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: '1.5rem', fontWeight: 'bold', fontFamily: 'monospace', color: '#fff', letterSpacing: '1px' }}>
+                            {currentTime.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#888', fontSize: '0.8rem', justifyContent: 'flex-end' }}>
+                            <span style={{ color: '#E91E63', fontWeight: 'bold' }}>SHIFT 02 · MORNING</span>
+                        </div>
+                    </div>
+                    <div style={{ width: '1px', height: '40px', background: 'rgba(255,255,255,0.1)' }}></div>
+                    <div style={{ color: '#888', fontSize: '0.9rem', fontWeight: '500' }}>
+                        {currentTime.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                     </div>
                 </div>
             </header>
@@ -195,41 +201,44 @@ const ManagerDashboard = () => {
             {/* QUICK ACTIONS ROW */}
             <div style={{ display: 'flex', gap: '15px', marginBottom: '2.5rem', position: 'relative', zIndex: 5 }}>
                 <button 
-                    onClick={() => actions.addAlert("New Incident reported by Manager", "high")}
+                    onClick={() => {
+                        actions.addAlert("Manual Incident escalation triggered by Manager", "high");
+                        window.alert("🚨 High-Priority Incident Raised. Dispatching team...");
+                    }}
                     style={{ 
-                        padding: '12px 20px', background: 'rgba(255, 61, 0, 0.1)', border: '1px solid rgba(255, 61, 0, 0.3)', 
-                        borderRadius: '12px', color: '#FF3D00', fontWeight: 'bold', fontSize: '0.85rem', 
-                        display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', transition: 'all 0.2s'
+                        flex: 1, padding: '14px', background: 'rgba(255, 61, 0, 0.1)', border: '1px solid rgba(255, 61, 0, 0.3)', 
+                        borderRadius: '16px', color: '#FF3D00', fontWeight: 'bold', fontSize: '0.9rem', 
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', cursor: 'pointer', transition: 'all 0.2s'
                     }}
                 >
-                    <Plus size={18} /> Raise Incident
+                    <Plus size={20} /> Raise Incident
                 </button>
                 <button 
-                    onClick={() => window.alert("Opening Broadcast Center...")}
+                    onClick={() => window.alert("📢 Accessing Campus Broadcast Center... Type your emergency message.")}
                     style={{ 
-                        padding: '12px 20px', background: 'rgba(41, 121, 255, 0.1)', border: '1px solid rgba(41, 121, 255, 0.3)', 
-                        borderRadius: '12px', color: '#2979FF', fontWeight: 'bold', fontSize: '0.85rem', 
-                        display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', transition: 'all 0.2s'
+                        flex: 1, padding: '14px', background: 'rgba(41, 121, 255, 0.1)', border: '1px solid rgba(41, 121, 255, 0.3)', 
+                        borderRadius: '16px', color: '#2979FF', fontWeight: 'bold', fontSize: '0.9rem', 
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', cursor: 'pointer', transition: 'all 0.2s'
                     }}
                 >
-                    <Radio size={18} /> Broadcast
+                    <Radio size={20} /> Broadcast
                 </button>
                 <button 
-                    onClick={() => window.alert("Staff Reassignment Tool Loading...")}
+                    onClick={() => window.alert("🔄 Staff Reassignment Map Loading... Select an employee to move.")}
                     style={{ 
-                        padding: '12px 20px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', 
-                        borderRadius: '12px', color: '#fff', fontWeight: 'bold', fontSize: '0.85rem', 
-                        display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', transition: 'all 0.2s'
+                        flex: 1, padding: '14px', background: 'rgba(255, 193, 7, 0.1)', border: '1px solid rgba(255, 193, 7, 0.3)', 
+                        borderRadius: '16px', color: '#FFC107', fontWeight: 'bold', fontSize: '0.9rem', 
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', cursor: 'pointer', transition: 'all 0.2s'
                     }}
                 >
-                    <UserPlus size={18} /> Reassign Staff
+                    <UserPlus size={20} /> Reassign Staff
                 </button>
             </div>
 
             {/* FULL WIDTH: FACILITY HEALTH & THERMAL */}
             <section className="glass-card" style={{ 
                 padding: '24px', background: 'rgba(255,255,255,0.02)', 
-                borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', 
+                borderRadius: '24px', border: '1px solid rgba(255,255,255,0.05)', 
                 marginBottom: '2rem', position: 'relative', zIndex: 5,
                 backdropFilter: 'blur(20px)'
             }}>
@@ -240,47 +249,54 @@ const ManagerDashboard = () => {
                         </div>
                         <div>
                             <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Facility Vital Signs</h2>
-                            <p style={{ fontSize: '0.8rem', color: '#666' }}>Thermal & Equipment Integrity Scan</p>
+                            <p style={{ fontSize: '0.8rem', color: '#666' }}>Real-time Thermal & Equipment Integrity</p>
                         </div>
                     </div>
                     <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
                         <div style={{ textAlign: 'right' }}>
                             <p style={{ fontSize: '0.7rem', color: '#888', marginBottom: '2px' }}>System Uptime</p>
-                            <p style={{ fontSize: '1.1rem', fontWeight: '900', color: '#00E676' }}>99.98%</p>
+                            <p style={{ fontSize: '1.2rem', fontWeight: '900', color: '#00E676' }}>99.98%</p>
                         </div>
                         <div style={{ width: '1px', height: '30px', background: 'rgba(255,255,255,0.1)' }}></div>
-                        <div style={{ textAlign: 'right' }}>
-                            <p style={{ fontSize: '0.7rem', color: '#888', marginBottom: '2px' }}>Equipment Status</p>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span style={{ fontSize: '1.1rem', fontWeight: '900', color: '#fff' }}>{stats.equipmentHealth?.sensors}%</span>
-                                <span style={{ fontSize: '0.7rem', color: '#FF3D00', background: 'rgba(255, 61, 0, 0.1)', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }}>1 ITEM ATTENTION</span>
-                            </div>
-                        </div>
+                        <button 
+                            onClick={() => window.alert("Viewing Hardware Alerts...")}
+                            style={{ 
+                                background: 'rgba(255, 61, 0, 0.1)', border: '1px solid rgba(255, 61, 0, 0.2)', 
+                                padding: '6px 14px', borderRadius: '30px', cursor: 'pointer',
+                                display: 'flex', alignItems: 'center', gap: '8px'
+                            }}
+                        >
+                            <span style={{ fontSize: '0.75rem', color: '#FF3D00', fontWeight: '900', letterSpacing: '0.5px' }}>1 ITEM ATTENTION</span>
+                            <ArrowRight size={14} color="#FF3D00" />
+                        </button>
                     </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '40px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1px 350px', gap: '40px', alignItems: 'center' }}>
                     {/* THERMAL GAUGES */}
-                    <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '24px', borderRadius: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
                         <CircularGauge val={stats.thermalData?.evZoneB1 || 24} label="Level B1 Zone" color="#00E676" />
                         <CircularGauge val={stats.thermalData?.evZoneB2 || 42} label="Level B2 Zone" color="#FFC107" />
                         <CircularGauge val={stats.thermalData?.evZoneB3 || 58} label="Level B3 Zone" color="#FF3D00" />
                     </div>
 
+                    {/* DIVIDER */}
+                    <div style={{ width: '1px', height: '120px', background: 'rgba(255,255,255,0.05)' }}></div>
+
                     {/* EQUIPMENT BREAKDOWN */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                         {[
-                            { label: 'Sensors (420/420)', val: 100, color: '#00E676' },
-                            { label: 'ANPR Cameras (11/12)', val: 91, color: '#FFC107' },
-                            { label: 'Barriers (4/4)', val: 100, color: '#2979FF' }
+                            { label: 'System Sensors', count: '420/420', val: 100, color: '#00E676' },
+                            { label: 'ANPR Cameras', count: '11/12', val: 91, color: '#FFC107' },
+                            { label: 'Boom Barriers', count: '4/4', val: 100, color: '#2979FF' }
                         ].map((item, idx) => (
                             <div key={idx}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.75rem' }}>
-                                    <span style={{ color: '#aaa' }}>{item.label}</span>
-                                    <span style={{ fontWeight: 'bold' }}>{item.val}%</span>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                                    <span style={{ color: '#fff', fontSize: '0.85rem', fontWeight: 'bold' }}>{item.label}</span>
+                                    <span style={{ color: '#888', fontSize: '0.75rem' }}>{item.count}</span>
                                 </div>
-                                <div style={{ height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '3px', overflow: 'hidden' }}>
-                                    <div style={{ width: `${item.val}%`, height: '100%', background: item.color }}></div>
+                                <div style={{ height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', overflow: 'hidden' }}>
+                                    <div style={{ width: `${item.val}%`, height: '100%', background: item.color, boxShadow: `0 0 10px ${item.color}44` }}></div>
                                 </div>
                             </div>
                         ))}
@@ -288,202 +304,231 @@ const ManagerDashboard = () => {
                 </div>
             </section>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px', position: 'relative', zIndex: 5 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: '24px', position: 'relative', zIndex: 5 }}>
                 
-                {/* 1. SHIFT MVPs & EFFICIENCY */}
-                <section className="glass-card" style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1.5rem' }}>
-                        <Award size={20} color="#00E676" />
-                        <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Operational Efficiency</h2>
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '2rem' }}>
-                        {[
-                            { role: 'Valet', data: stats.efficiencyStats?.topValet, icon: <Zap size={14} color="#00E676" />, trend: 'up' },
-                            { role: 'Security', data: stats.efficiencyStats?.topSecurity, icon: <ShieldAlert size={14} color="#2979FF" />, trend: 'up' },
-                            { role: 'Service Hub', data: stats.efficiencyStats?.topService, icon: <Star size={14} color="#FFC107" />, trend: 'down' },
-                            { role: 'Maintenance', data: { name: 'Rajeev K.', metric: stats.efficiencyStats?.topMaintenance?.metric }, icon: <Wrench size={14} color="#E91E63" />, trend: 'up' }
-                        ].map((mvp, idx) => (
-                            <div key={idx} style={{ background: 'rgba(255,255,255,0.03)', padding: '12px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        {mvp.icon}
-                                        <span style={{ fontSize: '0.6rem', color: '#888', fontWeight: '900', textTransform: 'uppercase' }}>{mvp.role} MVP</span>
-                                    </div>
-                                    <div style={{ display: 'flex', gap: '2px', alignItems: 'flex-end' }}>
-                                        {[4, 7, 5, 9].map((h, i) => (
-                                            <div key={i} style={{ width: '3px', height: `${h * 1.5}px`, background: mvp.trend === 'up' ? '#00E676' : '#FF3D00', borderRadius: '1px' }}></div>
-                                        ))}
-                                    </div>
-                                </div>
-                                <p style={{ fontSize: '0.95rem', fontWeight: 'bold', color: '#fff' }}>{mvp.data?.name || '---'}</p>
-                                <p style={{ fontSize: '0.75rem', color: mvp.trend === 'up' ? '#00E676' : '#FF3D00' }}>{mvp.data?.metric}</p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                    
+                    {/* 1. PRIORITY TASK ESCALATION (FULL WIDTH IN LEFT COL) */}
+                    <section className="glass-card" style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <AlertTriangle size={20} color="#FF3D00" />
+                                <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Priority Task Escalations</h2>
                             </div>
-                        ))}
-                    </div>
-
-                    <div style={{ 
-                        padding: '16px', background: 'rgba(255, 193, 7, 0.05)', 
-                        border: '1px solid rgba(255, 193, 7, 0.2)', borderRadius: '12px', 
-                        display: 'flex', justifyContent: 'space-between', alignItems: 'center' 
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <div style={{ padding: '8px', background: 'rgba(255, 193, 7, 0.1)', borderRadius: '8px' }}>
-                                <AlertCircle size={18} color="#FFC107" />
-                            </div>
-                            <div>
-                                <p style={{ fontSize: '0.7rem', color: '#888', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Global Task Lead Time</p>
-                                <p style={{ fontSize: '1.2rem', fontWeight: '900', color: '#FFC107' }}>14m 30s</p>
-                            </div>
+                            <span style={{ fontSize: '0.75rem', color: '#666', fontWeight: 'bold' }}>Active: {stats.escalatedTasks?.length || 0}</span>
                         </div>
-                        <div style={{ textAlign: 'right' }}>
-                            <p style={{ fontSize: '0.7rem', color: '#888' }}>TARGET</p>
-                            <p style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#888' }}>10m</p>
-                            <span style={{ fontSize: '0.65rem', color: '#FF3D00', fontWeight: 'bold' }}>+4.5m OVER</span>
-                        </div>
-                    </div>
-                </section>
 
-                {/* 2. LIVE SHIFT ROSTER */}
-                <section className="glass-card" style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', height: '100%', display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <Users size={20} color="#2979FF" />
-                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Staff Deployment</h2>
-                        </div>
-                        <span style={{ background: 'rgba(41, 121, 255, 0.1)', color: '#2979FF', padding: '4px 10px', borderRadius: '30px', fontSize: '0.75rem', fontWeight: 'bold' }}>
-                            {activeStaffCount} / {stats.shiftRoster?.length || 0} Online
-                        </span>
-                    </div>
-
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '1.5rem' }}>
-                        {[
-                            { label: 'VIP Zone', count: 6, color: '#FFC107' },
-                            { label: 'Gate A', count: 8, color: '#2979FF' },
-                            { label: 'Parking B', count: 5, color: '#00E676' },
-                            { label: 'Exits', count: 4, color: '#E91E63' }
-                        ].map((zone, idx) => (
-                            <div key={idx} style={{ 
-                                padding: '6px 12px', background: 'rgba(255,255,255,0.03)', 
-                                border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px',
-                                display: 'flex', alignItems: 'center', gap: '8px'
-                            }}>
-                                <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: zone.color }}></div>
-                                <span style={{ fontSize: '0.75rem', color: '#fff' }}>{zone.label}:</span>
-                                <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: zone.color }}>{zone.count}</span>
-                            </div>
-                        ))}
-                    </div>
-
-                    <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '250px', marginBottom: '1.5rem', paddingRight: '5px' }}>
-                        {stats.shiftRoster?.slice(0, 5)?.map(staff => (
-                            <div key={staff.id} style={{ 
-                                display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', 
-                                background: 'rgba(255,255,255,0.02)', borderRadius: '10px',
-                                border: '1px solid rgba(255,255,255,0.03)'
-                            }}>
-                                <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.8rem' }}>
-                                    {staff.avatar}
-                                </div>
-                                <div style={{ flex: 1 }}>
-                                    <p style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>{staff.name}</p>
-                                    <p style={{ fontSize: '0.7rem', color: '#666' }}>{staff.role} • {staff.zone || 'Level B1'}</p>
-                                </div>
-                                <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: isShiftActive(staff.shift) ? '#00E676' : '#444' }}></div>
-                            </div>
-                        ))}
-                    </div>
-
-                    <Link to="/employee/manager/shifts" style={{ 
-                        marginTop: 'auto', textAlign: 'center', padding: '12px', 
-                        background: 'rgba(255,255,255,0.05)', borderRadius: '12px', 
-                        color: '#2979FF', fontWeight: 'bold', fontSize: '0.85rem', 
-                        textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' 
-                    }}>
-                        View Full Deployment Roster <ChevronRight size={16} />
-                    </Link>
-                </section>
-
-                {/* 3. PRIORITY TASK ESCALATION */}
-                <section className="glass-card" style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1.5rem' }}>
-                        <AlertTriangle size={20} color="#FF3D00" />
-                        <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Priority Escalations</h2>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                        {stats.escalatedTasks?.slice(0, 3)?.map(task => {
-                            const severityColor = task.priority === 'CRITICAL' ? '#FF3D00' : '#FFC107';
-                            return (
-                                <div key={task.id} style={{ 
-                                    padding: '16px', background: 'rgba(0,0,0,0.2)', 
-                                    borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)',
-                                    position: 'relative', overflow: 'hidden'
-                                }}>
-                                    {/* SEVERITY STRIPE */}
-                                    <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '4px', background: severityColor }}></div>
-                                    
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                        <span style={{ fontSize: '0.65rem', fontWeight: 'bold', color: severityColor, background: `${severityColor}22`, padding: '2px 6px', borderRadius: '4px' }}>
-                                            {task.priority || 'WARNING'}
-                                        </span>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: severityColor }}>
-                                            <Clock size={12} />
-                                            <span style={{ fontSize: '0.7rem', fontWeight: 'bold' }}>OPEN {task.duration || '12m'}</span>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
+                            {(stats.escalatedTasks || []).slice(0, 2)?.map((task, idx) => {
+                                const isCritical = task.priority === 'CRITICAL' || idx === 0; // Mock critical for first one
+                                const severityColor = isCritical ? '#FF3D00' : '#FFC107';
+                                
+                                return (
+                                    <div key={task.id} style={{ 
+                                        padding: '20px', background: 'rgba(0,0,0,0.3)', 
+                                        borderRadius: '20px', border: `1px solid ${severityColor}22`,
+                                        position: 'relative', overflow: 'hidden',
+                                        display: 'flex', flexDirection: 'column'
+                                    }}>
+                                        {/* SEVERITY STRIPE */}
+                                        <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '4px', background: severityColor }}></div>
+                                        
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                                            <span style={{ 
+                                                fontSize: '0.7rem', fontWeight: '900', color: severityColor, 
+                                                background: `${severityColor}15`, padding: '4px 10px', borderRadius: '30px',
+                                                letterSpacing: '0.5px'
+                                            }}>
+                                                {isCritical ? 'CRITICAL SEVERITY' : 'OPERATIONAL WARNING'}
+                                            </span>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: severityColor }}>
+                                                <Clock size={14} />
+                                                <span style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>{task.duration || '12m'}</span>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <h3 style={{ fontSize: '0.95rem', fontWeight: 'bold', marginBottom: '4px' }}>{task.title}</h3>
-                                    <p style={{ fontSize: '0.8rem', color: '#888', marginBottom: '12px' }}>{task.desc}</p>
-                                    <div style={{ display: 'flex', gap: '10px' }}>
+                                        
+                                        <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '8px', color: '#fff' }}>{task.title}</h3>
+                                        <p style={{ fontSize: '0.85rem', color: '#888', marginBottom: '20px', lineHeight: '1.5' }}>{task.desc}</p>
+                                        
                                         <button 
-                                            onClick={() => actions.resolveEscalation(task.id)}
-                                            style={{ flex: 1, padding: '8px', background: severityColor, border: 'none', borderRadius: '6px', color: '#000', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}
-                                        >Intervene Now</button>
-                                        <button style={{ padding: '8px', background: 'rgba(255,255,255,0.05)', border: 'none', borderRadius: '6px', color: '#888', cursor: 'pointer' }}>
-                                            <Navigation size={16} />
+                                            onClick={() => {
+                                                actions.resolveEscalation(task.id);
+                                                window.alert(`✅ Escalation Resolved: ${task.title}. Resolution log updated.`);
+                                            }}
+                                            style={{ 
+                                                marginTop: 'auto', padding: '12px', background: severityColor, border: 'none', 
+                                                borderRadius: '12px', color: '#000', fontSize: '0.85rem', fontWeight: '900', 
+                                                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                                                boxShadow: `0 4px 15px ${severityColor}44`
+                                            }}
+                                        >
+                                            <Zap size={16} /> Intervene Now
                                         </button>
                                     </div>
+                                );
+                            })}
+                            {(!stats.escalatedTasks || stats.escalatedTasks.length === 0) && (
+                                <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '40px 0', opacity: 0.2 }}>
+                                    <CheckCircle size={48} style={{ marginBottom: '10px' }} />
+                                    <p>All system escalations resolved</p>
                                 </div>
-                            );
-                        })}
-                        {(!stats.escalatedTasks || stats.escalatedTasks.length === 0) && (
-                            <div style={{ textAlign: 'center', padding: '40px 0', opacity: 0.2 }}>
-                                <CheckCircle size={48} style={{ marginBottom: '10px' }} />
-                                <p>No Active Escalations</p>
-                            </div>
-                        )}
-                    </div>
-                </section>
+                            )}
+                        </div>
+                    </section>
 
-                {/* 4. LIVE INVENTORY REQS */}
-                <section className="glass-card" style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1.5rem' }}>
-                        <Package size={20} color="#FFC107" />
-                        <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Inventory Pipeline</h2>
-                    </div>
+                    {/* 2. OPERATIONAL EFFICIENCY */}
+                    <section className="glass-card" style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '2rem' }}>
+                            <TrendingUp size={20} color="#00E676" />
+                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Fleet & Staff Efficiency</h2>
+                        </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {stats.inventoryRequests?.slice(0, 2)?.map(req => (
-                            <div key={req.id} style={{ padding: '12px', background: 'rgba(0,0,0,0.2)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                    <span style={{ fontSize: '0.65rem', color: '#555', fontWeight: 'bold' }}>REQ #{req.id} • {req.requester}</span>
-                                    <span style={{ fontSize: '0.75rem', color: '#fff', fontWeight: 'bold' }}>{req.qty}x</span>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '2rem' }}>
+                            {[
+                                { role: 'Valet', data: stats.efficiencyStats?.topValet, icon: <Zap size={14} color="#00E676" />, trend: [3, 8, 5, 9, 6] },
+                                { role: 'Security', data: stats.efficiencyStats?.topSecurity, icon: <ShieldAlert size={14} color="#2979FF" />, trend: [7, 5, 9, 8, 10] },
+                                { role: 'Service', data: stats.efficiencyStats?.topService, icon: <Star size={14} color="#FFC107" />, trend: [4, 6, 3, 5, 4] },
+                                { role: 'Ops', data: { name: 'Rajeev K.', metric: stats.efficiencyStats?.topMaintenance?.metric }, icon: <Wrench size={14} color="#E91E63" />, trend: [8, 9, 7, 10, 9] }
+                            ].map((mvp, idx) => (
+                                <div key={idx} style={{ background: 'rgba(255,255,255,0.03)', padding: '16px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            {mvp.icon}
+                                            <span style={{ fontSize: '0.6rem', color: '#888', fontWeight: '900', textTransform: 'uppercase' }}>{mvp.role}</span>
+                                        </div>
+                                        <div style={{ display: 'flex', gap: '2px', alignItems: 'flex-end' }}>
+                                            {mvp.trend.map((h, i) => (
+                                                <div key={i} style={{ width: '3px', height: `${h * 1.5}px`, background: idx === 2 ? '#FF3D00' : '#00E676', borderRadius: '1px' }}></div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <p style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{mvp.data?.name || '---'}</p>
+                                    <p style={{ fontSize: '0.75rem', color: idx === 2 ? '#FF3D00' : '#00E676', fontWeight: 'bold' }}>{mvp.data?.metric}</p>
                                 </div>
-                                <h3 style={{ fontSize: '0.9rem', fontWeight: '600' }}>{req.item}</h3>
-                                <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
-                                    <button 
-                                        onClick={() => actions.updateInventoryRequest(req.id, 'approved')}
-                                        style={{ flex: 1, padding: '6px', background: 'rgba(0, 230, 118, 0.1)', border: '1px solid rgba(0, 230, 118, 0.2)', borderRadius: '6px', color: '#00E676', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}
-                                    >Approve</button>
-                                    <button 
-                                        onClick={() => actions.updateInventoryRequest(req.id, 'rejected')}
-                                        style={{ flex: 1, padding: '6px', background: 'rgba(255, 61, 0, 0.1)', border: '1px solid rgba(255, 61, 0, 0.2)', borderRadius: '6px', color: '#FF3D00', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}
-                                    >Deny</button>
+                            ))}
+                        </div>
+
+                        <div style={{ 
+                            padding: '20px', background: 'rgba(255, 193, 7, 0.05)', 
+                            border: '1px solid rgba(255, 193, 7, 0.2)', borderRadius: '16px', 
+                            display: 'flex', justifyContent: 'space-between', alignItems: 'center' 
+                        }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                                <div style={{ padding: '10px', background: 'rgba(255, 193, 7, 0.1)', borderRadius: '12px' }}>
+                                    <AlertCircle size={22} color="#FFC107" />
+                                </div>
+                                <div>
+                                    <p style={{ fontSize: '0.75rem', color: '#888', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 'bold' }}>Global Task Lead Time</p>
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                                        <p style={{ fontSize: '1.4rem', fontWeight: '900', color: '#FFC107' }}>14m 30s</p>
+                                        <span style={{ fontSize: '0.8rem', color: '#FF3D00', fontWeight: 'bold' }}>+4.5m OVER TARGET</span>
+                                    </div>
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                </section>
+                            <Link to="/employee/manager/incidents" style={{ 
+                                padding: '10px 16px', background: 'rgba(255, 193, 7, 0.15)', borderRadius: '10px',
+                                color: '#FFC107', fontWeight: 'bold', fontSize: '0.85rem', textDecoration: 'none',
+                                display: 'flex', alignItems: 'center', gap: '8px'
+                            }}>
+                                Review Tasks <ArrowRight size={16} />
+                            </Link>
+                        </div>
+                    </section>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                    
+                    {/* 3. LIVE SHIFT ROSTER */}
+                    <section className="glass-card" style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.05)', height: 'fit-content' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <Users size={20} color="#2979FF" />
+                                <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Live Deployment</h2>
+                            </div>
+                            <span style={{ background: 'rgba(41, 121, 255, 0.1)', color: '#2979FF', padding: '4px 10px', borderRadius: '30px', fontSize: '0.75rem', fontWeight: 'bold' }}>
+                                {activeStaffCount} / {stats.shiftRoster?.length || 0}
+                            </span>
+                        </div>
+
+                        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '400px', marginBottom: '1.5rem', paddingRight: '5px' }}>
+                            {stats.shiftRoster?.slice(0, 6)?.map(staff => {
+                                const isActive = isShiftActive(staff.shift) && staff.status !== 'Offline';
+                                return (
+                                    <div key={staff.id} style={{ 
+                                        display: 'flex', alignItems: 'center', gap: '14px', padding: '12px', 
+                                        background: 'rgba(255,255,255,0.02)', borderRadius: '16px',
+                                        border: '1px solid rgba(255,255,255,0.03)'
+                                    }}>
+                                        <div style={{ position: 'relative' }}>
+                                            <div style={{ 
+                                                width: '36px', height: '36px', borderRadius: '12px', 
+                                                background: 'rgba(255,255,255,0.05)', display: 'flex', 
+                                                alignItems: 'center', justifyContent: 'center', 
+                                                fontWeight: 'bold', fontSize: '0.9rem',
+                                                border: `2px solid ${isActive ? '#00E676' : '#444'}`,
+                                                boxShadow: isActive ? '0 0 10px rgba(0,230,118,0.2)' : 'none'
+                                            }}>
+                                                {staff.avatar}
+                                            </div>
+                                            <div style={{ 
+                                                position: 'absolute', bottom: '-2px', right: '-2px', 
+                                                width: '10px', height: '10px', borderRadius: '50%', 
+                                                background: isActive ? '#00E676' : '#444',
+                                                border: '2px solid #0a0a0a'
+                                            }}></div>
+                                        </div>
+                                        <div style={{ flex: 1 }}>
+                                            <p style={{ fontSize: '0.9rem', fontWeight: 'bold', color: '#fff' }}>{staff.name}</p>
+                                            <p style={{ fontSize: '0.75rem', color: '#666' }}>{staff.role} • {staff.zone || 'Level B1'}</p>
+                                        </div>
+                                        {!isActive && (
+                                            <span style={{ fontSize: '0.65rem', color: '#555', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Away</span>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        <Link to="/employee/manager/shifts" style={{ 
+                            textAlign: 'center', padding: '14px', 
+                            background: 'rgba(41, 121, 255, 0.1)', borderRadius: '12px', 
+                            color: '#2979FF', fontWeight: 'bold', fontSize: '0.85rem', 
+                            textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                            transition: 'all 0.2s'
+                        }}>
+                            View Deployment Roster <ChevronRight size={16} />
+                        </Link>
+                    </section>
+
+                    {/* 4. INVENTORY PIPELINE (SUMMARY ONLY) */}
+                    <section className="glass-card" style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1.5rem' }}>
+                            <div style={{ padding: '8px', background: 'rgba(255, 193, 7, 0.1)', borderRadius: '8px' }}>
+                                <Package size={20} color="#FFC107" />
+                            </div>
+                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Inventory Pipeline</h2>
+                        </div>
+
+                        <div style={{ background: 'rgba(0,0,0,0.2)', padding: '16px', borderRadius: '16px', marginBottom: '1.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                                <span style={{ fontSize: '0.85rem', color: '#888' }}>Pending Approvals</span>
+                                <span style={{ fontSize: '1.2rem', fontWeight: '900', color: '#FFC107' }}>{stats.inventoryRequests?.length || 0}</span>
+                            </div>
+                            <div style={{ height: '4px', background: 'rgba(255,255,255,0.05)', borderRadius: '2px', overflow: 'hidden' }}>
+                                <div style={{ width: '65%', height: '100%', background: '#FFC107' }}></div>
+                            </div>
+                        </div>
+
+                        <Link to="/employee/manager/inventory" style={{ 
+                            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                            padding: '12px 16px', background: 'rgba(255,255,255,0.05)', borderRadius: '12px',
+                            color: '#fff', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 'bold'
+                        }}>
+                            <span>Review Pipeline</span>
+                            <ArrowRight size={16} color="#FFC107" />
+                        </Link>
+                    </section>
+                </div>
             </div>
 
             <style>{`

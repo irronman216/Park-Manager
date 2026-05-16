@@ -87,11 +87,11 @@ const EmployeeLayout = () => {
             { name: 'Inventory Orders', path: '/employee/manager/inventory', icon: <Briefcase size={20} /> },
             { name: 'Safety & Compliance', path: '/employee/manager/compliance', icon: <ShieldCheck size={20} /> },
             
-            { name: 'REPORTS & ANALYTICS', isHeader: true },
-            { name: 'Reports & Logs', path: '/employee/manager/reports', icon: <FileText size={20} /> },
-            
             { name: 'COMMUNICATION', isHeader: true },
             { name: 'Broadcast Center', path: '/employee/manager/broadcast', icon: <Megaphone size={20} /> },
+
+            { name: 'REPORTS & ANALYTICS', isHeader: true },
+            { name: 'Reports & Logs', path: '/employee/manager/reports', icon: <FileText size={20} /> },
         ];
     }
 
