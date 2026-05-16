@@ -20,11 +20,13 @@ import BroadcastCenter from './BroadcastCenter';
 import ShiftRoster from './ShiftRoster';
 import StaffPerformance from './StaffPerformance';
 import ReportsLogs from './ReportsLogs';
+import { RaiseIncidentModal, ReassignStaffModal, BroadcastModal } from './ManagerModals';
 
 const ManagerDashboard = () => {
     const { data: stats, actions } = useAdmin();
     const [currentTime, setCurrentTime] = useState(new Date());
     const [showAlert, setShowAlert] = useState(true);
+    const [activeModal, setActiveModal] = useState(null); // 'incident', 'reassign', 'broadcast'
     const location = useLocation();
 
     useEffect(() => {
@@ -201,10 +203,7 @@ const ManagerDashboard = () => {
             {/* QUICK ACTIONS ROW */}
             <div style={{ display: 'flex', gap: '15px', marginBottom: '2.5rem', position: 'relative', zIndex: 5 }}>
                 <button 
-                    onClick={() => {
-                        actions.addAlert("Manual Incident escalation triggered by Manager", "high");
-                        window.alert("🚨 High-Priority Incident Raised. Dispatching team...");
-                    }}
+                    onClick={() => setActiveModal('incident')}
                     style={{ 
                         flex: 1, padding: '14px', background: 'rgba(255, 61, 0, 0.1)', border: '1px solid rgba(255, 61, 0, 0.3)', 
                         borderRadius: '16px', color: '#FF3D00', fontWeight: 'bold', fontSize: '0.9rem', 
@@ -214,7 +213,7 @@ const ManagerDashboard = () => {
                     <Plus size={20} /> Raise Incident
                 </button>
                 <button 
-                    onClick={() => window.alert("📢 Accessing Campus Broadcast Center... Type your emergency message.")}
+                    onClick={() => setActiveModal('broadcast')}
                     style={{ 
                         flex: 1, padding: '14px', background: 'rgba(41, 121, 255, 0.1)', border: '1px solid rgba(41, 121, 255, 0.3)', 
                         borderRadius: '16px', color: '#2979FF', fontWeight: 'bold', fontSize: '0.9rem', 
@@ -224,7 +223,7 @@ const ManagerDashboard = () => {
                     <Radio size={20} /> Broadcast
                 </button>
                 <button 
-                    onClick={() => window.alert("🔄 Staff Reassignment Map Loading... Select an employee to move.")}
+                    onClick={() => setActiveModal('reassign')}
                     style={{ 
                         flex: 1, padding: '14px', background: 'rgba(255, 193, 7, 0.1)', border: '1px solid rgba(255, 193, 7, 0.3)', 
                         borderRadius: '16px', color: '#FFC107', fontWeight: 'bold', fontSize: '0.9rem', 
@@ -530,6 +529,11 @@ const ManagerDashboard = () => {
                     </section>
                 </div>
             </div>
+
+            {/* MODALS */}
+            {activeModal === 'incident' && <RaiseIncidentModal onClose={() => setActiveModal(null)} stats={stats} actions={actions} />}
+            {activeModal === 'reassign' && <ReassignStaffModal onClose={() => setActiveModal(null)} stats={stats} actions={actions} />}
+            {activeModal === 'broadcast' && <BroadcastModal onClose={() => setActiveModal(null)} stats={stats} actions={actions} />}
 
             <style>{`
                 @keyframes pulse {
