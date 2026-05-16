@@ -89,18 +89,6 @@ const ManagerDashboard = () => {
     if (location.pathname !== '/employee/manager') {
         return (
             <div style={{ color: '#fff', fontFamily: 'Inter, sans-serif' }}>
-                <header style={{ marginBottom: '2rem' }}>
-                    <h1 style={{ fontSize: '1.8rem', fontWeight: 'bold' }}>
-                        {location.pathname === '/employee/manager/map' ? 'Zone Map / Live Map' : 
-                         location.pathname === '/employee/manager/incidents' ? 'Incident Command Center' :
-                         location.pathname === '/employee/manager/broadcast' ? 'Emergency Broadcast Center' :
-                         location.pathname === '/employee/manager/shifts' ? 'Staff Roster & Deployment' :
-                         location.pathname === '/employee/manager/performance' ? 'Staff Performance Tracking' :
-                         location.pathname === '/employee/manager/reports' ? 'Operational Reports & Logs' :
-                         location.pathname === '/employee/manager/inventory' ? 'Asset & Inventory Control' :
-                         location.pathname === '/employee/manager/compliance' ? 'Safety & Compliance Oversight' : 'Operations Manager'}
-                    </h1>
-                </header>
                 {location.pathname === '/employee/manager/map' ? renderSentryView() :
                  location.pathname === '/employee/manager/incidents' ? renderIncidentCommand() :
                  location.pathname === '/employee/manager/broadcast' ? renderBroadcastCenter() :

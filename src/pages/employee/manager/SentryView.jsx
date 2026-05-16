@@ -1,259 +1,347 @@
 import React, { useState, useEffect } from 'react';
-import {
-    Shield, AlertTriangle, Camera, Activity, Radio,
-    Eye, X, Clock, ChevronRight, Users, Cpu,
-    Crosshair, Zap
+import { 
+    Activity, Users, Map as MapIcon, 
+    Thermometer, AlertTriangle, Shield, 
+    Clock, Search, Filter, Plus, Minus, 
+    Maximize2, Navigation2, CheckCircle, 
+    MessageSquare, Zap, Radio, UserPlus,
+    ChevronRight, Info, AlertCircle, X,
+    Car, Flame, Box, Trash2, ArrowRight
 } from 'lucide-react';
+import { useAdmin } from '../../../context/AdminContext';
 
-const C = { magenta: '#E91E63', cyan: '#22d3ee', green: '#00E676', blue: '#2979FF', red: '#FF3D00', yellow: '#FFC107', bg: '#0a0a0a', card: '#0d0d0d', border: '#1a1a1a' };
-
-// Parking grid: 1=occupied, 0=empty
-const FLOOR_DATA = {
-    'LEVEL B1': { capacity: 84, guards: 3, health: 'NOMINAL', grid: [1,1,0,1,1,1,0,1,1,1,0,0,1,1,1,0,1,0,1,1,1,1,1,0,0,1,1,1,0,1,1,0,1,1,0,0,1,1,1,1,0,1,0,1,1,1,1,0,1,1,0,1,1,1,0,0,1,1,1,1,1,0,1,1,0,1,0,1,1,1,0,1,1,1,0,0,1,1,0,1] },
-    'LEVEL B2': { capacity: 62, guards: 2, health: 'NOMINAL', grid: [1,0,0,1,1,0,1,1,0,0,1,1,0,1,0,0,1,1,1,0,0,0,1,1,0,1,0,1,0,0,1,1,0,0,1,0,1,1,0,1,1,0,0,1,0,1,1,0,0,1,0,1,0,0,1,1,0,0,1,1,0,1,0,0,1,0,1,0,0,1,1,0,0,1,0,1,0,0,1,0] },
-    'GROUND':   { capacity: 45, guards: 1, health: 'ADVISORY', grid: [1,1,1,0,0,1,1,0,1,0,0,1,1,1,0,1,0,1,0,0,1,1,0,0,1,0,1,1,0,0,0,1,0,1,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] }
-};
-
-const GUARDS = {
-    'LEVEL B1': [{ id: 'G1', name: 'Vikram S.', x: 28, y: 32 }, { id: 'G2', name: 'Anita D.', x: 65, y: 58 }, { id: 'G3', name: 'Ravi K.', x: 82, y: 18 }],
-    'LEVEL B2': [{ id: 'G1', name: 'Ajay M.', x: 35, y: 45 }, { id: 'G2', name: 'Kavya P.', x: 72, y: 70 }],
-    'GROUND':   [{ id: 'G1', name: 'Suresh N.', x: 50, y: 40 }],
-};
-
-const CAMERAS = [
-    { id: 'CAM-01', x: 2, y: 2, angle: 135, label: 'NW Corner' },
-    { id: 'CAM-02', x: 95, y: 2, angle: 225, label: 'NE Corner' },
-    { id: 'CAM-03', x: 2, y: 92, angle: 45, label: 'SW Corner' },
-    { id: 'CAM-04', x: 95, y: 92, angle: 315, label: 'SE Corner' },
-    { id: 'CAM-05', x: 50, y: 2, angle: 180, label: 'North Mid' },
-];
-
-const ANOMALY_FEED = [
-    { time: '11:42 PM', icon: '📷', msg: 'CAM-04: Vehicle idling in fire lane > 5 mins.' },
-    { time: '11:38 PM', icon: '🚶', msg: 'ANOMALY: Pedestrian detected on exit ramp.' },
-    { time: '11:35 PM', icon: '🔓', msg: 'CAM-01: Unauthorized tailgating at Boom B1.' },
-    { time: '11:28 PM', icon: '🚗', msg: 'OVERSTAY: MH-12-AB-1234 parked 48h+ (Slot B1-22).' },
-    { time: '11:22 PM', icon: '⚡', msg: 'SENSOR: Ultrasonic node B2-14 offline.' },
-    { time: '11:15 PM', icon: '📷', msg: 'CAM-03: Unattended bag near Staircase C.' },
-    { time: '11:08 PM', icon: '🔥', msg: 'THERMAL: Elevated heat signature EV Bay 3.' },
-    { time: '10:55 PM', icon: '🚶', msg: 'CAM-05: Loitering detected near North Entry 2+ mins.' },
-];
+const activeStaffCount = (roster) => roster?.filter(s => s.status !== 'Offline').length || 0;
 
 const SentryView = () => {
-    const [activeFloor, setActiveFloor] = useState('LEVEL B1');
-    const [selectedCam, setSelectedCam] = useState(null);
-    const [scanY, setScanY] = useState(0);
-    const [time, setTime] = useState(new Date());
-
-    const floor = FLOOR_DATA[activeFloor];
-    const guards = GUARDS[activeFloor];
+    const { data: stats, actions } = useAdmin();
+    const [currentTime, setCurrentTime] = useState(new Date());
+    const [layers, setLayers] = useState({ staff: true, incidents: true, thermal: false });
+    const [zoom, setZoom] = useState(1);
+    const [selectedZone, setSelectedZone] = useState(null);
+    const [activeFilter, setActiveFilter] = useState('Show All');
 
     useEffect(() => {
-        const t1 = setInterval(() => setScanY(p => (p + 0.5) % 100), 40);
-        const t2 = setInterval(() => setTime(new Date()), 1000);
-        return () => { clearInterval(t1); clearInterval(t2); };
+        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+        return () => clearInterval(timer);
     }, []);
 
-    const fovPoints = (cam) => {
-        const spread = 35;
-        const len = 22;
-        const rad = (a) => (a * Math.PI) / 180;
-        const x1 = cam.x + len * Math.cos(rad(cam.angle - spread));
-        const y1 = cam.y + len * Math.sin(rad(cam.angle - spread));
-        const x2 = cam.x + len * Math.cos(rad(cam.angle + spread));
-        const y2 = cam.y + len * Math.sin(rad(cam.angle + spread));
-        return `${cam.x},${cam.y} ${x1},${y1} ${x2},${y2}`;
+    const zones = [
+        { id: 'VIP', name: 'VIP Drop-off', icon: <Car size={18} />, status: 'Normal', staff: 4, temp: 31.5, pos: { x: 30, y: 30, w: 200, h: 120 } },
+        { id: 'GA', name: 'Entry Gate A', icon: <Navigation2 size={18} />, status: 'Normal', staff: 2, temp: 29.8, pos: { x: 250, y: 30, w: 150, h: 90 } },
+        { id: 'EV', name: 'EV Bay', icon: <Zap size={18} />, status: 'Normal', staff: 3, temp: 36.5, pos: { x: 420, y: 30, w: 150, h: 140 } },
+        { id: 'PB', name: 'Parking B1', icon: <MapIcon size={18} />, status: 'Alert', staff: 6, temp: 34.2, pos: { x: 30, y: 190, w: 350, h: 180 } },
+        { id: 'LL', name: 'Lift Lobby', icon: <Box size={18} />, status: 'Critical', staff: 2, temp: 32.1, pos: { x: 400, y: 210, w: 170, h: 160 } },
+    ];
+
+    const liveFeed = [
+        { time: '18:14', zone: 'VIP Zone', type: 'INCIDENT', msg: 'Unauthorized access attempt', color: '#FF3D00' },
+        { time: '18:12', zone: 'Gate A', type: 'CHECK-IN', msg: 'Vikram Singh reported in', color: '#00E676' },
+        { time: '18:09', zone: 'EV Bay B3', type: 'ALERT', msg: 'Thermal exceeded 35°C', color: '#FFC107' },
+        { time: '18:05', zone: 'Parking B1', type: 'MOVE', msg: 'Anita Roy reassigned', color: '#2979FF' },
+        { time: '17:58', zone: 'Lift Lobby', type: 'BREAK', msg: 'Suresh Das on break', color: '#555' },
+    ];
+
+    const getStatusColor = (status) => {
+        if (status === 'Critical') return '#FF3D00';
+        if (status === 'Alert') return '#FFC107';
+        return '#00E676';
+    };
+
+    const mapBtnStyle = {
+        width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255,255,255,0.05)', 
+        border: '1px solid rgba(255,255,255,0.1)', color: '#fff', cursor: 'pointer', 
+        display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(10px)',
+        transition: 'all 0.2s'
+    };
+
+    const reassignInputStyle = {
+        background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', 
+        borderRadius: '10px', padding: '10px', color: '#fff', fontSize: '0.8rem', outline: 'none',
+        width: '100%', marginTop: '6px'
     };
 
     return (
-        <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', height: 'calc(100vh - 180px)', gap: 0, borderRadius: '24px', overflow: 'hidden', border: `1px solid ${C.border}`, background: C.bg }}>
+        <div style={{ 
+            display: 'flex', flexDirection: 'column', height: 'calc(100vh - 80px)', 
+            background: '#0a0a0a', color: '#fff', fontFamily: 'Inter, sans-serif',
+            padding: '10px'
+        }}>
+            {/* HEADER */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2rem' }}>
+                <div>
+                    <h1 style={{ fontSize: '2rem', fontWeight: '900', letterSpacing: '-0.8px', marginBottom: '4px' }}>Zone Map & Live Operations</h1>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <span style={{ color: '#444', fontSize: '0.9rem', fontWeight: '600' }}>{activeStaffCount(stats.shiftRoster)} Active staff on floor</span>
+                        <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#222' }}></div>
+                        <span style={{ color: '#444', fontSize: '0.9rem' }}>Last updated {currentTime.toLocaleTimeString()}</span>
+                    </div>
+                </div>
 
-            {/* ═══ LEFT INTEL PANEL (30%) ═══ */}
-            <div style={{ background: '#080808', borderRight: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-
-                {/* Floor Navigation */}
-                <div style={{ padding: '20px', borderBottom: `1px solid ${C.border}` }}>
-                    <div style={{ display: 'flex', gap: '6px' }}>
-                        {Object.keys(FLOOR_DATA).map(f => (
-                            <button key={f} onClick={() => { setActiveFloor(f); setSelectedCam(null); }}
-                                style={{ flex: 1, padding: '10px 0', borderRadius: '10px', border: activeFloor === f ? `1px solid ${C.cyan}` : `1px solid ${C.border}`, background: activeFloor === f ? `${C.cyan}15` : 'transparent', color: activeFloor === f ? C.cyan : '#555', fontSize: '0.72rem', fontWeight: '800', cursor: 'pointer', letterSpacing: '0.5px' }}>
-                                {f}
+                <div style={{ display: 'flex', gap: '10px' }}>
+                    {['Staff', 'Incidents', 'Thermal'].map(layer => {
+                        const isActive = layers[layer.toLowerCase()];
+                        return (
+                            <button 
+                                key={layer}
+                                onClick={() => setLayers(prev => ({ ...prev, [layer.toLowerCase()]: !prev[layer.toLowerCase()] }))}
+                                style={{ 
+                                    padding: '8px 16px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer',
+                                    background: isActive ? '#E91E63' : 'rgba(255,255,255,0.02)',
+                                    color: isActive ? '#fff' : '#333', 
+                                    border: `1px solid ${isActive ? '#E91E63' : 'rgba(255,255,255,0.05)'}`, 
+                                    transition: 'all 0.2s',
+                                    display: 'flex', alignItems: 'center', gap: '6px'
+                                }}
+                            >
+                                {layer === 'Staff' && <Users size={14} />}
+                                {layer === 'Incidents' && <AlertTriangle size={14} />}
+                                {layer === 'Thermal' && <Thermometer size={14} />}
+                                {layer} Layer
                             </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Floor Vitals */}
-                <div style={{ padding: '20px', borderBottom: `1px solid ${C.border}` }}>
-                    <div style={{ fontSize: '0.65rem', color: '#444', fontWeight: '800', letterSpacing: '2px', marginBottom: '14px' }}>FLOOR VITALS</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ fontSize: '0.8rem', color: '#666' }}>Capacity</span>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <div style={{ width: '60px', height: '6px', background: '#111', borderRadius: '4px', overflow: 'hidden' }}>
-                                    <div style={{ width: `${floor.capacity}%`, height: '100%', background: floor.capacity > 85 ? C.red : floor.capacity > 60 ? C.yellow : C.green, borderRadius: '4px' }} />
-                                </div>
-                                <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#fff' }}>{floor.capacity}%</span>
-                            </div>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span style={{ fontSize: '0.8rem', color: '#666' }}>Active Guards</span>
-                            <span style={{ fontSize: '0.85rem', fontWeight: '800', color: C.blue }}>{floor.guards}</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span style={{ fontSize: '0.8rem', color: '#666' }}>System Health</span>
-                            <span style={{ fontSize: '0.75rem', fontWeight: '800', color: floor.health === 'NOMINAL' ? C.green : C.yellow, padding: '2px 8px', borderRadius: '6px', background: floor.health === 'NOMINAL' ? `${C.green}15` : `${C.yellow}15` }}>{floor.health}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Live Sentry Feed */}
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                    <div style={{ padding: '16px 20px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: C.red, animation: 'blink 1s infinite' }} />
-                        <span style={{ fontSize: '0.7rem', color: '#555', fontWeight: '800', letterSpacing: '1px' }}>LIVE SENTRY FEED</span>
-                    </div>
-                    <div style={{ flex: 1, overflowY: 'auto', padding: '12px 16px' }} className="sentry-scroll">
-                        {ANOMALY_FEED.map((a, i) => (
-                            <div key={i} style={{ padding: '10px 12px', borderLeft: `2px solid ${i === 0 ? C.red : '#222'}`, marginBottom: '8px', background: i === 0 ? 'rgba(255,61,0,0.04)' : 'transparent', borderRadius: '0 8px 8px 0' }}>
-                                <div style={{ fontSize: '0.6rem', color: '#444', fontFamily: 'monospace', marginBottom: '4px' }}>{a.time}</div>
-                                <div style={{ fontSize: '0.78rem', color: i === 0 ? '#ccc' : '#777', lineHeight: '1.4' }}>{a.icon} {a.msg}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Timestamp */}
-                <div style={{ padding: '14px 20px', borderTop: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.65rem', color: '#333', fontWeight: '700' }}>TACTICAL LINK</span>
-                    <span style={{ fontSize: '0.75rem', color: C.cyan, fontFamily: 'monospace', fontWeight: '700' }}>{time.toLocaleTimeString('en-GB', { hour12: false })}</span>
+                        );
+                    })}
                 </div>
             </div>
 
-            {/* ═══ RIGHT BLUEPRINT CANVAS (70%) ═══ */}
-            <div style={{ position: 'relative', background: C.bg, overflow: 'hidden' }}>
-
-                {/* Blueprint grid lines */}
-                <div style={{ position: 'absolute', inset: 0, backgroundImage: `linear-gradient(${C.cyan}08 1px, transparent 1px), linear-gradient(90deg, ${C.cyan}08 1px, transparent 1px)`, backgroundSize: '50px 50px' }} />
-
-                {/* Scan sweep */}
-                <div style={{ position: 'absolute', left: 0, right: 0, top: `${scanY}%`, height: '2px', background: `linear-gradient(90deg, transparent, ${C.cyan}33, transparent)`, zIndex: 5 }} />
-
-                {/* Parking grid overlay */}
-                <div style={{ position: 'absolute', inset: '50px 40px 70px 40px', display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gridTemplateRows: 'repeat(8, 1fr)', gap: '6px', zIndex: 3 }}>
-                    {floor.grid.map((slot, i) => (
-                        <div key={i} style={{
-                            borderRadius: '4px',
-                            border: slot ? `1px solid ${C.green}33` : `1px dashed #1a1a1a`,
-                            background: slot ? `${C.green}0a` : 'transparent',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            transition: 'all 0.3s'
-                        }}>
-                            {slot ? (
-                                <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: `${C.green}44` }} />
-                            ) : (
-                                <span style={{ fontSize: '0.45rem', color: '#1a1a1a' }}>{i + 1}</span>
-                            )}
+            {/* MAIN 3-COLUMN LAYOUT */}
+            <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr 280px', gap: '32px', flex: 1, overflow: 'hidden' }}>
+                
+                {/* LEFT: ZONE DIRECTORY */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', overflowY: 'auto', paddingRight: '4px' }} className="custom-scroll">
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <h2 style={{ fontSize: '0.7rem', fontWeight: '900', color: '#222', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: '8px' }}>Zone Directory</h2>
+                        
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                            {['Show All', 'Understaffed', 'Incidents', 'On Break'].map(f => (
+                                <button key={f} onClick={() => setActiveFilter(f)} style={{ 
+                                    padding: '6px 14px', borderRadius: '30px', fontSize: '0.65rem', fontWeight: 'bold', border: 'none', cursor: 'pointer',
+                                    background: activeFilter === f ? '#fff' : 'rgba(255,255,255,0.03)',
+                                    color: activeFilter === f ? '#000' : '#444',
+                                    transition: 'all 0.2s'
+                                }}>{f}</button>
+                            ))}
                         </div>
-                    ))}
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {zones.map(zone => {
+                                const isCritical = zone.status === 'Critical';
+                                return (
+                                    <div 
+                                        key={zone.id} 
+                                        onClick={() => setSelectedZone(zone.id)}
+                                        style={{ 
+                                            padding: '14px', 
+                                            background: isCritical ? 'rgba(255, 61, 0, 0.03)' : (selectedZone === zone.id ? 'rgba(233, 30, 99, 0.08)' : 'rgba(255,255,255,0.01)'), 
+                                            borderRadius: '16px', 
+                                            border: `1px solid ${isCritical ? '#FF3D00' : (selectedZone === zone.id ? '#E91E63' : 'rgba(255,255,255,0.03)')}`,
+                                            cursor: 'pointer', transition: 'all 0.2s',
+                                            position: 'relative'
+                                        }}
+                                    >
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                <div style={{ color: getStatusColor(zone.status) }}>{zone.icon}</div>
+                                                <span style={{ fontSize: '0.9rem', fontWeight: '700' }}>{zone.name}</span>
+                                            </div>
+                                            <span style={{ fontSize: '0.6rem', color: getStatusColor(zone.status), fontWeight: '900' }}>●</span>
+                                        </div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <span style={{ fontSize: '0.75rem', color: '#444' }}>{zone.staff} Staff</span>
+                                            <span style={{ fontSize: '0.75rem', color: isCritical ? '#FF3D00' : '#333', fontWeight: 'bold' }}>{zone.status}</span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    <div style={{ marginTop: 'auto', padding: '20px', background: 'rgba(255,255,255,0.01)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                        <h3 style={{ fontSize: '0.65rem', fontWeight: '900', color: '#222', marginBottom: '12px', textTransform: 'uppercase' }}>Shift Coverage</h3>
+                        <div style={{ height: '6px', background: 'rgba(255,255,255,0.03)', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
+                            <div style={{ width: '60%', height: '100%', background: '#FFC107' }}></div>
+                        </div>
+                        <p style={{ fontSize: '0.75rem', color: '#333' }}><span style={{ color: '#FFC107', fontWeight: 'bold' }}>3 / 5</span> Zones Active</p>
+                    </div>
                 </div>
 
-                {/* Guard dots */}
-                {guards.map(g => (
-                    <div key={g.id} style={{ position: 'absolute', left: `${g.x}%`, top: `${g.y}%`, zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: 'translate(-50%, -50%)' }}>
-                        <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: `${C.blue}33`, border: `2px solid ${C.blue}`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 16px ${C.blue}44`, cursor: 'default' }}>
-                            <span style={{ fontSize: '0.6rem', fontWeight: '900', color: '#fff' }}>{g.id}</span>
-                        </div>
-                        <span style={{ fontSize: '0.55rem', color: C.blue, fontWeight: '700', marginTop: '4px', background: 'rgba(0,0,0,0.8)', padding: '1px 6px', borderRadius: '4px' }}>{g.name}</span>
-                    </div>
-                ))}
+                {/* CENTER: THE MAP */}
+                <div style={{ background: '#050608', borderRadius: '32px', border: '1px solid rgba(255,255,255,0.03)', position: 'relative', overflow: 'hidden', boxShadow: 'inset 0 0 100px rgba(0,0,0,0.5)' }}>
+                    {/* NAVY GRID TEXTURE */}
+                    <div style={{ 
+                        position: 'absolute', inset: 0, 
+                        backgroundImage: 'radial-gradient(rgba(41, 121, 255, 0.03) 1px, transparent 1px)', 
+                        backgroundSize: '40px 40px', pointerEvents: 'none' 
+                    }}></div>
 
-                {/* Camera icons + FOV cones */}
-                <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 6, pointerEvents: 'none' }}>
-                    {CAMERAS.map(cam => (
-                        <polygon key={`fov-${cam.id}`}
-                            points={fovPoints(cam)}
-                            fill={selectedCam?.id === cam.id ? `${C.cyan}18` : 'transparent'}
-                            stroke={selectedCam?.id === cam.id ? `${C.cyan}44` : 'transparent'}
-                            strokeWidth="1"
-                            style={{ transition: 'all 0.4s' }}
-                        />
-                    ))}
-                </svg>
+                    {/* SVG MAP */}
+                    <div style={{ 
+                        width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        transform: `scale(${zoom})`, transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+                    }}>
+                        <svg width="600" height="400" viewBox="0 0 600 400">
+                            {/* Facility Outlines */}
+                            <path d="M30 160 L570 160 M30 180 L570 180 M380 180 L380 380" fill="none" stroke="rgba(255,255,255,0.02)" strokeWidth="60" strokeLinecap="round" />
 
-                {CAMERAS.map(cam => (
-                    <div key={cam.id} onClick={() => setSelectedCam(selectedCam?.id === cam.id ? null : cam)}
-                        style={{ position: 'absolute', left: `${cam.x}%`, top: `${cam.y}%`, zIndex: 12, cursor: 'pointer', transform: 'translate(-50%, -50%)' }}>
-                        <div style={{
-                            width: '30px', height: '30px', borderRadius: '8px',
-                            background: selectedCam?.id === cam.id ? `${C.cyan}22` : '#111',
-                            border: `1px solid ${selectedCam?.id === cam.id ? C.cyan : '#222'}`,
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            transition: 'all 0.3s'
-                        }}>
-                            <Camera size={14} color={selectedCam?.id === cam.id ? C.cyan : '#444'} />
-                        </div>
-                    </div>
-                ))}
+                            {/* Zones */}
+                            {zones.map(zone => (
+                                <g key={zone.id} style={{ cursor: 'pointer' }} onClick={() => setSelectedZone(zone.id)}>
+                                    <rect 
+                                        x={zone.pos.x} y={zone.pos.y} width={zone.pos.w} height={zone.pos.h} 
+                                        fill={selectedZone === zone.id ? `${getStatusColor(zone.status)}10` : 'rgba(255,255,255,0.015)'}
+                                        stroke={selectedZone === zone.id ? getStatusColor(zone.status) : 'rgba(255,255,255,0.05)'}
+                                        strokeWidth={selectedZone === zone.id ? '2.5' : '1.5'}
+                                        rx="16"
+                                        style={{ transition: 'all 0.4s' }}
+                                    />
+                                    {zone.status === 'Critical' && (
+                                        <rect 
+                                            x={zone.pos.x} y={zone.pos.y} width={zone.pos.w} height={zone.pos.h} 
+                                            fill="none" stroke="#FF3D00" strokeWidth="2" rx="16"
+                                            className="pulse-rect"
+                                        />
+                                    )}
+                                    <text x={zone.pos.x + 16} y={zone.pos.y + 28} fill="rgba(255,255,255,0.1)" fontSize="18" fontWeight="900" style={{ pointerEvents: 'none' }}>{zone.id}</text>
+                                    
+                                    {/* Thermal */}
+                                    {layers.thermal && (
+                                        <rect 
+                                            x={zone.pos.x} y={zone.pos.y} width={zone.pos.w} height={zone.pos.h} 
+                                            fill={`rgba(255, 61, 0, ${Math.max(0, (zone.temp - 30) / 20)})`}
+                                            rx="16" style={{ pointerEvents: 'none' }}
+                                        />
+                                    )}
 
-                {/* Camera Feed Modal */}
-                {selectedCam && (
-                    <div style={{ position: 'absolute', bottom: '20px', right: '20px', width: '320px', background: '#0a0a0a', border: `1px solid ${C.cyan}33`, borderRadius: '16px', overflow: 'hidden', zIndex: 20, boxShadow: `0 20px 60px rgba(0,0,0,0.9)` }}>
-                        <div style={{ padding: '12px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: C.red, animation: 'blink 1s infinite' }} />
-                                <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#fff' }}>{selectedCam.id} — {selectedCam.label}</span>
-                            </div>
-                            <button onClick={() => setSelectedCam(null)} style={{ background: 'none', border: 'none', color: '#555', cursor: 'pointer' }}><X size={16} /></button>
-                        </div>
-                        <div style={{ height: '180px', background: '#050505', position: 'relative', overflow: 'hidden' }}>
-                            {/* Fake CCTV feed */}
-                            <div style={{ position: 'absolute', inset: 0, backgroundImage: `linear-gradient(rgba(255,255,255,0.01) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.01) 1px, transparent 1px)`, backgroundSize: '20px 20px' }} />
-                            <div style={{ position: 'absolute', left: 0, right: 0, top: `${scanY}%`, height: '1px', background: `linear-gradient(90deg, transparent, ${C.green}22, transparent)` }} />
+                                    {/* Staff Pins */}
+                                    {layers.staff && Array.from({ length: zone.staff }).map((_, i) => (
+                                        <circle 
+                                            key={i}
+                                            cx={zone.pos.x + 30 + (i * 24)} 
+                                            cy={zone.pos.y + zone.pos.h - 30} 
+                                            r="6" 
+                                            fill="#fff" 
+                                            stroke="#E91E63" 
+                                            strokeWidth="2.5"
+                                        />
+                                    ))}
+                                </g>
+                            ))}
 
-                            {/* Mock silhouettes */}
-                            <div style={{ position: 'absolute', left: '25%', top: '30%', width: '30px', height: '60px', border: `1px solid ${C.green}55`, borderRadius: '3px' }}>
-                                <span style={{ position: 'absolute', top: '-14px', left: 0, fontSize: '0.5rem', color: C.green, background: '#000', padding: '0 4px', whiteSpace: 'nowrap' }}>PERSON 1</span>
-                            </div>
-                            <div style={{ position: 'absolute', left: '60%', top: '40%', width: '28px', height: '55px', border: `1px solid ${C.yellow}55`, borderRadius: '3px' }}>
-                                <span style={{ position: 'absolute', top: '-14px', left: 0, fontSize: '0.5rem', color: C.yellow, background: '#000', padding: '0 4px', whiteSpace: 'nowrap' }}>PERSON 2</span>
-                            </div>
+                            {/* Incident Severity Markers */}
+                            {layers.incidents && zones.filter(z => z.status !== 'Normal').map(zone => {
+                                const isCritical = zone.status === 'Critical';
+                                const size = isCritical ? 28 : 20;
+                                const color = isCritical ? '#FF3D00' : '#FFC107';
+                                return (
+                                    <g key={`inc-${zone.id}`} transform={`translate(${zone.pos.x + zone.pos.w - size - 15}, ${zone.pos.y + 15})`}>
+                                        <path d={`M${size/2} 0 L0 ${size} h${size} z`} fill={color} />
+                                        <text x={size/2} y={size-5} textAnchor="middle" fill="#000" fontSize="12" fontWeight="900">!</text>
+                                    </g>
+                                );
+                            })}
 
-                            <div style={{ position: 'absolute', top: '10px', left: '12px', fontSize: '0.6rem', color: '#333', fontFamily: 'monospace' }}>{time.toLocaleTimeString('en-GB', { hour12: false })} IST</div>
-                            <div style={{ position: 'absolute', bottom: '10px', right: '12px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: C.red, animation: 'blink 1s infinite' }} />
-                                <span style={{ fontSize: '0.6rem', color: C.red, fontWeight: '700' }}>REC</span>
-                            </div>
-                        </div>
+                            {/* LEGEND */}
+                            <g transform="translate(30, 375)">
+                                <circle cx="10" cy="10" r="5" fill="#fff" stroke="#E91E63" strokeWidth="2.5" />
+                                <text x="22" y="14" fill="#333" fontSize="10" fontWeight="900" letterSpacing="1px">STAFF</text>
+                                <circle cx="85" cy="10" r="5" fill="#FF3D00" />
+                                <text x="97" y="14" fill="#333" fontSize="10" fontWeight="900" letterSpacing="1px">CRITICAL</text>
+                                <circle cx="170" cy="10" r="5" fill="#FFC107" />
+                                <text x="182" y="14" fill="#333" fontSize="10" fontWeight="900" letterSpacing="1px">ALERT</text>
+                            </g>
+                        </svg>
                     </div>
-                )}
 
-                {/* Bottom legend */}
-                <div style={{ position: 'absolute', bottom: '16px', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '24px', alignItems: 'center', background: 'rgba(0,0,0,0.85)', padding: '10px 24px', borderRadius: '30px', border: `1px solid ${C.border}`, zIndex: 15 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <div style={{ width: '10px', height: '10px', borderRadius: '2px', border: `1px dashed #333` }} />
-                        <span style={{ fontSize: '0.65rem', color: '#666', fontWeight: '700' }}>EMPTY</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <div style={{ width: '10px', height: '10px', borderRadius: '2px', background: `${C.green}22`, border: `1px solid ${C.green}44` }} />
-                        <span style={{ fontSize: '0.65rem', color: '#666', fontWeight: '700' }}>OCCUPIED</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: C.blue, boxShadow: `0 0 6px ${C.blue}` }} />
-                        <span style={{ fontSize: '0.65rem', color: '#666', fontWeight: '700' }}>GUARD</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Camera size={10} color="#666" />
-                        <span style={{ fontSize: '0.65rem', color: '#666', fontWeight: '700' }}>CAMERA</span>
+                    {/* CONTROLS */}
+                    <div style={{ position: 'absolute', bottom: '24px', right: '24px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <button onClick={() => setZoom(z => Math.min(2, z + 0.2))} style={mapBtnStyle}><Plus size={16} /></button>
+                        <button onClick={() => setZoom(z => Math.max(0.5, z - 0.2))} style={mapBtnStyle}><Minus size={16} /></button>
+                        <button onClick={() => { setZoom(1); setSelectedZone(null); }} style={mapBtnStyle}><Maximize2 size={16} /></button>
                     </div>
                 </div>
+
+                {/* RIGHT: LIVE ACTIVITY FEED */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', overflow: 'hidden' }}>
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                            <h2 style={{ fontSize: '0.7rem', fontWeight: '900', color: '#222', textTransform: 'uppercase', letterSpacing: '2px' }}>Live Activity</h2>
+                            <button style={{ background: 'none', border: 'none', color: '#444', cursor: 'pointer', fontSize: '0.7rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <Trash2 size={12} /> Clear
+                            </button>
+                        </div>
+                        
+                        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }} className="custom-scroll">
+                            {liveFeed.map((event, idx) => (
+                                <div key={idx} style={{ 
+                                    display: 'flex', gap: '12px', padding: '12px 0', 
+                                    borderBottom: '1px solid rgba(255,255,255,0.02)' 
+                                }}>
+                                    <div style={{ minWidth: '40px', fontSize: '0.6rem', color: '#333', fontWeight: 'bold', paddingTop: '2px' }}>{event.time}</div>
+                                    <div style={{ flex: 1 }}>
+                                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '2px' }}>
+                                            <span style={{ fontSize: '0.5rem', fontWeight: '900', color: event.color, background: `${event.color}08`, padding: '1px 6px', borderRadius: '4px' }}>{event.type}</span>
+                                            <span style={{ fontSize: '0.7rem', color: '#888', fontWeight: 'bold' }}>{event.zone}</span>
+                                        </div>
+                                        <p style={{ fontSize: '0.75rem', color: '#555', lineHeight: '1.4' }}>{event.msg}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(233, 30, 99, 0.02)', border: '1px solid rgba(233, 30, 99, 0.08)', borderRadius: '24px', padding: '20px' }}>
+                        <h3 style={{ fontSize: '0.8rem', fontWeight: '900', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px', color: '#E91E63', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                            <UserPlus size={14} /> Quick Reassign
+                        </h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <div>
+                                <label style={{ fontSize: '0.6rem', fontWeight: '900', color: '#333', textTransform: 'uppercase' }}>Staff Member</label>
+                                <select style={reassignInputStyle}>
+                                    <option>Search staff...</option>
+                                    {stats.shiftRoster?.map(s => <option key={s.id}>{s.name} ({s.zone})</option>)}
+                                </select>
+                            </div>
+                            <div>
+                                <label style={{ fontSize: '0.6rem', fontWeight: '900', color: '#333', textTransform: 'uppercase' }}>Target Zone</label>
+                                <select style={reassignInputStyle}>
+                                    <option>Select target...</option>
+                                    {zones.map(z => <option key={z.id}>{z.name}</option>)}
+                                </select>
+                            </div>
+                            <button style={{ 
+                                width: '100%', padding: '10px', background: '#E91E63', color: '#fff', 
+                                border: 'none', borderRadius: '10px', fontWeight: 'bold', fontSize: '0.8rem', 
+                                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                                marginTop: '4px'
+                            }}>
+                                Reassign <ArrowRight size={14} />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* BOTTOM BAR */}
+            <div style={{ display: 'flex', gap: '16px', marginTop: '32px', padding: '16px 0', borderTop: '1px solid rgba(255,255,255,0.03)' }}>
+                {zones.map(zone => (
+                    <div key={zone.id} style={{ 
+                        flex: 1, padding: '12px 16px', background: `${getStatusColor(zone.status)}05`, borderRadius: '12px', 
+                        border: `1px solid ${getStatusColor(zone.status)}08`, display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <span style={{ fontSize: '0.85rem', fontWeight: '900', color: getStatusColor(zone.status) }}>{zone.id}</span>
+                            <span style={{ fontSize: '0.75rem', color: '#333', fontWeight: 'bold' }}>{zone.staff} STAFF</span>
+                        </div>
+                        <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: getStatusColor(zone.status) }}></div>
+                    </div>
+                ))}
             </div>
 
             <style>{`
-                @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
-                .sentry-scroll::-webkit-scrollbar { width: 3px; }
-                .sentry-scroll::-webkit-scrollbar-track { background: transparent; }
-                .sentry-scroll::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 10px; }
+                @keyframes pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.5; } }
+                .pulse-rect { animation: pulse 2s infinite ease-in-out; }
+                .custom-scroll::-webkit-scrollbar { width: 3px; }
+                .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+                .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.03); border-radius: 10px; }
             `}</style>
         </div>
     );
