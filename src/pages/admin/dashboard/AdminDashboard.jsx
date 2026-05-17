@@ -218,7 +218,7 @@ const AdminDashboard = () => {
                                         onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                                     >
                                         <FileText size={16} color="#888" />
-                                        <span>{period} Report</span>
+                                        <span>{item.name}</span>
                                     </button>
                                 ))}
                             </div>

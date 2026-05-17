@@ -131,17 +131,15 @@ const UserContextWrapper = ({ children }) => (
 const AdminContextWrapper = ({ children }) => (
     <AdminProvider>
         <FacilityProvider>
-            <MaintenanceProvider>
-                <SettingsProvider>
-                    <TicketsProvider>
-                        <StaffProvider>
-                            <OperationsProvider>
-                                {children}
-                            </OperationsProvider>
-                        </StaffProvider>
-                    </TicketsProvider>
-                </SettingsProvider>
-            </MaintenanceProvider>
+            <SettingsProvider>
+                <TicketsProvider>
+                    <StaffProvider>
+                        <OperationsProvider>
+                            {children}
+                        </OperationsProvider>
+                    </StaffProvider>
+                </TicketsProvider>
+            </SettingsProvider>
         </FacilityProvider>
     </AdminProvider>
 );

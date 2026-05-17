@@ -89,7 +89,7 @@ const ValetRoutingMap = () => {
 
     // Helper to get slot status based on coordinates
     const getSlotStatus = (x, y) => {
-        if (x === currentMission.target.x && y === currentMission.target.y) return 'target';
+        if (currentMission && x === currentMission.target.x && y === currentMission.target.y) return 'target';
         // Mock statuses for other slots
         const hash = (x * 7 + y * 13) % 10;
         if (hash < 3) return 'occupied';

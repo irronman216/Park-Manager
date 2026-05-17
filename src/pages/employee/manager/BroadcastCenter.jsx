@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     Globe, Shield, Car, Wrench, Radio, AlertTriangle,
     Send, Eye, Check, Clock, ChevronDown, ChevronUp,
