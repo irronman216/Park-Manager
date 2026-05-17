@@ -50,8 +50,12 @@ const SentryView = () => {
     const [currentTime, setCurrentTime] = useState(new Date());
     const [layers, setLayers] = useState({ staff: true, incidents: true, thermal: false });
     const [zoom, setZoom] = useState(1);
+    const [pan, setPan] = useState({ x: 0, y: 0 });
+    const [isDragging, setIsDragging] = useState(false);
+    const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
     const [selectedZone, setSelectedZone] = useState(null);
     const [activeFilter, setActiveFilter] = useState('Show All');
+    const [reassignForm, setReassignForm] = useState({ staff: '', zone: '' });
 
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -60,14 +64,47 @@ const SentryView = () => {
 
     const currentFloor = FLOOR_DATA[activeFloor];
 
-    const liveFeed = [
+    const [feed, setFeed] = useState([
         { time: '18:14', floor: 'B1', zone: 'Lift Lobby', type: 'INCIDENT', msg: 'Unauthorized access attempt detected', color: '#FF3D00' },
         { time: '18:12', floor: 'F1', zone: 'Gate A', type: 'CHECK-IN', msg: 'Vikram Singh reported in at post', color: '#00E676' },
         { time: '18:09', floor: 'F1', zone: 'EV Bay', type: 'ALERT', msg: 'Thermal exceeded 35°C threshold', color: '#FFC107' },
         { time: '18:05', floor: 'B1', zone: 'Parking B1', type: 'MOVE', msg: 'Anita Roy reassigned to cover break', color: '#2979FF' },
         { time: '17:58', floor: 'F1', zone: 'VIP Drop-off', type: 'INFO', msg: 'VIP Convoy expected in 10 minutes', color: '#2979FF' },
         { time: '17:45', floor: 'F1', zone: 'Main Hub', type: 'ALERT', msg: 'High foot traffic detected', color: '#FFC107' },
-    ];
+    ]);
+
+    const getFilteredZones = () => {
+        return currentFloor.zones.filter(zone => {
+            if (activeFilter === 'Show All') return true;
+            if (activeFilter === 'Understaffed') return zone.status === 'Alert' || zone.staff < 3;
+            if (activeFilter === 'Incidents') return zone.status === 'Critical' || zone.status === 'Alert';
+            if (activeFilter === 'On Break') return false; 
+            return true;
+        });
+    };
+    const filteredZones = getFilteredZones();
+
+    const handleMouseDown = (e) => {
+        setIsDragging(true);
+        setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+    };
+    const handleMouseMove = (e) => {
+        if (!isDragging) return;
+        setPan({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y });
+    };
+    const handleMouseUp = () => setIsDragging(false);
+
+    const handleResetView = () => {
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+        setSelectedZone(null);
+    };
+
+    const handleReassign = () => {
+        if (!reassignForm.staff || !reassignForm.zone) return;
+        alert(`Successfully reassigned ${reassignForm.staff} to ${reassignForm.zone}.`);
+        setReassignForm({ staff: '', zone: '' });
+    };
 
     const getStatusColor = (status) => {
         if (status === 'Critical') return '#FF3D00';
@@ -149,7 +186,7 @@ const SentryView = () => {
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, overflowY: 'auto', paddingBottom: '20px' }} className="custom-scroll">
-                        {currentFloor.zones.map(zone => {
+                        {filteredZones.map(zone => {
                             const statusColor = getStatusColor(zone.status);
                             return (
                                 <div 
@@ -213,8 +250,11 @@ const SentryView = () => {
                     <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(41, 121, 255, 0.04) 1px, transparent 1px)', backgroundSize: '30px 30px', pointerEvents: 'none' }}></div>
                     
                     {/* Map Canvas */}
-                    <div style={{ flex: 1, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" style={{ transform: `scale(${zoom})`, transition: 'all 0.4s' }}>
+                    <div 
+                        style={{ flex: 1, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: isDragging ? 'grabbing' : 'grab' }}
+                        onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}
+                    >
+                        <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" style={{ transform: `scale(${zoom}) translate(${pan.x / zoom}px, ${pan.y / zoom}px)`, transition: isDragging ? 'none' : 'all 0.4s' }}>
                             {/* Walls */}
                             {currentFloor.walls.map((wall, i) => (
                                 <rect key={i} x={wall.x} y={wall.y} width={wall.w} height={wall.h} fill="rgba(255,255,255,0.03)" rx="4" />
@@ -224,9 +264,11 @@ const SentryView = () => {
                             {currentFloor.zones.map(zone => {
                                 const statusColor = getStatusColor(zone.status);
                                 const statusFill = getStatusFill(zone.status);
+                                const isFilteredOut = activeFilter !== 'Show All' && !filteredZones.find(z => z.id === zone.id);
+                                const opacity = isFilteredOut ? 0.15 : 1;
                                 
                                 return (
-                                    <g key={zone.id} style={{ cursor: 'pointer' }} onClick={() => setSelectedZone(zone.id)}>
+                                    <g key={zone.id} style={{ cursor: 'pointer', opacity, transition: 'all 0.3s' }} onClick={() => setSelectedZone(zone.id)}>
                                         <rect 
                                             x={zone.pos.x} y={zone.pos.y} width={zone.pos.w} height={zone.pos.h} 
                                             fill={statusFill}
@@ -301,7 +343,7 @@ const SentryView = () => {
                     <div style={{ position: 'absolute', bottom: '24px', right: '24px', display: 'flex', flexDirection: 'column', gap: '8px', zIndex: 10 }}>
                         <button onClick={() => setZoom(z => Math.min(2, z + 0.1))} style={mapBtnStyle}><Plus size={16} /></button>
                         <button onClick={() => setZoom(z => Math.max(0.5, z - 0.1))} style={mapBtnStyle}><Minus size={16} /></button>
-                        <button onClick={() => { setZoom(1); setSelectedZone(null); }} style={mapBtnStyle}><Maximize2 size={16} /></button>
+                        <button onClick={handleResetView} style={mapBtnStyle}><Maximize2 size={16} /></button>
                     </div>
                 </div>
 
@@ -316,19 +358,22 @@ const SentryView = () => {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                             <div>
                                 <label style={{ fontSize: '0.6rem', fontWeight: '900', color: '#888', textTransform: 'uppercase' }}>Staff Member</label>
-                                <select style={reassignInputStyle}>
-                                    <option>Select staff...</option>
-                                    {stats.shiftRoster?.map(s => <option key={s.id}>{s.name}</option>)}
+                                <select style={reassignInputStyle} value={reassignForm.staff} onChange={e => setReassignForm(f => ({...f, staff: e.target.value}))}>
+                                    <option value="">Select staff...</option>
+                                    {stats.shiftRoster?.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
                                 </select>
                             </div>
                             <div>
                                 <label style={{ fontSize: '0.6rem', fontWeight: '900', color: '#888', textTransform: 'uppercase' }}>Target Zone</label>
-                                <select style={reassignInputStyle}>
-                                    <option>Select target...</option>
-                                    {currentFloor.zones.map(z => <option key={z.id}>{z.name}</option>)}
+                                <select style={reassignInputStyle} value={reassignForm.zone} onChange={e => setReassignForm(f => ({...f, zone: e.target.value}))}>
+                                    <option value="">Select target...</option>
+                                    {currentFloor.zones.map(z => <option key={z.id} value={z.name}>{z.name}</option>)}
                                 </select>
                             </div>
-                            <button style={{ width: '100%', padding: '14px', background: '#E91E63', color: '#fff', border: 'none', borderRadius: '12px', fontWeight: 'bold', fontSize: '0.9rem', cursor: 'pointer', marginTop: '8px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
+                            <button 
+                                onClick={handleReassign}
+                                style={{ width: '100%', padding: '14px', background: '#E91E63', color: '#fff', border: 'none', borderRadius: '12px', fontWeight: 'bold', fontSize: '0.9rem', cursor: 'pointer', marginTop: '8px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}
+                            >
                                 Confirm Move <ArrowRight size={14} />
                             </button>
                         </div>
@@ -338,11 +383,14 @@ const SentryView = () => {
                     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'rgba(255,255,255,0.02)', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.05)', padding: '24px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexShrink: 0 }}>
                             <h2 style={{ fontSize: '0.75rem', fontWeight: '900', color: '#888', textTransform: 'uppercase', letterSpacing: '1px' }}>Global Activity</h2>
+                            <button onClick={() => setFeed([])} style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.7rem', fontWeight: 'bold' }}>
+                                <Trash2 size={12} /> Clear
+                            </button>
                         </div>
                         
                         {/* Horizontal scrolling container for feeds */}
                         <div style={{ display: 'flex', overflowX: 'auto', gap: '12px', paddingBottom: '12px', flex: 1, alignItems: 'flex-start' }} className="custom-scroll">
-                            {liveFeed.map((event, idx) => (
+                            {feed.map((event, idx) => (
                                 <div key={idx} style={{ 
                                     minWidth: '220px', maxWidth: '220px', display: 'flex', flexDirection: 'column', gap: '8px', 
                                     background: 'rgba(255,255,255,0.03)', padding: '16px', borderRadius: '16px', 
@@ -358,6 +406,11 @@ const SentryView = () => {
                                     <p style={{ fontSize: '0.8rem', color: '#aaa', lineHeight: '1.4', margin: 0 }}>{event.msg}</p>
                                 </div>
                             ))}
+                            {feed.length === 0 && (
+                                <div style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', color: '#666', fontSize: '0.8rem', fontStyle: 'italic', height: '100px' }}>
+                                    No recent activities
+                                </div>
+                            )}
                         </div>
                     </div>
 
