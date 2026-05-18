@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
     Users, AlertTriangle, CheckCircle, XCircle, Clock, Activity, ShieldAlert, Wrench, 
     Navigation, MessageSquare, ChevronUp, UserPlus, Clock4, Coffee, Repeat, Search,
-    Filter, ArrowRight, MoreHorizontal, Check, Plus, X
+    Filter, ArrowRight, MoreHorizontal, Check, Plus, X, Inbox, Bell
 } from 'lucide-react';
 import { useAdmin } from '../../../context/AdminContext';
 
@@ -19,8 +19,6 @@ const ShiftRoster = () => {
 
     // Modals State
     const [reassignModal, setReassignModal] = useState(null);
-    const [breakModal, setBreakModal] = useState(null);
-    const [addStaffModal, setAddStaffModal] = useState(false);
 
     // Mock Requests & Exceptions
     const [pendingRequests, setPendingRequests] = useState([
@@ -48,6 +46,14 @@ const ShiftRoster = () => {
         return '#00E676'; // Green for Service Hub / Maintenance
     };
 
+    const getZoneColor = (zone) => {
+        if (!zone) return 'rgba(255,255,255,0.05)';
+        if (zone.includes('VIP')) return 'rgba(233,30,99,0.15)'; // Pinkish
+        if (zone.includes('Gate')) return 'rgba(41,121,255,0.15)'; // Blueish
+        if (zone.includes('Control')) return 'rgba(255,193,7,0.15)'; // Yellowish
+        return 'rgba(0,230,118,0.1)'; // Greenish default
+    };
+
     const isShiftActive = (shiftRange) => {
         if (!shiftRange) return false;
         const currentHour = new Date().getHours();
@@ -66,6 +72,9 @@ const ShiftRoster = () => {
     const totalOnDuty = activeStaffList.length;
     const totalScheduled = allStaff.filter(s => isShiftActive(s.shift)).length;
     const onBreak = activeStaffList.filter(s => s.status === 'On Break').length;
+
+    const fillRatio = totalScheduled > 0 ? totalOnDuty / totalScheduled : 0;
+    const ringColor = fillRatio >= 0.8 ? '#00E676' : fillRatio >= 0.6 ? '#FFC107' : '#FF3D00';
 
     // Filter & Sort Logic
     let displayStaff = allStaff.filter(s => shiftView === 'live' ? isShiftActive(s.shift) : !isShiftActive(s.shift));
@@ -100,6 +109,8 @@ const ShiftRoster = () => {
     ];
 
     const unreadExceptions = localExceptions.length;
+    const currentHourDecimal = new Date().getHours() + (new Date().getMinutes() / 60);
+    const timelinePercent = Math.max(0, Math.min(100, ((currentHourDecimal - 8) / 12) * 100));
 
     return (
         <div className="animate-fade-in" style={{ paddingBottom: '40px' }}>
@@ -109,7 +120,7 @@ const ShiftRoster = () => {
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
                         <h1 style={{ fontSize: '2.2rem', fontWeight: 'bold', margin: 0 }}>Shift Roster & Deployment</h1>
-                        <span style={{ background: 'rgba(0, 230, 118, 0.1)', color: '#00E676', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold', border: '1px solid rgba(0, 230, 118, 0.2)' }}>ON DUTY: MANAGER</span>
+                        <span style={{ background: 'rgba(233, 30, 99, 0.1)', color: '#E91E63', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold', border: '1px solid rgba(233, 30, 99, 0.2)' }}>ON DUTY: MANAGER</span>
                     </div>
                     <p style={{ color: '#888', margin: 0, fontSize: '1rem' }}>Live staffing, breaks, and sector assignments</p>
                     
@@ -133,7 +144,7 @@ const ShiftRoster = () => {
                         <div style={{ color: '#888', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '8px' }}>Total On Duty</div>
                         <div style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 'bold' }}>{totalOnDuty}<span style={{ color: '#555', fontSize: '1.2rem' }}>/{totalScheduled}</span></div>
                     </div>
-                    <div style={{ width: '50px', height: '50px', borderRadius: '50%', border: '4px solid #00E676', borderTopColor: 'transparent', transform: 'rotate(45deg)' }}></div>
+                    <div style={{ width: '50px', height: '50px', borderRadius: '50%', border: `4px solid ${ringColor}`, borderTopColor: 'transparent', transform: 'rotate(45deg)' }}></div>
                 </div>
                 
                 <div className="glass-card" style={{ padding: '20px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
@@ -144,12 +155,12 @@ const ShiftRoster = () => {
                     <Coffee size={32} color="#FFC107" opacity={0.8} />
                 </div>
 
-                <div className="glass-card" style={{ padding: '20px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div className="glass-card" style={{ padding: '20px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(233,30,99,0.3)', boxShadow: '0 0 15px rgba(233,30,99,0.15)' }}>
                     <div>
                         <div style={{ color: '#888', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '8px' }}>Shift Ends In</div>
                         <div style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 'bold', color: '#E91E63' }}>01h 45m</div>
                     </div>
-                    <Clock4 size={32} color="#E91E63" opacity={0.8} />
+                    <Clock4 size={32} color="#E91E63" opacity={0.9} />
                 </div>
 
                 <div className="glass-card" style={{ padding: '20px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
@@ -158,7 +169,7 @@ const ShiftRoster = () => {
                         <div style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 'bold' }}>{pendingRequests.length}</div>
                     </div>
                     <div style={{ background: 'rgba(255, 145, 0, 0.2)', padding: '10px', borderRadius: '12px' }}>
-                        <Repeat size={24} color="#FF9100" />
+                        <Inbox size={24} color="#FF9100" />
                     </div>
                 </div>
             </div>
@@ -211,7 +222,7 @@ const ShiftRoster = () => {
                     <div style={{ overflowX: 'auto', flex: 1 }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                             <thead>
-                                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#666', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                                <tr style={{ borderBottom: '2px solid rgba(255,255,255,0.1)', color: '#bbb', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                                     <th style={{ padding: '16px 20px' }}>Identity</th>
                                     <th style={{ padding: '16px 20px' }}>Zone</th>
                                     <th style={{ padding: '16px 20px' }}>Clock-In / Out</th>
@@ -259,12 +270,12 @@ const ShiftRoster = () => {
                                             </td>
                                             <td style={{ padding: '16px 20px' }}>
                                                 {staff.zone ? (
-                                                    <span style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: '16px', fontSize: '0.8rem', color: '#ddd' }}>{staff.zone}</span>
+                                                    <span style={{ background: getZoneColor(staff.zone), border: '1px solid rgba(255,255,255,0.05)', padding: '6px 12px', borderRadius: '16px', fontSize: '0.8rem', color: '#eee' }}>{staff.zone}</span>
                                                 ) : <span style={{ color: '#555', fontStyle: 'italic' }}>Unassigned</span>}
                                             </td>
                                             <td style={{ padding: '16px 20px' }}>
                                                 {isInactive ? (
-                                                    <span style={{ color: '#555' }}>--</span>
+                                                    <span style={{ color: '#666', fontSize: '0.8rem' }}>Not Clocked In</span>
                                                 ) : (
                                                     <div>
                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ccc', fontSize: '0.85rem' }}>
@@ -330,7 +341,7 @@ const ShiftRoster = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                     
                     {/* PANEL 1: EXCEPTIONS & REQUESTS */}
-                    <div className="glass-card" style={{ background: 'rgba(0,0,0,0.4)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', maxHeight: '400px' }}>
+                    <div className="glass-card" style={{ background: 'rgba(0,0,0,0.4)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', maxHeight: '420px' }}>
                         <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                             <button onClick={() => setRightPanelTab('exceptions')} style={{ flex: 1, padding: '16px', background: 'transparent', border: 'none', borderBottom: rightPanelTab === 'exceptions' ? '2px solid #fff' : '2px solid transparent', color: rightPanelTab === 'exceptions' ? '#fff' : '#666', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.2s' }}>
                                 Exceptions {unreadExceptions > 0 && <span style={{ background: '#FF3D00', color: '#fff', width: '18px', height: '18px', borderRadius: '50%', fontSize: '0.65rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{unreadExceptions}</span>}
@@ -340,7 +351,7 @@ const ShiftRoster = () => {
                             </button>
                         </div>
 
-                        <div style={{ padding: '16px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <div style={{ padding: '16px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                             {rightPanelTab === 'exceptions' ? (
                                 localExceptions.length > 0 ? localExceptions.map(exc => (
                                     <div key={exc.id} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', padding: '12px' }}>
@@ -352,7 +363,7 @@ const ShiftRoster = () => {
                                         <div style={{ fontSize: '0.8rem', color: '#aaa', marginBottom: '12px' }}>{exc.reason}</div>
                                         <div style={{ display: 'flex', gap: '8px' }}>
                                             {exc.type === 'call-out' ? (
-                                                <button onClick={() => { setLocalExceptions(prev => prev.filter(e => e.id !== exc.id)); showToast('Cover requested'); }} style={{ flex: 1, background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', padding: '6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Request Cover</button>
+                                                <button onClick={() => { setLocalExceptions(prev => prev.filter(e => e.id !== exc.id)); showToast('Cover requested'); }} style={{ flex: 1, background: 'rgba(255,61,0,0.1)', border: '1px solid rgba(255,61,0,0.2)', color: '#FF3D00', padding: '6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Request Cover</button>
                                             ) : (
                                                 <>
                                                     <button onClick={() => { setLocalExceptions(prev => prev.filter(e => e.id !== exc.id)); showToast('Approved'); }} style={{ flex: 1, background: '#00E676', border: 'none', color: '#000', padding: '6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Approve</button>
@@ -380,7 +391,7 @@ const ShiftRoster = () => {
                             )}
                         </div>
                     </div>
-
+                    
                     {/* PANEL 2: ZONE COVERAGE */}
                     <div className="glass-card" style={{ background: 'rgba(0,0,0,0.4)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', padding: '20px' }}>
                         <h3 style={{ fontSize: '1rem', fontWeight: 'bold', color: '#fff', margin: '0 0 16px 0' }}>Zone Coverage</h3>
@@ -391,8 +402,11 @@ const ShiftRoster = () => {
                                 return (
                                     <div key={z.name}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '6px' }}>
-                                            <span style={{ color: '#ccc' }}>{z.name}</span>
-                                            <span style={{ color: '#fff', fontWeight: 'bold' }}>{z.curr}/{z.req} {ratio < 1 && <span style={{ color: barColor }}>⚠</span>}</span>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: barColor }}></div>
+                                                <span style={{ color: '#ccc' }}>{z.name}</span>
+                                            </div>
+                                            <span style={{ color: '#fff', fontWeight: 'bold' }}>{z.curr}/{z.req}</span>
                                         </div>
                                         <div style={{ height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
                                             <div style={{ height: '100%', width: `${Math.min(100, ratio * 100)}%`, background: barColor, borderRadius: '3px' }}></div>
@@ -401,7 +415,7 @@ const ShiftRoster = () => {
                                 );
                             })}
                         </div>
-                        <button style={{ width: '100%', marginTop: '20px', background: 'rgba(255,255,255,0.05)', border: '1px dashed rgba(255,255,255,0.2)', padding: '10px', borderRadius: '10px', color: '#fff', fontSize: '0.85rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
+                        <button className="add-staff-btn" style={{ width: '100%', marginTop: '20px', background: 'rgba(255,255,255,0.1)', border: '1px dashed rgba(255,255,255,0.3)', padding: '10px', borderRadius: '10px', color: '#fff', fontSize: '0.85rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', transition: 'all 0.2s' }}>
                             <Plus size={16} /> Add Staff to Zone
                         </button>
                     </div>
@@ -409,19 +423,44 @@ const ShiftRoster = () => {
                     {/* PANEL 3: TIMELINE */}
                     <div className="glass-card" style={{ background: 'rgba(0,0,0,0.4)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', padding: '20px' }}>
                         <h3 style={{ fontSize: '1rem', fontWeight: 'bold', color: '#fff', margin: '0 0 16px 0' }}>Shift Timeline</h3>
-                        <div style={{ position: 'relative', height: '60px', marginTop: '10px' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#666', fontSize: '0.65rem', marginBottom: '8px' }}>
+                        <div style={{ position: 'relative', marginTop: '10px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#666', fontSize: '0.65rem', marginBottom: '8px', marginLeft: '80px' }}>
                                 <span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span>
                             </div>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                                <div style={{ height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '3px', display: 'flex' }}>
-                                    <div style={{ width: '60%', background: '#00E676', borderRadius: '3px 0 0 3px' }} title="Active: 7h"></div>
-                                    <div style={{ width: '10%', background: '#FFC107' }} title="Break: 1h"></div>
-                                    <div style={{ width: '15%', background: '#00E676', borderRadius: '0 3px 3px 0' }} title="Active: 1.5h"></div>
+                            
+                            <div style={{ position: 'relative' }}>
+                                {/* Current Time Indicator */}
+                                <div style={{ position: 'absolute', top: -5, bottom: -5, left: `calc(80px + ${timelinePercent}%)`, width: '2px', background: '#E91E63', zIndex: 1 }}>
+                                    <div style={{ position: 'absolute', top: -4, left: -3, width: '8px', height: '8px', borderRadius: '50%', background: '#E91E63' }}></div>
                                 </div>
-                                <div style={{ height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '3px', display: 'flex' }}>
-                                    <div style={{ width: '80%', background: '#00E676', borderRadius: '3px 0 0 3px' }}></div>
-                                    <div style={{ width: '20%', background: '#FF9100', borderRadius: '0 3px 3px 0' }} title="Overtime"></div>
+                                
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                    {activeStaffList.slice(0, 6).map(staff => {
+                                        const isOnBreak = staff.status === 'On Break';
+                                        const isOvertime = staff.fatigueLevel >= 8 && !isOnBreak;
+                                        const fillPercent = Math.min(100, (staff.fatigueLevel / 12) * 100);
+                                        
+                                        return (
+                                            <div key={staff.id} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                <div style={{ width: '70px', fontSize: '0.7rem', color: '#888', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{staff.name}</div>
+                                                <div style={{ flex: 1, height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '3px', position: 'relative' }}>
+                                                    {isOnBreak ? (
+                                                        <>
+                                                            <div style={{ position: 'absolute', left: 0, width: `${Math.max(0, timelinePercent - 10)}%`, height: '100%', background: '#00E676', borderRadius: '3px 0 0 3px' }}></div>
+                                                            <div style={{ position: 'absolute', left: `${Math.max(0, timelinePercent - 10)}%`, width: '10%', height: '100%', background: '#FFC107', borderRadius: '3px' }}></div>
+                                                        </>
+                                                    ) : isOvertime ? (
+                                                        <>
+                                                            <div style={{ position: 'absolute', left: 0, width: '66%', height: '100%', background: '#00E676', borderRadius: '3px 0 0 3px' }}></div>
+                                                            <div style={{ position: 'absolute', left: '66%', width: `${fillPercent - 66}%`, height: '100%', background: '#FF9100', borderRadius: '0 3px 3px 0' }}></div>
+                                                        </>
+                                                    ) : (
+                                                        <div style={{ position: 'absolute', left: 0, width: `${timelinePercent}%`, height: '100%', background: '#00E676', borderRadius: '3px' }}></div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )
+                                    })}
                                 </div>
                             </div>
                         </div>
@@ -473,6 +512,7 @@ const ShiftRoster = () => {
                 .action-btn:hover { background: rgba(255,255,255,0.1) !important; border-color: rgba(255,255,255,0.2) !important; transform: translateY(-1px); }
                 .action-btn { transition: all 0.2s ease; }
                 .roster-row:hover { background: rgba(255,255,255,0.03) !important; }
+                .add-staff-btn:hover { background: rgba(255,255,255,0.15) !important; border-color: rgba(255,255,255,0.5) !important; }
             `}</style>
 
         </div>
