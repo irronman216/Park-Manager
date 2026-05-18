@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
     Users, AlertTriangle, CheckCircle, XCircle, Clock, Activity, ShieldAlert, Wrench, 
     Navigation, MessageSquare, ChevronUp, UserPlus, Clock4, Coffee, Repeat, Search,
-    Filter, ArrowRight, MoreHorizontal, Check, Plus, X, Inbox, Bell
+    Filter, ArrowRight, MoreHorizontal, Check, Plus, X, Inbox, Bell, Moon
 } from 'lucide-react';
 import { useAdmin } from '../../../context/AdminContext';
 
@@ -19,6 +19,21 @@ const ShiftRoster = () => {
 
     // Modals State
     const [reassignModal, setReassignModal] = useState(null);
+    const [breakModal, setBreakModal] = useState(null);
+    const [messageModal, setMessageModal] = useState(null);
+    const [overflowMenu, setOverflowMenu] = useState(null);
+    
+    // Publish State
+    const [publishModal, setPublishModal] = useState(false);
+    const [isPublished, setIsPublished] = useState(false);
+
+    // Add Staff Modal State
+    const [addStaffModal, setAddStaffModal] = useState(false);
+    const [addStaffSearch, setAddStaffSearch] = useState('');
+    const [addStaffRoleFilter, setAddStaffRoleFilter] = useState('All');
+    const [selectedStaffIds, setSelectedStaffIds] = useState([]);
+    const [addStaffZone, setAddStaffZone] = useState('');
+    const [addStaffTime, setAddStaffTime] = useState('20:00');
 
     // Mock Requests & Exceptions
     const [pendingRequests, setPendingRequests] = useState([
@@ -76,6 +91,17 @@ const ShiftRoster = () => {
     const fillRatio = totalScheduled > 0 ? totalOnDuty / totalScheduled : 0;
     const ringColor = fillRatio >= 0.8 ? '#00E676' : fillRatio >= 0.6 ? '#FFC107' : '#FF3D00';
 
+    // Upcoming Staff Mock Data Injection
+    const [upcomingStaff, setUpcomingStaff] = useState(
+        allStaff.filter(s => !isShiftActive(s.shift)).map(s => ({
+            ...s,
+            upcomingStatus: s.id % 3 === 0 ? 'Unconfirmed' : s.id % 2 === 0 ? 'Pending' : 'Confirmed'
+        }))
+    );
+    
+    const hasUnconfirmed = !isPublished && upcomingStaff.some(s => s.upcomingStatus === 'Unconfirmed');
+    const unconfirmedCount = upcomingStaff.filter(s => s.upcomingStatus === 'Unconfirmed').length;
+
     // Filter & Sort Logic
     let displayStaff = allStaff.filter(s => shiftView === 'live' ? isShiftActive(s.shift) : !isShiftActive(s.shift));
     
@@ -95,22 +121,48 @@ const ShiftRoster = () => {
     }
 
     displayStaff.sort((a, b) => {
+        if (sortBy === 'name') return a.name.localeCompare(b.name);
         if (sortBy === 'zone') return (a.zone || '').localeCompare(b.zone || '');
         if (sortBy === 'role') return a.role.localeCompare(b.role);
         if (sortBy === 'clock-in') return (b.clockInTime || '').localeCompare(a.clockInTime || '');
+        if (sortBy === 'status') return a.status.localeCompare(b.status);
         return 0;
     });
 
     const mockZones = [
-        { name: 'VIP Drop-off', req: 6, curr: 4 },
-        { name: 'Entry Gate A', req: 4, curr: 4 },
-        { name: 'Level B1', req: 8, curr: 7 },
-        { name: 'Control Room', req: 2, curr: 2 }
+        { name: 'VIP Drop-off', req: 6, curr: 4, nightAssigned: 2 },
+        { name: 'Entry Gate A', req: 4, curr: 4, nightAssigned: 4 },
+        { name: 'Level B1', req: 8, curr: 7, nightAssigned: 3 },
+        { name: 'Control Room', req: 2, curr: 2, nightAssigned: 1 }
     ];
 
     const unreadExceptions = localExceptions.length;
     const currentHourDecimal = new Date().getHours() + (new Date().getMinutes() / 60);
     const timelinePercent = Math.max(0, Math.min(100, ((currentHourDecimal - 8) / 12) * 100));
+
+    const handlePublishRoster = () => {
+        setUpcomingStaff(prev => prev.map(s => {
+            if (s.upcomingStatus === 'Pending') return { ...s, upcomingStatus: 'Confirmed' };
+            return s;
+        }));
+        setIsPublished(true);
+        setPublishModal(false);
+        showToast(`Night Shift roster published · ${upcomingStaff.length} staff notified`);
+    };
+
+    // Available staff for 'Add to Upcoming Roster' modal
+    let availableStaff = allStaff.filter(s => !upcomingStaff.some(u => u.id === s.id));
+    if (addStaffRoleFilter !== 'All') {
+        availableStaff = availableStaff.filter(s => s.role === addStaffRoleFilter || (addStaffRoleFilter === 'Service' && ['Service Hub', 'Maintenance', 'Cleaning'].includes(s.role)));
+    }
+    if (addStaffSearch) {
+        const lowerSearch = addStaffSearch.toLowerCase();
+        availableStaff = availableStaff.filter(s => 
+            s.name.toLowerCase().includes(lowerSearch) || 
+            s.role.toLowerCase().includes(lowerSearch) || 
+            (400 + s.id).toString().includes(lowerSearch)
+        );
+    }
 
     return (
         <div className="animate-fade-in" style={{ paddingBottom: '40px' }}>
@@ -194,13 +246,13 @@ const ShiftRoster = () => {
                                 {searchTerm && <X size={14} onClick={() => setSearchTerm('')} style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', color: '#666', cursor: 'pointer' }} />}
                             </div>
                             <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '10px', padding: '4px' }}>
-                                <button onClick={() => setShiftView('live')} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: shiftView === 'live' ? '#fff' : 'transparent', color: shiftView === 'live' ? '#000' : '#888', fontWeight: 'bold', cursor: 'pointer' }}>Live Shift</button>
-                                <button onClick={() => setShiftView('upcoming')} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: shiftView === 'upcoming' ? '#fff' : 'transparent', color: shiftView === 'upcoming' ? '#000' : '#888', fontWeight: 'bold', cursor: 'pointer' }}>Upcoming</button>
+                                <button onClick={() => setShiftView('live')} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: shiftView === 'live' ? '#fff' : 'transparent', color: shiftView === 'live' ? '#000' : '#888', fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s' }}>Live Shift</button>
+                                <button onClick={() => setShiftView('upcoming')} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: shiftView === 'upcoming' ? '#fff' : 'transparent', color: shiftView === 'upcoming' ? '#000' : '#888', fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s' }}>Upcoming</button>
                             </div>
                         </div>
                         
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div style={{ display: 'flex', gap: '8px' }}>
+                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                                 {['All', 'Valet', 'Security', 'Service', 'On Break', 'Inactive'].map(f => (
                                     <button 
                                         key={f} onClick={() => setFilterRole(f)}
@@ -214,24 +266,27 @@ const ShiftRoster = () => {
                                     <option value="zone">Zone</option>
                                     <option value="role">Role</option>
                                     <option value="clock-in">Clock-in Time</option>
+                                    <option value="status">Status</option>
+                                    <option value="name">Name A-Z</option>
                                 </select>
                             </div>
                         </div>
+                        <div style={{ color: '#888', fontSize: '0.75rem', marginTop: '12px' }}>Showing {displayStaff.length} of {allStaff.length} staff</div>
                     </div>
 
-                    <div style={{ overflowX: 'auto', flex: 1 }}>
+                    <div style={{ overflowX: 'auto', flex: 1, position: 'relative' }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                             <thead>
                                 <tr style={{ borderBottom: '2px solid rgba(255,255,255,0.1)', color: '#bbb', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                                     <th style={{ padding: '16px 20px' }}>Identity</th>
                                     <th style={{ padding: '16px 20px' }}>Zone</th>
-                                    <th style={{ padding: '16px 20px' }}>Clock-In / Out</th>
+                                    <th style={{ padding: '16px 20px' }}>{shiftView === 'live' ? 'Clock-In / Out' : 'Scheduled In'}</th>
                                     <th style={{ padding: '16px 20px' }}>Status</th>
                                     <th style={{ padding: '16px 20px', textAlign: 'right' }}>Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {displayStaff.map((staff, idx) => {
+                                {(shiftView === 'live' ? displayStaff : upcomingStaff).map((staff, idx) => {
                                     const roleColor = getRoleColor(staff.role);
                                     const isOvertime = staff.fatigueLevel >= 8 && staff.status === 'Clocked In';
                                     const isInactive = staff.status === 'Offline';
@@ -239,15 +294,22 @@ const ShiftRoster = () => {
 
                                     let statusColor = '#00E676';
                                     let statusText = 'Active';
-                                    if (isOvertime) { statusColor = '#FF9100'; statusText = 'Overtime'; }
-                                    else if (isOnBreak) { statusColor = '#FFC107'; statusText = 'On Break'; }
-                                    else if (isInactive) { statusColor = '#666'; statusText = 'Inactive'; }
+                                    
+                                    if (shiftView === 'upcoming') {
+                                        if (staff.upcomingStatus === 'Confirmed') { statusColor = '#00E676'; statusText = 'Confirmed ✓'; }
+                                        else if (staff.upcomingStatus === 'Pending') { statusColor = '#FFC107'; statusText = 'Pending ⏳'; }
+                                        else { statusColor = '#FF3D00'; statusText = 'Unconfirmed ✗'; }
+                                    } else {
+                                        if (isOvertime) { statusColor = '#FF9100'; statusText = 'Overtime'; }
+                                        else if (isOnBreak) { statusColor = '#FFC107'; statusText = 'On Break'; }
+                                        else if (isInactive) { statusColor = '#666'; statusText = 'Inactive'; }
+                                    }
 
                                     const rowStyle = {
-                                        borderBottom: '1px solid rgba(255,255,255,0.02)',
-                                        background: isOvertime ? 'rgba(255,145,0,0.02)' : idx % 2 === 0 ? 'rgba(255,255,255,0.01)' : 'transparent',
-                                        opacity: isInactive ? 0.6 : 1,
-                                        borderLeft: isOvertime ? `3px solid #FF9100` : `3px solid ${roleColor}`,
+                                        borderBottom: '1px solid rgba(255,255,255,0.05)',
+                                        background: shiftView === 'live' && isOvertime ? 'rgba(255,145,0,0.02)' : shiftView === 'upcoming' && staff.upcomingStatus === 'Unconfirmed' ? 'rgba(255,61,0,0.05)' : idx % 2 === 0 ? 'rgba(255,255,255,0.01)' : 'transparent',
+                                        opacity: isInactive && shiftView === 'live' ? 0.6 : 1,
+                                        borderLeft: shiftView === 'live' && isOvertime ? `3px solid #FF9100` : `3px solid ${roleColor}`,
                                         transition: 'all 0.2s ease',
                                     };
 
@@ -270,11 +332,13 @@ const ShiftRoster = () => {
                                             </td>
                                             <td style={{ padding: '16px 20px' }}>
                                                 {staff.zone ? (
-                                                    <span style={{ background: getZoneColor(staff.zone), border: '1px solid rgba(255,255,255,0.05)', padding: '6px 12px', borderRadius: '16px', fontSize: '0.8rem', color: '#eee' }}>{staff.zone}</span>
+                                                    <span style={{ display: 'inline-block', maxWidth: '140px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', background: getZoneColor(staff.zone), border: '1px solid rgba(255,255,255,0.05)', padding: '6px 12px', borderRadius: '16px', fontSize: '0.8rem', color: '#eee', verticalAlign: 'middle' }}>{staff.zone.replace('Zone ', '')}</span>
                                                 ) : <span style={{ color: '#555', fontStyle: 'italic' }}>Unassigned</span>}
                                             </td>
                                             <td style={{ padding: '16px 20px' }}>
-                                                {isInactive ? (
+                                                {shiftView === 'upcoming' ? (
+                                                    <span style={{ color: '#ccc', fontSize: '0.85rem' }}>20:00</span>
+                                                ) : isInactive ? (
                                                     <span style={{ color: '#666', fontSize: '0.8rem' }}>Not Clocked In</span>
                                                 ) : (
                                                     <div>
@@ -290,43 +354,63 @@ const ShiftRoster = () => {
                                                 )}
                                             </td>
                                             <td style={{ padding: '16px 20px' }}>
-                                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(0,0,0,0.3)', border: `1px solid rgba(255,255,255,0.1)`, padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 'bold', color: statusColor }}>
-                                                    <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: statusColor }}></div>
-                                                    {statusText}
-                                                </span>
+                                                {shiftView === 'live' ? (
+                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(0,0,0,0.3)', border: `1px solid rgba(255,255,255,0.1)`, padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 'bold', color: statusColor }}>
+                                                        <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: statusColor }}></div>
+                                                        {statusText}
+                                                    </span>
+                                                ) : (
+                                                    <span style={{ color: statusColor, fontSize: '0.8rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                        {statusText}
+                                                    </span>
+                                                )}
                                             </td>
                                             <td style={{ padding: '16px 20px', textAlign: 'right' }}>
                                                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                                                    {shiftView === 'live' ? (
+                                                        <>
+                                                            <button onClick={() => setReassignModal(staff)} className="action-btn" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title="Reassign Zone"><RefreshCw size={14} /></button>
+                                                            <button 
+                                                                onClick={() => {
+                                                                    if (isOnBreak) {
+                                                                        actions.updateStaff(staff.id, { status: 'Clocked In' });
+                                                                        showToast(`Ended break for ${staff.name}`, 'success');
+                                                                    } else {
+                                                                        setBreakModal(staff);
+                                                                    }
+                                                                }}
+                                                                className="action-btn"
+                                                                style={{ background: isOnBreak ? 'rgba(255,193,7,0.1)' : 'rgba(255,255,255,0.05)', border: isOnBreak ? '1px solid rgba(255,193,7,0.3)' : '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: isOnBreak ? '#FFC107' : '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: isOnBreak ? '6px' : '0' }} title={isOnBreak ? "End Break" : "Start Break"}
+                                                            >
+                                                                <Coffee size={14} />
+                                                                {isOnBreak && <span style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>End Break</span>}
+                                                            </button>
+                                                            <button onClick={() => setMessageModal(staff)} className="action-btn" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title="Message"><MessageSquare size={14} /></button>
+                                                        </>
+                                                    ) : null}
+                                                    
                                                     <div style={{ position: 'relative' }}>
-                                                        <button 
-                                                            onClick={() => setReassignModal(reassignModal === staff.id ? null : staff.id)}
-                                                            className="action-btn"
-                                                            style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title="Reassign Zone"
-                                                        ><RefreshCw size={14} /></button>
-                                                        
-                                                        {/* Simple Reassign Dropdown inline for demo */}
-                                                        {reassignModal === staff.id && (
-                                                            <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '8px', width: '160px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '12px', padding: '8px', zIndex: 10 }}>
-                                                                <div style={{ color: '#888', fontSize: '0.7rem', marginBottom: '8px', padding: '0 8px' }}>ASSIGN ZONE</div>
-                                                                {mockZones.map(z => (
-                                                                    <button key={z.name} onClick={() => { actions.updateStaff(staff.id, { zone: z.name }); setReassignModal(null); showToast(`Moved to ${z.name}`); }} style={{ width: '100%', background: 'none', border: 'none', color: '#fff', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>{z.name}</button>
-                                                                ))}
+                                                        <button onClick={() => setOverflowMenu(overflowMenu === staff.id + shiftView ? null : staff.id + shiftView)} className="action-btn" style={{ background: 'transparent', border: 'none', padding: '6px', color: '#666', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><MoreHorizontal size={16} /></button>
+                                                        {overflowMenu === staff.id + shiftView && (
+                                                            <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '8px', width: '180px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '12px', padding: '8px', zIndex: 10, boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+                                                                {shiftView === 'live' ? (
+                                                                    <>
+                                                                        <button onClick={() => { setOverflowMenu(null); showToast('Navigating to profile...'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#fff', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>View Full Profile</button>
+                                                                        <button onClick={() => { setOverflowMenu(null); showToast('Marked as Late', 'error'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#fff', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>Mark as Late</button>
+                                                                        <button onClick={() => { setOverflowMenu(null); showToast('Released Early'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#fff', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>Early Release</button>
+                                                                        <button onClick={() => { setOverflowMenu(null); showToast('Flagged for Review'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#fff', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>Flag for Review</button>
+                                                                        <button onClick={() => { setOverflowMenu(null); showToast('Opening history...'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#fff', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>View Shift History</button>
+                                                                    </>
+                                                                ) : (
+                                                                    <>
+                                                                        <button onClick={() => { setOverflowMenu(null); showToast('Reminder Sent', 'success'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#2979FF', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px', fontWeight: 'bold' }}>Send Reminder</button>
+                                                                        <button onClick={() => { setOverflowMenu(null); showToast('Opening Zone Editor'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#fff', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>Edit Zone Assignment</button>
+                                                                        <button onClick={() => { setOverflowMenu(null); showToast('Removed from Roster', 'error'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#FF3D00', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>Remove from Roster</button>
+                                                                    </>
+                                                                )}
                                                             </div>
                                                         )}
                                                     </div>
-
-                                                    <button 
-                                                        onClick={() => {
-                                                            const newStatus = isOnBreak ? 'Clocked In' : 'On Break';
-                                                            actions.updateStaff(staff.id, { status: newStatus });
-                                                            showToast(isOnBreak ? `Ended break for ${staff.name}` : `${staff.name} is on break`, isOnBreak ? 'success' : 'info');
-                                                        }}
-                                                        className="action-btn"
-                                                        style={{ background: isOnBreak ? 'rgba(255,193,7,0.1)' : 'rgba(255,255,255,0.05)', border: isOnBreak ? '1px solid rgba(255,193,7,0.3)' : '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: isOnBreak ? '#FFC107' : '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title={isOnBreak ? "End Break" : "Start Break"}
-                                                    ><Coffee size={14} /></button>
-
-                                                    <button className="action-btn" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title="Message"><MessageSquare size={14} /></button>
-                                                    <button className="action-btn" style={{ background: 'transparent', border: 'none', padding: '6px', color: '#666', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><MoreHorizontal size={16} /></button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -354,7 +438,7 @@ const ShiftRoster = () => {
                         <div style={{ padding: '16px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
                             {rightPanelTab === 'exceptions' ? (
                                 localExceptions.length > 0 ? localExceptions.map(exc => (
-                                    <div key={exc.id} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', padding: '12px' }}>
+                                    <div key={exc.id} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', padding: '12px', transition: 'all 0.3s ease' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                                             <span style={{ fontSize: '0.65rem', fontWeight: 'bold', background: exc.type==='call-out'?'rgba(255,61,0,0.1)':'rgba(255,193,7,0.1)', color: exc.type==='call-out'?'#FF3D00':'#FFC107', padding: '2px 6px', borderRadius: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{exc.type}</span>
                                             <span style={{ fontSize: '0.7rem', color: '#666' }}>{exc.time}</span>
@@ -366,8 +450,8 @@ const ShiftRoster = () => {
                                                 <button onClick={() => { setLocalExceptions(prev => prev.filter(e => e.id !== exc.id)); showToast('Cover requested'); }} style={{ flex: 1, background: 'rgba(255,61,0,0.1)', border: '1px solid rgba(255,61,0,0.2)', color: '#FF3D00', padding: '6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Request Cover</button>
                                             ) : (
                                                 <>
-                                                    <button onClick={() => { setLocalExceptions(prev => prev.filter(e => e.id !== exc.id)); showToast('Approved'); }} style={{ flex: 1, background: '#00E676', border: 'none', color: '#000', padding: '6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Approve</button>
-                                                    <button onClick={() => { setLocalExceptions(prev => prev.filter(e => e.id !== exc.id)); showToast('Denied', 'error'); }} style={{ flex: 1, background: 'rgba(255,61,0,0.1)', border: 'none', color: '#FF3D00', padding: '6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Deny</button>
+                                                    <button onClick={() => { setLocalExceptions(prev => prev.filter(e => e.id !== exc.id)); showToast(`Approved for ${exc.staff}`); }} style={{ flex: 1, background: '#00E676', border: 'none', color: '#000', padding: '6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Approve</button>
+                                                    <button onClick={() => { const reason = prompt("Reason for denial (optional)"); setLocalExceptions(prev => prev.filter(e => e.id !== exc.id)); showToast('Request denied', 'error'); }} style={{ flex: 1, background: 'rgba(255,61,0,0.1)', border: 'none', color: '#FF3D00', padding: '6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' }}>Deny</button>
                                                 </>
                                             )}
                                         </div>
@@ -415,7 +499,7 @@ const ShiftRoster = () => {
                                 );
                             })}
                         </div>
-                        <button className="add-staff-btn" style={{ width: '100%', marginTop: '20px', background: 'rgba(255,255,255,0.1)', border: '1px dashed rgba(255,255,255,0.3)', padding: '10px', borderRadius: '10px', color: '#fff', fontSize: '0.85rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', transition: 'all 0.2s' }}>
+                        <button onClick={() => setAddStaffModal(true)} className="add-staff-btn" style={{ width: '100%', marginTop: '20px', background: 'rgba(255,255,255,0.1)', border: '1px dashed rgba(255,255,255,0.3)', padding: '10px', borderRadius: '10px', color: '#fff', fontSize: '0.85rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', transition: 'all 0.2s' }}>
                             <Plus size={16} /> Add Staff to Zone
                         </button>
                     </div>
@@ -469,35 +553,319 @@ const ShiftRoster = () => {
                 </div>
             </div>
 
-            {/* BOTTOM SECTION: UPCOMING SHIFT PREVIEW */}
-            <div style={{ marginTop: '30px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                    <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', margin: 0 }}>Upcoming Shift Preview (20:00 - 08:00)</h2>
-                    <button style={{ background: '#2979FF', border: 'none', color: '#fff', padding: '10px 20px', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 'bold', cursor: 'pointer' }}>Publish Roster</button>
+            {/* SECTION DIVIDER */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '40px 0', position: 'relative' }}>
+                <div style={{ height: '1px', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 80%, transparent)', position: 'absolute', left: 0, right: 0 }}></div>
+                <div style={{ background: '#0a0a0a', padding: '0 20px', color: '#666', fontSize: '0.75rem', fontWeight: 'bold', letterSpacing: '2px', position: 'relative', zIndex: 1 }}>
+                    ── NEXT SHIFT ──
                 </div>
+            </div>
+
+            {/* BOTTOM SECTION: UPCOMING SHIFT PREVIEW */}
+            <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Moon size={20} color="#E91E63" /> Upcoming Shift Preview
+                        </h2>
+                        <span style={{ background: 'rgba(233, 30, 99, 0.1)', color: '#E91E63', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold', border: '1px solid rgba(233, 30, 99, 0.2)' }}>20:00–08:00 · NIGHT SHIFT</span>
+                        <span style={{ color: '#888', fontSize: '0.85rem' }}>· {upcomingStaff.length} Scheduled</span>
+                    </div>
+                    
+                    <div style={{ position: 'relative' }} className="publish-btn-container">
+                        <button 
+                            onClick={() => { if (!isPublished) setPublishModal(true); }} 
+                            style={{ 
+                                background: isPublished ? 'rgba(0, 230, 118, 0.1)' : hasUnconfirmed ? 'rgba(255,193,7,0.1)' : '#E91E63', 
+                                border: isPublished ? '1px solid rgba(0,230,118,0.3)' : hasUnconfirmed ? '1px solid rgba(255,193,7,0.5)' : 'none', 
+                                color: isPublished ? '#00E676' : hasUnconfirmed ? '#FFC107' : '#fff', 
+                                padding: '10px 20px', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 'bold', 
+                                cursor: isPublished ? 'default' : 'pointer', display: 'flex', alignItems: 'center', gap: '8px',
+                                transition: 'all 0.3s ease'
+                            }}
+                        >
+                            {isPublished ? <Check size={16} /> : hasUnconfirmed ? <AlertTriangle size={16} /> : null} 
+                            {isPublished ? 'Roster Published' : 'Publish Roster'}
+                        </button>
+                        {hasUnconfirmed && !isPublished && (
+                            <div className="publish-tooltip" style={{ position: 'absolute', bottom: '100%', right: '0', marginBottom: '8px', width: '200px', background: '#1a1a1a', border: '1px solid #333', padding: '8px 12px', borderRadius: '8px', fontSize: '0.75rem', color: '#ccc', textAlign: 'center', opacity: 0, pointerEvents: 'none', transition: 'opacity 0.2s', zIndex: 10 }}>
+                                {unconfirmedCount} staff member{unconfirmedCount > 1 ? 's have' : ' has'} not confirmed their shift
+                            </div>
+                        )}
+                    </div>
+                </div>
+
                 <div className="glass-card" style={{ background: 'rgba(0,0,0,0.4)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', overflow: 'hidden' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                         <thead>
                             <tr style={{ background: 'rgba(255,255,255,0.02)', color: '#888', fontSize: '0.75rem', textTransform: 'uppercase' }}>
-                                <th style={{ padding: '12px 20px' }}>Name</th>
+                                <th style={{ padding: '12px 20px' }}>Identity</th>
                                 <th style={{ padding: '12px 20px' }}>Role</th>
                                 <th style={{ padding: '12px 20px' }}>Scheduled In</th>
                                 <th style={{ padding: '12px 20px' }}>Assigned Zone</th>
+                                <th style={{ padding: '12px 20px' }}>Status</th>
+                                <th style={{ padding: '12px 20px', textAlign: 'right' }}>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {allStaff.filter(s => !isShiftActive(s.shift)).slice(0, 3).map(staff => (
-                                <tr key={staff.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.02)' }}>
-                                    <td style={{ padding: '12px 20px', color: '#fff', fontWeight: 'bold', fontSize: '0.85rem' }}>{staff.name}</td>
-                                    <td style={{ padding: '12px 20px', color: getRoleColor(staff.role), fontSize: '0.85rem' }}>{staff.role}</td>
-                                    <td style={{ padding: '12px 20px', color: '#aaa', fontSize: '0.85rem' }}>20:00</td>
-                                    <td style={{ padding: '12px 20px', color: '#aaa', fontSize: '0.85rem' }}>{staff.zone || 'Pending'}</td>
-                                </tr>
-                            ))}
+                            {upcomingStaff.slice(0, 3).map(staff => {
+                                const roleColor = getRoleColor(staff.role);
+                                const isUnconfirmed = staff.upcomingStatus === 'Unconfirmed';
+                                return (
+                                    <tr key={staff.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', background: isUnconfirmed ? 'rgba(255,61,0,0.05)' : 'transparent' }}>
+                                        <td style={{ padding: '12px 20px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: `rgba(${roleColor==='#E91E63'?'233,30,99':roleColor==='#2979FF'?'41,121,255':'0,230,118'}, 0.1)`, border: `1px solid ${roleColor}`, color: roleColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.8rem' }}>
+                                                    {staff.avatar}
+                                                </div>
+                                                <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '0.85rem' }}>{staff.name}</div>
+                                            </div>
+                                        </td>
+                                        <td style={{ padding: '12px 20px', color: roleColor, fontSize: '0.85rem' }}>{staff.role}</td>
+                                        <td style={{ padding: '12px 20px', color: '#aaa', fontSize: '0.85rem' }}>20:00</td>
+                                        <td style={{ padding: '12px 20px', color: '#aaa', fontSize: '0.85rem' }}>{staff.zone || 'Pending'}</td>
+                                        <td style={{ padding: '12px 20px' }}>
+                                            <span style={{ color: staff.upcomingStatus === 'Confirmed' ? '#00E676' : staff.upcomingStatus === 'Pending' ? '#FFC107' : '#FF3D00', fontSize: '0.8rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                {staff.upcomingStatus === 'Confirmed' ? 'Confirmed ✓' : staff.upcomingStatus === 'Pending' ? 'Pending ⏳' : 'Unconfirmed ✗'}
+                                            </span>
+                                        </td>
+                                        <td style={{ padding: '12px 20px', textAlign: 'right' }}>
+                                            <div style={{ position: 'relative', display: 'inline-block' }}>
+                                                <button onClick={() => setOverflowMenu(overflowMenu === staff.id + 'up' ? null : staff.id + 'up')} className="action-btn" style={{ background: 'transparent', border: 'none', padding: '6px', color: '#666', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><MoreHorizontal size={16} /></button>
+                                                {overflowMenu === staff.id + 'up' && (
+                                                    <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '8px', width: '180px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '12px', padding: '8px', zIndex: 10, boxShadow: '0 10px 30px rgba(0,0,0,0.5)', textAlign: 'left' }}>
+                                                        <button onClick={() => { setOverflowMenu(null); showToast('Reminder Sent', 'success'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#2979FF', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px', fontWeight: 'bold' }}>Send Reminder</button>
+                                                        <button onClick={() => { setOverflowMenu(null); showToast('Opening Zone Editor'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#fff', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>Edit Zone Assignment</button>
+                                                        <button onClick={() => { setOverflowMenu(null); showToast('Removed from Roster', 'error'); }} style={{ width: '100%', background: 'none', border: 'none', color: '#FF3D00', textAlign: 'left', padding: '8px', fontSize: '0.8rem', cursor: 'pointer', borderRadius: '6px' }}>Remove from Roster</button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                            {/* Add to Upcoming Row */}
+                            <tr>
+                                <td colSpan="6" style={{ padding: '16px 20px' }}>
+                                    <button onClick={() => setAddStaffModal(true)} style={{ width: '100%', padding: '12px', background: 'transparent', border: '1px dashed rgba(255,255,255,0.2)', borderRadius: '8px', color: '#888', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.85rem' }} className="add-staff-btn">
+                                        <Plus size={16} /> Add to Upcoming Roster
+                                    </button>
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
+
+            {/* MODALS */}
+            
+            {/* Reassign Modal */}
+            {reassignModal && (
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="glass-card" style={{ background: '#1a1a1a', padding: '24px', borderRadius: '16px', width: '400px', border: '1px solid #333' }}>
+                        <h3 style={{ marginTop: 0, color: '#fff' }}>Reassign Staff</h3>
+                        <div style={{ color: '#aaa', marginBottom: '16px', fontSize: '0.9rem' }}>{reassignModal.name} · <span style={{ color: getRoleColor(reassignModal.role) }}>{reassignModal.role}</span> · Current: {reassignModal.zone || 'None'}</div>
+                        
+                        <div style={{ marginBottom: '16px' }}>
+                            <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Reassign To</label>
+                            <select id="reassignSelect" style={{ width: '100%', padding: '10px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none' }}>
+                                {mockZones.map(z => <option key={z.name} value={z.name}>{z.name} ({z.curr}/{z.req} Staff)</option>)}
+                            </select>
+                        </div>
+                        
+                        <div style={{ marginBottom: '16px' }}>
+                            <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Reason (Optional)</label>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                {['Understaffed Zone', 'VIP Request', 'Break Cover', 'Incident Response'].map(r => (
+                                    <button key={r} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#ccc', padding: '6px 12px', borderRadius: '16px', fontSize: '0.75rem', cursor: 'pointer' }}>{r}</button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px' }}>
+                            <input type="checkbox" id="notifyStaff" defaultChecked style={{ cursor: 'pointer' }} />
+                            <label htmlFor="notifyStaff" style={{ color: '#888', fontSize: '0.85rem', cursor: 'pointer' }}>Notify staff on ServiceHUB</label>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '12px' }}>
+                            <button onClick={() => setReassignModal(null)} style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid #333', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
+                            <button onClick={() => {
+                                const newZone = document.getElementById('reassignSelect').value;
+                                actions.updateStaff(reassignModal.id, { zone: newZone });
+                                setReassignModal(null);
+                                showToast(`Moved ${reassignModal.name} to ${newZone}`);
+                            }} style={{ flex: 1, padding: '10px', background: '#E91E63', border: 'none', color: '#fff', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Confirm Reassign</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Break Modal */}
+            {breakModal && (
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="glass-card" style={{ background: '#1a1a1a', padding: '24px', borderRadius: '16px', width: '350px', border: '1px solid #333' }}>
+                        <h3 style={{ marginTop: 0, color: '#fff' }}>Start Break</h3>
+                        <div style={{ color: '#aaa', marginBottom: '16px', fontSize: '0.9rem' }}>{breakModal.name}</div>
+                        
+                        <div style={{ marginBottom: '16px' }}>
+                            <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Break Type</label>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                {['Standard 15m', 'Extended 30m', 'Custom'].map((t, i) => (
+                                    <button key={t} style={{ flex: 1, background: i===0?'rgba(255,193,7,0.1)':'rgba(255,255,255,0.05)', border: i===0?'1px solid rgba(255,193,7,0.3)':'1px solid rgba(255,255,255,0.1)', color: i===0?'#FFC107':'#ccc', padding: '8px', borderRadius: '8px', fontSize: '0.75rem', cursor: 'pointer' }}>{t}</button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div style={{ marginBottom: '24px' }}>
+                            <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Start Time</label>
+                            <input type="time" defaultValue={new Date().toTimeString().slice(0,5)} style={{ width: '100%', padding: '10px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none' }} />
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '12px' }}>
+                            <button onClick={() => setBreakModal(null)} style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid #333', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
+                            <button onClick={() => {
+                                actions.updateStaff(breakModal.id, { status: 'On Break' });
+                                setBreakModal(null);
+                                showToast(`${breakModal.name} is on break`);
+                            }} style={{ flex: 1, padding: '10px', background: '#FFC107', border: 'none', color: '#000', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Start Break</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Message Modal */}
+            {messageModal && (
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="glass-card" style={{ background: '#1a1a1a', padding: '24px', borderRadius: '16px', width: '400px', border: '1px solid #333' }}>
+                        <h3 style={{ marginTop: 0, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}><MessageSquare size={18} /> Message Staff</h3>
+                        <div style={{ color: '#fff', marginBottom: '16px', fontSize: '0.9rem', background: 'rgba(255,255,255,0.05)', padding: '10px', borderRadius: '8px' }}>To: <strong>{messageModal.name}</strong></div>
+                        
+                        <div style={{ marginBottom: '16px' }}>
+                            <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Priority</label>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                                <button style={{ flex: 1, background: 'rgba(41,121,255,0.1)', border: '1px solid rgba(41,121,255,0.3)', color: '#2979FF', padding: '8px', borderRadius: '8px', fontSize: '0.75rem', cursor: 'pointer' }}>Info</button>
+                                <button style={{ flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#ccc', padding: '8px', borderRadius: '8px', fontSize: '0.75rem', cursor: 'pointer' }}>Urgent</button>
+                            </div>
+                        </div>
+
+                        <textarea rows="4" placeholder="Type message..." style={{ width: '100%', padding: '12px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none', marginBottom: '12px', resize: 'none' }}></textarea>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '24px' }}>
+                            {['Report to post', 'Break approved', 'Zone change incoming', 'Manager needs you'].map(t => (
+                                <button key={t} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#ccc', padding: '4px 10px', borderRadius: '12px', fontSize: '0.7rem', cursor: 'pointer' }}>{t}</button>
+                            ))}
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '12px' }}>
+                            <button onClick={() => setMessageModal(null)} style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid #333', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
+                            <button onClick={() => { setMessageModal(null); showToast(`Message sent to ${messageModal.name}`); }} style={{ flex: 1, padding: '10px', background: '#2979FF', border: 'none', color: '#fff', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Send Message</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Publish Confirmation Modal */}
+            {publishModal && (
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="glass-card" style={{ background: '#1a1a1a', padding: '24px', borderRadius: '16px', width: '400px', border: '1px solid #333', textAlign: 'center' }}>
+                        <div style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'rgba(233,30,99,0.1)', color: '#E91E63', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+                            <CheckCircle size={32} />
+                        </div>
+                        <h3 style={{ marginTop: 0, color: '#fff', marginBottom: '12px' }}>Publish Upcoming Roster?</h3>
+                        <p style={{ color: '#aaa', fontSize: '0.9rem', marginBottom: '24px', lineHeight: '1.5' }}>
+                            You are about to notify {upcomingStaff.length} staff members of their upcoming shift.<br />
+                            {hasUnconfirmed && <span style={{ color: '#FFC107', display: 'block', marginTop: '8px' }}>⚠ Warning: {unconfirmedCount} staff member{unconfirmedCount > 1 ? 's have' : ' has'} not confirmed.</span>}
+                        </p>
+                        <div style={{ display: 'flex', gap: '12px' }}>
+                            <button onClick={() => setPublishModal(false)} style={{ flex: 1, padding: '12px', background: 'transparent', border: '1px solid #333', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
+                            <button onClick={handlePublishRoster} style={{ flex: 1, padding: '12px', background: '#E91E63', border: 'none', color: '#fff', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Confirm & Publish</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Add Staff to Upcoming Roster Modal */}
+            {addStaffModal && (
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="glass-card" style={{ background: '#1a1a1a', padding: '24px', borderRadius: '16px', width: '500px', border: '1px solid #333', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }}>
+                        <h3 style={{ marginTop: 0, color: '#fff', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>Add Staff to Night Shift</h3>
+                        <div style={{ color: '#888', fontSize: '0.85rem', marginBottom: '20px' }}>20:00–08:00 · Add extra coverage</div>
+                        
+                        <div style={{ marginBottom: '16px', display: 'flex', gap: '12px' }}>
+                            <div style={{ flex: 1 }}>
+                                <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '6px' }}>Assign Zone</label>
+                                <select value={addStaffZone} onChange={(e) => setAddStaffZone(e.target.value)} style={{ width: '100%', padding: '10px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none' }}>
+                                    <option value="" disabled>Select Zone...</option>
+                                    {mockZones.map(z => <option key={z.name} value={z.name}>{z.name} · {z.nightAssigned}/{z.req} assigned</option>)}
+                                </select>
+                            </div>
+                            <div style={{ width: '120px' }}>
+                                <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '6px' }}>Scheduled In</label>
+                                <input type="time" value={addStaffTime} onChange={(e) => setAddStaffTime(e.target.value)} style={{ width: '100%', padding: '10px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none' }} />
+                            </div>
+                        </div>
+
+                        <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '6px' }}>Select Staff</label>
+                        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                            {['All', 'Valet', 'Security', 'Maintenance', 'Service'].map(r => (
+                                <button key={r} onClick={() => setAddStaffRoleFilter(r)} style={{ padding: '4px 10px', borderRadius: '12px', background: addStaffRoleFilter === r ? 'rgba(255,255,255,0.1)' : 'transparent', border: addStaffRoleFilter === r ? '1px solid #fff' : '1px solid rgba(255,255,255,0.1)', color: addStaffRoleFilter === r ? '#fff' : '#888', fontSize: '0.75rem', cursor: 'pointer' }}>{r}</button>
+                            ))}
+                        </div>
+                        <div style={{ position: 'relative', marginBottom: '12px' }}>
+                            <Search size={14} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#666' }} />
+                            <input type="text" placeholder="Search staff..." value={addStaffSearch} onChange={(e) => setAddStaffSearch(e.target.value)} style={{ width: '100%', padding: '10px 10px 10px 36px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none', fontSize: '0.85rem' }} />
+                        </div>
+
+                        <div style={{ flex: 1, overflowY: 'auto', background: 'rgba(0,0,0,0.3)', borderRadius: '8px', border: '1px solid #333', minHeight: '150px', maxHeight: '250px', marginBottom: '20px' }}>
+                            {availableStaff.length > 0 ? availableStaff.map(s => {
+                                const roleColor = getRoleColor(s.role);
+                                const isChecked = selectedStaffIds.includes(s.id);
+                                return (
+                                    <div key={s.id} onClick={() => setSelectedStaffIds(prev => isChecked ? prev.filter(id => id !== s.id) : [...prev, s.id])} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderBottom: '1px solid #222', cursor: 'pointer', background: isChecked ? 'rgba(255,255,255,0.05)' : 'transparent' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                            <input type="checkbox" checked={isChecked} readOnly style={{ cursor: 'pointer' }} />
+                                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: `rgba(${roleColor==='#E91E63'?'233,30,99':roleColor==='#2979FF'?'41,121,255':'0,230,118'}, 0.1)`, border: `1px solid ${roleColor}`, color: roleColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.8rem' }}>{s.avatar}</div>
+                                            <div>
+                                                <div style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 'bold' }}>{s.name}</div>
+                                                <div style={{ color: '#888', fontSize: '0.75rem' }}>EMP-{400+s.id} · <span style={{ color: roleColor }}>{s.role}</span></div>
+                                            </div>
+                                        </div>
+                                        <span style={{ fontSize: '0.7rem', padding: '4px 8px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', color: '#aaa' }}>{s.status === 'Offline' ? 'Off Duty' : 'Available'}</span>
+                                    </div>
+                                );
+                            }) : <div style={{ padding: '20px', textAlign: 'center', color: '#666', fontSize: '0.85rem' }}>No matching staff found.</div>}
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px' }}>
+                            <input type="checkbox" id="notifyUpcoming" defaultChecked style={{ cursor: 'pointer' }} />
+                            <label htmlFor="notifyUpcoming" style={{ color: '#888', fontSize: '0.85rem', cursor: 'pointer' }}>Notify employee on ServiceHUB</label>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '12px' }}>
+                            <button onClick={() => setAddStaffModal(false)} style={{ flex: 1, padding: '12px', background: 'transparent', border: '1px solid #333', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
+                            <button 
+                                onClick={() => {
+                                    if (selectedStaffIds.length === 0) return showToast('Please select staff first', 'error');
+                                    if (!addStaffZone) return showToast('Please select a zone', 'error');
+                                    
+                                    const newlyAdded = allStaff.filter(s => selectedStaffIds.includes(s.id)).map(s => ({
+                                        ...s,
+                                        zone: addStaffZone,
+                                        upcomingStatus: 'Pending'
+                                    }));
+                                    setUpcomingStaff([...upcomingStaff, ...newlyAdded]);
+                                    setSelectedStaffIds([]);
+                                    setAddStaffZone('');
+                                    setAddStaffSearch('');
+                                    setAddStaffModal(false);
+                                    showToast(`${newlyAdded.length} staff added to roster`);
+                                }} 
+                                style={{ flex: 1, padding: '12px', background: '#E91E63', border: 'none', color: '#fff', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}
+                            >Add to Roster</button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* TOAST NOTIFICATION */}
             {toast && (
@@ -513,6 +881,8 @@ const ShiftRoster = () => {
                 .action-btn { transition: all 0.2s ease; }
                 .roster-row:hover { background: rgba(255,255,255,0.03) !important; }
                 .add-staff-btn:hover { background: rgba(255,255,255,0.15) !important; border-color: rgba(255,255,255,0.5) !important; }
+                
+                .publish-btn-container:hover .publish-tooltip { opacity: 1 !important; }
             `}</style>
 
         </div>
