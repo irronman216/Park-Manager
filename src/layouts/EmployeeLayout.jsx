@@ -128,11 +128,12 @@ const EmployeeLayout = () => {
                         <div style={{
                             opacity: isCollapsed ? 0 : 1,
                             transition: 'all 0.3s ease',
-                            maxWidth: isCollapsed ? 0 : '200px',
+                            maxWidth: isCollapsed ? 0 : '140px',
                             overflow: 'hidden',
-                            whiteSpace: 'nowrap'
+                            whiteSpace: 'nowrap',
+                            textOverflow: 'ellipsis'
                         }}>
-                            <h2 style={{ fontSize: '1.2rem', fontWeight: 'bold', color: roleColor }}>{roleTitle}</h2>
+                            <h2 style={{ fontSize: '1.1rem', fontWeight: 'bold', color: roleColor, margin: 0, textOverflow: 'ellipsis', overflow: 'hidden' }} title={roleTitle}>{roleTitle}</h2>
                         </div>
                     </div>
 
@@ -259,7 +260,7 @@ const EmployeeLayout = () => {
             </aside>
 
             {/* Main Content */}
-            <main style={{ flex: 1, padding: '2rem', overflowY: 'auto', position: 'relative' }}>
+            <main style={{ flex: 1, padding: '2rem', overflowY: 'auto', overflowX: 'auto', minWidth: 0, position: 'relative' }}>
                 <Outlet />
             </main>
         </div>
