@@ -23,6 +23,12 @@ const ShiftRoster = () => {
     const [messageModal, setMessageModal] = useState(null);
     const [overflowMenu, setOverflowMenu] = useState(null);
     
+    // Modal Interaction States
+    const [breakType, setBreakType] = useState('Standard 15m');
+    const [reassignReason, setReassignReason] = useState([]);
+    const [messagePriority, setMessagePriority] = useState('Info');
+    const [messageText, setMessageText] = useState('');
+    
     // Publish State
     const [publishModal, setPublishModal] = useState(false);
     const [isPublished, setIsPublished] = useState(false);
@@ -369,7 +375,7 @@ const ShiftRoster = () => {
                                                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                                                     {shiftView === 'live' ? (
                                                         <>
-                                                            <button onClick={() => setReassignModal(staff)} className="action-btn" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title="Reassign Zone"><RefreshCw size={14} /></button>
+                                                            <button onClick={() => { setReassignModal(staff); setReassignReason([]); }} className="action-btn" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title="Reassign Zone"><RefreshCw size={14} /></button>
                                                             <button 
                                                                 onClick={() => {
                                                                     if (isOnBreak) {
@@ -377,6 +383,7 @@ const ShiftRoster = () => {
                                                                         showToast(`Ended break for ${staff.name}`, 'success');
                                                                     } else {
                                                                         setBreakModal(staff);
+                                                                        setBreakType('Standard 15m');
                                                                     }
                                                                 }}
                                                                 className="action-btn"
@@ -385,7 +392,7 @@ const ShiftRoster = () => {
                                                                 <Coffee size={14} />
                                                                 {isOnBreak && <span style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>End Break</span>}
                                                             </button>
-                                                            <button onClick={() => setMessageModal(staff)} className="action-btn" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title="Message"><MessageSquare size={14} /></button>
+                                                            <button onClick={() => { setMessageModal(staff); setMessagePriority('Info'); setMessageText(''); }} className="action-btn" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px', borderRadius: '8px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center' }} title="Message"><MessageSquare size={14} /></button>
                                                         </>
                                                     ) : null}
                                                     
@@ -676,9 +683,12 @@ const ShiftRoster = () => {
                         <div style={{ marginBottom: '16px' }}>
                             <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Reason (Optional)</label>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                                {['Understaffed Zone', 'VIP Request', 'Break Cover', 'Incident Response'].map(r => (
-                                    <button key={r} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#ccc', padding: '6px 12px', borderRadius: '16px', fontSize: '0.75rem', cursor: 'pointer' }}>{r}</button>
-                                ))}
+                                {['Understaffed Zone', 'VIP Request', 'Break Cover', 'Incident Response'].map(r => {
+                                    const isSelected = reassignReason.includes(r);
+                                    return (
+                                        <button key={r} onClick={() => setReassignReason(prev => isSelected ? prev.filter(x => x !== r) : [...prev, r])} style={{ background: isSelected ? 'rgba(233,30,99,0.15)' : 'rgba(255,255,255,0.05)', border: isSelected ? '1px solid #E91E63' : '1px solid rgba(255,255,255,0.1)', color: isSelected ? '#fff' : '#ccc', padding: '6px 12px', borderRadius: '16px', fontSize: '0.75rem', cursor: 'pointer', transition: 'all 0.2s' }}>{r}</button>
+                                    );
+                                })}
                             </div>
                         </div>
 
@@ -710,16 +720,26 @@ const ShiftRoster = () => {
                         <div style={{ marginBottom: '16px' }}>
                             <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Break Type</label>
                             <div style={{ display: 'flex', gap: '8px' }}>
-                                {['Standard 15m', 'Extended 30m', 'Custom'].map((t, i) => (
-                                    <button key={t} style={{ flex: 1, background: i===0?'rgba(255,193,7,0.1)':'rgba(255,255,255,0.05)', border: i===0?'1px solid rgba(255,193,7,0.3)':'1px solid rgba(255,255,255,0.1)', color: i===0?'#FFC107':'#ccc', padding: '8px', borderRadius: '8px', fontSize: '0.75rem', cursor: 'pointer' }}>{t}</button>
-                                ))}
+                                {['Standard 15m', 'Extended 30m', 'Custom'].map((t) => {
+                                    const isSelected = breakType === t;
+                                    return (
+                                        <button key={t} onClick={() => setBreakType(t)} style={{ flex: 1, background: isSelected ? 'rgba(255,193,7,0.1)' : 'rgba(255,255,255,0.05)', border: isSelected ? '1px solid rgba(255,193,7,0.3)' : '1px solid rgba(255,255,255,0.1)', color: isSelected ? '#FFC107' : '#ccc', padding: '8px', borderRadius: '8px', fontSize: '0.75rem', cursor: 'pointer', transition: 'all 0.2s' }}>{t}</button>
+                                    );
+                                })}
                             </div>
                         </div>
 
-                        <div style={{ marginBottom: '24px' }}>
+                        <div style={{ marginBottom: breakType === 'Custom' ? '16px' : '24px' }}>
                             <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Start Time</label>
                             <input type="time" defaultValue={new Date().toTimeString().slice(0,5)} style={{ width: '100%', padding: '10px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none' }} />
                         </div>
+
+                        {breakType === 'Custom' && (
+                            <div style={{ marginBottom: '24px' }}>
+                                <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Duration (minutes)</label>
+                                <input type="number" min="5" max="120" defaultValue="45" style={{ width: '100%', padding: '10px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none' }} />
+                            </div>
+                        )}
 
                         <div style={{ display: 'flex', gap: '12px' }}>
                             <button onClick={() => setBreakModal(null)} style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid #333', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>Cancel</button>
@@ -743,16 +763,16 @@ const ShiftRoster = () => {
                         <div style={{ marginBottom: '16px' }}>
                             <label style={{ display: 'block', color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>Priority</label>
                             <div style={{ display: 'flex', gap: '8px' }}>
-                                <button style={{ flex: 1, background: 'rgba(41,121,255,0.1)', border: '1px solid rgba(41,121,255,0.3)', color: '#2979FF', padding: '8px', borderRadius: '8px', fontSize: '0.75rem', cursor: 'pointer' }}>Info</button>
-                                <button style={{ flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#ccc', padding: '8px', borderRadius: '8px', fontSize: '0.75rem', cursor: 'pointer' }}>Urgent</button>
+                                <button onClick={() => setMessagePriority('Info')} style={{ flex: 1, background: messagePriority === 'Info' ? 'rgba(41,121,255,0.1)' : 'rgba(255,255,255,0.05)', border: messagePriority === 'Info' ? '1px solid rgba(41,121,255,0.3)' : '1px solid rgba(255,255,255,0.1)', color: messagePriority === 'Info' ? '#2979FF' : '#ccc', padding: '8px', borderRadius: '8px', fontSize: '0.75rem', cursor: 'pointer', transition: 'all 0.2s' }}>Info</button>
+                                <button onClick={() => setMessagePriority('Urgent')} style={{ flex: 1, background: messagePriority === 'Urgent' ? 'rgba(255,61,0,0.1)' : 'rgba(255,255,255,0.05)', border: messagePriority === 'Urgent' ? '1px solid rgba(255,61,0,0.3)' : '1px solid rgba(255,255,255,0.1)', color: messagePriority === 'Urgent' ? '#FF3D00' : '#ccc', padding: '8px', borderRadius: '8px', fontSize: '0.75rem', cursor: 'pointer', transition: 'all 0.2s' }}>Urgent</button>
                             </div>
                         </div>
 
-                        <textarea rows="4" placeholder="Type message..." style={{ width: '100%', padding: '12px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none', marginBottom: '12px', resize: 'none' }}></textarea>
+                        <textarea rows="4" placeholder="Type message..." value={messageText} onChange={(e) => setMessageText(e.target.value)} style={{ width: '100%', padding: '12px', background: '#0a0a0a', border: '1px solid #333', color: '#fff', borderRadius: '8px', outline: 'none', marginBottom: '12px', resize: 'none' }}></textarea>
 
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '24px' }}>
                             {['Report to post', 'Break approved', 'Zone change incoming', 'Manager needs you'].map(t => (
-                                <button key={t} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#ccc', padding: '4px 10px', borderRadius: '12px', fontSize: '0.7rem', cursor: 'pointer' }}>{t}</button>
+                                <button key={t} onClick={() => setMessageText(prev => prev ? `${prev} ${t}` : t)} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#ccc', padding: '4px 10px', borderRadius: '12px', fontSize: '0.7rem', cursor: 'pointer', transition: 'all 0.2s' }}>{t}</button>
                             ))}
                         </div>
 
