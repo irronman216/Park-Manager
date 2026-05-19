@@ -21,6 +21,7 @@ const StaffPerformance = () => {
     const [profileTab, setProfileTab] = useState('Overview');
     const [chartMetric, setChartMetric] = useState('Rating');
     const [toast, setToast] = useState(null);
+    const [showDatePicker, setShowDatePicker] = useState(false);
 
     const showToast = (msg, type = 'success') => {
         setToast({ msg, type });
@@ -97,6 +98,31 @@ const StaffPerformance = () => {
         );
     };
 
+    const getChartPoints = (role) => {
+        const offset = period === 'Today' ? 5 : period === 'This Month' ? -5 : 0;
+        let pointsArray = [];
+        for (let i=0; i<6; i++) {
+            const x = [0, 20, 40, 60, 80, 100][i];
+            let y;
+            if (chartMetric === 'Rating') {
+                if (role === 'Valet') y = [50, 40, 45, 30, 35, 20][i];
+                else if (role === 'Security') y = [60, 55, 60, 50, 45, 50][i];
+                else y = [30, 25, 35, 20, 15, 10][i];
+            } else if (chartMetric === 'Attendance') {
+                if (role === 'Valet') y = [20, 30, 25, 10, 15, 5][i];
+                else if (role === 'Security') y = [30, 25, 40, 20, 35, 15][i];
+                else y = [10, 20, 15, 5, 25, 30][i];
+            } else { // Tasks
+                if (role === 'Valet') y = [80, 70, 75, 60, 65, 50][i];
+                else if (role === 'Security') y = [90, 85, 90, 80, 75, 80][i];
+                else y = [60, 55, 65, 50, 45, 40][i];
+            }
+            y += offset;
+            pointsArray.push(`${x},${y}`);
+        }
+        return pointsArray.join(' ');
+    };
+
     return (
         <div className="animate-fade-in" style={{ paddingBottom: '60px' }}>
 
@@ -110,10 +136,28 @@ const StaffPerformance = () => {
                     <p style={{ color: '#888', margin: 0, fontSize: '1rem' }}>Team ratings, attendance, and productivity insights</p>
                 </div>
 
-                <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '12px', padding: '4px', display: 'flex' }}>
-                    {['Today', 'This Week', 'This Month', 'Custom Range'].map(p => (
-                        <button key={p} onClick={() => setPeriod(p)} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: period === p ? '#fff' : 'transparent', color: period === p ? '#000' : '#888', fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s', fontSize: '0.85rem' }}>{p}</button>
-                    ))}
+                <div style={{ position: 'relative' }}>
+                    <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '12px', padding: '4px', display: 'flex' }}>
+                        {['Today', 'This Week', 'This Month', 'Custom Range'].map(p => (
+                            <button key={p} onClick={() => { setPeriod(p); if (p === 'Custom Range') setShowDatePicker(!showDatePicker); else setShowDatePicker(false); }} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: period === p ? '#fff' : 'transparent', color: period === p ? '#000' : '#888', fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s', fontSize: '0.85rem' }}>{p}</button>
+                        ))}
+                    </div>
+                    {showDatePicker && (
+                        <div style={{ position: 'absolute', top: '100%', right: 0, marginTop: '8px', background: '#111', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '16px', zIndex: 100, boxShadow: '0 10px 30px rgba(0,0,0,0.5)', width: '250px' }}>
+                            <h4 style={{ margin: '0 0 12px 0', color: '#fff', fontSize: '0.9rem' }}>Select Custom Range</h4>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                <div>
+                                    <label style={{ color: '#888', fontSize: '0.75rem', display: 'block', marginBottom: '4px' }}>Start Date</label>
+                                    <input type="date" style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '8px', borderRadius: '6px', outline: 'none', colorScheme: 'dark' }} defaultValue="2026-05-01" />
+                                </div>
+                                <div>
+                                    <label style={{ color: '#888', fontSize: '0.75rem', display: 'block', marginBottom: '4px' }}>End Date</label>
+                                    <input type="date" style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '8px', borderRadius: '6px', outline: 'none', colorScheme: 'dark' }} defaultValue="2026-05-19" />
+                                </div>
+                                <button onClick={() => { setShowDatePicker(false); showToast('Date range applied'); }} style={{ marginTop: '8px', background: '#E91E63', color: '#fff', border: 'none', padding: '8px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>Apply Filter</button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -329,34 +373,40 @@ const StaffPerformance = () => {
                         </div>
 
                         {/* MOCK SVG LINE CHART */}
-                        <div style={{ width: '100%', position: 'relative', paddingBottom: '32px' }}>
-                            <div style={{ height: '180px', position: 'relative' }}>
+                        <div style={{ display: 'flex', gap: '12px', paddingBottom: '32px', position: 'relative' }}>
+                            {/* Y-axis labels */}
+                            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: '#666', fontSize: '0.7rem', height: '180px', textAlign: 'right' }}>
+                                {chartMetric === 'Rating' ? (
+                                    <><span>5.0 ★</span><span>4.5 ★</span><span>4.0 ★</span><span>3.5 ★</span><span>3.0 ★</span></>
+                                ) : chartMetric === 'Attendance' ? (
+                                    <><span>100 %</span><span>95 %</span><span>90 %</span><span>85 %</span><span>80 %</span></>
+                                ) : (
+                                    <><span>200</span><span>150</span><span>100</span><span>50</span><span>0</span></>
+                                )}
+                            </div>
+                            
+                            <div style={{ flex: 1, position: 'relative', height: '180px' }}>
                                 {/* Grid lines */}
                                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, borderTop: '1px dashed rgba(255,255,255,0.1)' }}></div>
                                 <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, borderTop: '1px dashed rgba(255,255,255,0.1)' }}></div>
                                 <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, borderTop: '1px dashed rgba(255,255,255,0.1)' }}></div>
 
                                 <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100" style={{ overflow: 'visible' }}>
-                                    {/* Valet - Pink */}
-                                    <polyline points="0,50 20,40 40,45 60,30 80,35 100,20" fill="none" stroke="#E91E63" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                    {/* Security - Blue */}
-                                    <polyline points="0,60 20,55 40,60 60,50 80,45 100,50" fill="none" stroke="#2979FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                    {/* Service - Green */}
-                                    <polyline points="0,30 20,25 40,35 60,20 80,15 100,10" fill="none" stroke="#00E676" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                    {/* Lines */}
+                                    <polyline points={getChartPoints('Valet')} fill="none" stroke="#E91E63" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'all 0.3s ease' }} />
+                                    <polyline points={getChartPoints('Security')} fill="none" stroke="#2979FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'all 0.3s ease' }} />
+                                    <polyline points={getChartPoints('Service')} fill="none" stroke="#00E676" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transition: 'all 0.3s ease' }} />
                                     
                                     {/* Dots for better visibility */}
                                     {[0, 20, 40, 60, 80, 100].map((x, i) => {
-                                        // Simple deterministic modification based on period for visual change
-                                        const valetY = [50, 40, 45, 30, 35, 20][i];
-                                        const secY = [60, 55, 60, 50, 45, 50][i];
-                                        const srvY = [30, 25, 35, 20, 15, 10][i];
-                                        
-                                        const offset = period === 'Today' ? 5 : period === 'This Month' ? -5 : 0;
+                                        const valetY = parseFloat(getChartPoints('Valet').split(' ')[i].split(',')[1]);
+                                        const secY = parseFloat(getChartPoints('Security').split(' ')[i].split(',')[1]);
+                                        const srvY = parseFloat(getChartPoints('Service').split(' ')[i].split(',')[1]);
                                         return (
                                             <g key={i}>
-                                                <circle cx={x} cy={valetY + offset} r="1.5" fill="#E91E63" />
-                                                <circle cx={x} cy={secY - offset} r="1.5" fill="#2979FF" />
-                                                <circle cx={x} cy={srvY + offset} r="1.5" fill="#00E676" />
+                                                <circle cx={x} cy={valetY} r="1.5" fill="#E91E63" style={{ transition: 'all 0.3s ease' }} />
+                                                <circle cx={x} cy={secY} r="1.5" fill="#2979FF" style={{ transition: 'all 0.3s ease' }} />
+                                                <circle cx={x} cy={srvY} r="1.5" fill="#00E676" style={{ transition: 'all 0.3s ease' }} />
                                             </g>
                                         );
                                     })}
@@ -364,7 +414,7 @@ const StaffPerformance = () => {
                             </div>
 
                             {/* X-axis labels */}
-                            <div style={{ position: 'absolute', bottom: '8px', left: 0, right: 0, display: 'flex', justifyContent: 'space-between', color: '#666', fontSize: '0.7rem' }}>
+                            <div style={{ position: 'absolute', bottom: '8px', left: '42px', right: 0, display: 'flex', justifyContent: 'space-between', color: '#666', fontSize: '0.7rem' }}>
                                 <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
                             </div>
                         </div>
@@ -496,7 +546,7 @@ const StaffPerformance = () => {
                                 </div>
                             ))}
                         </div>
-                        <button style={{ width: '100%', marginTop: '16px', padding: '10px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', fontSize: '0.8rem', cursor: 'pointer' }} className="btn-hover">View All Reviews</button>
+                        <button onClick={() => showToast('Opening all reviews...')} style={{ width: '100%', marginTop: '16px', padding: '10px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', fontSize: '0.8rem', cursor: 'pointer' }} className="btn-hover">View All Reviews</button>
                     </div>
 
                 </div>
