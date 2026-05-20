@@ -138,6 +138,11 @@ export default function BroadcastCenter() {
     
     const [historySearch, setHistorySearch] = useState('');
     const [historyFilter, setHistoryFilter] = useState('All');
+    const [chartFilter, setChartFilter] = useState('7 Days');
+    
+    const [scheduledList, setScheduledList] = useState(scheduledData);
+    const [templates, setTemplates] = useState(templatesData);
+    const [selectedHistory, setSelectedHistory] = useState(null);
 
     const showMsg = (msg, type = 'success') => {
         setToast({ msg, type });
@@ -179,6 +184,43 @@ export default function BroadcastCenter() {
         setScheduleMode('Now'); setScheduleTime('');
     };
 
+    const handleNewBroadcast = () => {
+        resetComposer();
+        setActiveTab('Compose & Send');
+        setTimeout(() => {
+            document.getElementById('send-broadcast-btn')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+    };
+
+    const handleEditScheduled = (row) => {
+        setActiveTab('Compose & Send');
+        setTitle(row.title);
+        setMsgType(row.type);
+        setPriority(row.severity);
+        setSelectedRoles(row.audience.roles);
+        setSelectedZones(row.audience.zones);
+        setScheduleMode('Later');
+        setScheduleTime('');
+        setTimeout(() => {
+            document.getElementById('send-broadcast-btn')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+    };
+
+    const handleCancelScheduled = (id) => {
+        setScheduledList(prev => prev.map(s => s.id === id ? { ...s, status: 'Cancelled' } : s));
+        showMsg('Broadcast Cancelled', 'error');
+    };
+
+    const handleSendNowScheduled = (id) => {
+        setScheduledList(prev => prev.filter(s => s.id !== id));
+        showMsg('Broadcast Sent!');
+    };
+
+    const handleDeleteTemplate = (id) => {
+        setTemplates(prev => prev.filter(t => t.id !== id));
+        showMsg('Template deleted', 'error');
+    };
+
     const applyTemplate = (t) => {
         setMsgType(t.type);
         setTitle(t.name);
@@ -199,6 +241,12 @@ export default function BroadcastCenter() {
         const matchFilter = historyFilter === 'All' || h.severity === historyFilter;
         return matchSearch && matchFilter;
     });
+
+    const getFilteredChartData = () => {
+        if (chartFilter === '7 Days') return reachChartData.slice(-7);
+        if (chartFilter === '30 Days') return reachChartData;
+        return reachChartData.slice(-14); // This Month mock
+    };
 
     return (
         <div className="animate-fade-in" style={{ paddingBottom: '60px', color: '#fff', fontFamily: 'Inter, sans-serif' }}>
@@ -234,10 +282,10 @@ export default function BroadcastCenter() {
                     <span style={{ background: 'rgba(233, 30, 99, 0.1)', color: '#E91E63', padding: '4px 10px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold', border: '1px solid rgba(233, 30, 99, 0.2)' }}>ON DUTY: MANAGER</span>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
-                    <button onClick={() => showMsg('Exporting Log...')} style={{ padding: '10px 16px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold' }} className="btn-hover">
+                    <button onClick={() => setModal('export_log')} style={{ padding: '10px 16px', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', fontSize: '0.9rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold' }} className="btn-hover">
                         <Download size={16}/> Export Log
                     </button>
-                    <button onClick={() => setActiveTab('Compose & Send')} style={{ background: '#E91E63', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', boxShadow: '0 0 15px rgba(233, 30, 99, 0.4)' }} className="btn-hover pulse-button">
+                    <button onClick={handleNewBroadcast} style={{ background: '#E91E63', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', boxShadow: '0 0 15px rgba(233, 30, 99, 0.4)' }} className="btn-hover pulse-button">
                         <Plus size={18} /> New Broadcast
                     </button>
                 </div>
@@ -313,7 +361,7 @@ export default function BroadcastCenter() {
                             <div style={{ marginBottom: '24px' }}>
                                 <div style={{ fontSize: '0.85rem', color: '#888', fontWeight: 'bold', marginBottom: '12px' }}>Quick Templates</div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                                    {templatesData.slice(0, 6).map(t => (
+                                    {templates.slice(0, 6).map(t => (
                                         <button key={t.id} onClick={() => applyTemplate(t)} style={{ padding: '6px 12px', borderRadius: '20px', border: '1px dashed rgba(255,255,255,0.2)', background: 'transparent', color: '#ccc', fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }} className="btn-hover"><span style={{ fontSize: '0.9rem' }}>{t.icon}</span> {t.name}</button>
                                     ))}
                                 </div>
@@ -350,7 +398,7 @@ export default function BroadcastCenter() {
                                 </div>
                             </div>
 
-                            <button onClick={handleSend} disabled={!title || !message || estimatedReach === 0} title={(!title || !message || estimatedReach === 0) ? "Select an audience and write a message to send" : ""} style={{ width: '100%', padding: '16px', background: priority === 'Critical' ? '#FF3D00' : '#E91E63', color: (!title || !message || estimatedReach === 0) ? 'rgba(255,255,255,0.5)' : '#fff', border: 'none', borderRadius: '12px', fontSize: '1.05rem', fontWeight: 'bold', cursor: (!title || !message || estimatedReach === 0) ? 'not-allowed' : 'pointer', opacity: (!title || !message || estimatedReach === 0) ? 0.5 : 1, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', transition: 'all 0.2s' }}>
+                            <button id="send-broadcast-btn" onClick={handleSend} disabled={!title || !message || estimatedReach === 0} title={(!title || !message || estimatedReach === 0) ? "Select an audience and write a message to send" : ""} style={{ width: '100%', padding: '16px', background: priority === 'Critical' ? '#FF3D00' : '#E91E63', color: (!title || !message || estimatedReach === 0) ? 'rgba(255,255,255,0.5)' : '#fff', border: 'none', borderRadius: '12px', fontSize: '1.05rem', fontWeight: 'bold', cursor: (!title || !message || estimatedReach === 0) ? 'not-allowed' : 'pointer', opacity: (!title || !message || estimatedReach === 0) ? 0.5 : 1, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', transition: 'all 0.2s' }}>
                                 <Megaphone size={20} /> {scheduleMode === 'Later' ? 'Schedule Broadcast' : 'Send Broadcast'}
                             </button>
                         </div>
@@ -418,7 +466,7 @@ export default function BroadcastCenter() {
                                                     <td style={{ padding: '16px 20px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                                                         <button onClick={() => setModal('view_broadcast')} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">View</button>
                                                         <button onClick={() => setModal('resend')} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">Resend</button>
-                                                        <button onClick={() => showMsg('More options...')} style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
+                                                        <button onClick={() => { setSelectedHistory(row); setModal('more_options'); }} style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
                                                     </td>
                                                 </tr>
                                             );
@@ -432,7 +480,7 @@ export default function BroadcastCenter() {
                     {/* TAB 3: SCHEDULED */}
                     {activeTab === 'Scheduled' && (
                         <div style={{ display: 'grid', gap: '16px' }}>
-                            {scheduledData.map(row => {
+                            {scheduledList.map(row => {
                                 const s = getPriorityStyles(row.severity);
                                 const isCancelled = row.status === 'Cancelled';
                                 return (
@@ -457,9 +505,9 @@ export default function BroadcastCenter() {
                                                 </span>
                                                 {!isCancelled && (
                                                     <div style={{ display: 'flex', gap: '8px' }}>
-                                                        <button onClick={() => showMsg('Edit Scheduled Broadcast')} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer' }} className="btn-hover">Edit</button>
-                                                        <button onClick={() => showMsg('Broadcast Cancelled', 'error')} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#FF3D00', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer' }} className="btn-hover">Cancel</button>
-                                                        <button onClick={() => showMsg('Broadcast Sent!')} style={{ padding: '6px 12px', background: '#E91E63', border: 'none', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }} className="btn-hover">Send Now</button>
+                                                        <button onClick={() => handleEditScheduled(row)} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer' }} className="btn-hover">Edit</button>
+                                                        <button onClick={() => handleCancelScheduled(row.id)} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#FF3D00', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer' }} className="btn-hover">Cancel</button>
+                                                        <button onClick={() => handleSendNowScheduled(row.id)} style={{ padding: '6px 12px', background: '#E91E63', border: 'none', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }} className="btn-hover">Send Now</button>
                                                     </div>
                                                 )}
                                             </div>
@@ -473,7 +521,7 @@ export default function BroadcastCenter() {
                     {/* TAB 4: TEMPLATES */}
                     {activeTab === 'Templates' && (
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                            {templatesData.map(t => (
+                            {templates.map(t => (
                                 <div key={t.id} className="glass-card" style={{ background: 'rgba(0,0,0,0.4)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)', padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                                     <div>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
@@ -484,7 +532,7 @@ export default function BroadcastCenter() {
                                     </div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                         <div style={{ display: 'flex', gap: '8px' }}>
-                                            <button onClick={() => { applyTemplate(t); setActiveTab('Compose & Send'); }} style={{ padding: '6px 12px', background: '#E91E63', border: 'none', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }} className="btn-hover">Use Template</button>
+                                            <button onClick={() => { applyTemplate(t); setActiveTab('Compose & Send'); setTimeout(() => document.getElementById('send-broadcast-btn')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100); }} style={{ padding: '6px 12px', background: '#E91E63', border: 'none', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }} className="btn-hover">Use Template</button>
                                             {!t.isSystem && (
                                                 <button onClick={() => setModal('edit_template')} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer' }} className="btn-hover">Edit</button>
                                             )}
@@ -492,7 +540,7 @@ export default function BroadcastCenter() {
                                         {t.isSystem ? (
                                             <Lock size={14} color="#555" title="System Template" />
                                         ) : (
-                                            <button onClick={() => showMsg('Template deleted', 'error')} style={{ background: 'transparent', border: 'none', color: '#FF3D00', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }}>Delete</button>
+                                            <button onClick={() => handleDeleteTemplate(t.id)} style={{ background: 'transparent', border: 'none', color: '#FF3D00', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 'bold' }}>Delete</button>
                                         )}
                                     </div>
                                 </div>
@@ -634,13 +682,13 @@ export default function BroadcastCenter() {
                 <div className="glass-card" style={{ background: 'rgba(0,0,0,0.4)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', padding: '24px', marginBottom: '24px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                         <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#fff' }}>Broadcast Reach Over Time</h3>
-                        <select style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '8px 16px', borderRadius: '8px', fontSize: '0.85rem', outline: 'none' }}>
+                        <select value={chartFilter} onChange={(e) => setChartFilter(e.target.value)} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '8px 16px', borderRadius: '8px', fontSize: '0.85rem', outline: 'none', cursor: 'pointer' }}>
                             <option>7 Days</option><option>30 Days</option><option>This Month</option>
                         </select>
                     </div>
                     <div style={{ height: '300px', width: '100%' }}>
                         <ResponsiveContainer>
-                            <BarChart data={reachChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                            <BarChart data={getFilteredChartData()} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
                                 <XAxis dataKey="name" stroke="#888" fontSize={12} tickLine={false} axisLine={false} />
                                 <YAxis stroke="#888" fontSize={12} tickLine={false} axisLine={false} />
@@ -673,11 +721,33 @@ export default function BroadcastCenter() {
                                 {modal === 'confirm_send' ? 'Confirm Critical Broadcast' : 
                                  modal === 'view_broadcast' ? 'Broadcast Details' : 
                                  modal === 'resend' ? 'Resend Broadcast' : 
-                                 modal === 'edit_template' ? 'Template Editor' : 'Form'}
+                                 modal === 'edit_template' ? 'Template Editor' : 
+                                 modal === 'export_log' ? 'Export Broadcast Log' :
+                                 modal === 'more_options' ? 'More Options' : 'Form'}
                             </h3>
                             <button onClick={() => setModal(null)} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><X size={20}/></button>
                         </div>
                         <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            {modal === 'export_log' && (
+                                <>
+                                    <div style={{ fontSize: '0.9rem', color: '#ccc', marginBottom: '16px' }}>Select the date range for the broadcast log export.</div>
+                                    <select style={{ width: '100%', padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', outline: 'none' }}>
+                                        <option>Last 7 Days</option><option>Last 30 Days</option><option>All Time</option>
+                                    </select>
+                                    <button onClick={() => { showMsg('Log Exported Successfully!'); setModal(null); }} style={{ padding: '14px', background: '#E91E63', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}><Download size={16}/> Download PDF</button>
+                                </>
+                            )}
+                            {modal === 'more_options' && selectedHistory && (
+                                <>
+                                    <div style={{ fontSize: '0.9rem', color: '#ccc', marginBottom: '16px' }}>Options for <strong>{selectedHistory.id}</strong></div>
+                                    <button onClick={() => { showMsg('Generating Report...'); setModal(null); }} style={{ padding: '14px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px' }} className="btn-hover">
+                                        <FileText size={18} color="#2979FF" /> <div style={{ textAlign: 'left' }}><div style={{ fontWeight: 'bold' }}>Detailed Delivery Report</div><div style={{ fontSize: '0.75rem', color: '#888' }}>Download a detailed PDF report of this broadcast.</div></div>
+                                    </button>
+                                    <button onClick={() => { showMsg('Broadcast Archived', 'error'); setModal(null); }} style={{ padding: '14px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px' }} className="btn-hover">
+                                        <Activity size={18} color="#FF9100" /> <div style={{ textAlign: 'left' }}><div style={{ fontWeight: 'bold' }}>Archive Broadcast</div><div style={{ fontSize: '0.75rem', color: '#888' }}>Move to archive (removes from active analytics).</div></div>
+                                    </button>
+                                </>
+                            )}
                             {modal === 'confirm_send' && (
                                 <>
                                     <div style={{ background: 'rgba(255,61,0,0.1)', padding: '16px', borderRadius: '12px', border: '1px solid #FF3D00', display: 'flex', gap: '12px' }}>
