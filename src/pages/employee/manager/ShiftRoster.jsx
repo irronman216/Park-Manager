@@ -216,7 +216,7 @@ const ShiftRoster = () => {
                 <div className="glass-card" style={{ padding: '20px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(233,30,99,0.3)', boxShadow: '0 0 15px rgba(233,30,99,0.15)' }}>
                     <div>
                         <div style={{ color: '#888', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '8px' }}>Shift Ends In</div>
-                        <div style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 'bold', color: '#E91E63' }}>01h 45m</div>
+                        <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: '#E91E63' }}>01h 45m</div>
                     </div>
                     <Clock4 size={32} color="#E91E63" opacity={0.9} />
                 </div>
