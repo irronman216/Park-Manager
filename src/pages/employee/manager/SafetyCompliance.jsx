@@ -38,6 +38,7 @@ export default function SafetyCompliance() {
     const [showAuditLog, setShowAuditLog] = useState(false);
     const [chartRange, setChartRange] = useState('30 Days');
     const [modal, setModal] = useState(null);
+    const [selectedRecord, setSelectedRecord] = useState(null);
     const [toast, setToast] = useState(null);
 
     const showMsg = (msg, type = 'success') => {
@@ -107,6 +108,39 @@ export default function SafetyCompliance() {
         { time: 'Today, 11:30', actor: 'SYSTEM', action: 'Auto-flagged VIO-0017 (Blocked Exit)', type: 'VIOLATION' },
         { time: 'Yesterday, 16:45', actor: 'Manager On-Duty', action: 'Escalated VIO-0020 to Maintenance', type: 'SYSTEM' }
     ];
+
+    // --- FILTER LOGIC ---
+    const filteredInspections = inspectionsData.filter(row => {
+        const matchSearch = row.id.toLowerCase().includes(search.toLowerCase()) || row.zone.toLowerCase().includes(search.toLowerCase()) || row.type.toLowerCase().includes(search.toLowerCase());
+        const matchFilter = filter === 'All' || row.status === filter;
+        return matchSearch && matchFilter;
+    });
+
+    const filteredViolations = violationsData.filter(row => {
+        const matchSearch = row.id.toLowerCase().includes(search.toLowerCase()) || row.desc.toLowerCase().includes(search.toLowerCase()) || row.zone.toLowerCase().includes(search.toLowerCase());
+        const matchFilter = filter === 'All' || row.status === filter;
+        return matchSearch && matchFilter;
+    });
+
+    const filteredCerts = certsData.filter(row => {
+        const matchSearch = row.staff.name.toLowerCase().includes(search.toLowerCase()) || row.cert.toLowerCase().includes(search.toLowerCase());
+        let matchFilter = filter === 'All';
+        if (filter === 'Valid') matchFilter = row.status === 'Valid';
+        if (filter === 'Expiring Soon') matchFilter = row.status === 'Expiring Soon';
+        if (filter === 'Expired') matchFilter = row.status === 'Expired';
+        if (filter === 'Pending Renewal') matchFilter = row.status === 'Pending Renewal';
+        return matchSearch && matchFilter;
+    });
+
+    const filteredEquipment = equipmentData.filter(row => {
+        const matchSearch = row.equip.toLowerCase().includes(search.toLowerCase()) || row.location.toLowerCase().includes(search.toLowerCase());
+        let matchFilter = filter === 'All';
+        if (filter === 'Due Today') matchFilter = row.nextDue === 'Today';
+        if (filter === 'Checked') matchFilter = row.condition === 'Good' && row.nextDue !== 'Today' && row.nextDue !== 'Yesterday';
+        if (filter === 'Overdue') matchFilter = row.nextDue === 'Yesterday';
+        if (filter === 'Flagged') matchFilter = row.condition === 'Needs Attention' || row.condition === 'Fair';
+        return matchSearch && matchFilter;
+    });
 
     // --- RENDER HELPERS ---
     const getSeverityColor = (sev) => {
@@ -224,7 +258,7 @@ export default function SafetyCompliance() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {inspectionsData.map(row => {
+                                        {filteredInspections.map(row => {
                                             const s = getStatusStyles(row.status);
                                             let border = 'transparent';
                                             let bg = 'transparent';
@@ -263,9 +297,9 @@ export default function SafetyCompliance() {
                                                         ) : <span style={{ color: '#666', fontWeight: 'bold' }}>—</span>}
                                                     </td>
                                                     <td style={{ padding: '16px 20px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                                                        <button style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">View</button>
-                                                        <button style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">Edit</button>
-                                                        <button style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
+                                                        <button onClick={() => { setSelectedRecord(row); setModal('view_details'); }} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">View</button>
+                                                        <button onClick={() => { setSelectedRecord(row); setModal('edit_record'); }} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">Edit</button>
+                                                        <button onClick={() => showMsg('More options...')} style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
                                                     </td>
                                                 </tr>
                                             );
@@ -289,7 +323,7 @@ export default function SafetyCompliance() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {violationsData.map(row => {
+                                        {filteredViolations.map(row => {
                                             const s = getStatusStyles(row.status);
                                             return (
                                                 <tr key={row.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }} className="staff-row">
@@ -319,9 +353,10 @@ export default function SafetyCompliance() {
                                                     <td style={{ padding: '16px 20px', color: row.status === 'Resolved' ? '#666' : (row.deadline.includes('Ago') || row.deadline.includes('Today') ? '#FF3D00' : '#ccc'), fontSize: '0.85rem', fontWeight: 'bold' }}>
                                                         {row.deadline}
                                                     </td>
-                                                    <td style={{ padding: '16px 20px', textAlign: 'right' }}>
-                                                        <button onClick={() => setModal('resolve_violation')} style={{ padding: '6px 12px', background: 'rgba(0, 230, 118, 0.1)', border: '1px solid rgba(0,230,118,0.3)', color: '#00E676', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px', fontWeight: 'bold' }} className="btn-hover">Resolve</button>
-                                                        <button style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
+                                                    <td style={{ padding: '16px 20px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                                        <button onClick={() => { setSelectedRecord(row); setModal('resolve_violation'); }} style={{ padding: '6px 12px', background: 'rgba(0, 230, 118, 0.1)', border: '1px solid rgba(0,230,118,0.3)', color: '#00E676', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px', fontWeight: 'bold' }} className="btn-hover">Resolve</button>
+                                                        <button onClick={() => { setSelectedRecord(row); setModal('view_details'); }} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">View</button>
+                                                        <button onClick={() => showMsg('More options...')} style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
                                                     </td>
                                                 </tr>
                                             );
@@ -344,7 +379,7 @@ export default function SafetyCompliance() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {certsData.map((row, i) => {
+                                        {filteredCerts.map((row, i) => {
                                             const s = getStatusStyles(row.status);
                                             let border = 'transparent';
                                             let bg = 'transparent';
@@ -373,9 +408,9 @@ export default function SafetyCompliance() {
                                                             <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: s.dot, animation: s.pulse ? 'pulse 1.5s infinite' : 'none' }}></span> {row.status}
                                                         </span>
                                                     </td>
-                                                    <td style={{ padding: '16px 20px', textAlign: 'right' }}>
-                                                        <button onClick={() => setModal('renew_cert')} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">Renew</button>
-                                                        <button style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
+                                                    <td style={{ padding: '16px 20px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                                        <button onClick={() => { setSelectedRecord(row); setModal('renew_cert'); }} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">Renew</button>
+                                                        <button onClick={() => showMsg('More options...')} style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
                                                     </td>
                                                 </tr>
                                             );
@@ -398,7 +433,7 @@ export default function SafetyCompliance() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {equipmentData.map((row, i) => {
+                                        {filteredEquipment.map((row, i) => {
                                             const s = getStatusStyles(row.condition);
                                             let border = 'transparent';
                                             let bg = 'transparent';
@@ -418,9 +453,10 @@ export default function SafetyCompliance() {
                                                     <td style={{ padding: '16px 20px' }}>
                                                         <span style={{ background: `${s.color}22`, color: s.color, padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 'bold', border: `1px solid ${s.color}44` }}>{row.condition}</span>
                                                     </td>
-                                                    <td style={{ padding: '16px 20px', textAlign: 'right' }}>
-                                                        <button onClick={() => setModal('log_equip_check')} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">Log Check</button>
-                                                        <button style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
+                                                    <td style={{ padding: '16px 20px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                                        <button onClick={() => { setSelectedRecord(row); setModal('log_equip_check'); }} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">Log Check</button>
+                                                        <button onClick={() => { setSelectedRecord(row); setModal('view_details'); }} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', marginRight: '8px' }} className="btn-hover">View</button>
+                                                        <button onClick={() => showMsg('More options...')} style={{ padding: '6px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><MoreHorizontal size={16}/></button>
                                                     </td>
                                                 </tr>
                                             );
@@ -593,11 +629,42 @@ export default function SafetyCompliance() {
                                 {modal === 'log_inspection' ? 'Log Inspection' : 
                                  modal === 'resolve_violation' ? 'Resolve Violation' : 
                                  modal === 'renew_cert' ? 'Renew Certification' : 
-                                 modal === 'log_equip_check' ? 'Log Equipment Check' : 'Form'}
+                                 modal === 'log_equip_check' ? 'Log Equipment Check' : 
+                                 modal === 'view_details' ? 'Record Details' : 
+                                 modal === 'edit_record' ? 'Edit Record' : 'Form'}
                             </h3>
-                            <button onClick={() => setModal(null)} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><X size={20}/></button>
+                            <button onClick={() => { setModal(null); setSelectedRecord(null); }} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }} className="btn-hover"><X size={20}/></button>
                         </div>
                         <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            {modal === 'view_details' && selectedRecord && (
+                                <>
+                                    <div style={{ background: 'rgba(255,255,255,0.02)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                        <div style={{ fontSize: '0.85rem', color: '#888', marginBottom: '8px', fontWeight: 'bold' }}>Record ID</div>
+                                        <div style={{ fontSize: '1.1rem', color: '#00B0FF', fontWeight: 'bold', fontFamily: 'monospace' }}>{selectedRecord.id || selectedRecord.cert || selectedRecord.equip}</div>
+                                    </div>
+                                    <div style={{ background: 'rgba(255,255,255,0.02)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                        <div style={{ fontSize: '0.85rem', color: '#888', marginBottom: '8px', fontWeight: 'bold' }}>Status</div>
+                                        <div style={{ fontSize: '1rem', color: '#fff', fontWeight: 'bold' }}>{selectedRecord.status || selectedRecord.condition || 'Active'}</div>
+                                    </div>
+                                    <div style={{ background: 'rgba(255,255,255,0.02)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                                        <div style={{ fontSize: '0.85rem', color: '#888', marginBottom: '8px', fontWeight: 'bold' }}>Additional Details</div>
+                                        <div style={{ fontSize: '0.9rem', color: '#ccc' }}>
+                                            {selectedRecord.desc || selectedRecord.zone || selectedRecord.location || selectedRecord.issuer || 'No additional details available.'}
+                                        </div>
+                                    </div>
+                                    <button onClick={() => { setModal(null); setSelectedRecord(null); }} style={{ padding: '14px', background: 'rgba(255,255,255,0.1)', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>Close</button>
+                                </>
+                            )}
+                            {modal === 'edit_record' && selectedRecord && (
+                                <>
+                                    <div style={{ fontSize: '0.85rem', color: '#888', fontWeight: 'bold' }}>Editing Record: {selectedRecord.id || selectedRecord.cert || selectedRecord.equip}</div>
+                                    <select style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '12px', borderRadius: '8px', outline: 'none' }}>
+                                        <option>Update Status...</option><option>In Progress</option><option>Completed</option><option>Cancelled</option>
+                                    </select>
+                                    <textarea rows="4" placeholder="Update notes..." style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '12px', borderRadius: '8px', color: '#fff', outline: 'none', resize: 'none' }}></textarea>
+                                    <button onClick={() => { showMsg('Record updated successfully'); setModal(null); setSelectedRecord(null); }} style={{ padding: '14px', background: '#2979FF', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>Save Changes</button>
+                                </>
+                            )}
                             {modal === 'log_inspection' && (
                                 <>
                                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -641,7 +708,7 @@ export default function SafetyCompliance() {
                             )}
                             {modal === 'renew_cert' && (
                                 <>
-                                    <input type="text" defaultValue="Ramesh P. - Hazmat Handling" readOnly style={{ width: '100%', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px', color: '#888', outline: 'none' }} />
+                                    <input type="text" defaultValue={selectedRecord ? `${selectedRecord.staff.name} - ${selectedRecord.cert}` : "Ramesh P. - Hazmat Handling"} readOnly style={{ width: '100%', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px', color: '#888', outline: 'none' }} />
                                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                                         <div><label style={{ fontSize:'0.75rem', color:'#888' }}>New Issue Date</label><input type="date" style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '12px', borderRadius: '8px', outline: 'none', marginTop:'4px' }} /></div>
                                         <div><label style={{ fontSize:'0.75rem', color:'#888' }}>New Expiry Date</label><input type="date" style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '12px', borderRadius: '8px', outline: 'none', marginTop:'4px' }} /></div>
@@ -655,7 +722,7 @@ export default function SafetyCompliance() {
                             )}
                             {modal === 'log_equip_check' && (
                                 <>
-                                    <input type="text" defaultValue="AED Defibrillator (Level 1)" readOnly style={{ width: '100%', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px', color: '#888', outline: 'none' }} />
+                                    <input type="text" defaultValue={selectedRecord ? `${selectedRecord.equip} (${selectedRecord.location})` : "AED Defibrillator (Level 1)"} readOnly style={{ width: '100%', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', padding: '12px', borderRadius: '8px', color: '#888', outline: 'none' }} />
                                     <select style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '12px', borderRadius: '8px', outline: 'none' }}>
                                         <option>Condition: Good</option><option>Condition: Fair</option><option>Condition: Needs Attention</option>
                                     </select>
