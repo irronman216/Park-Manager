@@ -118,7 +118,7 @@ const Analytics = () => {
                                 key={t}
                                 onClick={() => setTimeframe(t)}
                                 style={{ 
-                                    padding: '6px 16px', borderRadius: '6px', border: 'none', 
+                                    padding: '6px 16px', borderRadius: '6px', 
                                     background: timeframe === t ? '#fff' : 'transparent', 
                                     color: timeframe === t ? '#000' : 'rgba(255,255,255,0.4)',
                                     fontSize: '0.8rem', fontWeight: '800', cursor: 'pointer', transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
