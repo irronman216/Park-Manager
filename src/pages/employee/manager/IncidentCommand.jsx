@@ -5,7 +5,11 @@ import {
     X, Download, ArrowRight, UserPlus, ImageIcon, Check, History, Zap, ChevronRight
 } from 'lucide-react';
 
+import { useIncident } from '../../../context/IncidentContext';
+
 export default function IncidentCommand() {
+    const { incidents } = useIncident();
+
     // --------------------------------------------------------
     // STATE
     // --------------------------------------------------------
@@ -20,18 +24,6 @@ export default function IncidentCommand() {
     const [toast, setToast] = useState(null);
     const [activeTab, setActiveTab] = useState('Details');
     
-    // MOCK DATA
-    const initialIncidents = [
-        { id: 'INC-1042', type: 'Security', icon: ShieldAlert, color: '#2979FF', zone: 'North Gate', severity: 'Critical', status: 'Escalated', assignedTo: { name: 'Vikram Singh', avatar: 'VS', role: 'Security', state: 'On Scene' }, reportedAt: '12m ago', reporter: 'System Alert', reporterType: 'SYSTEM', desc: 'Unauthorized vehicle pushed through boom barrier. Driver refused to stop.', timer: 720 },
-        { id: 'INC-1041', type: 'Medical', icon: Activity, color: '#E91E63', zone: 'Level B2', severity: 'High', status: 'In Progress', assignedTo: { name: 'Priya S.', avatar: 'PS', role: 'Medical', state: 'En Route' }, reportedAt: '18m ago', reporter: 'Staff Report', reporterType: 'STAFF', desc: 'Customer feeling faint near elevator C. Needs assistance.', timer: 1080 },
-        { id: 'INC-1040', type: 'Equipment', icon: Wrench, color: '#00B0FF', zone: 'Level 1', severity: 'Medium', status: 'Assigned', assignedTo: { name: 'Ramesh P.', avatar: 'RP', role: 'Maintenance', state: 'Assigned' }, reportedAt: '25m ago', reporter: 'Sensor Node', reporterType: 'SENSOR', desc: 'Ticket dispenser offline at Entry 2. Flashing red error code.', timer: 1500 },
-        { id: 'INC-1039', type: 'Staff Issue', icon: UserX, color: '#9C27B0', zone: 'Service Hub', severity: 'Low', status: 'Reported', assignedTo: null, reportedAt: '4m ago', reporter: 'Manager', reporterType: 'MANAGER', desc: 'Valet delay exceeding 20 minutes for ticket #4029.', timer: 240 },
-        { id: 'INC-1038', type: 'Fire/Safety', icon: Flame, color: '#FF3D00', zone: 'Level B1', severity: 'Critical', status: 'Resolved', assignedTo: { name: 'Suresh V.', avatar: 'SV', role: 'Security', state: 'Completed' }, reportedAt: '2h ago', reporter: 'Smoke Detector', reporterType: 'SENSOR', desc: 'Smoke alarm triggered in B1 section 4. False alarm.', timer: 7200, resolvedAt: '1h 30m ago', resolvedBy: 'Manager' },
-        { id: 'INC-1037', type: 'Unauthorized', icon: AlertTriangle, color: '#FFC107', zone: 'Roof Level', severity: 'High', status: 'Resolved', assignedTo: { name: 'Anil K.', avatar: 'AK', role: 'Security', state: 'Completed' }, reportedAt: '3h ago', reporter: 'CCTV', reporterType: 'SYSTEM', desc: 'Teens skateboarding on roof deck.', timer: 9000, resolvedAt: '2h 15m ago', resolvedBy: 'Vikram Singh' },
-    ];
-    
-    const [incidents] = useState(initialIncidents);
-
     // --------------------------------------------------------
     // THEME & HELPERS
     // --------------------------------------------------------
@@ -90,7 +82,7 @@ export default function IncidentCommand() {
     // Donut chart logic
     const typeDistribution = {};
     activeIncidents.forEach(i => { typeDistribution[i.type] = (typeDistribution[i.type] || 0) + 1; });
-    const donutData = Object.keys(typeDistribution).map(k => ({ type: k, count: typeDistribution[k], color: initialIncidents.find(i => i.type === k)?.color || '#fff' }));
+    const donutData = Object.keys(typeDistribution).map(k => ({ type: k, count: typeDistribution[k], color: incidents.find(i => i.type === k)?.color || '#fff' }));
     let cumulativePercent = 0;
     
     // --------------------------------------------------------

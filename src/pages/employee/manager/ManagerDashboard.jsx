@@ -20,6 +20,13 @@ import BroadcastCenter from './BroadcastCenter';
 import ShiftRoster from './ShiftRoster';
 import StaffPerformance from './StaffPerformance';
 import ReportsLogs from './ReportsLogs';
+import { ReportsLogsProvider } from '../../../context/ReportsLogsContext';
+import { BroadcastProvider } from '../../../context/BroadcastContext';
+import { IncidentProvider } from '../../../context/IncidentContext';
+import { InventoryProvider } from '../../../context/InventoryContext';
+import { SafetyProvider } from '../../../context/SafetyContext';
+import { SentryProvider } from '../../../context/SentryContext';
+import { StaffProvider } from '../../../context/StaffContext';
 import { RaiseIncidentModal, ReassignStaffModal, BroadcastModal } from './ManagerModals';
 
 const ManagerDashboard = () => {
@@ -77,18 +84,50 @@ const ManagerDashboard = () => {
     };
 
     // Sub-view renders
-    const renderSentryView = () => <SentryView />;
-    const renderIncidentCommand = () => <IncidentCommand />;
-    const renderShiftRosterPage = () => <ShiftRoster />;
-    const renderInventoryOrders = () => <InventoryOrders />;
-    const renderSafetyCompliance = () => <SafetyCompliance />;
-    const renderBroadcastCenter = () => <BroadcastCenter />;
-    const renderStaffPerformance = () => <StaffPerformance />;
-    const renderReportsLogs = () => <ReportsLogs />;
+    const renderSentryView = () => (
+        <SentryProvider>
+            <SentryView />
+        </SentryProvider>
+    );
+    const renderIncidentCommand = () => (
+        <IncidentProvider>
+            <IncidentCommand />
+        </IncidentProvider>
+    );
+    const renderShiftRosterPage = () => (
+        <StaffProvider>
+            <ShiftRoster />
+        </StaffProvider>
+    );
+    const renderInventoryOrders = () => (
+        <InventoryProvider>
+            <InventoryOrders />
+        </InventoryProvider>
+    );
+    const renderSafetyCompliance = () => (
+        <SafetyProvider>
+            <SafetyCompliance />
+        </SafetyProvider>
+    );
+    const renderBroadcastCenter = () => (
+        <BroadcastProvider>
+            <BroadcastCenter />
+        </BroadcastProvider>
+    );
+    const renderStaffPerformance = () => (
+        <StaffProvider>
+            <StaffPerformance />
+        </StaffProvider>
+    );
+    const renderReportsLogs = () => (
+        <ReportsLogsProvider>
+            <ReportsLogs />
+        </ReportsLogsProvider>
+    );
 
     if (location.pathname !== '/employee/manager') {
         return (
-            <div style={{ color: '#fff', fontFamily: 'Inter, sans-serif' }}>
+            <div style={{ color: '#fff', fontFamily: 'Inter, sans-serif', height: '100%' }}>
                 {location.pathname === '/employee/manager/map' ? renderSentryView() :
                  location.pathname === '/employee/manager/incidents' ? renderIncidentCommand() :
                  location.pathname === '/employee/manager/broadcast' ? renderBroadcastCenter() :

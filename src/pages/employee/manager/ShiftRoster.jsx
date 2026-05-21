@@ -5,9 +5,11 @@ import {
     Filter, ArrowRight, MoreHorizontal, Check, Plus, X, Inbox, Bell, Moon
 } from 'lucide-react';
 import { useAdmin } from '../../../context/AdminContext';
+import { useStaff } from '../../../context/StaffContext';
 
 const ShiftRoster = () => {
     const { data: stats, actions } = useAdmin();
+    const { pendingRequests, setPendingRequests } = useStaff();
     
     // UI State
     const [shiftView, setShiftView] = useState('live'); // 'live' | 'upcoming'
@@ -42,11 +44,6 @@ const ShiftRoster = () => {
     const [addStaffTime, setAddStaffTime] = useState('20:00');
 
     // Mock Requests & Exceptions
-    const [pendingRequests, setPendingRequests] = useState([
-        { id: 'REQ-1', staff: 'Rajiv M.', role: 'Maintenance', type: 'Shift Swap', with: 'Sanjay Mishra', time: '10m ago', status: 'pending' },
-        { id: 'REQ-2', staff: 'Anita Roy', role: 'Service Hub', type: 'Early Leave', reason: 'Personal Appointment', time: '25m ago', status: 'pending' },
-        { id: 'REQ-3', staff: 'Amit Sharma', role: 'Valet', type: 'Pickup', reason: 'Extra Shift', time: '1h ago', status: 'pending' }
-    ]);
     const [localExceptions, setLocalExceptions] = useState([]);
 
     useEffect(() => {
