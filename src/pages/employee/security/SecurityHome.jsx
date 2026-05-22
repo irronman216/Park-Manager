@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
     ShieldAlert, Lock, Unlock, AlertTriangle, 
     Zap, MonitorPlay, Users, Radio, Navigation,
@@ -8,11 +9,12 @@ import {
 } from 'lucide-react';
 
 const SecurityHome = () => {
+    const navigate = useNavigate();
     const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
     const [lastForceOpen, setLastForceOpen] = useState({ gate: null, time: 0 });
     const tickerRef = useRef(null);
 
-    // MOCK DATA
+    // MOCK DATA STATES
     const [gates, setGates] = useState([
         { id: 'GT-01', name: 'North Main Entry', status: 'Online', barrier: 'Closed', voltage: '240.2V', throughput: '12/min' },
         { id: 'GT-02', name: 'South VIP Exit', status: 'Online', barrier: 'Closed', voltage: '238.5V', throughput: '4/min' }
@@ -32,14 +34,11 @@ const SecurityHome = () => {
         { id: 3, type: 'Dispatch Request', detail: 'Valet Ramesh reports aggressive behavior at Level B2-C.', severity: 'medium', time: '12m ago' },
     ]);
 
-    const statChips = [
-        { icon: <ShieldAlert size={18} />, label: 'On Duty', value: 4, color: '#2979FF' },
-        { icon: <AlertTriangle size={18} />, label: 'Active Incidents', value: 2, color: '#ef4444' },
-        { icon: <Car size={18} />, label: 'Vehicles In', value: 143, color: '#00E676' },
-        { icon: <Users size={18} />, label: 'Visitors Inside', value: 12, color: '#9C27B0' },
-        { icon: <AlertOctagon size={18} />, label: 'Alerts', value: 3, color: '#FF9100' },
-        { icon: <Unlock size={18} />, label: 'Gates Open', value: 2, color: '#00E5FF' },
-    ];
+    const [activeIncidents, setActiveIncidents] = useState([
+        { id: 'INC-0042', type: 'Suspicious Vehicle Loitering', zone: 'Level B2 Ramp', severity: 'critical' },
+        { id: 'INC-0043', type: 'Lost Property Report', zone: 'Lobby', severity: 'medium' },
+        { id: 'INC-0044', type: 'Minor Fender Bender', zone: 'Level G Exit', severity: 'medium' },
+    ]);
 
     const shiftInfo = { 
         name: 'K. Ramesh', id: 'SEC-402', shift: 'Morning', 
@@ -52,15 +51,43 @@ const SecurityHome = () => {
         { id: 2, title: 'Network Maintenance at 15:00', time: '1 hr ago', priority: 'normal' },
     ];
 
-    const activeIncidents = [
-        { id: 'INC-0042', type: 'Suspicious Vehicle Loitering', zone: 'Level B2 Ramp', severity: 'critical' },
-        { id: 'INC-0043', type: 'Lost Property Report', zone: 'Lobby', severity: 'medium' },
-        { id: 'INC-0044', type: 'Minor Fender Bender', zone: 'Level G Exit', severity: 'medium' },
+    const statChips = [
+        { icon: <ShieldAlert size={18} />, label: 'On Duty', value: 4, color: '#2979FF' },
+        { icon: <AlertTriangle size={18} />, label: 'Active Incidents', value: activeIncidents.length, color: '#ef4444' },
+        { icon: <Car size={18} />, label: 'Vehicles In', value: 143, color: '#00E676' },
+        { icon: <Users size={18} />, label: 'Visitors Inside', value: 12, color: '#9C27B0' },
+        { icon: <AlertOctagon size={18} />, label: 'Alerts', value: alerts.length, color: '#FF9100' },
+        { icon: <Unlock size={18} />, label: 'Gates Open', value: gates.filter(g => g.barrier !== 'Closed' && g.barrier !== 'Locked').length, color: '#00E5FF' },
     ];
 
+    // MODAL & UI STATES
+    const [systemPulse, setSystemPulse] = useState(false);
+    const [toast, setToast] = useState(null);
+
+    const showToast = (message, type = 'success') => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3000);
+    };
+    
+    // ANPR Manual
     const [isManualModalOpen, setIsManualModalOpen] = useState(false);
     const [manualPlate, setManualPlate] = useState('');
-    const [systemPulse, setSystemPulse] = useState(false);
+    const [anprFilter, setAnprFilter] = useState('');
+
+    // Log Incident
+    const [isLogIncidentOpen, setIsLogIncidentOpen] = useState(false);
+    const [newIncident, setNewIncident] = useState({ type: '', zone: '', severity: 'medium' });
+
+    // Check In Visitor
+    const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+    const [newVisitor, setNewVisitor] = useState({ name: '', plate: '', purpose: '' });
+
+    // Flag Entry
+    const [isFlagEntryOpen, setIsFlagEntryOpen] = useState(false);
+    const [flagData, setFlagData] = useState({ gate: 'GT-01', reason: '' });
+
+    // Respond Incident
+    const [respondIncidentId, setRespondIncidentId] = useState(null);
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -76,33 +103,87 @@ const SecurityHome = () => {
         }
     }, [anprLogs]);
 
+    // ACTIONS
     const handleForceOpen = (gateId) => {
         const now = Date.now();
         if (lastForceOpen.gate === gateId && now - lastForceOpen.time < 2000) {
-            alert(`🚨 EMERGENCY OVERRIDE: ${gateId} FORCED OPEN`);
+            setGates(gates.map(g => g.id === gateId ? { ...g, barrier: 'Forced Open', status: 'Alert' } : g));
+            setAnprLogs([...anprLogs, { time: new Date().toLocaleTimeString('en-US', { hour12: false }), plate: 'SYSTEM OVERRIDE', type: 'Emergency', status: 'GATE FORCED', color: '#ef4444' }]);
             setLastForceOpen({ gate: null, time: 0 });
         } else {
             setLastForceOpen({ gate: gateId, time: now });
         }
     };
 
+    const handleLock = (gateId) => {
+        setGates(gates.map(g => g.id === gateId ? { ...g, barrier: 'Locked', status: 'Offline' } : g));
+        setAnprLogs([...anprLogs, { time: new Date().toLocaleTimeString('en-US', { hour12: false }), plate: 'SYSTEM ACTION', type: 'Security', status: 'GATE LOCKED', color: '#FF9100' }]);
+    };
+
     const handleResolveAlert = (id) => {
         setAlerts(alerts.filter(a => a.id !== id));
     };
 
+    // MODAL SUBMITS
     const submitManualPlate = () => {
-        if (manualPlate) {
-            setAnprLogs([...anprLogs, { 
-                time: new Date().toLocaleTimeString('en-US', { hour12: false }), 
-                plate: manualPlate.toUpperCase(), 
-                type: 'Manual Override', 
-                status: 'GRANTED', 
-                color: '#00E676' 
-            }]);
-            setIsManualModalOpen(false);
-            setManualPlate('');
+        const plate = manualPlate ? manualPlate.toUpperCase() : 'UNKNOWN';
+        setAnprLogs([...anprLogs, { 
+            time: new Date().toLocaleTimeString('en-US', { hour12: false }), 
+            plate: plate, type: 'Manual Override', status: 'GRANTED', color: '#00E676' 
+        }]);
+        setIsManualModalOpen(false);
+        setManualPlate('');
+        showToast(`Manual Plate Authorized: ${plate}`, 'success');
+    };
+
+    const submitLogIncident = () => {
+        const type = newIncident.type || 'Unspecified Incident';
+        const zone = newIncident.zone || 'Unknown Zone';
+        setActiveIncidents([...activeIncidents, {
+            id: `INC-${1000 + Math.floor(Math.random() * 9000)}`,
+            type: type, zone: zone, severity: newIncident.severity || 'medium'
+        }]);
+        setIsLogIncidentOpen(false);
+        setNewIncident({ type: '', zone: '', severity: 'medium' });
+        showToast(`Incident Logged: ${type}`, 'success');
+    };
+
+    const submitCheckIn = () => {
+        const name = newVisitor.name || 'Unknown Visitor';
+        const plate = newVisitor.plate ? newVisitor.plate.toUpperCase() : 'NO VEHICLE';
+        setAnprLogs([...anprLogs, { 
+            time: new Date().toLocaleTimeString('en-US', { hour12: false }), 
+            plate: plate, type: `Visitor: ${name}`, status: 'CHECKED IN', color: '#2979FF' 
+        }]);
+        setIsCheckInOpen(false);
+        setNewVisitor({ name: '', plate: '', purpose: '' });
+        showToast(`Visitor Registered: ${name}`, 'success');
+    };
+
+    const submitFlagEntry = () => {
+        const reason = flagData.reason || 'Manual Flag Initiated';
+        setAlerts([...alerts, {
+            id: Date.now(), type: 'Gate Flagged', detail: `${flagData.gate}: ${reason}`, severity: 'high', time: 'Just now'
+        }]);
+        const gateId = flagData.gate;
+        setIsFlagEntryOpen(false);
+        setFlagData({ gate: 'GT-01', reason: '' });
+        showToast(`Gate Flagged: ${gateId}`, 'warning');
+    };
+
+    const resolveIncident = () => {
+        if (respondIncidentId) {
+            setActiveIncidents(activeIncidents.filter(inc => inc.id !== respondIncidentId));
+            setRespondIncidentId(null);
+            showToast(`Incident Resolved Successfully`, 'success');
         }
     };
+
+    const filteredAnprLogs = anprLogs.filter(log => 
+        log.plate.toLowerCase().includes(anprFilter.toLowerCase()) || 
+        log.status.toLowerCase().includes(anprFilter.toLowerCase()) ||
+        log.type.toLowerCase().includes(anprFilter.toLowerCase())
+    );
 
     return (
         <div className="security-dashboard fade-in custom-scroll" style={{ 
@@ -181,13 +262,13 @@ const SecurityHome = () => {
 
             {/* QUICK ACTIONS ROW */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', flexShrink: 0 }}>
-                <button className="btn-cyber btn-danger" style={{ padding: '12px 16px', fontSize: '1rem', gap: '8px', borderRadius: '12px' }}>
+                <button onClick={() => setIsLogIncidentOpen(true)} className="btn-cyber btn-danger" style={{ padding: '12px 16px', fontSize: '1rem', gap: '8px', borderRadius: '12px' }}>
                     <ShieldAlert size={20} /> LOG INCIDENT
                 </button>
-                <button className="btn-cyber btn-outline" style={{ padding: '12px 16px', fontSize: '1rem', gap: '8px', background: 'rgba(41, 121, 255, 0.1)', color: '#2979FF', borderColor: 'rgba(41, 121, 255, 0.4)', borderRadius: '12px' }}>
+                <button onClick={() => setIsCheckInOpen(true)} className="btn-cyber btn-outline" style={{ padding: '12px 16px', fontSize: '1rem', gap: '8px', background: 'rgba(41, 121, 255, 0.1)', color: '#2979FF', borderColor: 'rgba(41, 121, 255, 0.4)', borderRadius: '12px' }}>
                     <UserCheck size={20} /> CHECK IN VISITOR
                 </button>
-                <button className="btn-cyber btn-outline" style={{ padding: '12px 16px', fontSize: '1rem', gap: '8px', background: 'rgba(255, 145, 0, 0.1)', color: '#FF9100', borderColor: 'rgba(255, 145, 0, 0.4)', borderRadius: '12px' }}>
+                <button onClick={() => setIsFlagEntryOpen(true)} className="btn-cyber btn-outline" style={{ padding: '12px 16px', fontSize: '1rem', gap: '8px', background: 'rgba(255, 145, 0, 0.1)', color: '#FF9100', borderColor: 'rgba(255, 145, 0, 0.4)', borderRadius: '12px' }}>
                     <Flag size={20} /> FLAG ENTRY POINT
                 </button>
             </div>
@@ -203,7 +284,7 @@ const SecurityHome = () => {
                             <div key={gate.id} className="glass-panel gate-card" style={{ 
                                 padding: '24px', borderRadius: '20px', position: 'relative', overflow: 'hidden',
                                 border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column',
-                                borderTop: '4px solid #2979FF'
+                                borderTop: `4px solid ${gate.barrier === 'Forced Open' ? '#ef4444' : gate.barrier === 'Locked' ? '#FF9100' : '#2979FF'}`
                             }}>
                                 <div className="tech-grid-bg"></div>
 
@@ -213,19 +294,22 @@ const SecurityHome = () => {
                                         <h2 style={{ fontSize: '1.15rem', fontWeight: '900', margin: 0, textTransform: 'uppercase', letterSpacing: '1px', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{gate.name}</h2>
                                     </div>
                                     <div style={{ 
-                                        padding: '6px 12px', borderRadius: '8px', background: 'rgba(0, 230, 118, 0.1)', 
-                                        color: '#00E676', fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1px',
-                                        border: '1px solid rgba(0, 230, 118, 0.3)', display: 'flex', alignItems: 'center', gap: '8px'
+                                        padding: '6px 12px', borderRadius: '8px', 
+                                        background: gate.status === 'Online' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(239, 68, 68, 0.1)', 
+                                        color: gate.status === 'Online' ? '#00E676' : '#ef4444', 
+                                        fontSize: '0.75rem', fontWeight: '900', letterSpacing: '1px',
+                                        border: `1px solid ${gate.status === 'Online' ? 'rgba(0, 230, 118, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`, 
+                                        display: 'flex', alignItems: 'center', gap: '8px'
                                     }}>
-                                        <Activity size={14} className="pulse-icon" /> ONLINE
+                                        <Activity size={14} className="pulse-icon" /> {gate.status.toUpperCase()}
                                     </div>
                                 </div>
 
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px', position: 'relative', zIndex: 2 }}>
                                     <div className="metric-box">
                                         <div className="metric-label">BARRIER</div>
-                                        <div className="metric-value" style={{ color: gate.barrier === 'Closed' ? '#888' : '#00E676' }}>
-                                            {gate.barrier === 'Closed' ? <Lock size={16} /> : <Unlock size={16} />} {gate.barrier.toUpperCase()}
+                                        <div className="metric-value" style={{ color: gate.barrier === 'Closed' ? '#888' : gate.barrier === 'Locked' ? '#FF9100' : gate.barrier === 'Forced Open' ? '#ef4444' : '#00E676' }}>
+                                            {gate.barrier === 'Closed' || gate.barrier === 'Locked' ? <Lock size={16} /> : <Unlock size={16} />} {gate.barrier.toUpperCase()}
                                         </div>
                                     </div>
                                     <div className="metric-box">
@@ -241,7 +325,7 @@ const SecurityHome = () => {
                                     >
                                         <AlertTriangle size={18} /> {lastForceOpen.gate === gate.id ? 'CONFIRM FORCE?' : 'FORCE OPEN'}
                                     </button>
-                                    <button className="btn-cyber btn-lockdown">
+                                    <button onClick={() => handleLock(gate.id)} className="btn-cyber btn-lockdown">
                                         <Lock size={16} /> LOCK
                                     </button>
                                 </div>
@@ -258,19 +342,32 @@ const SecurityHome = () => {
                             padding: '16px 24px', background: 'rgba(0,0,0,0.6)', borderBottom: '1px solid rgba(255,255,255,0.05)', 
                             display: 'flex', justifyContent: 'space-between', alignItems: 'center' 
                         }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                                 <Camera size={20} color="#00E5FF" />
                                 <span style={{ fontWeight: '900', letterSpacing: '2px', fontSize: '0.9rem', color: '#fff' }}>ANPR LIVE STREAM</span>
                                 <div className="recording-dot"></div>
                             </div>
-                            <div style={{ background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '4px', fontSize: '0.65rem', color: '#888', letterSpacing: '1px' }}>FEED_01_OPTICAL</div>
+                            
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                {/* FILTER INPUT */}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', padding: '6px 12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }}>
+                                    <Search size={14} color="#888" />
+                                    <input 
+                                        placeholder="Filter logs..." 
+                                        style={{ background: 'none', border: 'none', color: '#fff', fontSize: '0.75rem', width: '120px', outline: 'none', fontFamily: '"Inter", sans-serif' }}
+                                        value={anprFilter}
+                                        onChange={e => setAnprFilter(e.target.value)}
+                                    />
+                                </div>
+                                <div style={{ background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '4px', fontSize: '0.65rem', color: '#888', letterSpacing: '1px' }}>FEED_01_OPTICAL</div>
+                            </div>
                         </div>
                         
                         <div ref={tickerRef} className="custom-scroll" style={{ 
                             flex: 1, overflowY: 'auto', padding: '16px', 
                             fontFamily: '"JetBrains Mono", monospace', background: 'rgba(5,5,5,0.8)' 
                         }}>
-                            {anprLogs.map((log, idx) => (
+                            {filteredAnprLogs.map((log, idx) => (
                                 <div 
                                     key={idx} 
                                     onClick={log.actionable ? () => setIsManualModalOpen(true) : undefined}
@@ -298,6 +395,11 @@ const SecurityHome = () => {
                                     </div>
                                 </div>
                             ))}
+                            {filteredAnprLogs.length === 0 && (
+                                <div style={{ color: '#666', textAlign: 'center', padding: '20px', fontFamily: '"Inter", sans-serif' }}>
+                                    No logs match your filter.
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -391,7 +493,7 @@ const SecurityHome = () => {
                             <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '900', letterSpacing: '1px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <Megaphone size={18} color="#2979FF"/> RECENT BROADCASTS
                             </h3>
-                            <button style={{ background: 'none', border: 'none', color: '#2979FF', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <button onClick={() => navigate('/employee/security/broadcasts')} style={{ background: 'none', border: 'none', color: '#2979FF', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                 View All <ChevronRight size={14}/>
                             </button>
                         </div>
@@ -414,7 +516,7 @@ const SecurityHome = () => {
                     <AlertTriangle size={20} color="#FF9100" /> ACTIVE INCIDENTS
                 </h3>
                 <div style={{ display: 'flex', gap: '20px', overflowX: 'auto', paddingBottom: '12px' }} className="custom-scroll">
-                    {activeIncidents.map(inc => (
+                    {activeIncidents.length > 0 ? activeIncidents.map(inc => (
                         <div key={inc.id} className="glass-panel" style={{ 
                             minWidth: '320px', padding: '20px', borderRadius: '16px', flexShrink: 0,
                             border: '1px solid rgba(255,255,255,0.05)',
@@ -432,7 +534,7 @@ const SecurityHome = () => {
                             <div style={{ fontSize: '0.85rem', color: '#aaa', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold' }}>
                                 <MapPin size={16} color={inc.severity === 'critical' ? '#ef4444' : '#FF9100'} /> {inc.zone}
                             </div>
-                            <button className="btn-cyber" style={{ 
+                            <button onClick={() => setRespondIncidentId(inc.id)} className="btn-cyber" style={{ 
                                 width: '100%', padding: '12px', fontSize: '0.85rem', 
                                 background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)',
                                 transition: 'all 0.2s'
@@ -440,10 +542,16 @@ const SecurityHome = () => {
                                 RESPOND NOW
                             </button>
                         </div>
-                    ))}
+                    )) : (
+                        <div style={{ padding: '24px', color: '#00E676', fontSize: '1rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <CheckCircle size={20} /> ALL INCIDENTS RESOLVED
+                        </div>
+                    )}
                 </div>
             </div>
 
+            {/* MODALS */}
+            
             {/* MANUAL ENTRY MODAL */}
             {isManualModalOpen && (
                 <div className="modal-backdrop">
@@ -471,6 +579,125 @@ const SecurityHome = () => {
                 </div>
             )}
 
+            {/* LOG INCIDENT MODAL */}
+            {isLogIncidentOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.4rem', fontWeight: '900', margin: 0, color: '#ef4444', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <ShieldAlert size={24} /> LOG NEW INCIDENT
+                            </h3>
+                            <button onClick={() => setIsLogIncidentOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={24}/></button>
+                        </div>
+                        
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <input placeholder="Incident Type (e.g. Theft, Suspicious Activity)" className="cyber-input-small" value={newIncident.type} onChange={e => setNewIncident({...newIncident, type: e.target.value})} />
+                            <input placeholder="Zone / Location (e.g. Level B2 Ramp)" className="cyber-input-small" value={newIncident.zone} onChange={e => setNewIncident({...newIncident, zone: e.target.value})} />
+                            <select className="cyber-select" value={newIncident.severity} onChange={e => setNewIncident({...newIncident, severity: e.target.value})}>
+                                <option value="critical">CRITICAL</option>
+                                <option value="high">HIGH</option>
+                                <option value="medium">MEDIUM</option>
+                            </select>
+                        </div>
+                        
+                        <button onClick={submitLogIncident} className="btn-cyber btn-danger" style={{ width: '100%', marginTop: '24px', padding: '16px', fontSize: '1.1rem' }}>
+                            SUBMIT INCIDENT REPORT
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* CHECK IN VISITOR MODAL */}
+            {isCheckInOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.4rem', fontWeight: '900', margin: 0, color: '#2979FF', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <UserCheck size={24} /> CHECK IN VISITOR
+                            </h3>
+                            <button onClick={() => setIsCheckInOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={24}/></button>
+                        </div>
+                        
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <input placeholder="Visitor Name" className="cyber-input-small" value={newVisitor.name} onChange={e => setNewVisitor({...newVisitor, name: e.target.value})} />
+                            <input placeholder="License Plate (Optional)" className="cyber-input-small" value={newVisitor.plate} onChange={e => setNewVisitor({...newVisitor, plate: e.target.value})} />
+                            <input placeholder="Purpose of Visit / Host" className="cyber-input-small" value={newVisitor.purpose} onChange={e => setNewVisitor({...newVisitor, purpose: e.target.value})} />
+                        </div>
+                        
+                        <button onClick={submitCheckIn} className="btn-cyber" style={{ width: '100%', marginTop: '24px', padding: '16px', fontSize: '1.1rem', background: '#2979FF', color: '#fff' }}>
+                            REGISTER VISITOR
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* FLAG ENTRY POINT MODAL */}
+            {isFlagEntryOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.4rem', fontWeight: '900', margin: 0, color: '#FF9100', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <Flag size={24} /> FLAG ENTRY POINT
+                            </h3>
+                            <button onClick={() => setIsFlagEntryOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={24}/></button>
+                        </div>
+                        
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <select className="cyber-select" value={flagData.gate} onChange={e => setFlagData({...flagData, gate: e.target.value})}>
+                                {gates.map(g => <option key={g.id} value={g.id}>{g.id} - {g.name}</option>)}
+                            </select>
+                            <input placeholder="Reason for flagging..." className="cyber-input-small" value={flagData.reason} onChange={e => setFlagData({...flagData, reason: e.target.value})} />
+                        </div>
+                        
+                        <button onClick={submitFlagEntry} className="btn-cyber" style={{ width: '100%', marginTop: '24px', padding: '16px', fontSize: '1.1rem', background: '#FF9100', color: '#000' }}>
+                            BROADCAST FLAG
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* RESPOND TO INCIDENT MODAL */}
+            {respondIncidentId && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel" style={{ border: '1px solid rgba(0, 230, 118, 0.4)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.4rem', fontWeight: '900', margin: 0, color: '#00E676', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <CheckCircle size={24} /> RESPOND TO INCIDENT
+                            </h3>
+                            <button onClick={() => setRespondIncidentId(null)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={24}/></button>
+                        </div>
+                        
+                        <p style={{ color: '#aaa', fontSize: '1rem', marginBottom: '24px', lineHeight: '1.5' }}>
+                            You are marking incident <strong style={{color:'#fff'}}>{respondIncidentId}</strong> as resolved. This will clear it from the active dashboard and notify dispatch.
+                        </p>
+                        
+                        <div style={{ display: 'flex', gap: '16px' }}>
+                            <button onClick={() => setRespondIncidentId(null)} className="btn-cyber btn-outline" style={{ flex: 1, padding: '16px' }}>
+                                CANCEL
+                            </button>
+                            <button onClick={resolveIncident} className="btn-cyber" style={{ flex: 1, padding: '16px', background: '#00E676', color: '#000' }}>
+                                RESOLVE NOW
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* TOAST NOTIFICATION */}
+            {toast && (
+                <div style={{
+                    position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999,
+                    background: toast.type === 'success' ? 'rgba(0, 230, 118, 0.2)' : 'rgba(255, 145, 0, 0.2)',
+                    border: `1px solid ${toast.type === 'success' ? '#00E676' : '#FF9100'}`,
+                    backdropFilter: 'blur(10px)', padding: '16px 24px', borderRadius: '12px',
+                    color: '#fff', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '12px',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.5)', animation: 'slideInRight 0.3s ease-out'
+                }}>
+                    <CheckCircle size={20} color={toast.type === 'success' ? '#00E676' : '#FF9100'} />
+                    {toast.message}
+                </div>
+            )}
+
             <style>{`
                 .glass-panel {
                     background: rgba(15, 15, 20, 0.7);
@@ -486,6 +713,8 @@ const SecurityHome = () => {
                 /* Animations */
                 .fade-in { animation: fadeIn 0.4s ease-out; }
                 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+                
+                @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
                 
                 .pulse-icon { animation: pulseOpacity 2s infinite alternate; }
                 @keyframes pulseOpacity { from { opacity: 0.4; } to { opacity: 1; } }
@@ -593,6 +822,20 @@ const SecurityHome = () => {
                 .cyber-input:focus {
                     outline: none; border-color: #FFC107; box-shadow: 0 0 15px rgba(255, 193, 7, 0.2);
                 }
+
+                .cyber-input-small {
+                    width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15);
+                    padding: 12px 16px; border-radius: 8px; color: #fff; font-size: 1rem;
+                    font-family: "JetBrains Mono", monospace; transition: all 0.3s;
+                }
+                .cyber-input-small:focus { outline: none; border-color: #2979FF; box-shadow: 0 0 10px rgba(41,121,255,0.2); }
+                
+                .cyber-select {
+                    width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15);
+                    padding: 12px 16px; border-radius: 8px; color: #fff; font-size: 1rem;
+                    font-family: "JetBrains Mono", monospace;
+                }
+                .cyber-select option { background: #111; }
 
                 /* Tech Grid Background */
                 .tech-grid-bg {
