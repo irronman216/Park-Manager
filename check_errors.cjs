@@ -14,14 +14,14 @@ const puppeteer = require('puppeteer');
     page.on('pageerror', error => console.log('PAGE EXCEPTION:', error.message));
 
     const routes = [
-        '/employee/manager',
-        '/employee/manager/shifts',
-        '/employee/manager/performance',
-        '/employee/manager/incidents',
-        '/employee/manager/map',
-        '/employee/manager/inventory',
-        '/employee/manager/compliance',
-        '/employee/manager/broadcast'
+        '/employee/security',
+        '/employee/security/logs',
+        '/employee/security/cameras',
+        '/employee/security/watchlist',
+        '/employee/security/overrides',
+        '/employee/security/patrol',
+        '/employee/security/lost-found',
+        '/employee/security/shifts'
     ];
 
     for (const route of routes) {

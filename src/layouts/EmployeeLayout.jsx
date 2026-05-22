@@ -36,18 +36,20 @@ const EmployeeLayout = () => {
         roleTitle = 'Gate Security';
         roleColor = '#2979FF'; // Security Blue
         menuItems = [
-            { name: 'COMMAND & SURVEILLANCE', isHeader: true },
+            { name: 'OPERATIONS', isHeader: true },
             { name: 'Security Desk', path: '/employee/security', icon: <ShieldAlert size={20} /> },
             { name: 'Live Cameras', path: '/employee/security/cameras', icon: <MonitorPlay size={20} /> },
+            { name: 'Gate Access Log', path: '/employee/security/gate-logs', icon: <History size={20} /> },
+            { name: 'Visitor Management', path: '/employee/security/visitors', icon: <Users size={20} /> },
+            { name: 'Incident Reporting', path: '/employee/security/incidents', icon: <FileText size={20} /> },
             
-            { name: 'ENFORCEMENT & ACCESS', isHeader: true },
+            { name: 'GROUND', isHeader: true },
             { name: 'Watchlist & VIPs', path: '/employee/security/watchlist', icon: <Users size={20} /> },
             { name: 'Manual Overrides', path: '/employee/security/overrides', icon: <Zap size={20} /> },
+            { name: 'Patrol & Checkpoints', path: '/employee/security/patrol', icon: <Navigation size={20} /> },
             { name: 'Exception Logs', path: '/employee/security/logs', icon: <FileText size={20} /> },
-            
-            { name: 'ON-GROUND OPERATIONS', isHeader: true },
-            { name: 'Patrol Dispatch', path: '/employee/security/patrol', icon: <Navigation size={20} /> },
             { name: 'Lost & Found', path: '/employee/security/lost-found', icon: <Inbox size={20} /> },
+            { name: 'Broadcasts', path: '/employee/security/broadcasts', icon: <Megaphone size={20} /> },
             
             { name: 'MY PORTAL', isHeader: true },
             { name: 'My Shifts', path: '/employee/security/shifts', icon: <Clock size={20} /> },
@@ -156,14 +158,14 @@ const EmployeeLayout = () => {
                     </button>
                 </div>
 
-                <nav style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                <nav className="custom-sidebar-scroll" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column' }}>
                     <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                         {menuItems.map((item, idx) => {
                             if (item.isHeader) {
                                 return (
                                     <li key={`header-${idx}`} style={{ 
-                                        marginTop: '1.5rem', 
-                                        marginBottom: '0.5rem', 
+                                        marginTop: '1rem', 
+                                        marginBottom: '0.25rem', 
                                         padding: '0 16px',
                                         display: isCollapsed ? 'none' : 'block'
                                     }}>
@@ -180,7 +182,7 @@ const EmployeeLayout = () => {
                             }
                             const isActive = location.pathname === item.path;
                             return (
-                                <li key={item.name} style={{ marginBottom: '0.5rem' }}>
+                                <li key={item.name} style={{ marginBottom: '0.2rem' }}>
                                     <Link
                                         to={item.path}
                                         style={{
@@ -188,19 +190,18 @@ const EmployeeLayout = () => {
                                             alignItems: 'center',
                                             justifyContent: isCollapsed ? 'center' : 'flex-start',
                                             gap: '12px',
-                                            padding: '12px 16px',
-                                            borderRadius: '8px',
-                                            color: isActive ? '#000' : '#888',
-                                            background: isActive ? roleColor : 'transparent',
+                                            padding: '10px 16px',
+                                            borderLeft: isActive ? `3px solid ${roleColor}` : '3px solid transparent',
+                                            borderRadius: '0 8px 8px 0',
+                                            color: isActive ? '#fff' : '#888',
+                                            background: isActive ? `${roleColor}1A` : 'transparent',
                                             fontWeight: isActive ? 'bold' : 'normal',
                                             textDecoration: 'none',
                                             transition: 'all 0.2s',
-                                            transform: isActive ? 'scale(1.02)' : 'scale(1)',
-                                            boxShadow: isActive ? `0 4px 12px ${roleColor}33` : 'none'
                                         }}
                                         title={isCollapsed ? item.name : ''}
                                     >
-                                        <div style={{ minWidth: '20px', display: 'flex', justifyContent: 'center' }}>
+                                        <div style={{ minWidth: '20px', display: 'flex', justifyContent: 'center', color: isActive ? roleColor : 'inherit' }}>
                                             {item.icon}
                                         </div>
                                         <span style={{
@@ -208,7 +209,7 @@ const EmployeeLayout = () => {
                                             transition: 'all 0.2s ease',
                                             maxWidth: isCollapsed ? 0 : '200px',
                                             overflow: 'hidden',
-                                            color: isActive ? '#000' : 'inherit'
+                                            color: isActive ? '#fff' : 'inherit'
                                         }}>
                                             {item.name}
                                         </span>
@@ -263,6 +264,10 @@ const EmployeeLayout = () => {
             <main style={{ flex: 1, padding: '2rem', overflowY: 'auto', overflowX: 'auto', minWidth: 0, position: 'relative' }}>
                 <Outlet />
             </main>
+            <style>{`
+                .custom-sidebar-scroll::-webkit-scrollbar { display: none; }
+                .custom-sidebar-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+            `}</style>
         </div>
     );
 };

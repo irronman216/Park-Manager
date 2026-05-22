@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
+import UnderConstruction from '../components/UnderConstruction';
 
 // ═══════════════════════════════════════════════════
 // CONTEXT PROVIDERS — Loaded per role group
@@ -65,13 +66,6 @@ const ValetRoutingMap = lazy(() => import('../pages/employee/valet/ValetRoutingM
 const ValetIncidentLog = lazy(() => import('../pages/employee/valet/ValetIncidentLog'));
 const KeyPegboard = lazy(() => import('../pages/employee/components/valet/KeyPegboard'));
 const SecurityHome = lazy(() => import('../pages/employee/security/SecurityHome'));
-const SecurityLogs = lazy(() => import('../pages/employee/security/SecurityLogs'));
-const LiveCameraHub = lazy(() => import('../pages/employee/security/LiveCameraHub'));
-const WatchlistVIPs = lazy(() => import('../pages/employee/security/WatchlistVIPs'));
-const ManualOverrides = lazy(() => import('../pages/employee/security/ManualOverrides'));
-const PatrolDispatch = lazy(() => import('../pages/employee/security/PatrolDispatch'));
-const SecurityLostFound = lazy(() => import('../pages/employee/security/SecurityLostFound'));
-const SecurityShifts = lazy(() => import('../pages/employee/security/SecurityShifts'));
 const ServiceHome = lazy(() => import('../pages/employee/service/ServiceHome'));
 const ActiveTaskboard = lazy(() => import('../pages/employee/service/ActiveTaskboard'));
 const EVCharging = lazy(() => import('../pages/employee/service/EVCharging'));
@@ -222,13 +216,17 @@ const AppRouter = () => {
                         <Route path="valet/incidents" element={<ValetIncidentLog />} />
                         <Route path="valet/shifts" element={<Navigate to="/employee/home" replace />} />
                         <Route path="security" element={<SecurityHome />} />
-                        <Route path="security/logs" element={<SecurityLogs />} />
-                        <Route path="security/cameras" element={<LiveCameraHub />} />
-                        <Route path="security/watchlist" element={<WatchlistVIPs />} />
-                        <Route path="security/overrides" element={<ManualOverrides />} />
-                        <Route path="security/patrol" element={<PatrolDispatch />} />
-                        <Route path="security/lost-found" element={<SecurityLostFound />} />
-                        <Route path="security/shifts" element={<SecurityShifts />} />
+                        <Route path="security/cameras" element={<UnderConstruction title="Live Cameras" />} />
+                        <Route path="security/gate-logs" element={<UnderConstruction title="Gate Access Log" />} />
+                        <Route path="security/visitors" element={<UnderConstruction title="Visitor Management" />} />
+                        <Route path="security/incidents" element={<UnderConstruction title="Incident Reporting" />} />
+                        <Route path="security/watchlist" element={<UnderConstruction title="Watchlist & VIPs" />} />
+                        <Route path="security/overrides" element={<UnderConstruction title="Manual Overrides" />} />
+                        <Route path="security/patrol" element={<UnderConstruction title="Patrol & Checkpoints" />} />
+                        <Route path="security/logs" element={<UnderConstruction title="Exception Logs" />} />
+                        <Route path="security/lost-found" element={<UnderConstruction title="Lost & Found" />} />
+                        <Route path="security/broadcasts" element={<UnderConstruction title="Broadcasts" />} />
+                        <Route path="security/shifts" element={<UnderConstruction title="My Shifts" />} />
                         <Route path="service" element={<ServiceHome />} />
                         <Route path="service/tasks" element={<ActiveTaskboard />} />
                         <Route path="service/ev-charging" element={<EVCharging />} />
