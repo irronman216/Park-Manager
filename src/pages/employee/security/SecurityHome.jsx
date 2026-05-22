@@ -3,7 +3,8 @@ import {
     ShieldAlert, Lock, Unlock, AlertTriangle, 
     Zap, MonitorPlay, Users, Radio, Navigation,
     CheckCircle, X, Maximize, AlertOctagon, Activity,
-    Camera
+    Camera, Car, UserCheck, Flag, Clock, Megaphone,
+    ChevronRight, MapPin, Search
 } from 'lucide-react';
 
 const SecurityHome = () => {
@@ -20,8 +21,9 @@ const SecurityHome = () => {
     const [anprLogs, setAnprLogs] = useState([
         { time: '14:02:11', plate: 'MH-04-AB-1234', type: 'Valid Booking', status: 'OPENING GATE', color: '#00E676' },
         { time: '14:02:45', plate: 'DL-8C-AA-5555', type: 'Walk-In Ticket', status: 'TICKET ISSUED', color: '#2979FF' },
-        { time: '14:03:10', plate: 'UNRECOGNIZED', type: 'Manual Check', status: 'REQUIRED', color: '#FFC107', actionable: true },
+        { time: '14:03:10', plate: 'UNRECOGNIZED', type: 'Manual Check', status: 'ACCESS DENIED', color: '#ef4444', actionable: true },
         { time: '14:05:22', plate: 'MH-12-XY-9000', type: 'VIP Member', status: 'PRIORITY OPEN', color: '#E91E63' },
+        { time: '14:08:15', plate: 'GJ-05-CD-7788', type: 'Flagged Vehicle', status: 'FLAGGED', color: '#FF9100' },
     ]);
 
     const [alerts, setAlerts] = useState([
@@ -29,6 +31,32 @@ const SecurityHome = () => {
         { id: 2, type: 'Tailgating Detected', detail: 'Entry Event #822 @ Level B1 Ramp. 2 vehicles, 1 ticket.', severity: 'high', time: '5m ago' },
         { id: 3, type: 'Dispatch Request', detail: 'Valet Ramesh reports aggressive behavior at Level B2-C.', severity: 'medium', time: '12m ago' },
     ]);
+
+    const statChips = [
+        { icon: <ShieldAlert size={18} />, label: 'On Duty', value: 4, color: '#2979FF' },
+        { icon: <AlertTriangle size={18} />, label: 'Active Incidents', value: 2, color: '#ef4444' },
+        { icon: <Car size={18} />, label: 'Vehicles In', value: 143, color: '#00E676' },
+        { icon: <Users size={18} />, label: 'Visitors Inside', value: 12, color: '#9C27B0' },
+        { icon: <AlertOctagon size={18} />, label: 'Alerts', value: 3, color: '#FF9100' },
+        { icon: <Unlock size={18} />, label: 'Gates Open', value: 2, color: '#00E5FF' },
+    ];
+
+    const shiftInfo = { 
+        name: 'K. Ramesh', id: 'SEC-402', shift: 'Morning', 
+        start: '06:00 AM', end: '02:00 PM', 
+        checkpoints: { completed: 7, total: 10 } 
+    };
+
+    const broadcasts = [
+        { id: 1, title: 'VIP Arrival Expected at GT-02', time: '10 mins ago', priority: 'high' },
+        { id: 2, title: 'Network Maintenance at 15:00', time: '1 hr ago', priority: 'normal' },
+    ];
+
+    const activeIncidents = [
+        { id: 'INC-0042', type: 'Suspicious Vehicle Loitering', zone: 'Level B2 Ramp', severity: 'critical' },
+        { id: 'INC-0043', type: 'Lost Property Report', zone: 'Lobby', severity: 'medium' },
+        { id: 'INC-0044', type: 'Minor Fender Bender', zone: 'Level G Exit', severity: 'medium' },
+    ];
 
     const [isManualModalOpen, setIsManualModalOpen] = useState(false);
     const [manualPlate, setManualPlate] = useState('');
@@ -77,9 +105,9 @@ const SecurityHome = () => {
     };
 
     return (
-        <div className="security-dashboard fade-in" style={{ 
+        <div className="security-dashboard fade-in custom-scroll" style={{ 
             display: 'flex', flexDirection: 'column', gap: '24px', 
-            minHeight: 'calc(100vh - 80px)', color: '#fff', fontFamily: '"Inter", sans-serif' 
+            height: 'calc(100vh - 80px)', overflowY: 'auto', paddingRight: '8px', color: '#fff', fontFamily: '"Inter", sans-serif' 
         }}>
             
             {/* TOP BAR: HUD METRICS */}
@@ -98,33 +126,73 @@ const SecurityHome = () => {
                         }}></div>
                         <div>
                             <div style={{ fontSize: '0.7rem', color: '#888', fontWeight: 'bold', letterSpacing: '2px' }}>SYSTEM STATUS</div>
-                            <div style={{ fontSize: '1rem', fontWeight: '900', letterSpacing: '1px', color: '#fff' }}>DEFCON 5 / SECURE</div>
+                            <div style={{ fontSize: '1rem', fontWeight: '900', letterSpacing: '1px', color: '#fff' }}>ALL CLEAR / SECURE</div>
                         </div>
                     </div>
                     <div style={{ height: '30px', width: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
                     <div>
                         <div style={{ fontSize: '0.7rem', color: '#888', fontWeight: 'bold', letterSpacing: '2px' }}>ACTIVE PATROLS</div>
                         <div style={{ fontSize: '1rem', fontWeight: 'bold', color: '#2979FF', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Navigation size={16}/> 4 Units Deployed
+                            <Navigation size={16}/> 3 Guards Active
                         </div>
                     </div>
                     <div style={{ height: '30px', width: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
                     <div>
                         <div style={{ fontSize: '0.7rem', color: '#888', fontWeight: 'bold', letterSpacing: '2px' }}>ZONE B1 CAP</div>
                         <div style={{ fontSize: '1rem', fontWeight: 'bold', color: '#FF3D00', textShadow: '0 0 10px rgba(255,61,0,0.5)' }}>
-                            98% (Diverting)
+                            B1: 98% (Diverting)
                         </div>
                     </div>
                 </div>
-                <div style={{ 
-                    fontSize: '2rem', fontWeight: '900', fontFamily: '"JetBrains Mono", monospace', 
-                    color: '#2979FF', textShadow: '0 0 20px rgba(41,121,255,0.4)', letterSpacing: '2px'
-                }}>
-                    {currentTime}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                    <div style={{ padding: '6px 16px', borderRadius: '20px', background: 'rgba(41, 121, 255, 0.1)', color: '#2979FF', border: '1px solid rgba(41, 121, 255, 0.3)', fontSize: '0.8rem', fontWeight: 'bold', letterSpacing: '1px' }}>
+                        ON DUTY: SECURITY
+                    </div>
+                    <div style={{ 
+                        fontSize: '2rem', fontWeight: '900', fontFamily: '"JetBrains Mono", monospace', 
+                        color: '#2979FF', textShadow: '0 0 20px rgba(41,121,255,0.4)', letterSpacing: '2px'
+                    }}>
+                        {currentTime}
+                    </div>
                 </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 400px', gap: '24px', flex: 1 }}>
+            {/* STAT CHIPS ROW */}
+            <div style={{ display: 'flex', gap: '16px', overflowX: 'auto', padding: '8px 0', flexShrink: 0 }} className="custom-scroll">
+                {statChips.map(chip => (
+                    <div key={chip.label} className="glass-panel" style={{ 
+                        padding: '12px 20px', borderRadius: '12px', display: 'flex', alignItems: 'center', gap: '16px', 
+                        border: `1px solid ${chip.color}33`, background: `linear-gradient(90deg, ${chip.color}11, transparent)`,
+                        flexShrink: 0, minWidth: '180px'
+                    }}>
+                        <div style={{ 
+                            width: '40px', height: '40px', borderRadius: '10px', background: `${chip.color}22`, 
+                            color: chip.color, display: 'flex', alignItems: 'center', justifyContent: 'center' 
+                        }}>
+                            {chip.icon}
+                        </div>
+                        <div>
+                            <div style={{ fontSize: '0.7rem', color: '#aaa', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase' }}>{chip.label}</div>
+                            <div style={{ fontSize: '1.4rem', fontWeight: '900', color: '#fff' }}>{chip.value}</div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* QUICK ACTIONS ROW */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', flexShrink: 0 }}>
+                <button className="btn-cyber btn-danger" style={{ padding: '12px 16px', fontSize: '1rem', gap: '8px', borderRadius: '12px' }}>
+                    <ShieldAlert size={20} /> LOG INCIDENT
+                </button>
+                <button className="btn-cyber btn-outline" style={{ padding: '12px 16px', fontSize: '1rem', gap: '8px', background: 'rgba(41, 121, 255, 0.1)', color: '#2979FF', borderColor: 'rgba(41, 121, 255, 0.4)', borderRadius: '12px' }}>
+                    <UserCheck size={20} /> CHECK IN VISITOR
+                </button>
+                <button className="btn-cyber btn-outline" style={{ padding: '12px 16px', fontSize: '1rem', gap: '8px', background: 'rgba(255, 145, 0, 0.1)', color: '#FF9100', borderColor: 'rgba(255, 145, 0, 0.4)', borderRadius: '12px' }}>
+                    <Flag size={20} /> FLAG ENTRY POINT
+                </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: '24px' }}>
                 
                 {/* LEFT COLUMN: GATES & ANPR */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -134,15 +202,15 @@ const SecurityHome = () => {
                         {gates.map(gate => (
                             <div key={gate.id} className="glass-panel gate-card" style={{ 
                                 padding: '24px', borderRadius: '20px', position: 'relative', overflow: 'hidden',
-                                border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column'
+                                border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column',
+                                borderTop: '4px solid #2979FF'
                             }}>
-                                {/* Background Tech Grid */}
                                 <div className="tech-grid-bg"></div>
 
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', position: 'relative', zIndex: 2 }}>
-                                    <div>
+                                    <div style={{ minWidth: 0, paddingRight: '10px' }}>
                                         <div style={{ color: '#2979FF', fontSize: '0.75rem', fontWeight: 'bold', letterSpacing: '2px', marginBottom: '4px' }}>{gate.id}</div>
-                                        <h2 style={{ fontSize: '1.6rem', fontWeight: '900', margin: 0, textTransform: 'uppercase', letterSpacing: '1px' }}>{gate.name}</h2>
+                                        <h2 style={{ fontSize: '1.15rem', fontWeight: '900', margin: 0, textTransform: 'uppercase', letterSpacing: '1px', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{gate.name}</h2>
                                     </div>
                                     <div style={{ 
                                         padding: '6px 12px', borderRadius: '8px', background: 'rgba(0, 230, 118, 0.1)', 
@@ -184,7 +252,7 @@ const SecurityHome = () => {
                     {/* ANPR LIVE TICKER */}
                     <div className="glass-panel" style={{ 
                         flex: 1, borderRadius: '20px', display: 'flex', flexDirection: 'column', 
-                        border: '1px solid rgba(255,255,255,0.05)', overflow: 'hidden' 
+                        border: '1px solid rgba(255,255,255,0.05)', overflow: 'hidden', minHeight: '300px'
                     }}>
                         <div style={{ 
                             padding: '16px 24px', background: 'rgba(0,0,0,0.6)', borderBottom: '1px solid rgba(255,255,255,0.05)', 
@@ -195,7 +263,7 @@ const SecurityHome = () => {
                                 <span style={{ fontWeight: '900', letterSpacing: '2px', fontSize: '0.9rem', color: '#fff' }}>ANPR LIVE STREAM</span>
                                 <div className="recording-dot"></div>
                             </div>
-                            <div style={{ background: 'rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', letterSpacing: '1px' }}>FEED_01_OPTICAL</div>
+                            <div style={{ background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '4px', fontSize: '0.65rem', color: '#888', letterSpacing: '1px' }}>FEED_01_OPTICAL</div>
                         </div>
                         
                         <div ref={tickerRef} className="custom-scroll" style={{ 
@@ -217,7 +285,7 @@ const SecurityHome = () => {
                                     <div className="plate-badge">
                                         {log.plate.substring(0, 2)}
                                     </div>
-                                    <span style={{ fontWeight: 'bold', color: log.actionable ? '#FFC107' : '#fff', fontSize: '1rem', letterSpacing: '1px' }}>
+                                    <span style={{ fontWeight: 'bold', color: log.actionable ? log.color : '#fff', fontSize: '1rem', letterSpacing: '1px' }}>
                                         {log.plate}
                                     </span>
                                     <span style={{ color: '#888', fontSize: '0.85rem' }}>{log.type.toUpperCase()}</span>
@@ -234,59 +302,146 @@ const SecurityHome = () => {
                     </div>
                 </div>
 
-                {/* RIGHT COLUMN: ESCALATIONS */}
-                <div className="glass-panel" style={{ 
-                    borderRadius: '20px', display: 'flex', flexDirection: 'column', 
-                    border: '1px solid rgba(239, 68, 68, 0.2)', overflow: 'hidden',
-                    boxShadow: '0 0 30px rgba(239, 68, 68, 0.05)'
-                }}>
-                    <div style={{ 
-                        padding: '24px', borderBottom: '1px solid rgba(239, 68, 68, 0.2)', 
-                        background: 'linear-gradient(90deg, rgba(239,68,68,0.15) 0%, rgba(0,0,0,0) 100%)' 
+                {/* RIGHT COLUMN */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                    {/* THREATS PANEL */}
+                    <div className="glass-panel" style={{ 
+                        borderRadius: '20px', display: 'flex', flexDirection: 'column', 
+                        border: '1px solid rgba(239, 68, 68, 0.2)', overflow: 'hidden',
+                        boxShadow: '0 0 30px rgba(239, 68, 68, 0.05)', flexShrink: 0,
+                        maxHeight: '400px'
                     }}>
-                        <h3 style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: 0, fontWeight: '900', letterSpacing: '1px', fontSize: '1.2rem' }}>
-                            <ShieldAlert size={24} color="#ef4444" className="pulse-icon" /> 
-                            <span style={{ color: '#ef4444' }}>IMMEDIATE THREATS</span>
-                        </h3>
-                    </div>
-                    
-                    <div className="custom-scroll" style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
-                        {alerts.length > 0 ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                                {alerts.map(alert => (
-                                    <div key={alert.id} className={`threat-card ${alert.severity}`}>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', alignItems: 'center' }}>
-                                            <span className={`threat-badge ${alert.severity}`}>
-                                                {alert.type.toUpperCase()}
-                                            </span>
-                                            <span style={{ fontSize: '0.75rem', color: '#888', fontWeight: 'bold' }}>{alert.time}</span>
+                        <div style={{ 
+                            padding: '20px 24px', borderBottom: '1px solid rgba(239, 68, 68, 0.2)', 
+                            background: 'linear-gradient(90deg, rgba(239,68,68,0.15) 0%, rgba(0,0,0,0) 100%)' 
+                        }}>
+                            <h3 style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: 0, fontWeight: '900', letterSpacing: '1px', fontSize: '1.1rem' }}>
+                                <ShieldAlert size={20} color="#ef4444" className="pulse-icon" /> 
+                                <span style={{ color: '#ef4444' }}>IMMEDIATE THREATS</span>
+                            </h3>
+                        </div>
+                        
+                        <div className="custom-scroll" style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
+                            {alerts.length > 0 ? (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                    {alerts.map(alert => (
+                                        <div key={alert.id} className={`threat-card ${alert.severity}`}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', alignItems: 'center' }}>
+                                                <span className={`threat-badge ${alert.severity}`}>
+                                                    {alert.type.toUpperCase()}
+                                                </span>
+                                                <span style={{ fontSize: '0.75rem', color: '#888', fontWeight: 'bold' }}>{alert.time}</span>
+                                            </div>
+                                            <p style={{ fontSize: '0.9rem', color: '#ddd', lineHeight: '1.4', margin: '0 0 16px 0' }}>{alert.detail}</p>
+                                            <div style={{ display: 'flex', gap: '12px' }}>
+                                                <button className="btn-cyber btn-outline" onClick={() => handleResolveAlert(alert.id)}>
+                                                    DISPATCH
+                                                </button>
+                                                <button className="btn-cyber btn-outline-danger" onClick={() => handleResolveAlert(alert.id)} style={{ padding: '0 16px' }}>
+                                                    <X size={18} />
+                                                </button>
+                                            </div>
                                         </div>
-                                        <p style={{ fontSize: '0.95rem', color: '#ddd', lineHeight: '1.5', margin: '0 0 20px 0' }}>{alert.detail}</p>
-                                        <div style={{ display: 'flex', gap: '12px' }}>
-                                            <button className="btn-cyber btn-outline" onClick={() => handleResolveAlert(alert.id)}>
-                                                DISPATCH
-                                            </button>
-                                            <button className="btn-cyber btn-outline-danger" onClick={() => handleResolveAlert(alert.id)} style={{ padding: '0 16px' }}>
-                                                <X size={18} />
-                                            </button>
-                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '20px', opacity: 0.6, padding: '40px 0' }}>
+                                    <div className="secure-shield-wrapper">
+                                        <CheckCircle size={48} color="#00E676" />
                                     </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '24px', opacity: 0.6 }}>
-                                <div className="secure-shield-wrapper">
-                                    <ShieldAlert size={60} color="#00E676" />
+                                    <div style={{ textAlign: 'center' }}>
+                                        <div style={{ fontWeight: '900', color: '#00E676', letterSpacing: '2px', fontSize: '1rem', marginBottom: '8px' }}>SYSTEM SECURE</div>
+                                        <div style={{ fontSize: '0.8rem', color: '#888' }}>No active escalations.</div>
+                                    </div>
                                 </div>
-                                <div style={{ textAlign: 'center' }}>
-                                    <div style={{ fontWeight: '900', color: '#00E676', letterSpacing: '3px', fontSize: '1.2rem', marginBottom: '8px' }}>SYSTEM SECURE</div>
-                                    <div style={{ fontSize: '0.85rem', color: '#888' }}>No active escalations detected.</div>
-                                </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
-                </div>
 
+                    {/* SHIFT INFO CARD */}
+                    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                                <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#2979FF22', color: '#2979FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '900', fontSize: '1.2rem' }}>
+                                    {shiftInfo.name.split(' ').map(n => n[0]).join('')}
+                                </div>
+                                <div>
+                                    <div style={{ fontWeight: '900', fontSize: '1.1rem', letterSpacing: '1px' }}>{shiftInfo.name}</div>
+                                    <div style={{ fontSize: '0.8rem', color: '#888', fontWeight: 'bold' }}>{shiftInfo.id} · {shiftInfo.shift} Shift</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#ccc', marginBottom: '20px', background: 'rgba(0,0,0,0.4)', padding: '12px', borderRadius: '8px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold', color: '#2979FF' }}><Clock size={16}/> {shiftInfo.start} - {shiftInfo.end}</div>
+                        </div>
+                        <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#888', marginBottom: '8px', fontWeight: '900', letterSpacing: '1px' }}>
+                                <span>CHECKPOINT PROGRESS</span>
+                                <span style={{ color: '#00E676' }}>{shiftInfo.checkpoints.completed}/{shiftInfo.checkpoints.total} ✅</span>
+                            </div>
+                            <div style={{ width: '100%', height: '6px', background: '#222', borderRadius: '3px', overflow: 'hidden' }}>
+                                <div style={{ width: `${(shiftInfo.checkpoints.completed / shiftInfo.checkpoints.total) * 100}%`, height: '100%', background: '#00E676', boxShadow: '0 0 10px #00E676' }}></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* RECENT BROADCASTS */}
+                    <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '900', letterSpacing: '1px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <Megaphone size={18} color="#2979FF"/> RECENT BROADCASTS
+                            </h3>
+                            <button style={{ background: 'none', border: 'none', color: '#2979FF', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                View All <ChevronRight size={14}/>
+                            </button>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {broadcasts.map(b => (
+                                <div key={b.id} style={{ padding: '16px', background: 'rgba(0,0,0,0.4)', borderRadius: '12px', borderLeft: `4px solid ${b.priority === 'high' ? '#ef4444' : '#2979FF'}` }}>
+                                    <div style={{ fontWeight: 'bold', fontSize: '0.9rem', marginBottom: '6px', color: '#fff' }}>{b.title}</div>
+                                    <div style={{ fontSize: '0.75rem', color: '#888', fontWeight: 'bold' }}>{b.time}</div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            {/* BOTTOM SECTION: ACTIVE INCIDENTS */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '8px' }}>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '900', letterSpacing: '1px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <AlertTriangle size={20} color="#FF9100" /> ACTIVE INCIDENTS
+                </h3>
+                <div style={{ display: 'flex', gap: '20px', overflowX: 'auto', paddingBottom: '12px' }} className="custom-scroll">
+                    {activeIncidents.map(inc => (
+                        <div key={inc.id} className="glass-panel" style={{ 
+                            minWidth: '320px', padding: '20px', borderRadius: '16px', flexShrink: 0,
+                            border: '1px solid rgba(255,255,255,0.05)',
+                            borderTop: `4px solid ${inc.severity === 'critical' ? '#ef4444' : '#FF9100'}`,
+                            background: `linear-gradient(135deg, ${inc.severity === 'critical' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(255, 145, 0, 0.08)'}, rgba(0,0,0,0.6))`
+                        }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                                <span style={{ fontWeight: '900', color: '#fff', fontSize: '0.95rem', letterSpacing: '1px' }}>{inc.id}</span>
+                                <span style={{ 
+                                    padding: '4px 10px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '900', letterSpacing: '1px',
+                                    background: inc.severity === 'critical' ? '#ef4444' : '#FF9100', color: '#fff'
+                                }}>{inc.severity.toUpperCase()}</span>
+                            </div>
+                            <div style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '8px', color: '#fff' }}>{inc.type}</div>
+                            <div style={{ fontSize: '0.85rem', color: '#aaa', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 'bold' }}>
+                                <MapPin size={16} color={inc.severity === 'critical' ? '#ef4444' : '#FF9100'} /> {inc.zone}
+                            </div>
+                            <button className="btn-cyber" style={{ 
+                                width: '100%', padding: '12px', fontSize: '0.85rem', 
+                                background: 'rgba(255,255,255,0.05)', color: '#fff', border: '1px solid rgba(255,255,255,0.1)',
+                                transition: 'all 0.2s'
+                            }} onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'} onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}>
+                                RESPOND NOW
+                            </button>
+                        </div>
+                    ))}
+                </div>
             </div>
 
             {/* MANUAL ENTRY MODAL */}
@@ -323,7 +478,7 @@ const SecurityHome = () => {
                     -webkit-backdrop-filter: blur(16px);
                 }
                 
-                .custom-scroll::-webkit-scrollbar { width: 6px; }
+                .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
                 .custom-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 4px; }
                 .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
                 .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
@@ -362,8 +517,8 @@ const SecurityHome = () => {
                 .btn-lockdown { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #888; }
                 .btn-lockdown:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
-                .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; flex: 1; }
-                .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.4); }
+                .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; }
+                .btn-outline:hover { background: rgba(255,255,255,0.1) !important; border-color: rgba(255,255,255,0.4) !important; }
                 
                 .btn-outline-danger { background: transparent; border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; }
                 .btn-outline-danger:hover { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; }
@@ -383,10 +538,10 @@ const SecurityHome = () => {
                 .log-row { background: rgba(255,255,255,0.02); transition: all 0.2s; border: 1px solid transparent; }
                 .log-row:hover { background: rgba(255,255,255,0.05); }
                 .log-row.actionable { 
-                    background: rgba(255,193,7,0.05); cursor: pointer; 
-                    border: 1px dashed rgba(255,193,7,0.3); border-left: 3px solid #FFC107 !important;
+                    background: rgba(239,68,68,0.05); cursor: pointer; 
+                    border: 1px dashed rgba(239,68,68,0.3); border-left: 3px solid #ef4444 !important;
                 }
-                .log-row.actionable:hover { background: rgba(255,193,7,0.1); transform: translateX(4px); border-color: rgba(255,193,7,0.6); box-shadow: 0 4px 15px rgba(255,193,7,0.1); }
+                .log-row.actionable:hover { background: rgba(239,68,68,0.1); transform: translateX(4px); border-color: rgba(239,68,68,0.6); box-shadow: 0 4px 15px rgba(239,68,68,0.1); }
                 
                 .plate-badge {
                     background: #111; border: 1px solid #333; border-radius: 4px; padding: 4px;
@@ -395,7 +550,7 @@ const SecurityHome = () => {
 
                 /* Threat Cards */
                 .threat-card {
-                    padding: 20px; border-radius: 16px; position: relative; overflow: hidden;
+                    padding: 16px; border-radius: 12px; position: relative; overflow: hidden;
                     background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
                 }
                 .threat-card.critical {
@@ -404,7 +559,7 @@ const SecurityHome = () => {
                 }
                 
                 .threat-badge {
-                    font-size: 0.7rem; font-weight: 900; padding: 6px 10px; border-radius: 6px; letter-spacing: 1px;
+                    font-size: 0.65rem; font-weight: 900; padding: 4px 8px; border-radius: 4px; letter-spacing: 1px;
                 }
                 .threat-badge.critical { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
                 .threat-badge.high { background: rgba(255, 145, 0, 0.15); color: #FF9100; border: 1px solid rgba(255, 145, 0, 0.3); }
@@ -412,7 +567,7 @@ const SecurityHome = () => {
 
                 /* Secure Shield Glow */
                 .secure-shield-wrapper {
-                    position: relative; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center;
+                    position: relative; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;
                     border-radius: 50%; background: rgba(0, 230, 118, 0.05); border: 1px solid rgba(0, 230, 118, 0.2);
                     box-shadow: 0 0 40px rgba(0, 230, 118, 0.1);
                 }
@@ -453,4 +608,3 @@ const SecurityHome = () => {
 };
 
 export default SecurityHome;
-
