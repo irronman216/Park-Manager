@@ -2,12 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { 
     MonitorPlay, Camera, AlertTriangle, Activity,
     Video, Clock, LayoutGrid, List, Plus, ShieldAlert,
-    FastForward, Rewind, Pause, Volume2, Maximize, Navigation, MapPin, CheckCircle, Eye, Pin, Flag, Play
+    FastForward, Rewind, Pause, Play, Volume2, VolumeX, Maximize, Minimize, Navigation, MapPin, CheckCircle, Eye, Pin, Flag, X, Settings
 } from 'lucide-react';
 
 const LiveCameras = () => {
     const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
     const [systemPulse, setSystemPulse] = useState(false);
+    const [toast, setToast] = useState(null);
+
+    const showToast = (message, type = 'success') => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3000);
+    };
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -41,11 +47,11 @@ const LiveCameras = () => {
     const pinnedCam = cameras.find(c => c.id === pinnedCamId) || cameras[0];
 
     const statChips = [
-        { icon: <Camera size={18} />, label: 'Total Cameras', value: 24, color: '#fff' },
-        { icon: <CheckCircle size={18} />, label: 'Online', value: 21, color: '#00E676' },
-        { icon: <ShieldAlert size={18} />, label: 'Offline', value: 2, color: '#ef4444' },
-        { icon: <AlertTriangle size={18} />, label: 'Motion Alerts', value: 5, color: '#FF9100' },
-        { icon: <Video size={18} />, label: 'Recording', value: 21, color: '#2979FF' },
+        { icon: <Camera size={18} />, label: 'Total Cameras', value: cameras.length, color: '#fff' },
+        { icon: <CheckCircle size={18} />, label: 'Online', value: cameras.filter(c => c.status === 'Online').length, color: '#00E676' },
+        { icon: <ShieldAlert size={18} />, label: 'Offline', value: cameras.filter(c => c.status === 'Offline').length, color: '#ef4444' },
+        { icon: <AlertTriangle size={18} />, label: 'Motion Alerts', value: cameras.filter(c => c.motion).length + 3, color: '#FF9100' },
+        { icon: <Video size={18} />, label: 'Recording', value: cameras.filter(c => c.recording).length, color: '#2979FF' },
         { icon: <Eye size={18} />, label: 'Live Views', value: 3, color: '#9C27B0' },
     ];
 
@@ -56,32 +62,113 @@ const LiveCameras = () => {
         { id: 4, camId: 'CAM-22', name: 'Service Corridor', zone: 'Zone C', time: '15m ago' },
     ];
 
-    const recordingSchedule = [
+    const [recordingSchedule, setRecordingSchedule] = useState([
         { cam: 'All Entry Gates', start: '00:00', end: '23:59', status: 'Active' },
         { cam: 'Lobby Areas', start: '00:00', end: '23:59', status: 'Active' },
         { cam: 'Parking Ramps', start: '06:00', end: '22:00', status: 'Scheduled' },
-    ];
-    const sortedCamerasForList = [...cameras].sort((a, b) => {
-        if (a.status === 'Offline' && b.status !== 'Offline') return -1;
-        if (b.status === 'Offline' && a.status !== 'Offline') return 1;
-        if (a.status === 'Degraded' && b.status !== 'Degraded') return -1;
-        if (b.status === 'Degraded' && a.status !== 'Degraded') return 1;
-        return 0;
-    }).slice(0, 5);
+    ]);
+
     const incidentFootage = [
         { id: 'INC-0042', cam: 'CAM-03 Parking B1', time: '14:05:22', severity: 'critical' },
         { id: 'INC-0043', cam: 'CAM-02 Lobby Main', time: '13:42:10', severity: 'medium' },
         { id: 'INC-0044', cam: 'CAM-08 Loading Dock', time: '12:15:00', severity: 'medium' },
     ];
 
+    const sortedCamerasForList = [...cameras].sort((a, b) => {
+        if (a.status === 'Offline' && b.status !== 'Offline') return -1;
+        if (b.status === 'Offline' && a.status !== 'Offline') return 1;
+        if (a.status === 'Degraded' && b.status !== 'Degraded') return -1;
+        if (b.status === 'Degraded' && a.status !== 'Degraded') return 1;
+        return 0;
+    });
+
+    // --- MODAL STATES ---
+    const [isAddCamModalOpen, setIsAddCamModalOpen] = useState(false);
+    const [newCam, setNewCam] = useState({ name: '', zone: 'Zone A' });
+
+    const [isFlagModalOpen, setIsFlagModalOpen] = useState(false);
+    const [flagCamId, setFlagCamId] = useState(null);
+    const [flagReason, setFlagReason] = useState('');
+
+    const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+    const [reviewTitle, setReviewTitle] = useState('');
+
+    const [isViewAllModalOpen, setIsViewAllModalOpen] = useState(false);
+    
+    const [isManualRecordOpen, setIsManualRecordOpen] = useState(false);
+    const [manualRecData, setManualRecData] = useState({ cam: 'All Entry Gates', duration: '1h' });
+
+    // Video Control States
+    const [isPlaying, setIsPlaying] = useState(true);
+    const [isMuted, setIsMuted] = useState(false);
+    const [isFullscreen, setIsFullscreen] = useState(false);
+
+    // --- HANDLERS ---
     const handlePin = (id, e) => {
-        e.stopPropagation();
+        if (e) e.stopPropagation();
         setPinnedCamId(id);
+        setIsPlaying(true);
+        showToast(`Pinned Camera: ${id}`, 'success');
+    };
+
+    const handleFlagClick = (id, e) => {
+        if (e) e.stopPropagation();
+        setFlagCamId(id);
+        setIsFlagModalOpen(true);
+    };
+
+    const submitFlag = () => {
+        const reason = flagReason || 'Suspicious Activity Detected';
+        showToast(`Camera ${flagCamId} Flagged: ${reason}`, 'warning');
+        setIsFlagModalOpen(false);
+        setFlagReason('');
     };
 
     const handleReviewAlert = (alertId, camId) => {
         setReviewedAlerts([...reviewedAlerts, alertId]);
         setPinnedCamId(camId);
+        showToast(`Reviewing Feed: ${camId}`, 'success');
+    };
+
+    const handleAddCamera = () => {
+        const name = newCam.name || 'New Camera Unit';
+        const newIdNum = cameras.length + 1;
+        const id = `CAM-${newIdNum < 10 ? '0' + newIdNum : newIdNum}`;
+        setCameras([{ id, name, zone: newCam.zone, status: 'Online', recording: true, motion: false }, ...cameras]);
+        setIsAddCamModalOpen(false);
+        setNewCam({ name: '', zone: 'Zone A' });
+        showToast(`Camera Added: ${id}`, 'success');
+    };
+
+    const handleReviewIncident = (incId, camInfo) => {
+        setReviewTitle(`Reviewing Incident: ${incId} (${camInfo})`);
+        setIsReviewModalOpen(true);
+    };
+
+    const submitManualRecord = () => {
+        const duration = manualRecData.duration || '1h';
+        const cam = manualRecData.cam || 'Unknown Target';
+        setRecordingSchedule([{ cam, start: currentTime, end: `+${duration}`, status: 'Active' }, ...recordingSchedule]);
+        setIsManualRecordOpen(false);
+        setManualRecData({ cam: 'All Entry Gates', duration: '1h' });
+        showToast(`Manual Recording Started for ${cam}`, 'success');
+    };
+
+    // Video Handlers
+    const togglePlay = () => {
+        setIsPlaying(!isPlaying);
+        showToast(isPlaying ? 'Feed Paused' : 'Feed Resumed', 'success');
+    };
+    const toggleMute = () => {
+        setIsMuted(!isMuted);
+        showToast(!isMuted ? 'Feed Muted' : 'Audio Enabled', 'success');
+    };
+    const toggleFullscreen = () => {
+        setIsFullscreen(!isFullscreen);
+        showToast(isFullscreen ? 'Exited Fullscreen' : 'Entered Fullscreen', 'success');
+    };
+    const skipFeed = (dir) => {
+        showToast(dir === 'fwd' ? 'Skipped Forward 10s' : 'Rewound 10s', 'success');
     };
 
     return (
@@ -190,7 +277,7 @@ const LiveCameras = () => {
                             <List size={16} /> List
                         </button>
                     </div>
-                    <button className="btn-cyber" style={{ padding: '10px 16px', borderRadius: '12px', fontSize: '0.9rem', background: 'transparent', color: '#888', border: '1px dashed rgba(255,255,255,0.2)' }}>
+                    <button onClick={() => setIsAddCamModalOpen(true)} className="btn-cyber" style={{ padding: '10px 16px', borderRadius: '12px', fontSize: '0.9rem', background: 'transparent', color: '#888', border: '1px dashed rgba(255,255,255,0.2)' }}>
                         <Plus size={18} /> ADD CAMERA
                     </button>
                 </div>
@@ -204,21 +291,30 @@ const LiveCameras = () => {
                     
                     {/* PINNED FEATURED FEED */}
                     {pinnedCam && (
-                        <div className="glass-panel" style={{ 
+                        <div className={`glass-panel ${isFullscreen ? 'fullscreen-mode' : ''}`} style={{ 
                             borderRadius: '20px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)',
                             borderTop: `4px solid ${pinnedCam.motion ? '#FF9100' : '#2979FF'}`,
-                            position: 'relative', display: 'flex', flexDirection: 'column',
+                            position: isFullscreen ? 'fixed' : 'relative',
+                            inset: isFullscreen ? '40px' : 'auto', zIndex: isFullscreen ? 1000 : 1,
+                            display: 'flex', flexDirection: 'column',
                             boxShadow: pinnedCam.motion ? '0 0 30px rgba(255,145,0,0.2)' : 'none'
                         }}>
                             {/* Camera Feed Simulation */}
-                            <div className="camera-feed-bg" style={{ position: 'relative', height: '320px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div className="camera-feed-bg" style={{ flex: isFullscreen ? 1 : 'none', position: 'relative', height: isFullscreen ? 'auto' : '320px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 {pinnedCam.status === 'Offline' ? (
                                     <div style={{ background: 'rgba(239, 68, 68, 0.2)', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px' }}>
                                         <ShieldAlert size={48} color="#ef4444" />
                                         <div style={{ fontSize: '1.5rem', fontWeight: '900', color: '#ef4444', letterSpacing: '4px' }}>FEED LOST</div>
                                     </div>
                                 ) : (
-                                    <Camera size={64} color="rgba(255,255,255,0.1)" />
+                                    <>
+                                        <Camera size={64} color="rgba(255,255,255,0.1)" />
+                                        {!isPlaying && (
+                                            <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                <Play size={48} color="rgba(255,255,255,0.5)" />
+                                            </div>
+                                        )}
+                                    </>
                                 )}
 
                                 {/* Overlays */}
@@ -228,7 +324,7 @@ const LiveCameras = () => {
                                     </div>
                                 </div>
                                 <div style={{ position: 'absolute', top: '16px', right: '16px', display: 'flex', gap: '12px', alignItems: 'center' }}>
-                                    <div className="live-badge">LIVE</div>
+                                    {isPlaying && <div className="live-badge">LIVE</div>}
                                     {pinnedCam.recording && <div className="rec-dot">REC</div>}
                                 </div>
                             </div>
@@ -243,34 +339,34 @@ const LiveCameras = () => {
                                         </div>
                                     </div>
                                     <div style={{ display: 'flex', gap: '12px' }}>
-                                        <button className="cam-ctrl-btn"><Rewind size={18} /></button>
-                                        <button className="cam-ctrl-btn"><Pause size={18} /></button>
-                                        <button className="cam-ctrl-btn"><FastForward size={18} /></button>
+                                        <button className="cam-ctrl-btn" onClick={() => skipFeed('rev')}><Rewind size={18} /></button>
+                                        <button className="cam-ctrl-btn" onClick={togglePlay}>{isPlaying ? <Pause size={18} /> : <Play size={18} />}</button>
+                                        <button className="cam-ctrl-btn" onClick={() => skipFeed('fwd')}><FastForward size={18} /></button>
                                         <div style={{ width: '1px', background: 'rgba(255,255,255,0.1)', margin: '0 8px' }}></div>
-                                        <button className="cam-ctrl-btn"><Volume2 size={18} /></button>
-                                        <button className="cam-ctrl-btn"><Maximize size={18} /></button>
+                                        <button className="cam-ctrl-btn" onClick={toggleMute}>{isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
+                                        <button className="cam-ctrl-btn" onClick={toggleFullscreen}>{isFullscreen ? <Minimize size={18}/> : <Maximize size={18} />}</button>
                                     </div>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                     <span style={{ fontSize: '0.75rem', fontFamily: '"JetBrains Mono", monospace', color: '#888' }}>13:42:00</span>
                                     <div style={{ flex: 1, height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', position: 'relative', cursor: 'pointer' }}>
-                                        <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%', background: 'rgba(0, 230, 118, 0.3)', borderRadius: '3px' }}></div>
+                                        <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%', background: 'rgba(0, 230, 118, 0.3)', borderRadius: '3px', transition: 'width 0.2s' }}></div>
                                         <div style={{ position: 'absolute', right: 0, top: '-3px', bottom: '-3px', width: '4px', background: '#fff', borderRadius: '2px', boxShadow: '0 0 10px #fff' }}></div>
                                     </div>
-                                    <span style={{ fontSize: '0.75rem', fontFamily: '"JetBrains Mono", monospace', color: '#888' }}>LIVE</span>
+                                    <span style={{ fontSize: '0.75rem', fontFamily: '"JetBrains Mono", monospace', color: '#888' }}>{isPlaying ? 'LIVE' : '-00:15'}</span>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    {/* CAMERA GRID */}
+                    {/* CAMERA GRID / LIST */}
                     {viewMode === 'grid' && (
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
                             {cameras.map(cam => (
                                 <div 
                                     key={cam.id} 
                                     className={`cam-card ${cam.motion ? 'motion-alert' : ''}`}
-                                    onClick={() => setPinnedCamId(cam.id)}
+                                    onClick={(e) => handlePin(cam.id, e)}
                                 >
                                     <div className="cam-feed-mini">
                                         {cam.status === 'Offline' ? (
@@ -287,9 +383,9 @@ const LiveCameras = () => {
                                         </div>
 
                                         <div className="cam-hover-actions">
-                                            <button className="cam-action-btn" title="View Full"><Maximize size={16}/></button>
+                                            <button className="cam-action-btn" title="View Full" onClick={(e) => { handlePin(cam.id, e); toggleFullscreen(); }}><Maximize size={16}/></button>
                                             <button className="cam-action-btn" title="Pin" onClick={(e) => handlePin(cam.id, e)}><Pin size={16}/></button>
-                                            <button className="cam-action-btn danger" title="Flag" onClick={(e) => e.stopPropagation()}><Flag size={16}/></button>
+                                            <button className="cam-action-btn danger" title="Flag" onClick={(e) => handleFlagClick(cam.id, e)}><Flag size={16}/></button>
                                         </div>
                                     </div>
                                     <div className="cam-info-bar">
@@ -309,8 +405,35 @@ const LiveCameras = () => {
 
                     {viewMode === 'list' && (
                         <div className="glass-panel" style={{ borderRadius: '16px', overflow: 'hidden' }}>
-                            {/* List view placeholder */}
-                            <div style={{ padding: '24px', textAlign: 'center', color: '#888' }}>List view structure goes here...</div>
+                            <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
+                                <thead>
+                                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: '#888', fontSize: '0.8rem' }}>
+                                        <th style={{ padding: '16px' }}>ID</th>
+                                        <th style={{ padding: '16px' }}>NAME</th>
+                                        <th style={{ padding: '16px' }}>ZONE</th>
+                                        <th style={{ padding: '16px' }}>STATUS</th>
+                                        <th style={{ padding: '16px', textAlign: 'right' }}>ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {cameras.map(cam => (
+                                        <tr key={cam.id} className="list-row" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#fff', fontSize: '0.9rem', transition: 'background 0.2s' }}>
+                                            <td style={{ padding: '16px', fontFamily: '"JetBrains Mono", monospace', color: '#00E5FF' }}>{cam.id}</td>
+                                            <td style={{ padding: '16px', fontWeight: 'bold' }}>{cam.name}</td>
+                                            <td style={{ padding: '16px', color: '#ccc' }}>{cam.zone}</td>
+                                            <td style={{ padding: '16px' }}>
+                                                <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold', background: cam.status === 'Online' ? 'rgba(0, 230, 118, 0.1)' : cam.status === 'Offline' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(255, 145, 0, 0.1)', color: cam.status === 'Online' ? '#00E676' : cam.status === 'Offline' ? '#ef4444' : '#FF9100' }}>
+                                                    {cam.status.toUpperCase()}
+                                                </span>
+                                            </td>
+                                            <td style={{ padding: '16px', display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                                <button onClick={(e) => handlePin(cam.id, e)} className="btn-cyber btn-outline" style={{ padding: '6px 12px', fontSize: '0.75rem' }}>PIN</button>
+                                                <button onClick={(e) => handleFlagClick(cam.id, e)} className="btn-cyber btn-outline-danger" style={{ padding: '6px 12px', fontSize: '0.75rem' }}><Flag size={14}/></button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     )}
                 </div>
@@ -358,7 +481,7 @@ const LiveCameras = () => {
                     <div className="glass-panel" style={{ borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)', padding: '20px' }}>
                         <h3 style={{ margin: '0 0 16px 0', fontSize: '0.9rem', fontWeight: '900', letterSpacing: '1px', color: '#fff' }}>SYSTEM STATUS</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                            {sortedCamerasForList.map(cam => (
+                            {sortedCamerasForList.slice(0, 5).map(cam => (
                                 <div key={cam.id} style={{ 
                                     display: 'grid', gridTemplateColumns: '60px 1fr auto', alignItems: 'center', gap: '12px',
                                     padding: '8px 12px', background: cam.status === 'Offline' ? 'rgba(239, 68, 68, 0.1)' : cam.status === 'Degraded' ? 'rgba(255, 145, 0, 0.1)' : 'rgba(255,255,255,0.02)',
@@ -372,7 +495,7 @@ const LiveCameras = () => {
                                 </div>
                             ))}
                         </div>
-                        <button style={{ background: 'none', border: 'none', color: '#2979FF', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', marginTop: '16px', width: '100%', textAlign: 'center' }}>
+                        <button onClick={() => setIsViewAllModalOpen(true)} style={{ background: 'none', border: 'none', color: '#2979FF', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer', marginTop: '16px', width: '100%', textAlign: 'center' }}>
                             View All Cameras
                         </button>
                     </div>
@@ -393,7 +516,7 @@ const LiveCameras = () => {
                                 </div>
                             ))}
                         </div>
-                        <button className="btn-cyber" style={{ width: '100%', padding: '12px', background: 'rgba(41, 121, 255, 0.1)', color: '#2979FF', border: '1px solid rgba(41, 121, 255, 0.3)' }}>
+                        <button onClick={() => setIsManualRecordOpen(true)} className="btn-cyber" style={{ width: '100%', padding: '12px', background: 'rgba(41, 121, 255, 0.1)', color: '#2979FF', border: '1px solid rgba(41, 121, 255, 0.3)' }}>
                             <Video size={16}/> MANUAL RECORD
                         </button>
                     </div>
@@ -421,13 +544,174 @@ const LiveCameras = () => {
                             <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: '#fff', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <Camera size={14} color="#888" /> {inc.cam}
                             </div>
-                            <button className="btn-cyber btn-outline" style={{ width: '100%', padding: '10px', fontSize: '0.8rem', marginTop: 'auto' }}>
+                            <button onClick={() => handleReviewIncident(inc.id, inc.cam)} className="btn-cyber btn-outline" style={{ width: '100%', padding: '10px', fontSize: '0.8rem', marginTop: 'auto' }}>
                                 <Play size={14} /> REVIEW FOOTAGE
                             </button>
                         </div>
                     ))}
                 </div>
             </div>
+
+            {/* MODALS */}
+            
+            {/* ADD CAMERA MODAL */}
+            {isAddCamModalOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.4rem', fontWeight: '900', margin: 0, color: '#2979FF', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <Camera size={24} /> ADD NEW CAMERA
+                            </h3>
+                            <button onClick={() => setIsAddCamModalOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={24}/></button>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <input 
+                                autoFocus placeholder="Camera Name (e.g. Lobby Entrance)" 
+                                value={newCam.name} onChange={(e) => setNewCam({...newCam, name: e.target.value})}
+                                className="cyber-input-small"
+                            />
+                            <select className="cyber-select" value={newCam.zone} onChange={(e) => setNewCam({...newCam, zone: e.target.value})}>
+                                <option value="Zone A">Zone A (Main Lobby & Entry)</option>
+                                <option value="Zone B">Zone B (Parking Levels)</option>
+                                <option value="Zone C">Zone C (Perimeter & Docks)</option>
+                                <option value="Zone D">Zone D (Secure Areas)</option>
+                            </select>
+                            <button onClick={handleAddCamera} className="btn-cyber" style={{ width: '100%', padding: '16px', fontSize: '1.1rem', background: '#2979FF', color: '#fff' }}>
+                                PROVISION CAMERA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* FLAG CAMERA MODAL */}
+            {isFlagModalOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.4rem', fontWeight: '900', margin: 0, color: '#ef4444', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <Flag size={24} /> FLAG CAMERA: {flagCamId}
+                            </h3>
+                            <button onClick={() => setIsFlagModalOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={24}/></button>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <input 
+                                autoFocus placeholder="Reason for flagging (e.g. Tampering, Obscured)" 
+                                value={flagReason} onChange={(e) => setFlagReason(e.target.value)}
+                                className="cyber-input-small"
+                            />
+                            <button onClick={submitFlag} className="btn-cyber btn-danger" style={{ width: '100%', padding: '16px', fontSize: '1.1rem' }}>
+                                SUBMIT FLAG REPORT
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* REVIEW INCIDENT MODAL */}
+            {isReviewModalOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel" style={{ width: '700px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.2rem', fontWeight: '900', margin: 0, color: '#00E5FF', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <Video size={24} /> {reviewTitle}
+                            </h3>
+                            <button onClick={() => setIsReviewModalOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={24}/></button>
+                        </div>
+                        <div className="camera-feed-bg" style={{ height: '350px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+                            <Play size={48} color="rgba(255,255,255,0.5)" />
+                            <div style={{ position: 'absolute', bottom: '16px', left: '16px', right: '16px' }}>
+                                <div style={{ height: '6px', background: 'rgba(255,255,255,0.2)', borderRadius: '3px' }}>
+                                    <div style={{ width: '30%', height: '100%', background: '#00E5FF', borderRadius: '3px' }}></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px', gap: '12px' }}>
+                            <button className="btn-cyber btn-outline" onClick={() => setIsReviewModalOpen(false)}>CLOSE</button>
+                            <button className="btn-cyber" style={{ background: '#2979FF', color: '#fff' }}>EXPORT FOOTAGE</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* MANUAL RECORD MODAL */}
+            {isManualRecordOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.4rem', fontWeight: '900', margin: 0, color: '#2979FF', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <Video size={24} /> SCHEDULE MANUAL RECORD
+                            </h3>
+                            <button onClick={() => setIsManualRecordOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={24}/></button>
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <select className="cyber-select" value={manualRecData.cam} onChange={(e) => setManualRecData({...manualRecData, cam: e.target.value})}>
+                                <option value="All Entry Gates">All Entry Gates</option>
+                                {cameras.map(c => <option key={c.id} value={`${c.id} ${c.name}`}>{c.id} - {c.name}</option>)}
+                            </select>
+                            <select className="cyber-select" value={manualRecData.duration} onChange={(e) => setManualRecData({...manualRecData, duration: e.target.value})}>
+                                <option value="30m">30 Minutes</option>
+                                <option value="1h">1 Hour</option>
+                                <option value="4h">4 Hours</option>
+                                <option value="12h">12 Hours</option>
+                            </select>
+                            <button onClick={submitManualRecord} className="btn-cyber" style={{ width: '100%', padding: '16px', fontSize: '1.1rem', background: '#2979FF', color: '#fff' }}>
+                                START RECORDING
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* VIEW ALL CAMERAS MODAL */}
+            {isViewAllModalOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel" style={{ width: '800px', maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.4rem', fontWeight: '900', margin: 0, color: '#fff', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <Settings size={24} color="#2979FF" /> ALL CAMERAS ({cameras.length})
+                            </h3>
+                            <button onClick={() => setIsViewAllModalOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={24}/></button>
+                        </div>
+                        <div className="custom-scroll" style={{ overflowY: 'auto', flex: 1 }}>
+                            <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
+                                <tbody>
+                                    {sortedCamerasForList.map(cam => (
+                                        <tr key={cam.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#fff' }}>
+                                            <td style={{ padding: '12px', fontFamily: '"JetBrains Mono", monospace', color: '#00E5FF' }}>{cam.id}</td>
+                                            <td style={{ padding: '12px', fontWeight: 'bold' }}>{cam.name}</td>
+                                            <td style={{ padding: '12px', color: '#ccc' }}>{cam.zone}</td>
+                                            <td style={{ padding: '12px' }}>
+                                                <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold', background: cam.status === 'Online' ? 'rgba(0, 230, 118, 0.1)' : cam.status === 'Offline' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(255, 145, 0, 0.1)', color: cam.status === 'Online' ? '#00E676' : cam.status === 'Offline' ? '#ef4444' : '#FF9100' }}>
+                                                    {cam.status.toUpperCase()}
+                                                </span>
+                                            </td>
+                                            <td style={{ padding: '12px' }}>
+                                                <button onClick={() => { handlePin(cam.id); setIsViewAllModalOpen(false); }} className="btn-cyber btn-outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }}>PIN</button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* TOAST NOTIFICATION */}
+            {toast && (
+                <div style={{
+                    position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999,
+                    background: toast.type === 'success' ? 'rgba(0, 230, 118, 0.2)' : 'rgba(255, 145, 0, 0.2)',
+                    border: `1px solid ${toast.type === 'success' ? '#00E676' : '#FF9100'}`,
+                    backdropFilter: 'blur(10px)', padding: '16px 24px', borderRadius: '12px',
+                    color: '#fff', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '12px',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.5)', animation: 'slideInRight 0.3s ease-out'
+                }}>
+                    <CheckCircle size={20} color={toast.type === 'success' ? '#00E676' : '#FF9100'} />
+                    {toast.message}
+                </div>
+            )}
 
             <style>{`
                 .glass-panel {
@@ -444,17 +728,23 @@ const LiveCameras = () => {
                 .fade-in { animation: fadeIn 0.4s ease-out; }
                 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
                 
+                @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+
                 .pulse-icon { animation: pulseOpacity 2s infinite alternate; }
                 @keyframes pulseOpacity { from { opacity: 0.4; } to { opacity: 1; } }
 
                 .btn-cyber {
-                    display: flex; alignItems: center; justify-content: center; gap: 8px;
+                    display: flex; align-items: center; justify-content: center; gap: 8px;
                     border-radius: 8px; font-weight: 900; letter-spacing: 1px;
                     cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
                     text-transform: uppercase; outline: none; border: none;
                 }
                 .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; }
                 .btn-outline:hover { background: rgba(255,255,255,0.1) !important; border-color: rgba(255,255,255,0.4) !important; }
+                .btn-outline-danger { background: transparent; border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; }
+                .btn-outline-danger:hover { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; }
+                .btn-danger { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; }
+                .btn-danger:hover { background: rgba(239, 68, 68, 0.2); box-shadow: 0 0 20px rgba(239, 68, 68, 0.2); transform: translateY(-2px); }
 
                 /* Live Camera Specific Styles */
                 .camera-feed-bg {
@@ -531,6 +821,32 @@ const LiveCameras = () => {
                 .cam-action-btn.danger:hover { background: #ef4444; border-color: #ef4444; }
 
                 .cam-info-bar { padding: 12px; background: rgba(0,0,0,0.4); flex: 1; }
+
+                .list-row:hover { background: rgba(255,255,255,0.05); }
+
+                /* Modals & Inputs */
+                .modal-backdrop {
+                    position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+                    display: flex; align-items: center; justify-content: center; z-index: 2000;
+                    animation: fadeIn 0.2s ease-out;
+                }
+                .modal-content {
+                    width: 500px; padding: 32px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);
+                    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+                }
+                .cyber-input-small {
+                    width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15);
+                    padding: 12px 16px; border-radius: 8px; color: #fff; font-size: 1rem;
+                    font-family: "JetBrains Mono", monospace; transition: all 0.3s;
+                }
+                .cyber-input-small:focus { outline: none; border-color: #2979FF; box-shadow: 0 0 10px rgba(41,121,255,0.2); }
+                
+                .cyber-select {
+                    width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15);
+                    padding: 12px 16px; border-radius: 8px; color: #fff; font-size: 1rem;
+                    font-family: "JetBrains Mono", monospace;
+                }
+                .cyber-select option { background: #111; }
             `}</style>
         </div>
     );
