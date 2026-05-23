@@ -55,6 +55,13 @@ const VisitorManagement = () => {
     const [isCheckOutModalOpen, setIsCheckOutModalOpen] = useState(false);
     const [isPreRegModalOpen, setIsPreRegModalOpen] = useState(false);
     const [isFlagModalOpen, setIsFlagModalOpen] = useState(false);
+    const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+
+    // Form States
+    const [newPreReg, setNewPreReg] = useState({ name: '', time: '', host: '', purpose: 'Meeting' });
+    const [preRegId, setPreRegId] = useState('');
+    const [flagReason, setFlagReason] = useState('Not responding to contact');
+    const [flagNotes, setFlagNotes] = useState('');
 
     const filteredVisitors = visitors.filter(vis => {
         let matchesFilter = true;
@@ -104,6 +111,10 @@ const VisitorManagement = () => {
     const handleCheckOut = (vis) => { setSelectedVisitor(vis); setIsCheckOutModalOpen(true); };
     const handleFlag = (vis) => { setSelectedVisitor(vis); setIsFlagModalOpen(true); };
     
+    const handleLocate = (vis) => { showToast(`Locating ${vis.name}... Last seen near Main Lobby`, 'success'); };
+    const handleViewDetails = (vis) => { setSelectedVisitor(vis); setIsDetailsModalOpen(true); };
+    const handleCancelExpected = (vis) => { setVisitors(visitors.filter(v => v.id !== vis.id)); showToast(`Cancelled expected visit for ${vis.name}`, 'success'); };
+
     const confirmCheckIn = () => {
         setVisitors(visitors.map(v => v.id === selectedVisitor?.id ? { ...v, status: 'Inside', checkIn: currentTime } : v));
         showToast(`${selectedVisitor?.name} Checked In`, 'success');
@@ -117,9 +128,38 @@ const VisitorManagement = () => {
     };
 
     const confirmFlag = () => {
-        showToast(`Manager alerted regarding ${selectedVisitor?.id}`, 'error');
+        setVisitors(visitors.map(v => v.id === selectedVisitor?.id ? { ...v, status: 'Overstay' } : v));
+        showToast(`Manager alerted regarding ${selectedVisitor?.id} for: ${flagReason}`, 'error');
         setIsFlagModalOpen(false);
+        setFlagReason('Not responding to contact');
+        setFlagNotes('');
     };
+
+    const confirmPreReg = () => {
+        if (!newPreReg.name) return showToast('Visitor Name is required', 'error');
+        const newVis = {
+            id: preRegId || `VIS-00${Math.floor(Math.random() * 90) + 10}`,
+            name: newPreReg.name,
+            avatar: newPreReg.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U',
+            avatarColor: '#2979FF',
+            type: 'Pre-Registered',
+            host: newPreReg.host || 'General',
+            hostRole: 'Staff',
+            purpose: newPreReg.purpose || 'Meeting',
+            checkIn: '—',
+            checkOut: '—',
+            status: 'Expected',
+            expectedTime: newPreReg.time || '15:00',
+            overstayDuration: null
+        };
+        setVisitors([...visitors, newVis]);
+        showToast(`Visitor Pre-Registered: ${newVis.name}`, 'success');
+        setIsPreRegModalOpen(false);
+        setNewPreReg({ name: '', time: '', host: '', purpose: 'Meeting' });
+        setPreRegId('');
+    };
+
+    const generateId = () => setPreRegId(`VIS-00${Math.floor(Math.random() * 90) + 10}`);
 
     const exportLogs = () => {
         showToast('Exporting Visitor Logs...', 'success');
@@ -236,19 +276,19 @@ const VisitorManagement = () => {
                                                 )}
                                                 {vis.status === 'Denied Entry' && (
                                                     <>
-                                                        <button className="btn-action" title="View Details"><Eye size={18}/></button>
+                                                        <button className="btn-action" title="View Details" onClick={() => handleViewDetails(vis)}><Eye size={18}/></button>
                                                         <button className="btn-action warning" onClick={() => handleFlag(vis)}><Flag size={16}/></button>
                                                     </>
                                                 )}
                                                 {vis.status === 'Expected' && (
                                                     <>
                                                         <button className="btn-cyber" style={{ background: '#2979FF', color: '#fff', padding: '6px 12px', fontSize: '0.75rem' }} onClick={() => handleCheckIn(vis)}>Check In</button>
-                                                        <button className="btn-action" style={{ color: '#ef4444', borderColor: 'transparent' }}><X size={16}/></button>
+                                                        <button className="btn-action" style={{ color: '#ef4444', borderColor: 'transparent' }} onClick={() => handleCancelExpected(vis)}><X size={16}/></button>
                                                     </>
                                                 )}
                                                 {vis.status === 'Overstay' && (
                                                     <>
-                                                        <button className="btn-cyber btn-outline" style={{ padding: '6px 12px', fontSize: '0.75rem' }}><MapPin size={14}/> Locate</button>
+                                                        <button className="btn-cyber btn-outline" style={{ padding: '6px 12px', fontSize: '0.75rem' }} onClick={() => handleLocate(vis)}><MapPin size={14}/> Locate</button>
                                                         <button className="btn-cyber btn-danger" onClick={() => handleFlag(vis)} style={{ padding: '6px 12px', fontSize: '0.75rem' }}><Flag size={14}/> Flag</button>
                                                     </>
                                                 )}
@@ -321,7 +361,7 @@ const VisitorManagement = () => {
                                     <div style={{ fontSize: '0.9rem', fontWeight: 'bold', marginBottom: '4px' }}>{vis.name}</div>
                                     <div style={{ fontSize: '0.75rem', color: '#aaa', marginBottom: '12px' }}>Inside since: {vis.checkIn}</div>
                                     <div style={{ display: 'flex', gap: '8px' }}>
-                                        <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '6px', fontSize: '0.75rem' }}><MapPin size={14}/> Locate</button>
+                                        <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '6px', fontSize: '0.75rem' }} onClick={() => handleLocate(vis)}><MapPin size={14}/> Locate</button>
                                         <button className="btn-cyber btn-danger" style={{ flex: 1, padding: '6px', fontSize: '0.75rem' }} onClick={() => handleFlag(vis)}>Flag</button>
                                     </div>
                                 </div>
@@ -402,17 +442,25 @@ const VisitorManagement = () => {
                             <button onClick={() => setIsPreRegModalOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={20}/></button>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
-                            <div><label className="detail-label">VISITOR NAME</label><input className="cyber-input-small" placeholder="John Doe" /></div>
-                            <div><label className="detail-label">EXPECTED ARRIVAL TIME</label><input type="time" className="cyber-input-small" style={{ colorScheme: 'dark' }} /></div>
-                            <div><label className="detail-label">HOST STAFF</label><input className="cyber-input-small" placeholder="Staff Name" /></div>
-                            <div><label className="detail-label">PURPOSE</label><input className="cyber-input-small" placeholder="Meeting / Delivery" /></div>
+                            <div><label className="detail-label">VISITOR NAME</label><input className="cyber-input-small" placeholder="John Doe" value={newPreReg.name} onChange={e => setNewPreReg({...newPreReg, name: e.target.value})} /></div>
+                            <div><label className="detail-label">EXPECTED ARRIVAL TIME</label><input type="time" className="cyber-input-small" style={{ colorScheme: 'dark' }} value={newPreReg.time} onChange={e => setNewPreReg({...newPreReg, time: e.target.value})} /></div>
+                            <div><label className="detail-label">HOST STAFF</label><input className="cyber-input-small" placeholder="Staff Name" value={newPreReg.host} onChange={e => setNewPreReg({...newPreReg, host: e.target.value})} /></div>
+                            <div><label className="detail-label">PURPOSE</label>
+                                <select className="cyber-input-small" style={{ backgroundColor: '#111' }} value={newPreReg.purpose} onChange={e => setNewPreReg({...newPreReg, purpose: e.target.value})}>
+                                    <option value="Meeting">Meeting</option>
+                                    <option value="Interview">Interview</option>
+                                    <option value="Delivery">Delivery</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Event">Event</option>
+                                </select>
+                            </div>
                             <div style={{ gridColumn: 'span 2' }}>
-                                <button className="btn-cyber btn-outline" style={{ width: '100%', padding: '12px', borderStyle: 'dashed' }}><ClipboardList size={18}/> Generate Entry Pass (VIS ID)</button>
+                                <button className="btn-cyber btn-outline" onClick={generateId} style={{ width: '100%', padding: '12px', borderStyle: 'dashed', borderColor: preRegId ? '#00E676' : 'rgba(255,255,255,0.2)', color: preRegId ? '#00E676' : '#fff' }}><ClipboardList size={18}/> {preRegId ? `Pass Generated: ${preRegId}` : 'Generate Entry Pass (VIS ID)'}</button>
                             </div>
                         </div>
                         <div style={{ display: 'flex', gap: '12px' }}>
                             <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '12px' }} onClick={() => setIsPreRegModalOpen(false)}>Cancel</button>
-                            <button className="btn-cyber" style={{ flex: 1, padding: '12px', background: '#2979FF', color: '#fff' }} onClick={() => { showToast('Visitor Pre-Registered', 'success'); setIsPreRegModalOpen(false); }}>Save Registration</button>
+                            <button className="btn-cyber" style={{ flex: 1, padding: '12px', background: '#2979FF', color: '#fff' }} onClick={confirmPreReg}>Save Registration</button>
                         </div>
                     </div>
                 </div>
@@ -432,19 +480,45 @@ const VisitorManagement = () => {
                             {selectedVisitor?.status === 'Overstay' && <div style={{ color: '#ef4444', fontSize: '0.8rem', marginTop: '4px' }}>Overstaying by {selectedVisitor?.overstayDuration}</div>}
                         </div>
                         <label className="detail-label">REASON</label>
-                        <select className="cyber-input-small" style={{ marginBottom: '16px', backgroundColor: '#111' }}>
+                        <select className="cyber-input-small" style={{ marginBottom: '16px', backgroundColor: '#111' }} value={flagReason} onChange={e => setFlagReason(e.target.value)}>
                             <option>Not responding to contact</option>
                             <option>Suspicious behavior</option>
                             <option>Exceeded permitted area</option>
                             <option>Other</option>
                         </select>
                         <label className="detail-label">NOTES</label>
-                        <textarea className="cyber-input-small custom-scroll" style={{ height: '80px', resize: 'none', marginBottom: '24px' }} placeholder="Additional context..." />
+                        <textarea className="cyber-input-small custom-scroll" style={{ height: '80px', resize: 'none', marginBottom: '24px' }} placeholder="Additional context..." value={flagNotes} onChange={e => setFlagNotes(e.target.value)} />
                         
                         <div style={{ display: 'flex', gap: '12px' }}>
                             <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '12px' }} onClick={() => setIsFlagModalOpen(false)}>Cancel</button>
                             <button className="btn-cyber btn-danger" style={{ flex: 1, padding: '12px' }} onClick={confirmFlag}><Flag size={18}/> Flag & Alert Manager</button>
                         </div>
+                    </div>
+                </div>
+            )}
+
+            {/* View Details Modal */}
+            {isDetailsModalOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel" style={{ width: '450px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.2rem', fontWeight: '900', margin: 0, color: '#fff', display: 'flex', alignItems: 'center', gap: '12px' }}><User size={20} /> VISITOR DETAILS</h3>
+                            <button onClick={() => setIsDetailsModalOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={20}/></button>
+                        </div>
+                        <div style={{ display: 'flex', gap: '16px', marginBottom: '24px', alignItems: 'center' }}>
+                            <div style={{ width: '50px', height: '50px', borderRadius: '50%', background: selectedVisitor?.avatarColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>{selectedVisitor?.avatar}</div>
+                            <div>
+                                <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>{selectedVisitor?.name}</div>
+                                <div style={{ fontFamily: '"JetBrains Mono", monospace', color: '#00E5FF', fontWeight: 'bold', fontSize: '0.85rem' }}>{selectedVisitor?.id}</div>
+                            </div>
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px', fontSize: '0.9rem' }}>
+                            <div><div className="detail-label">STATUS</div><div>{getStatusBadge(selectedVisitor?.status)}</div></div>
+                            <div><div className="detail-label">PURPOSE</div><div>{getPurposeBadge(selectedVisitor?.purpose)}</div></div>
+                            <div><div className="detail-label">HOST</div><div style={{ color: '#fff' }}>{selectedVisitor?.host}</div></div>
+                            <div><div className="detail-label">CHECK IN</div><div style={{ fontFamily: '"JetBrains Mono", monospace', color: '#aaa' }}>{selectedVisitor?.checkIn}</div></div>
+                        </div>
+                        <button className="btn-cyber btn-outline" style={{ width: '100%', padding: '12px' }} onClick={() => setIsDetailsModalOpen(false)}>Close Window</button>
                     </div>
                 </div>
             )}
