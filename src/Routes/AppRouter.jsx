@@ -68,6 +68,7 @@ const KeyPegboard = lazy(() => import('../pages/employee/components/valet/KeyPeg
 const SecurityHome = lazy(() => import('../pages/employee/security/SecurityHome'));
 const LiveCameras = lazy(() => import('../pages/employee/security/LiveCameras'));
 const GateAccessLog = lazy(() => import('../pages/employee/security/GateAccessLog'));
+const VisitorManagement = lazy(() => import('../pages/employee/security/VisitorManagement'));
 const ServiceHome = lazy(() => import('../pages/employee/service/ServiceHome'));
 const ActiveTaskboard = lazy(() => import('../pages/employee/service/ActiveTaskboard'));
 const EVCharging = lazy(() => import('../pages/employee/service/EVCharging'));
@@ -220,7 +221,7 @@ const AppRouter = () => {
                         <Route path="security" element={<SecurityHome />} />
                         <Route path="security/cameras" element={<LiveCameras />} />
                         <Route path="security/gate-logs" element={<GateAccessLog />} />
-                        <Route path="security/visitors" element={<UnderConstruction title="Visitor Management" />} />
+                        <Route path="security/visitors" element={<VisitorManagement />} />
                         <Route path="security/incidents" element={<UnderConstruction title="Incident Reporting" />} />
                         <Route path="security/watchlist" element={<UnderConstruction title="Watchlist & VIPs" />} />
                         <Route path="security/overrides" element={<UnderConstruction title="Manual Overrides" />} />
