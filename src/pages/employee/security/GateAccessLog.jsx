@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
     ClipboardList, CheckCircle, XCircle, Flag, Car, Users, 
     Download, Calendar, Search, ChevronDown, ChevronLeft, ChevronRight,
-    Navigation, ShieldAlert, AlertTriangle, Eye, Link, FileText, X
+    Navigation, ShieldAlert, AlertTriangle, Eye, Link, FileText, X, Camera
 } from 'lucide-react';
 
 const GateAccessLog = () => {
@@ -51,16 +51,34 @@ const GateAccessLog = () => {
     const [activeFilter, setActiveFilter] = useState('All');
     const filters = ['All', 'Vehicle', 'Person', 'Authorized', 'Denied', 'Flagged', 'Today', 'This Shift'];
 
-    const filteredLogs = logs.filter(log => {
-        if (activeFilter === 'All' || activeFilter === 'Today' || activeFilter === 'This Shift') return true;
-        if (activeFilter === 'Vehicle' || activeFilter === 'Person') return log.type === activeFilter;
-        return log.authStatus === activeFilter;
-    });
-
-    // States for Modals/Drawers
     const [searchQuery, setSearchQuery] = useState('');
     const [quickFlagInput, setQuickFlagInput] = useState('');
     const [selectedLog, setSelectedLog] = useState(null);
+
+    const filteredLogs = logs.filter(log => {
+        let matchesFilter = true;
+        if (activeFilter === 'Vehicle' || activeFilter === 'Person') {
+            matchesFilter = log.type === activeFilter;
+        } else if (activeFilter !== 'All' && activeFilter !== 'Today' && activeFilter !== 'This Shift') {
+            matchesFilter = log.authStatus === activeFilter;
+        }
+
+        const searchLower = searchQuery.toLowerCase();
+        const matchesSearch = 
+            log.id.toLowerCase().includes(searchLower) || 
+            log.identity.toLowerCase().includes(searchLower) ||
+            log.gate.toLowerCase().includes(searchLower);
+
+        return matchesFilter && matchesSearch;
+    });
+
+    // States for Modals/Drawers
+    const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
+    const [linkIncId, setLinkIncId] = useState('');
+    const [logToLink, setLogToLink] = useState(null);
+
+    const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
+    const [noteContent, setNoteContent] = useState('');
 
     const handleFlagRow = (id, e) => {
         if (e) e.stopPropagation();
@@ -88,6 +106,25 @@ const GateAccessLog = () => {
 
     const exportLogs = () => {
         showToast('Exporting Gate Access Logs as CSV...', 'success');
+        setTimeout(() => showToast('Gate_Access_Log_2026-05-23.csv downloaded', 'success'), 1500);
+    };
+
+    const openLinkModal = (log, e) => {
+        if (e) e.stopPropagation();
+        setLogToLink(log);
+        setIsLinkModalOpen(true);
+    };
+
+    const submitLink = () => {
+        showToast(`Linked ${logToLink?.id} to Incident ${linkIncId}`, 'success');
+        setIsLinkModalOpen(false);
+        setLinkIncId('');
+    };
+
+    const submitNote = () => {
+        showToast(`Note attached to ${selectedLog?.id}`, 'success');
+        setIsNoteModalOpen(false);
+        setNoteContent('');
     };
 
     return (
@@ -222,8 +259,8 @@ const GateAccessLog = () => {
                     </div>
 
                     {/* Table */}
-                    <div className="custom-scroll" style={{ flex: 1, overflowY: 'auto' }}>
-                        <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
+                    <div className="custom-scroll" style={{ flex: 1, overflowY: 'auto', overflowX: 'auto' }}>
+                        <table style={{ width: '100%', minWidth: '950px', textAlign: 'left', borderCollapse: 'collapse' }}>
                             <thead style={{ position: 'sticky', top: 0, background: 'rgba(15,15,20,0.95)', zIndex: 10, backdropFilter: 'blur(10px)' }}>
                                 <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', color: '#888', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                                     <th style={{ padding: '16px 24px', whiteSpace: 'nowrap' }}>LOG ID</th>
@@ -233,7 +270,7 @@ const GateAccessLog = () => {
                                     <th style={{ padding: '16px' }}>DIRECTION</th>
                                     <th style={{ padding: '16px' }}>AUTH STATUS</th>
                                     <th style={{ padding: '16px' }}>TIME</th>
-                                    <th style={{ padding: '16px', textAlign: 'right' }}>ACTIONS</th>
+                                    <th style={{ padding: '16px 32px 16px 16px', textAlign: 'right' }}>ACTIONS</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -284,14 +321,14 @@ const GateAccessLog = () => {
                                                 </span>
                                             </td>
                                             <td style={{ padding: '16px', fontFamily: '"JetBrains Mono", monospace', color: '#888', fontSize: '0.85rem' }}>{log.time}</td>
-                                            <td style={{ padding: '16px', display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                            <td style={{ padding: '16px 32px 16px 16px', display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                                                 <button onClick={() => setSelectedLog(log)} className="btn-action" title="View Details"><Eye size={18}/></button>
                                                 {isFlagged ? (
                                                     <button onClick={(e) => handleUnflagRow(log.id, e)} className="btn-action" title="Unflag" style={{ color: '#FF9100', borderColor: '#FF9100' }}><Flag size={18} fill="#FF9100" /></button>
                                                 ) : (
                                                     <button onClick={(e) => handleFlagRow(log.id, e)} className="btn-action warning" title="Flag"><Flag size={18}/></button>
                                                 )}
-                                                <button className="btn-action primary" title="Link Incident" onClick={(e) => { e.stopPropagation(); showToast(`Linking ${log.id} to new incident`, 'success'); }}><Link size={18}/></button>
+                                                <button className="btn-action primary" title="Link Incident" onClick={(e) => openLinkModal(log, e)}><Link size={18}/></button>
                                             </td>
                                         </tr>
                                     );
@@ -370,13 +407,13 @@ const GateAccessLog = () => {
                                         <div style={{ fontSize: '0.8rem', fontFamily: '"JetBrains Mono", monospace', color: '#00E5FF', fontWeight: 'bold', marginBottom: '4px' }}>{flag.id}</div>
                                         <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#fff' }}>{flag.identity}</div>
                                     </div>
-                                    <button className="btn-cyber btn-outline" style={{ padding: '6px 12px', fontSize: '0.75rem' }}>REVIEW</button>
+                                    <button onClick={() => setSelectedLog(flag)} className="btn-cyber btn-outline" style={{ padding: '6px 12px', fontSize: '0.75rem' }}>REVIEW</button>
                                 </div>
                             ))}
                             {flaggedEntries.length === 0 && <div style={{ color: '#888', fontSize: '0.85rem', textAlign: 'center', padding: '16px' }}>No flagged entries today.</div>}
                         </div>
                         <div style={{ padding: '12px', borderTop: '1px solid rgba(255,255,255,0.05)', textAlign: 'center' }}>
-                            <a href="#" style={{ color: '#2979FF', fontSize: '0.8rem', fontWeight: 'bold', textDecoration: 'none' }}>View All Flagged →</a>
+                            <button onClick={() => setActiveFilter('Flagged')} style={{ background: 'none', border: 'none', color: '#2979FF', fontSize: '0.8rem', fontWeight: 'bold', textDecoration: 'none', cursor: 'pointer' }}>View All Flagged →</button>
                         </div>
                     </div>
 
@@ -476,16 +513,62 @@ const GateAccessLog = () => {
                         <button className="btn-cyber btn-outline-warning" onClick={() => { handleFlagRow(selectedLog.id); setSelectedLog({...selectedLog, authStatus: 'Flagged'}); }} style={{ padding: '12px' }}>
                             <Flag size={16}/> FLAG THIS ENTRY
                         </button>
-                        <button className="btn-cyber btn-outline" style={{ padding: '12px' }}>
+                        <button className="btn-cyber btn-outline" onClick={() => openLinkModal(selectedLog)} style={{ padding: '12px' }}>
                             <Link size={16}/> LINK TO INCIDENT
                         </button>
-                        <button className="btn-cyber btn-outline" style={{ padding: '12px' }}>
+                        <button className="btn-cyber btn-outline" onClick={() => setIsNoteModalOpen(true)} style={{ padding: '12px' }}>
                             <FileText size={16}/> ADD NOTE
                         </button>
                     </div>
                 </div>
             )}
 
+            {/* LINK INCIDENT MODAL */}
+            {isLinkModalOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel" style={{ width: '400px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.2rem', fontWeight: '900', margin: 0, color: '#2979FF', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <Link size={20} /> LINK TO INCIDENT
+                            </h3>
+                            <button onClick={() => setIsLinkModalOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={20}/></button>
+                        </div>
+                        <div style={{ fontSize: '0.85rem', color: '#aaa', marginBottom: '16px' }}>
+                            Select an incident to link log <strong>{logToLink?.id}</strong>.
+                        </div>
+                        <input 
+                            autoFocus placeholder="Incident ID (e.g. INC-0042)" 
+                            value={linkIncId} onChange={(e) => setLinkIncId(e.target.value)}
+                            className="cyber-input-small" style={{ marginBottom: '16px', background: 'rgba(0,0,0,0.5)' }}
+                        />
+                        <button onClick={submitLink} className="btn-cyber" style={{ width: '100%', padding: '16px', fontSize: '1rem', background: '#2979FF', color: '#fff' }}>
+                            CONFIRM LINK
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* ADD NOTE MODAL */}
+            {isNoteModalOpen && (
+                <div className="modal-backdrop">
+                    <div className="modal-content glass-panel" style={{ width: '450px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                            <h3 style={{ fontSize: '1.2rem', fontWeight: '900', margin: 0, color: '#fff', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <FileText size={20} /> ADD NOTE TO LOG
+                            </h3>
+                            <button onClick={() => setIsNoteModalOpen(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={20}/></button>
+                        </div>
+                        <textarea 
+                            autoFocus placeholder="Type your note here..." 
+                            value={noteContent} onChange={(e) => setNoteContent(e.target.value)}
+                            className="cyber-input-small custom-scroll" style={{ height: '120px', resize: 'none', marginBottom: '16px', background: 'rgba(0,0,0,0.5)' }}
+                        />
+                        <button onClick={submitNote} className="btn-cyber" style={{ width: '100%', padding: '16px', fontSize: '1rem', background: 'rgba(255,255,255,0.1)', color: '#fff' }}>
+                            SAVE NOTE
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* TOAST NOTIFICATION */}
             {toast && (
@@ -566,7 +649,18 @@ const GateAccessLog = () => {
                     padding: 12px 16px; border-radius: 8px; color: #fff; font-size: 1rem;
                     font-family: "Inter", sans-serif; transition: all 0.3s;
                 }
-                .cyber-input-small:focus { outline: none; border-color: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.2); }
+                .cyber-input-small:focus { outline: none; border-color: #2979FF; box-shadow: 0 0 10px rgba(41,121,255,0.2); }
+
+                /* Modals */
+                .modal-backdrop {
+                    position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+                    display: flex; align-items: center; justify-content: center; z-index: 2000;
+                    animation: fadeIn 0.2s ease-out;
+                }
+                .modal-content {
+                    width: 500px; padding: 32px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);
+                    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+                }
 
                 .detail-box { background: rgba(0,0,0,0.4); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
                 .detail-label { font-size: 0.7rem; color: #888; font-weight: bold; letter-spacing: 1px; margin-bottom: 6px; }
