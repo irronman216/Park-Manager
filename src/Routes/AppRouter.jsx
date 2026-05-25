@@ -69,6 +69,7 @@ const SecurityHome = lazy(() => import('../pages/employee/security/SecurityHome'
 const LiveCameras = lazy(() => import('../pages/employee/security/LiveCameras'));
 const GateAccessLog = lazy(() => import('../pages/employee/security/GateAccessLog'));
 const VisitorManagement = lazy(() => import('../pages/employee/security/VisitorManagement'));
+const IncidentReporting = lazy(() => import('../pages/employee/security/IncidentReporting'));
 const ServiceHome = lazy(() => import('../pages/employee/service/ServiceHome'));
 const ActiveTaskboard = lazy(() => import('../pages/employee/service/ActiveTaskboard'));
 const EVCharging = lazy(() => import('../pages/employee/service/EVCharging'));
@@ -222,7 +223,7 @@ const AppRouter = () => {
                         <Route path="security/cameras" element={<LiveCameras />} />
                         <Route path="security/gate-logs" element={<GateAccessLog />} />
                         <Route path="security/visitors" element={<VisitorManagement />} />
-                        <Route path="security/incidents" element={<UnderConstruction title="Incident Reporting" />} />
+                        <Route path="security/incidents" element={<IncidentReporting />} />
                         <Route path="security/watchlist" element={<UnderConstruction title="Watchlist & VIPs" />} />
                         <Route path="security/overrides" element={<UnderConstruction title="Manual Overrides" />} />
                         <Route path="security/patrol" element={<UnderConstruction title="Patrol & Checkpoints" />} />
