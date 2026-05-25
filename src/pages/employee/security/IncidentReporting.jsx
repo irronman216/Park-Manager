@@ -188,7 +188,7 @@ const IncidentReporting = () => {
                     <ShieldAlert size={28} color="#ef4444" /> INCIDENT REPORTING
                 </h1>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <button className="btn-cyber" style={{ padding: '10px 16px', borderRadius: '12px', fontSize: '0.9rem', background: 'transparent', color: '#888', border: '1px dashed rgba(255,255,255,0.2)' }}><Download size={18} /> EXPORT</button>
+                    <button onClick={() => showToast('Exporting Incident Logs...', 'success')} className="btn-cyber" style={{ padding: '10px 16px', borderRadius: '12px', fontSize: '0.9rem', background: 'transparent', color: '#888', border: '1px dashed rgba(255,255,255,0.2)' }}><Download size={18} /> EXPORT</button>
                     <button onClick={() => setIsRaiseModalOpen(true)} className="btn-cyber" style={{ padding: '10px 16px', borderRadius: '12px', fontSize: '0.9rem', background: '#ef4444', color: '#fff' }}><AlertTriangle size={18} /> RAISE INCIDENT</button>
                 </div>
             </div>
@@ -345,7 +345,7 @@ const IncidentReporting = () => {
                             {incidents.filter(i => i.reporter === currentUser).length === 0 && <div style={{ color: '#00E676', fontSize: '0.85rem', textAlign: 'center', padding: '16px', fontWeight: 'bold' }}>✅ No incidents reported this shift.</div>}
                         </div>
                         <div style={{ marginTop: '16px', textAlign: 'center' }}>
-                            <button className="btn-cyber" style={{ background: 'transparent', color: '#888', fontSize: '0.8rem', width: '100%' }}>View All <ArrowRight size={14}/></button>
+                            <button className="btn-cyber" onClick={() => { setActiveFilter('My Reports'); setActivePipeline('All'); }} style={{ background: 'transparent', color: '#888', fontSize: '0.8rem', width: '100%' }}>View All <ArrowRight size={14}/></button>
                         </div>
                     </div>
 
@@ -439,7 +439,7 @@ const IncidentReporting = () => {
                                         }
 
                                         return (
-                                        <button key={sev} className="btn-cyber" style={{ flex: 1, padding: '8px', fontSize: '0.8rem', borderRadius: '20px', border: newIncident.severity === sev ? '2px solid' : '1px solid', borderColor: borderColor, background: newIncident.severity === sev ? tint : `linear-gradient(0deg, ${tint}, transparent)` }} onClick={() => setNewIncident({...newIncident, severity: sev})}>{sev}</button>
+                                        <button key={sev} className="btn-cyber" style={{ flex: 1, padding: '8px', fontSize: '0.8rem', borderRadius: '20px', color: '#fff', border: newIncident.severity === sev ? '2px solid' : '1px solid', borderColor: borderColor, background: newIncident.severity === sev ? tint : `linear-gradient(0deg, ${tint}, transparent)` }} onClick={() => setNewIncident({...newIncident, severity: sev})}>{sev}</button>
                                     )})}
                                 </div>
                             </div>
@@ -450,7 +450,7 @@ const IncidentReporting = () => {
                             <div><label className="detail-label">INVOLVED PARTIES (Optional)</label><input className="cyber-input-small" placeholder="Names/IDs" value={newIncident.parties} onChange={e => setNewIncident({...newIncident, parties: e.target.value})} /></div>
                             <div><label className="detail-label">VEHICLE PLATE (Optional)</label><input className="cyber-input-small" placeholder="MH-XX..." value={newIncident.plate} onChange={e => setNewIncident({...newIncident, plate: e.target.value})} /></div>
                             <div style={{ gridColumn: 'span 2' }}>
-                                <div style={{ height: '80px', background: 'rgba(0,0,0,0.5)', borderRadius: '8px', border: '1px dashed rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#555', gap: '8px', cursor: 'pointer' }}><Paperclip size={20} /> Drag & Drop Photos</div>
+                                <div onClick={() => showToast('Opening File Browser...', 'success')} style={{ height: '80px', background: 'rgba(0,0,0,0.5)', borderRadius: '8px', border: '1px dashed rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#555', gap: '8px', cursor: 'pointer' }}><Paperclip size={20} /> Drag & Drop Photos</div>
                             </div>
                             <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px' }}>
                                 <input type="checkbox" checked={newIncident.notify || ['Critical', 'High'].includes(newIncident.severity)} onChange={e => setNewIncident({...newIncident, notify: e.target.checked})} style={{ width: '18px', height: '18px', accentColor: '#ef4444' }} />
@@ -483,7 +483,7 @@ const IncidentReporting = () => {
                         </select>
                         <label className="detail-label">UPDATE NOTES</label>
                         <textarea className="cyber-input-small custom-scroll" style={{ height: '100px', resize: 'none', marginBottom: '16px' }} placeholder="Add update or new information..." value={updateText} onChange={e => setUpdateText(e.target.value)} />
-                        <div style={{ height: '60px', background: 'rgba(0,0,0,0.5)', borderRadius: '8px', border: '1px dashed rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#555', gap: '8px', cursor: 'pointer', marginBottom: '24px' }}><Camera size={18} /> Attach Photo (Optional)</div>
+                        <div onClick={() => showToast('Opening Camera/File Browser...', 'success')} style={{ height: '60px', background: 'rgba(0,0,0,0.5)', borderRadius: '8px', border: '1px dashed rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#555', gap: '8px', cursor: 'pointer', marginBottom: '24px' }}><Camera size={18} /> Attach Photo (Optional)</div>
                         <div style={{ display: 'flex', gap: '12px' }}>
                             <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '12px' }} onClick={() => setIsUpdateModalOpen(false)}>Cancel</button>
                             <button className="btn-cyber" style={{ flex: 1, padding: '12px', background: '#2979FF', color: '#fff' }} onClick={confirmUpdate}>Submit Update</button>
