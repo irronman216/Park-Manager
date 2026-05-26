@@ -74,6 +74,7 @@ const WatchlistVIP = lazy(() => import('../pages/employee/security/WatchlistVIP'
 const ManualOverrides = lazy(() => import('../pages/employee/security/ManualOverrides'));
 const PatrolCheckpoints = lazy(() => import('../pages/employee/security/PatrolCheckpoints'));
 const ExceptionLogs = lazy(() => import('../pages/employee/security/ExceptionLogs'));
+const LostAndFound = lazy(() => import('../pages/employee/security/LostAndFound'));
 const ServiceHome = lazy(() => import('../pages/employee/service/ServiceHome'));
 const ActiveTaskboard = lazy(() => import('../pages/employee/service/ActiveTaskboard'));
 const EVCharging = lazy(() => import('../pages/employee/service/EVCharging'));
@@ -232,7 +233,7 @@ const AppRouter = () => {
                         <Route path="security/overrides" element={<ManualOverrides />} />
                         <Route path="security/patrol" element={<PatrolCheckpoints />} />
                         <Route path="security/logs" element={<ExceptionLogs />} />
-                        <Route path="security/lost-found" element={<UnderConstruction title="Lost & Found" />} />
+                        <Route path="security/lost-found" element={<LostAndFound />} />
                         <Route path="security/broadcasts" element={<UnderConstruction title="Broadcasts" />} />
                         <Route path="security/shifts" element={<UnderConstruction title="My Shifts" />} />
                         <Route path="service" element={<ServiceHome />} />
