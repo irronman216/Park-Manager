@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useSecurity } from '../../../context/SecurityContext';
+import * as securityAPI from '../../../services/securityAPI';
 import { 
     MonitorPlay, Camera, AlertTriangle, Activity,
     Video, Clock, LayoutGrid, List, Plus, ShieldAlert,
@@ -6,6 +8,20 @@ import {
 } from 'lucide-react';
 
 const LiveCameras = () => {
+
+    // --- PostgreSQL DB Integration Hook ---
+    const { fetchFromDB } = useSecurity();
+    useEffect(() => {
+        // This simulates a DB call on mount. Replace mock inside securityAPI with actual axios call.
+        fetchFromDB(securityAPI.fetchCameras).then(data => {
+            if (data) {
+                // e.g. setData(data); 
+                // Currently logs mock data to console to verify DB integration works without breaking UI
+                console.log("PostgreSQL Initial Sync [LiveCameras]:", data);
+            }
+        });
+    }, []);
+
     const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [systemPulse, setSystemPulse] = useState(false);
     const [toast, setToast] = useState(null);

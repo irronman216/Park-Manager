@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSecurity } from '../../../context/SecurityContext';
+import * as securityAPI from '../../../services/securityAPI';
 import { useNavigate } from 'react-router-dom';
 import { 
     ShieldAlert, Lock, Unlock, AlertTriangle, 
@@ -9,6 +11,20 @@ import {
 } from 'lucide-react';
 
 const SecurityHome = () => {
+
+    // --- PostgreSQL DB Integration Hook ---
+    const { fetchFromDB } = useSecurity();
+    useEffect(() => {
+        // This simulates a DB call on mount. Replace mock inside securityAPI with actual axios call.
+        fetchFromDB(securityAPI.fetchGateLogs).then(data => {
+            if (data) {
+                // e.g. setData(data); 
+                // Currently logs mock data to console to verify DB integration works without breaking UI
+                console.log("PostgreSQL Initial Sync [SecurityHome]:", data);
+            }
+        });
+    }, []);
+
     const navigate = useNavigate();
     const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [lastForceOpen, setLastForceOpen] = useState({ gate: null, time: 0 });

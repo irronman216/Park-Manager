@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useSecurity } from '../../../context/SecurityContext';
+import * as securityAPI from '../../../services/securityAPI';
 import { 
     Package, Camera, Clock, MapPin, User, Tag, Gem, AlertTriangle, 
     CheckCircle, X, Search, Grid, List as ListIcon, Eye, Edit2, 
@@ -7,6 +9,20 @@ import {
 } from 'lucide-react';
 
 const LostAndFound = () => {
+
+    // --- PostgreSQL DB Integration Hook ---
+    const { fetchFromDB } = useSecurity();
+    useEffect(() => {
+        // This simulates a DB call on mount. Replace mock inside securityAPI with actual axios call.
+        fetchFromDB(securityAPI.fetchLostAndFound).then(data => {
+            if (data) {
+                // e.g. setData(data); 
+                // Currently logs mock data to console to verify DB integration works without breaking UI
+                console.log("PostgreSQL Initial Sync [LostAndFound]:", data);
+            }
+        });
+    }, []);
+
     const [toast, setToast] = useState(null);
 
     const showToast = (message, type = 'success') => {

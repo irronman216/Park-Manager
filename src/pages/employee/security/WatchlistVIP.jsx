@@ -1,10 +1,26 @@
 import React, { useState, useEffect } from 'react';
+import { useSecurity } from '../../../context/SecurityContext';
+import * as securityAPI from '../../../services/securityAPI';
 import { 
     AlertTriangle, CheckCircle, Navigation, Search, Download, AlertOctagon,
     MapPin, Eye, Edit2, Plus, Star, Car, User, Clock, FileText, CheckSquare, X, Info, Server, Paperclip, Link, ShieldAlert
 } from 'lucide-react';
 
 const WatchlistVIP = () => {
+
+    // --- PostgreSQL DB Integration Hook ---
+    const { fetchFromDB } = useSecurity();
+    useEffect(() => {
+        // This simulates a DB call on mount. Replace mock inside securityAPI with actual axios call.
+        fetchFromDB(securityAPI.fetchWatchlist).then(data => {
+            if (data) {
+                // e.g. setData(data); 
+                // Currently logs mock data to console to verify DB integration works without breaking UI
+                console.log("PostgreSQL Initial Sync [WatchlistVIP]:", data);
+            }
+        });
+    }, []);
+
     const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [systemPulse, setSystemPulse] = useState(false);
     const [toast, setToast] = useState(null);

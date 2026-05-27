@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useSecurity } from '../../../context/SecurityContext';
+import * as securityAPI from '../../../services/securityAPI';
 import { 
     ClipboardList, CheckCircle, XCircle, Flag, Car, Users, 
     Download, Calendar, Search, ChevronDown, ChevronLeft, ChevronRight,
@@ -6,6 +8,20 @@ import {
 } from 'lucide-react';
 
 const GateAccessLog = () => {
+
+    // --- PostgreSQL DB Integration Hook ---
+    const { fetchFromDB } = useSecurity();
+    useEffect(() => {
+        // This simulates a DB call on mount. Replace mock inside securityAPI with actual axios call.
+        fetchFromDB(securityAPI.fetchGateLogs).then(data => {
+            if (data) {
+                // e.g. setData(data); 
+                // Currently logs mock data to console to verify DB integration works without breaking UI
+                console.log("PostgreSQL Initial Sync [GateAccessLog]:", data);
+            }
+        });
+    }, []);
+
     const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [systemPulse, setSystemPulse] = useState(false);
     const [toast, setToast] = useState(null);

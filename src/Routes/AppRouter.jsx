@@ -149,6 +149,8 @@ const AdminContextWrapper = ({ children }) => (
     </AdminProvider>
 );
 
+import { SecurityProvider } from '../context/SecurityContext';
+
 /** Wraps Employee routes with Employee-specific contexts */
 const EmployeeContextWrapper = ({ children }) => (
     <AdminProvider>
@@ -159,7 +161,9 @@ const EmployeeContextWrapper = ({ children }) => (
                         <StaffProvider>
                             <OperationsProvider>
                                 <ValetProvider>
-                                    {children}
+                                    <SecurityProvider>
+                                        {children}
+                                    </SecurityProvider>
                                 </ValetProvider>
                             </OperationsProvider>
                         </StaffProvider>
