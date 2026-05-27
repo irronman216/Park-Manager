@@ -22,6 +22,7 @@ const MyShifts = () => {
     const [isClockOutModal, setIsClockOutModal] = useState(false);
     const [isBreakModal, setIsBreakModal] = useState(false);
     const [isDetailDrawer, setIsDetailDrawer] = useState(false);
+    const [isSwapModal, setIsSwapModal] = useState(false);
     const [selectedShift, setSelectedShift] = useState(null);
 
     const shiftHistory = [
@@ -48,11 +49,11 @@ const MyShifts = () => {
         progress: 75 // percent
     };
 
-    const notices = [
+    const [notices, setNotices] = useState([
         { id: 1, type: 'swap', text: 'M. Thompson wants to swap Thu 29 May shift', from: 'M. Thompson' },
         { id: 2, type: 'update', text: 'Your Fri 30 May shift has been updated' },
         { id: 3, type: 'leave', text: 'Leave request for Jun 5 is Approved' }
-    ];
+    ]);
 
     // Clock out state
     const [checklist, setChecklist] = useState({ handover: false, log: false, equipment: false, post: false });
@@ -75,10 +76,57 @@ const MyShifts = () => {
         return '#ccc';
     };
 
-    const [currentTime, setCurrentTime] = useState('14:00'); // Mock live time
+    // Live Clock State
+    const [currentTime, setCurrentTime] = useState('14:00');
+    const [timeRemaining, setTimeRemaining] = useState('2h remaining');
+    const [shiftProgress, setShiftProgress] = useState(75);
     const [calendarView, setCalendarView] = useState('Week');
     const [historyFilter, setHistoryFilter] = useState('This Week');
     const [breakType, setBreakType] = useState('Meal (30m)');
+
+    useEffect(() => {
+        if (!isOnShift) return;
+
+        const updateClock = () => {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            setCurrentTime(`${hours}:${minutes}`);
+
+            // Parse shift start and end
+            const startParts = currentShift.start.split(':');
+            const endParts = currentShift.end.split(':');
+            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(startParts[0]), parseInt(startParts[1]), 0);
+            let end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(endParts[0]), parseInt(endParts[1]), 0);
+
+            if (end < start) end.setDate(end.getDate() + 1);
+
+            const total = end - start;
+            const elapsed = now - start;
+
+            if (elapsed < 0) {
+                setShiftProgress(0);
+                setTimeRemaining('Not started');
+            } else if (elapsed > total) {
+                setShiftProgress(100);
+                setTimeRemaining('0m remaining');
+            } else {
+                setShiftProgress((elapsed / total) * 100);
+                const remainingMs = total - elapsed;
+                const remH = Math.floor(remainingMs / (1000 * 60 * 60));
+                const remM = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
+                if (remH > 0) {
+                    setTimeRemaining(`${remH}h ${remM}m remaining`);
+                } else {
+                    setTimeRemaining(`${remM}m remaining`);
+                }
+            }
+        };
+
+        updateClock();
+        const interval = setInterval(updateClock, 1000);
+        return () => clearInterval(interval);
+    }, [isOnShift]);
 
     return (
         <div className="security-dashboard fade-in" style={{ padding: '24px', color: '#fff', fontFamily: 'Inter, sans-serif', display: 'flex', flexDirection: 'column', gap: '24px', minHeight: '100vh', background: '#0a0a0a' }}>
@@ -163,10 +211,10 @@ const MyShifts = () => {
                             
                             <div style={{ marginTop: '24px' }}>
                                 <div style={{ display: 'flex', justifyContent: 'flex-end', fontSize: '0.75rem', color: '#888', marginBottom: '8px' }}>
-                                    <span>2h remaining</span>
+                                    <span>{timeRemaining}</span>
                                 </div>
                                 <div style={{ height: '8px', background: 'rgba(255,255,255,0.1)', borderRadius: '4px', overflow: 'hidden' }}>
-                                    <div style={{ width: `${currentShift.progress}%`, height: '100%', background: '#00E676', borderRadius: '4px', transition: 'width 1s ease' }}></div>
+                                    <div style={{ width: `${shiftProgress}%`, height: '100%', background: '#00E676', borderRadius: '4px', transition: 'width 1s linear' }}></div>
                                 </div>
                             </div>
 
@@ -366,7 +414,10 @@ const MyShifts = () => {
                         <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                             {upcomingShifts.map((s, idx) => (
                                 <div key={idx} style={{ background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', borderLeft: `2px solid ${idx === 0 ? '#F59E0B' : 'rgba(255,255,255,0.1)'}` }}>
-                                    <div style={{ fontSize: '0.65rem', color: '#F59E0B', marginBottom: '4px', textTransform: 'uppercase' }}>{s.rel}</div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                        <div style={{ fontSize: '0.65rem', color: '#F59E0B', textTransform: 'uppercase' }}>{s.rel}</div>
+                                        <button className="btn-cyber btn-outline" style={{ padding: '2px 8px', fontSize: '0.6rem', color: '#ccc', borderColor: 'rgba(255,255,255,0.2)', borderRadius: '4px' }} onClick={() => { setSelectedShift(s); setIsSwapModal(true); }}>Swap Shift</button>
+                                    </div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                         <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#fff' }}>{s.date}</div>
                                         <span style={{ fontSize: '0.65rem', background: `${getTypeColor(s.type)}22`, color: getTypeColor(s.type), padding: '2px 6px', borderRadius: '4px' }}>{s.type}</span>
@@ -401,8 +452,8 @@ const MyShifts = () => {
                                     </div>
                                     {n.type === 'swap' && (
                                         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', paddingLeft: '34px' }}>
-                                            <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '6px', fontSize: '0.7rem', color: '#00E676', borderColor: 'rgba(0,230,118,0.3)' }} onClick={() => showToast('Swap accepted')}>Accept</button>
-                                            <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '6px', fontSize: '0.7rem', color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)' }} onClick={() => showToast('Swap declined', 'error')}>Decline</button>
+                                            <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '6px', fontSize: '0.7rem', color: '#00E676', borderColor: 'rgba(0,230,118,0.3)' }} onClick={() => { showToast('Swap accepted'); setNotices(notices.filter(item => item.id !== n.id)); }}>Accept</button>
+                                            <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '6px', fontSize: '0.7rem', color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)' }} onClick={() => { showToast('Swap declined', 'error'); setNotices(notices.filter(item => item.id !== n.id)); }}>Decline</button>
                                         </div>
                                     )}
                                     {n.type === 'update' && (
@@ -518,6 +569,51 @@ const MyShifts = () => {
                         <div style={{ marginTop: '24px', display: 'flex', gap: '12px' }}>
                             <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '12px' }} onClick={() => setIsBreakModal(false)}>Cancel</button>
                             <button className="btn-cyber" style={{ flex: 2, padding: '12px', background: 'rgba(245,158,11,0.1)', border: '1px solid #F59E0B', color: '#F59E0B', fontWeight: 'bold' }} onClick={() => { showToast('Break requested'); setIsBreakModal(false); }}>REQUEST BREAK</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Swap Shift Modal */}
+            {isSwapModal && (
+                <div className="modal-backdrop" onClick={() => setIsSwapModal(false)}>
+                    <div className="modal-content glass-panel" onClick={e => e.stopPropagation()} style={{ width: '450px', background: '#111', border: '1px solid rgba(41,121,255,0.3)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                            <h2 style={{ margin: 0, fontSize: '1.2rem', color: '#2979FF', display: 'flex', alignItems: 'center', gap: '8px' }}><RefreshCw size={20}/> REQUEST SHIFT SWAP</h2>
+                            <button onClick={() => setIsSwapModal(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X size={20}/></button>
+                        </div>
+                        
+                        <div style={{ background: 'rgba(255,255,255,0.02)', padding: '16px', borderRadius: '8px', marginBottom: '24px' }}>
+                            <div style={{ fontSize: '0.8rem', color: '#ccc', marginBottom: '8px' }}>Target Shift</div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <span style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#fff' }}>{selectedShift?.date}</span>
+                                <span style={{ fontSize: '0.9rem', color: '#2979FF' }}>{selectedShift?.start} - {selectedShift?.end}</span>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '0.8rem', color: '#888', marginBottom: '8px' }}>Guard to swap with</label>
+                                <div style={{ position: 'relative' }}>
+                                    <select className="cyber-input custom-select" style={{ width: '100%', boxSizing: 'border-box', appearance: 'none' }}>
+                                        <option>Select guard...</option>
+                                        <option>J. Rivera</option>
+                                        <option>M. Thompson</option>
+                                        <option>L. Chen</option>
+                                    </select>
+                                    <ChevronDown size={16} color="#888" style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style={{ display: 'block', fontSize: '0.8rem', color: '#888', marginBottom: '8px' }}>Reason (Optional)</label>
+                                <textarea className="cyber-input" placeholder="e.g. Need to attend a family event..." style={{ width: '100%', boxSizing: 'border-box', height: '60px', resize: 'none' }}></textarea>
+                            </div>
+                        </div>
+
+                        <div style={{ marginTop: '24px', display: 'flex', gap: '12px' }}>
+                            <button className="btn-cyber btn-outline" style={{ flex: 1, padding: '12px' }} onClick={() => setIsSwapModal(false)}>Cancel</button>
+                            <button className="btn-cyber" style={{ flex: 2, padding: '12px', background: 'rgba(41,121,255,0.1)', border: '1px solid #2979FF', color: '#2979FF', fontWeight: 'bold' }} onClick={() => { showToast('Swap request sent to guard'); setIsSwapModal(false); }}>SEND REQUEST</button>
                         </div>
                     </div>
                 </div>
