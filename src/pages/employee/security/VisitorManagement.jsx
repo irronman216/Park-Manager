@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 
 const VisitorManagement = () => {
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [systemPulse, setSystemPulse] = useState(false);
     const [toast, setToast] = useState(null);
 
@@ -17,7 +17,7 @@ const VisitorManagement = () => {
 
     useEffect(() => {
         const timer = setInterval(() => {
-            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
+            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: true }));
             setSystemPulse(p => !p);
         }, 1000);
         return () => clearInterval(timer);
@@ -25,14 +25,14 @@ const VisitorManagement = () => {
 
     // MOCK DATA
     const [visitors, setVisitors] = useState([
-        { id: 'VIS-0045', name: 'Alex Johnson', avatar: 'AJ', avatarColor: '#2979FF', type: 'Walk-In', host: 'Sarah Connor', hostRole: 'Manager', purpose: 'Meeting', checkIn: '14:02', checkOut: '—', status: 'Inside', expectedTime: '—', overstayDuration: null },
-        { id: 'VIS-0044', name: 'Maria Garcia', avatar: 'MG', avatarColor: '#00E676', type: 'Pre-Registered', host: 'David Kim', hostRole: 'Admin', purpose: 'Interview', checkIn: '13:30', checkOut: '—', status: 'Inside', expectedTime: '—', overstayDuration: null },
-        { id: 'VIS-0043', name: 'Delivery FedEx', avatar: 'DF', avatarColor: '#FF9100', type: 'Walk-In', host: 'Front Desk', hostRole: 'Reception', purpose: 'Delivery', checkIn: '13:15', checkOut: '13:25', status: 'Checked Out', expectedTime: '—', overstayDuration: null },
-        { id: 'VIS-0042', name: 'Robert Chen', avatar: 'RC', avatarColor: '#ef4444', type: 'Pre-Registered', host: 'Lisa Wong', hostRole: 'IT Support', purpose: 'Maintenance', checkIn: '10:30', checkOut: '—', status: 'Overstay', expectedTime: '—', overstayDuration: '2h 15m' },
-        { id: 'VIS-0041', name: 'James Smith', avatar: 'JS', avatarColor: '#9C27B0', type: 'Pre-Registered', host: 'Emma Davis', hostRole: 'HR', purpose: 'Event', checkIn: '—', checkOut: '—', status: 'Expected', expectedTime: '14:30', overstayDuration: null },
-        { id: 'VIS-0040', name: 'Unknown Walk-in', avatar: 'UW', avatarColor: '#555', type: 'Walk-In', host: 'N/A', hostRole: '—', purpose: 'Meeting', checkIn: '12:45', checkOut: '—', status: 'Denied Entry', expectedTime: '—', overstayDuration: null },
-        { id: 'VIS-0039', name: 'Amanda Lewis', avatar: 'AL', avatarColor: '#FF3D00', type: 'Walk-In', host: 'Sarah Connor', hostRole: 'Manager', purpose: 'Meeting', checkIn: '09:00', checkOut: '—', status: 'Overstay', expectedTime: '—', overstayDuration: '3h 45m' },
-        { id: 'VIS-0038', name: 'Michael Brown', avatar: 'MB', avatarColor: '#2979FF', type: 'Pre-Registered', host: 'David Kim', hostRole: 'Admin', purpose: 'Meeting', checkIn: '—', checkOut: '—', status: 'Expected', expectedTime: '15:00', overstayDuration: null },
+        { id: 'VIS-0045', name: 'Alex Johnson', avatar: 'AJ', avatarColor: '#2979FF', type: 'Walk-In', host: 'Sarah Connor', hostRole: 'Manager', purpose: 'Meeting', checkIn: '02:02 PM', checkOut: '—', status: 'Inside', expectedTime: '—', overstayDuration: null },
+        { id: 'VIS-0044', name: 'Maria Garcia', avatar: 'MG', avatarColor: '#00E676', type: 'Pre-Registered', host: 'David Kim', hostRole: 'Admin', purpose: 'Interview', checkIn: '01:30 PM', checkOut: '—', status: 'Inside', expectedTime: '—', overstayDuration: null },
+        { id: 'VIS-0043', name: 'Delivery FedEx', avatar: 'DF', avatarColor: '#FF9100', type: 'Walk-In', host: 'Front Desk', hostRole: 'Reception', purpose: 'Delivery', checkIn: '01:15 PM', checkOut: '01:25 PM', status: 'Checked Out', expectedTime: '—', overstayDuration: null },
+        { id: 'VIS-0042', name: 'Robert Chen', avatar: 'RC', avatarColor: '#ef4444', type: 'Pre-Registered', host: 'Lisa Wong', hostRole: 'IT Support', purpose: 'Maintenance', checkIn: '10:30 AM', checkOut: '—', status: 'Overstay', expectedTime: '—', overstayDuration: '2h 15m' },
+        { id: 'VIS-0041', name: 'James Smith', avatar: 'JS', avatarColor: '#9C27B0', type: 'Pre-Registered', host: 'Emma Davis', hostRole: 'HR', purpose: 'Event', checkIn: '—', checkOut: '—', status: 'Expected', expectedTime: '02:30 PM', overstayDuration: null },
+        { id: 'VIS-0040', name: 'Unknown Walk-in', avatar: 'UW', avatarColor: '#555', type: 'Walk-In', host: 'N/A', hostRole: '—', purpose: 'Meeting', checkIn: '12:45 PM', checkOut: '—', status: 'Denied Entry', expectedTime: '—', overstayDuration: null },
+        { id: 'VIS-0039', name: 'Amanda Lewis', avatar: 'AL', avatarColor: '#FF3D00', type: 'Walk-In', host: 'Sarah Connor', hostRole: 'Manager', purpose: 'Meeting', checkIn: '09:00 AM', checkOut: '—', status: 'Overstay', expectedTime: '—', overstayDuration: '3h 45m' },
+        { id: 'VIS-0038', name: 'Michael Brown', avatar: 'MB', avatarColor: '#2979FF', type: 'Pre-Registered', host: 'David Kim', hostRole: 'Admin', purpose: 'Meeting', checkIn: '—', checkOut: '—', status: 'Expected', expectedTime: '03:00 PM', overstayDuration: null },
     ]);
 
     const statChips = [
@@ -149,7 +149,7 @@ const VisitorManagement = () => {
             checkIn: '—',
             checkOut: '—',
             status: 'Expected',
-            expectedTime: newPreReg.time || '15:00',
+            expectedTime: newPreReg.time || '03:00 PM',
             overstayDuration: null
         };
         setVisitors([...visitors, newVis]);

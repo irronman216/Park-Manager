@@ -327,7 +327,7 @@ const LostAndFound = () => {
                                                 </td>
                                                 <td style={{ padding: '10px', color: '#aaa', fontSize: '0.75rem' }}>
                                                     <div style={{ color: '#ccc' }}>{getDaysOld(item.date) === 0 ? 'Today' : new Date(item.date).toLocaleDateString()}</div>
-                                                    <div style={{ fontSize: '0.65rem', color: '#666' }}>{new Date(item.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                                                    <div style={{ fontSize: '0.65rem', color: '#666' }}>{new Date(item.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
                                                 </td>
                                                 <td style={{ padding: '10px' }}>
                                                     <span style={{ fontSize: '0.7rem', fontWeight: 'bold', color: getStatusColor(item.status), background: `${getStatusColor(item.status)}22`, padding: '4px 8px', borderRadius: '4px', whiteSpace: 'nowrap' }}>{item.status === 'Handed to Police' ? '→ Police' : item.status}</span>

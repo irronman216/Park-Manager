@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 
 const ExceptionLogs = () => {
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [toast, setToast] = useState(null);
 
     const showToast = (message, type = 'success') => {
@@ -62,7 +62,7 @@ const ExceptionLogs = () => {
     const [isExportMenu, setIsExportMenu] = useState(false);
 
     useEffect(() => {
-        const timer = setInterval(() => setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false })), 1000);
+        const timer = setInterval(() => setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: true })), 1000);
         return () => clearInterval(timer);
     }, []);
 

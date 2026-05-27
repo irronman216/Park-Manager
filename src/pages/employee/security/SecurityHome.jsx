@@ -10,7 +10,7 @@ import {
 
 const SecurityHome = () => {
     const navigate = useNavigate();
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [lastForceOpen, setLastForceOpen] = useState({ gate: null, time: 0 });
     const tickerRef = useRef(null);
 
@@ -21,11 +21,11 @@ const SecurityHome = () => {
     ]);
 
     const [anprLogs, setAnprLogs] = useState([
-        { time: '14:02:11', plate: 'MH-04-AB-1234', type: 'Valid Booking', status: 'OPENING GATE', color: '#00E676' },
-        { time: '14:02:45', plate: 'DL-8C-AA-5555', type: 'Walk-In Ticket', status: 'TICKET ISSUED', color: '#2979FF' },
-        { time: '14:03:10', plate: 'UNRECOGNIZED', type: 'Manual Check', status: 'ACCESS DENIED', color: '#ef4444', actionable: true },
-        { time: '14:05:22', plate: 'MH-12-XY-9000', type: 'VIP Member', status: 'PRIORITY OPEN', color: '#E91E63' },
-        { time: '14:08:15', plate: 'GJ-05-CD-7788', type: 'Flagged Vehicle', status: 'FLAGGED', color: '#FF9100' },
+        { time: '02:02:11 PM', plate: 'MH-04-AB-1234', type: 'Valid Booking', status: 'OPENING GATE', color: '#00E676' },
+        { time: '02:02:45 PM', plate: 'DL-8C-AA-5555', type: 'Walk-In Ticket', status: 'TICKET ISSUED', color: '#2979FF' },
+        { time: '02:03:10 PM', plate: 'UNRECOGNIZED', type: 'Manual Check', status: 'ACCESS DENIED', color: '#ef4444', actionable: true },
+        { time: '02:05:22 PM', plate: 'MH-12-XY-9000', type: 'VIP Member', status: 'PRIORITY OPEN', color: '#E91E63' },
+        { time: '02:08:15 PM', plate: 'GJ-05-CD-7788', type: 'Flagged Vehicle', status: 'FLAGGED', color: '#FF9100' },
     ]);
 
     const [alerts, setAlerts] = useState([
@@ -48,7 +48,7 @@ const SecurityHome = () => {
 
     const broadcasts = [
         { id: 1, title: 'VIP Arrival Expected at GT-02', time: '10 mins ago', priority: 'high' },
-        { id: 2, title: 'Network Maintenance at 15:00', time: '1 hr ago', priority: 'normal' },
+        { id: 2, title: 'Network Maintenance at 03:00 PM', time: '1 hr ago', priority: 'normal' },
     ];
 
     const statChips = [
@@ -91,7 +91,7 @@ const SecurityHome = () => {
 
     useEffect(() => {
         const timer = setInterval(() => {
-            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
+            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: true }));
             setSystemPulse(p => !p);
         }, 1000);
         return () => clearInterval(timer);
@@ -108,7 +108,7 @@ const SecurityHome = () => {
         const now = Date.now();
         if (lastForceOpen.gate === gateId && now - lastForceOpen.time < 2000) {
             setGates(gates.map(g => g.id === gateId ? { ...g, barrier: 'Forced Open', status: 'Alert' } : g));
-            setAnprLogs([...anprLogs, { time: new Date().toLocaleTimeString('en-US', { hour12: false }), plate: 'SYSTEM OVERRIDE', type: 'Emergency', status: 'GATE FORCED', color: '#ef4444' }]);
+            setAnprLogs([...anprLogs, { time: new Date().toLocaleTimeString('en-US', { hour12: true }), plate: 'SYSTEM OVERRIDE', type: 'Emergency', status: 'GATE FORCED', color: '#ef4444' }]);
             setLastForceOpen({ gate: null, time: 0 });
         } else {
             setLastForceOpen({ gate: gateId, time: now });
@@ -117,7 +117,7 @@ const SecurityHome = () => {
 
     const handleLock = (gateId) => {
         setGates(gates.map(g => g.id === gateId ? { ...g, barrier: 'Locked', status: 'Offline' } : g));
-        setAnprLogs([...anprLogs, { time: new Date().toLocaleTimeString('en-US', { hour12: false }), plate: 'SYSTEM ACTION', type: 'Security', status: 'GATE LOCKED', color: '#FF9100' }]);
+        setAnprLogs([...anprLogs, { time: new Date().toLocaleTimeString('en-US', { hour12: true }), plate: 'SYSTEM ACTION', type: 'Security', status: 'GATE LOCKED', color: '#FF9100' }]);
     };
 
     const handleResolveAlert = (id) => {
@@ -128,7 +128,7 @@ const SecurityHome = () => {
     const submitManualPlate = () => {
         const plate = manualPlate ? manualPlate.toUpperCase() : 'UNKNOWN';
         setAnprLogs([...anprLogs, { 
-            time: new Date().toLocaleTimeString('en-US', { hour12: false }), 
+            time: new Date().toLocaleTimeString('en-US', { hour12: true }), 
             plate: plate, type: 'Manual Override', status: 'GRANTED', color: '#00E676' 
         }]);
         setIsManualModalOpen(false);
@@ -152,7 +152,7 @@ const SecurityHome = () => {
         const name = newVisitor.name || 'Unknown Visitor';
         const plate = newVisitor.plate ? newVisitor.plate.toUpperCase() : 'NO VEHICLE';
         setAnprLogs([...anprLogs, { 
-            time: new Date().toLocaleTimeString('en-US', { hour12: false }), 
+            time: new Date().toLocaleTimeString('en-US', { hour12: true }), 
             plate: plate, type: `Visitor: ${name}`, status: 'CHECKED IN', color: '#2979FF' 
         }]);
         setIsCheckInOpen(false);

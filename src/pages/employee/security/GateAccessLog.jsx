@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 
 const GateAccessLog = () => {
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [systemPulse, setSystemPulse] = useState(false);
     const [toast, setToast] = useState(null);
 
@@ -17,7 +17,7 @@ const GateAccessLog = () => {
 
     useEffect(() => {
         const timer = setInterval(() => {
-            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
+            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: true }));
             setSystemPulse(p => !p);
         }, 1000);
         return () => clearInterval(timer);
@@ -25,16 +25,16 @@ const GateAccessLog = () => {
 
     // MOCK DATA
     const [logs, setLogs] = useState([
-        { id: 'GAL-1247', type: 'Vehicle', identity: 'MH12 AB 1234', gate: 'GT-01', direction: 'Entry', authStatus: 'Authorized', time: '14:02:11' },
-        { id: 'GAL-1246', type: 'Person', identity: 'Rahul Sharma', gate: 'GT-02', direction: 'Exit', authStatus: 'Authorized', time: '14:01:45' },
-        { id: 'GAL-1245', type: 'Vehicle', identity: 'DL4C AA 0000', gate: 'GT-01', direction: 'Entry', authStatus: 'Denied', time: '13:59:10' },
-        { id: 'GAL-1244', type: 'Person', identity: 'Unknown', gate: 'GT-03', direction: 'Entry', authStatus: 'Flagged', time: '13:58:22' },
-        { id: 'GAL-1243', type: 'Vehicle', identity: 'KA01 XY 9876', gate: 'GT-01', direction: 'Entry', authStatus: 'Manual Override', time: '13:55:01' },
-        { id: 'GAL-1242', type: 'Vehicle', identity: 'GJ05 BB 1122', gate: 'GT-02', direction: 'Exit', authStatus: 'Authorized', time: '13:50:11' },
-        { id: 'GAL-1241', type: 'Person', identity: 'Amit Patel', gate: 'GT-01', direction: 'Entry', authStatus: 'Authorized', time: '13:48:30' },
-        { id: 'GAL-1240', type: 'Vehicle', identity: 'TN09 CZ 4455', gate: 'GT-01', direction: 'Entry', authStatus: 'Flagged', time: '13:45:15' },
-        { id: 'GAL-1239', type: 'Vehicle', identity: 'MH02 EE 7777', gate: 'GT-01', direction: 'Entry', authStatus: 'Authorized', time: '13:40:05' },
-        { id: 'GAL-1238', type: 'Person', identity: 'Sneha Rao', gate: 'GT-03', direction: 'Exit', authStatus: 'Denied', time: '13:35:50' },
+        { id: 'GAL-1247', type: 'Vehicle', identity: 'MH12 AB 1234', gate: 'GT-01', direction: 'Entry', authStatus: 'Authorized', time: '02:02:11 PM' },
+        { id: 'GAL-1246', type: 'Person', identity: 'Rahul Sharma', gate: 'GT-02', direction: 'Exit', authStatus: 'Authorized', time: '02:01:45 PM' },
+        { id: 'GAL-1245', type: 'Vehicle', identity: 'DL4C AA 0000', gate: 'GT-01', direction: 'Entry', authStatus: 'Denied', time: '01:59:10 PM' },
+        { id: 'GAL-1244', type: 'Person', identity: 'Unknown', gate: 'GT-03', direction: 'Entry', authStatus: 'Flagged', time: '01:58:22 PM' },
+        { id: 'GAL-1243', type: 'Vehicle', identity: 'KA01 XY 9876', gate: 'GT-01', direction: 'Entry', authStatus: 'Manual Override', time: '01:55:01 PM' },
+        { id: 'GAL-1242', type: 'Vehicle', identity: 'GJ05 BB 1122', gate: 'GT-02', direction: 'Exit', authStatus: 'Authorized', time: '01:50:11 PM' },
+        { id: 'GAL-1241', type: 'Person', identity: 'Amit Patel', gate: 'GT-01', direction: 'Entry', authStatus: 'Authorized', time: '01:48:30 PM' },
+        { id: 'GAL-1240', type: 'Vehicle', identity: 'TN09 CZ 4455', gate: 'GT-01', direction: 'Entry', authStatus: 'Flagged', time: '01:45:15 PM' },
+        { id: 'GAL-1239', type: 'Vehicle', identity: 'MH02 EE 7777', gate: 'GT-01', direction: 'Entry', authStatus: 'Authorized', time: '01:40:05 PM' },
+        { id: 'GAL-1238', type: 'Person', identity: 'Sneha Rao', gate: 'GT-03', direction: 'Exit', authStatus: 'Denied', time: '01:35:50 PM' },
     ]);
 
     const statChips = [

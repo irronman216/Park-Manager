@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 
 const ManualOverrides = () => {
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [systemPulse, setSystemPulse] = useState(false);
     const [toast, setToast] = useState(null);
 
@@ -17,7 +17,7 @@ const ManualOverrides = () => {
 
     useEffect(() => {
         const timer = setInterval(() => {
-            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
+            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: true }));
             setSystemPulse(p => !p);
         }, 1000);
         return () => clearInterval(timer);

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 
 const WatchlistVIP = () => {
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [systemPulse, setSystemPulse] = useState(false);
     const [toast, setToast] = useState(null);
 
@@ -16,7 +16,7 @@ const WatchlistVIP = () => {
 
     useEffect(() => {
         const timer = setInterval(() => {
-            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
+            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: true }));
             setSystemPulse(p => !p);
         }, 1000);
         return () => clearInterval(timer);
@@ -35,8 +35,8 @@ const WatchlistVIP = () => {
     ]);
 
     const [vips, setVips] = useState([
-        { id: 'VIP-0003', name: 'Arthur Pendelton', title: 'CEO & Founder', category: 'Owner', plate: 'MH-01-XX-0001', make: 'Mercedes S-Class - Black', access: 'All Areas', lastVisit: 'Yesterday · GT-VIP', status: 'Inside', time: '14:30', instructions: 'Escort to Level P1 reserved bay. Do not stop for routine checks.' },
-        { id: 'VIP-0002', name: 'Sarah Jenkins', title: 'VP Operations', category: 'Executive', plate: 'MH-14-AA-9999', make: 'BMW X5 - White', access: 'All Areas', lastVisit: '3 days ago · GT-VIP', status: 'Expected Today', time: '16:00', instructions: 'Standard protocol.' },
+        { id: 'VIP-0003', name: 'Arthur Pendelton', title: 'CEO & Founder', category: 'Owner', plate: 'MH-01-XX-0001', make: 'Mercedes S-Class - Black', access: 'All Areas', lastVisit: 'Yesterday · GT-VIP', status: 'Inside', time: '02:30 PM', instructions: 'Escort to Level P1 reserved bay. Do not stop for routine checks.' },
+        { id: 'VIP-0002', name: 'Sarah Jenkins', title: 'VP Operations', category: 'Executive', plate: 'MH-14-AA-9999', make: 'BMW X5 - White', access: 'All Areas', lastVisit: '3 days ago · GT-VIP', status: 'Expected Today', time: '04:00 PM', instructions: 'Standard protocol.' },
         { id: 'VIP-0001', name: 'Mayor Thomas', title: 'City Mayor', category: 'Government', plate: 'Gov-01', make: 'Audi A8 - Black', access: 'Restricted', lastVisit: '1 month ago · GT-01', status: 'Not Expected', time: '', instructions: 'Requires armed escort from perimeter.' },
     ]);
 
@@ -501,10 +501,10 @@ const WatchlistVIP = () => {
                             <h3 style={{ margin: '0 0 16px 0', fontSize: '0.9rem', fontWeight: '900', color: '#fff', letterSpacing: '1px' }}>RECENT VIP LOGS</h3>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                 <div style={{ fontSize: '0.8rem', display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '8px' }}>
-                                    <span style={{ color: '#aaa' }}>VIP-0003 entry</span><span style={{ color: '#fff' }}>14:30</span>
+                                    <span style={{ color: '#aaa' }}>VIP-0003 entry</span><span style={{ color: '#fff' }}>02:30 PM</span>
                                 </div>
                                 <div style={{ fontSize: '0.8rem', display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '8px' }}>
-                                    <span style={{ color: '#aaa' }}>VIP-0007 exit</span><span style={{ color: '#fff' }}>12:15</span>
+                                    <span style={{ color: '#aaa' }}>VIP-0007 exit</span><span style={{ color: '#fff' }}>12:15 PM</span>
                                 </div>
                                 <button className="btn-cyber" style={{ background: 'transparent', color: '#888', fontSize: '0.8rem', width: '100%', marginTop: '8px' }}>View All <ArrowRight size={14}/></button>
                             </div>
@@ -545,7 +545,7 @@ const WatchlistVIP = () => {
                             </div>
                             <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
                             <div>
-                                <div className="detail-label">ADDED ON</div><div style={{ color: '#aaa' }}>May 23, 2026 · 14:02</div>
+                                <div className="detail-label">ADDED ON</div><div style={{ color: '#aaa' }}>May 23, 2026 · 02:02 PM</div>
                             </div>
                             <div>
                                 <div className="detail-label">EXPIRY</div><div style={{ color: '#aaa' }}>Permanent</div>
@@ -558,7 +558,7 @@ const WatchlistVIP = () => {
                                 <div style={{ position: 'absolute', left: '-21px', top: '4px', width: '10px', height: '10px', borderRadius: '50%', background: '#ef4444', border: '2px solid #111' }}></div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                                     <span style={{ fontWeight: 'bold', fontSize: '0.85rem' }}>GT-02</span>
-                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>May 25 15:04</span>
+                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>May 25 03:04 PM</span>
                                 </div>
                                 <div style={{ fontSize: '0.9rem', color: '#ccc', lineHeight: '1.4' }}>Alert triggered</div>
                             </div>
@@ -566,7 +566,7 @@ const WatchlistVIP = () => {
                                 <div style={{ position: 'absolute', left: '-21px', top: '4px', width: '10px', height: '10px', borderRadius: '50%', background: '#555', border: '2px solid #111' }}></div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                                     <span style={{ fontWeight: 'bold', fontSize: '0.85rem' }}>GT-01</span>
-                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>May 24 11:30</span>
+                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>May 24 11:30 AM</span>
                                 </div>
                                 <div style={{ fontSize: '0.9rem', color: '#ccc', lineHeight: '1.4' }}>Flagged, passed through</div>
                             </div>
@@ -574,7 +574,7 @@ const WatchlistVIP = () => {
                                 <div style={{ position: 'absolute', left: '-21px', top: '4px', width: '10px', height: '10px', borderRadius: '50%', background: '#555', border: '2px solid #111' }}></div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                                     <span style={{ fontWeight: 'bold', fontSize: '0.85rem' }}>GT-03</span>
-                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>May 23 09:15</span>
+                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>May 23 09:15 AM</span>
                                 </div>
                                 <div style={{ fontSize: '0.9rem', color: '#ccc', lineHeight: '1.4' }}>First detection</div>
                             </div>
@@ -725,7 +725,7 @@ const WatchlistVIP = () => {
                                 <span style={{ fontWeight: 'bold' }}>MH-12-AB-1234</span>
                             </div>
                             <div style={{ fontSize: '0.85rem', color: '#aaa', marginBottom: '4px' }}>Detected at: GT-02 (Main Gate)</div>
-                            <div style={{ fontSize: '0.85rem', color: '#aaa', marginBottom: '12px' }}>Time: Just now · 15:04:51</div>
+                            <div style={{ fontSize: '0.85rem', color: '#aaa', marginBottom: '12px' }}>Time: Just now · 03:04:51 PM</div>
                             {getRiskBadge('High Risk')}
                         </div>
 

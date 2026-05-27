@@ -49,7 +49,7 @@ const Broadcasts = () => {
         {
             id: 'BRD-9910',
             type: 'Info',
-            message: 'Shift handover meeting moved to Room 2B at 14:00.',
+            message: 'Shift handover meeting moved to Room 2B at 02:00 PM.',
             sentBy: 'System',
             sentTo: 'All Guards',
             time: Date.now() - 5 * 3600000,
@@ -387,7 +387,7 @@ const Broadcasts = () => {
                                                     <td style={{ padding: '12px', fontSize: '0.75rem', color: '#aaa', whiteSpace: 'nowrap' }}>{item.sentTo}</td>
                                                     <td style={{ padding: '12px', color: '#aaa', fontSize: '0.75rem' }}>
                                                         <div style={{ color: '#ccc' }}>{new Date(item.time).toLocaleDateString()}</div>
-                                                        <div style={{ fontSize: '0.65rem', color: '#666' }}>{new Date(item.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                                                        <div style={{ fontSize: '0.65rem', color: '#666' }}>{new Date(item.time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
                                                     </td>
                                                     <td style={{ padding: '12px' }}>
                                                         {item.requireAck ? (
@@ -785,7 +785,7 @@ const Broadcasts = () => {
                                         {/* Mock Guard App Header */}
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '8px' }}>
                                             <div style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 'bold' }}>Park Manager</div>
-                                            <div style={{ fontSize: '0.7rem', color: '#888' }}>14:02</div>
+                                            <div style={{ fontSize: '0.7rem', color: '#888' }}>02:02 PM</div>
                                         </div>
                                         
                                         {/* Notification Card */}

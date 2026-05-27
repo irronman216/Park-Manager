@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 
 const LiveCameras = () => {
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [systemPulse, setSystemPulse] = useState(false);
     const [toast, setToast] = useState(null);
 
@@ -17,7 +17,7 @@ const LiveCameras = () => {
 
     useEffect(() => {
         const timer = setInterval(() => {
-            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
+            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: true }));
             setSystemPulse(p => !p);
         }, 1000);
         return () => clearInterval(timer);
@@ -63,15 +63,15 @@ const LiveCameras = () => {
     ];
 
     const [recordingSchedule, setRecordingSchedule] = useState([
-        { cam: 'All Entry Gates', start: '00:00', end: '23:59', status: 'Active' },
-        { cam: 'Lobby Areas', start: '00:00', end: '23:59', status: 'Active' },
-        { cam: 'Parking Ramps', start: '06:00', end: '22:00', status: 'Scheduled' },
+        { cam: 'All Entry Gates', start: '12:00 AM', end: '11:59 PM', status: 'Active' },
+        { cam: 'Lobby Areas', start: '12:00 AM', end: '11:59 PM', status: 'Active' },
+        { cam: 'Parking Ramps', start: '06:00 AM', end: '10:00 PM', status: 'Scheduled' },
     ]);
 
     const incidentFootage = [
-        { id: 'INC-0042', cam: 'CAM-03 Parking B1', time: '14:05:22', severity: 'critical' },
-        { id: 'INC-0043', cam: 'CAM-02 Lobby Main', time: '13:42:10', severity: 'medium' },
-        { id: 'INC-0044', cam: 'CAM-08 Loading Dock', time: '12:15:00', severity: 'medium' },
+        { id: 'INC-0042', cam: 'CAM-03 Parking B1', time: '02:05:22 PM', severity: 'critical' },
+        { id: 'INC-0043', cam: 'CAM-02 Lobby Main', time: '01:42:10 PM', severity: 'medium' },
+        { id: 'INC-0044', cam: 'CAM-08 Loading Dock', time: '12:15:00 PM', severity: 'medium' },
     ];
 
     const sortedCamerasForList = [...cameras].sort((a, b) => {
@@ -348,7 +348,7 @@ const LiveCameras = () => {
                                     </div>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                    <span style={{ fontSize: '0.75rem', fontFamily: '"JetBrains Mono", monospace', color: '#888' }}>13:42:00</span>
+                                    <span style={{ fontSize: '0.75rem', fontFamily: '"JetBrains Mono", monospace', color: '#888' }}>01:42:00 PM</span>
                                     <div style={{ flex: 1, height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', position: 'relative', cursor: 'pointer' }}>
                                         <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%', background: 'rgba(0, 230, 118, 0.3)', borderRadius: '3px', transition: 'width 0.2s' }}></div>
                                         <div style={{ position: 'absolute', right: 0, top: '-3px', bottom: '-3px', width: '4px', background: '#fff', borderRadius: '2px', boxShadow: '0 0 10px #fff' }}></div>

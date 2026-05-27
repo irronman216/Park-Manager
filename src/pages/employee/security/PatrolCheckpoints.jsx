@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 
 const PatrolCheckpoints = () => {
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: false }));
+    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-US', { hour12: true }));
     const [toast, setToast] = useState(null);
 
     const showToast = (message, type = 'success') => {
@@ -17,19 +17,19 @@ const PatrolCheckpoints = () => {
 
     // MOCK DATA
     const [patrols, setPatrols] = useState([
-        { id: 'PAT-0142', guardName: 'S. Kumar', initials: 'SK', route: 'North Loop', started: '14:00', checkpoints: 8, completed: 5, lastCheckIn: Date.now() - 300000, status: 'On Patrol' },
-        { id: 'PAT-0141', guardName: 'M. Chen', initials: 'MC', route: 'Gate → Parking', started: '13:30', checkpoints: 5, completed: 5, lastCheckIn: Date.now() - 10000, status: 'Completed' },
-        { id: 'PAT-0140', guardName: 'J. Smith', initials: 'JS', route: 'Zone B → VIP', started: '14:15', checkpoints: 6, completed: 2, lastCheckIn: Date.now() - 1500000, status: 'Overdue' },
-        { id: 'PAT-0139', guardName: 'A. Patel', initials: 'AP', route: 'Full Circuit', started: '13:00', checkpoints: 12, completed: 7, lastCheckIn: Date.now() - 900000, status: 'Off Route' },
+        { id: 'PAT-0142', guardName: 'S. Kumar', initials: 'SK', route: 'North Loop', started: '02:00 PM', checkpoints: 8, completed: 5, lastCheckIn: Date.now() - 300000, status: 'On Patrol' },
+        { id: 'PAT-0141', guardName: 'M. Chen', initials: 'MC', route: 'Gate → Parking', started: '01:30 PM', checkpoints: 5, completed: 5, lastCheckIn: Date.now() - 10000, status: 'Completed' },
+        { id: 'PAT-0140', guardName: 'J. Smith', initials: 'JS', route: 'Zone B → VIP', started: '02:15 PM', checkpoints: 6, completed: 2, lastCheckIn: Date.now() - 1500000, status: 'Overdue' },
+        { id: 'PAT-0139', guardName: 'A. Patel', initials: 'AP', route: 'Full Circuit', started: '01:00 PM', checkpoints: 12, completed: 7, lastCheckIn: Date.now() - 900000, status: 'Off Route' },
     ]);
 
     const [checkpoints, setCheckpoints] = useState([
-        { id: 'CHK-0045', location: 'Gate B Entry', zone: 'Gate Area', lastScanned: '15:20', scannedBy: 'S. Kumar', frequency: 'Every 30 min', status: 'Completed' },
-        { id: 'CHK-0046', location: 'Parking Level 2', zone: 'Parking', lastScanned: '14:30', scannedBy: 'M. Chen', frequency: 'Every 1 hr', status: 'Due Soon' },
-        { id: 'CHK-0047', location: 'VIP Corridor', zone: 'VIP Wing', lastScanned: '13:00', scannedBy: 'Unassigned', frequency: 'Every 2 hr', status: 'Overdue', overdueBy: '30 min' },
-        { id: 'CHK-0048', location: 'Zone A North', zone: 'Zone A', lastScanned: '15:10', scannedBy: 'A. Patel', frequency: 'Every 1 hr', status: 'Completed' },
-        { id: 'CHK-0049', location: 'Zone B South', zone: 'Zone B', lastScanned: '14:15', scannedBy: 'J. Smith', frequency: 'Every 30 min', status: 'Overdue', overdueBy: '45 min' },
-        { id: 'CHK-0050', location: 'Zone C East', zone: 'Zone C', lastScanned: '14:50', scannedBy: 'S. Kumar', frequency: 'Every 1 hr', status: 'Due Soon' },
+        { id: 'CHK-0045', location: 'Gate B Entry', zone: 'Gate Area', lastScanned: '03:20 PM', scannedBy: 'S. Kumar', frequency: 'Every 30 min', status: 'Completed' },
+        { id: 'CHK-0046', location: 'Parking Level 2', zone: 'Parking', lastScanned: '02:30 PM', scannedBy: 'M. Chen', frequency: 'Every 1 hr', status: 'Due Soon' },
+        { id: 'CHK-0047', location: 'VIP Corridor', zone: 'VIP Wing', lastScanned: '01:00 PM', scannedBy: 'Unassigned', frequency: 'Every 2 hr', status: 'Overdue', overdueBy: '30 min' },
+        { id: 'CHK-0048', location: 'Zone A North', zone: 'Zone A', lastScanned: '03:10 PM', scannedBy: 'A. Patel', frequency: 'Every 1 hr', status: 'Completed' },
+        { id: 'CHK-0049', location: 'Zone B South', zone: 'Zone B', lastScanned: '02:15 PM', scannedBy: 'J. Smith', frequency: 'Every 30 min', status: 'Overdue', overdueBy: '45 min' },
+        { id: 'CHK-0050', location: 'Zone C East', zone: 'Zone C', lastScanned: '02:50 PM', scannedBy: 'S. Kumar', frequency: 'Every 1 hr', status: 'Due Soon' },
     ]);
 
     const [guardsOnGround, setGuardsOnGround] = useState([
@@ -40,10 +40,10 @@ const PatrolCheckpoints = () => {
     ]);
 
     const [recentCheckIns, setRecentCheckIns] = useState([
-        { id: 1, name: 'S. Kumar', initials: 'SK', time: '15:25:10', location: 'Gate B Entry', incident: null },
-        { id: 2, name: 'A. Patel', initials: 'AP', time: '15:10:45', location: 'Zone A North', incident: 'INC-0042' },
-        { id: 3, name: 'S. Kumar', initials: 'SK', time: '14:55:20', location: 'Perimeter Wall 1', incident: null },
-        { id: 4, name: 'M. Chen', initials: 'MC', time: '14:30:00', location: 'Parking Level 2', incident: null },
+        { id: 1, name: 'S. Kumar', initials: 'SK', time: '03:25:10 PM', location: 'Gate B Entry', incident: null },
+        { id: 2, name: 'A. Patel', initials: 'AP', time: '03:10:45 PM', location: 'Zone A North', incident: 'INC-0042' },
+        { id: 3, name: 'S. Kumar', initials: 'SK', time: '02:55:20 PM', location: 'Perimeter Wall 1', incident: null },
+        { id: 4, name: 'M. Chen', initials: 'MC', time: '02:30:00 PM', location: 'Parking Level 2', incident: null },
     ]);
 
     // DYNAMIC STATS
@@ -80,7 +80,7 @@ const PatrolCheckpoints = () => {
     useEffect(() => {
         const timer = setInterval(() => {
             setTick(t => t + 1);
-            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: false }));
+            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour12: true }));
             
             // Randomly add a new check-in every 15-20 seconds to simulate live feed
             if (Math.random() < 0.05) {
@@ -88,7 +88,7 @@ const PatrolCheckpoints = () => {
                 const loc = realisticLocations[Math.floor(Math.random()*realisticLocations.length)];
                 const newId = Date.now();
                 setRecentCheckIns(prev => [{
-                    id: newId, name: 'M. Chen', initials: 'MC', time: new Date().toLocaleTimeString('en-US', { hour12: false }), location: loc, incident: null
+                    id: newId, name: 'M. Chen', initials: 'MC', time: new Date().toLocaleTimeString('en-US', { hour12: true }), location: loc, incident: null
                 }, ...prev].slice(0, 10)); // Keep only last 10
             }
         }, 1000);
@@ -659,21 +659,21 @@ const PatrolCheckpoints = () => {
                                 <div style={{ position: 'absolute', left: '-21px', top: '4px', width: '10px', height: '10px', borderRadius: '50%', background: '#00E676', border: '2px solid #111' }}></div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                                     <span style={{ fontWeight: 'bold', fontSize: '0.85rem', color: '#fff' }}>Gate B Entry</span>
-                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>14:15</span>
+                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>02:15 PM</span>
                                 </div>
                             </div>
                             <div style={{ position: 'relative' }}>
                                 <div style={{ position: 'absolute', left: '-21px', top: '4px', width: '10px', height: '10px', borderRadius: '50%', background: '#00E676', border: '2px solid #111' }}></div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                                     <span style={{ fontWeight: 'bold', fontSize: '0.85rem', color: '#fff' }}>Parking Level 2</span>
-                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>14:40</span>
+                                    <span style={{ fontSize: '0.75rem', color: '#888' }}>02:40 PM</span>
                                 </div>
                             </div>
                             <div style={{ position: 'relative' }}>
                                 <div style={{ position: 'absolute', left: '-21px', top: '4px', width: '10px', height: '10px', borderRadius: '50%', background: '#FFC107', border: '2px solid #111' }}></div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                                     <span style={{ fontWeight: 'bold', fontSize: '0.85rem', color: '#fff' }}>VIP Corridor</span>
-                                    <span style={{ fontSize: '0.75rem', color: '#FFC107' }}>15:05 (Late)</span>
+                                    <span style={{ fontSize: '0.75rem', color: '#FFC107' }}>03:05 PM (Late)</span>
                                 </div>
                                 <div style={{ marginTop: '4px' }}><span style={{ padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,193,7,0.1)', color: '#FFC107', fontSize: '0.65rem', fontFamily: '"JetBrains Mono", monospace' }}>INC-0042</span></div>
                             </div>

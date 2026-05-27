@@ -26,23 +26,23 @@ const MyShifts = () => {
     const [selectedShift, setSelectedShift] = useState(null);
 
     const shiftHistory = [
-        { id: 'SH-012', date: 'Mon 26 May', type: 'Day Shift', start: '08:00', end: '16:00', zone: 'Zone A', hours: '8.0h', ot: '-', status: 'Completed' },
-        { id: 'SH-011', date: 'Sun 25 May', type: 'Night Shift', start: '20:00', end: '04:00', zone: 'Main Gate', hours: '8.5h', ot: '+0.5h', status: 'Completed' },
-        { id: 'SH-010', date: 'Fri 23 May', type: 'Day Shift', start: '08:00', end: '16:00', zone: 'Zone B', hours: '8.0h', ot: '-', status: 'Late' },
+        { id: 'SH-012', date: 'Mon 26 May', type: 'Day Shift', start: '08:00 AM', end: '04:00 PM', zone: 'Zone A', hours: '8.0h', ot: '-', status: 'Completed' },
+        { id: 'SH-011', date: 'Sun 25 May', type: 'Night Shift', start: '08:00 PM', end: '04:00 AM', zone: 'Main Gate', hours: '8.5h', ot: '+0.5h', status: 'Completed' },
+        { id: 'SH-010', date: 'Fri 23 May', type: 'Day Shift', start: '08:00 AM', end: '04:00 PM', zone: 'Zone B', hours: '8.0h', ot: '-', status: 'Late' },
         { id: 'SH-009', date: 'Thu 22 May', type: 'Leave', start: '—', end: '', zone: '—', hours: '0h', ot: '-', status: 'Leave' },
-        { id: 'SH-008', date: 'Wed 21 May', type: 'Day Shift', start: '08:00', end: '16:00', zone: 'Zone A', hours: '0h', ot: '-', status: 'Absent' },
+        { id: 'SH-008', date: 'Wed 21 May', type: 'Day Shift', start: '08:00 AM', end: '04:00 PM', zone: 'Zone A', hours: '0h', ot: '-', status: 'Absent' },
     ];
 
     const upcomingShifts = [
-        { date: 'Wed 28 May', type: 'Day Shift', start: '08:00', end: '16:00', zone: 'Zone B', rel: 'Tomorrow' },
-        { date: 'Thu 29 May', type: 'Night Shift', start: '20:00', end: '04:00', zone: 'Main Gate', rel: 'In 2 days' },
-        { date: 'Fri 30 May', type: 'Evening Shift', start: '16:00', end: '24:00', zone: 'Zone A', rel: 'In 3 days' },
+        { date: 'Wed 28 May', type: 'Day Shift', start: '08:00 AM', end: '04:00 PM', zone: 'Zone B', rel: 'Tomorrow' },
+        { date: 'Thu 29 May', type: 'Night Shift', start: '08:00 PM', end: '04:00 AM', zone: 'Main Gate', rel: 'In 2 days' },
+        { date: 'Fri 30 May', type: 'Evening Shift', start: '04:00 PM', end: '12:00 AM', zone: 'Zone A', rel: 'In 3 days' },
     ];
 
     const currentShift = {
         type: 'Day Shift',
-        start: '08:00',
-        end: '16:00',
+        start: '08:00 AM',
+        end: '04:00 PM',
         zone: 'Zone B, Gate Area',
         route: 'North Loop',
         supervisor: 'C. Jensen',
@@ -77,7 +77,7 @@ const MyShifts = () => {
     };
 
     // Live Clock State
-    const [currentTime, setCurrentTime] = useState('14:00');
+    const [currentTime, setCurrentTime] = useState('02:00 PM');
     const [timeRemaining, setTimeRemaining] = useState('2h remaining');
     const [shiftProgress, setShiftProgress] = useState(75);
     const [calendarView, setCalendarView] = useState('Week');
@@ -89,15 +89,28 @@ const MyShifts = () => {
 
         const updateClock = () => {
             const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
+            let hours12 = now.getHours() % 12 || 12;
+            const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+            const hours = String(hours12).padStart(2, '0');
             const minutes = String(now.getMinutes()).padStart(2, '0');
-            setCurrentTime(`${hours}:${minutes}`);
+            setCurrentTime(`${hours}:${minutes} ${ampm}`);
 
-            // Parse shift start and end
-            const startParts = currentShift.start.split(':');
-            const endParts = currentShift.end.split(':');
-            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(startParts[0]), parseInt(startParts[1]), 0);
-            let end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(endParts[0]), parseInt(endParts[1]), 0);
+            // Parse shift start and end (12-hour AM/PM format)
+            const parseTime = (timeStr) => {
+                if (!timeStr || !timeStr.includes(':')) return { hrs: 0, mins: 0 };
+                let [time, modifier] = timeStr.split(' ');
+                let [hrs, mins] = time.split(':');
+                hrs = parseInt(hrs, 10);
+                if (hrs === 12) hrs = 0;
+                if (modifier === 'PM') hrs += 12;
+                return { hrs, mins: parseInt(mins, 10) };
+            };
+            
+            const startP = parseTime(currentShift.start);
+            const endP = parseTime(currentShift.end);
+
+            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), startP.hrs, startP.mins, 0);
+            let end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), endP.hrs, endP.mins, 0);
 
             if (end < start) end.setDate(end.getDate() + 1);
 
@@ -238,7 +251,7 @@ const MyShifts = () => {
                         </div>
                     ) : (
                         <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', textAlign: 'center', color: '#888' }}>
-                            You are not currently on shift. Next shift: Wed 28 May, 08:00
+                            You are not currently on shift. Next shift: Wed 28 May, 08:00 AM
                         </div>
                     )}
 
@@ -269,27 +282,27 @@ const MyShifts = () => {
                                         {idx === 0 && (
                                             <div style={{ background: 'rgba(0,230,118,0.1)', border: '1px solid rgba(0,230,118,0.3)', padding: '6px', borderRadius: '4px', cursor: 'pointer' }} onClick={() => { setSelectedShift(shiftHistory[0]); setIsDetailDrawer(true); }}>
                                                 <div style={{ fontSize: '0.65rem', color: '#00E676', fontWeight: 'bold' }}>Day Shift ✓</div>
-                                                <div style={{ fontSize: '0.7rem', color: '#ccc' }}>08:00 - 16:00</div>
+                                                <div style={{ fontSize: '0.7rem', color: '#ccc' }}>08:00 AM - 04:00 PM</div>
                                             </div>
                                         )}
                                         {idx === 1 && (
                                             <div style={{ background: 'rgba(41,121,255,0.2)', border: '1px solid #2979FF', padding: '6px', borderRadius: '4px', position: 'relative' }}>
                                                 <div style={{ position: 'absolute', left: '-1px', top: '-1px', bottom: '-1px', width: '3px', background: '#2979FF' }}></div>
                                                 <div style={{ fontSize: '0.65rem', color: '#2979FF', fontWeight: 'bold' }}>Day Shift (Live)</div>
-                                                <div style={{ fontSize: '0.7rem', color: '#ccc' }}>08:00 - 16:00</div>
+                                                <div style={{ fontSize: '0.7rem', color: '#ccc' }}>08:00 AM - 04:00 PM</div>
                                                 <div style={{ fontSize: '0.6rem', color: '#888', marginTop: '4px' }}>Zone B</div>
                                             </div>
                                         )}
                                         {idx === 2 && (
                                             <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderLeft: '3px solid #2979FF', padding: '6px', borderRadius: '4px' }}>
                                                 <div style={{ fontSize: '0.65rem', color: '#2979FF', fontWeight: 'bold' }}>Day Shift</div>
-                                                <div style={{ fontSize: '0.7rem', color: '#ccc' }}>08:00 - 16:00</div>
+                                                <div style={{ fontSize: '0.7rem', color: '#ccc' }}>08:00 AM - 04:00 PM</div>
                                             </div>
                                         )}
                                         {idx === 3 && (
                                             <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderLeft: '3px solid #3730a3', padding: '6px', borderRadius: '4px' }}>
                                                 <div style={{ fontSize: '0.65rem', color: '#818cf8', fontWeight: 'bold' }}>Night Shift</div>
-                                                <div style={{ fontSize: '0.7rem', color: '#ccc' }}>20:00 - 04:00</div>
+                                                <div style={{ fontSize: '0.7rem', color: '#ccc' }}>08:00 PM - 04:00 AM</div>
                                             </div>
                                         )}
                                         {idx === 4 && (
@@ -739,7 +752,7 @@ const MyShifts = () => {
                                                 <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#F59E0B', flexShrink: 0, marginTop: '4px' }}></div>
                                                 <div>
                                                     <div style={{ fontSize: '0.85rem', color: '#fff' }}>Meal Break</div>
-                                                    <div style={{ fontSize: '0.7rem', color: '#888' }}>12:00 - 12:30 (30m)</div>
+                                                    <div style={{ fontSize: '0.7rem', color: '#888' }}>12:00 PM - 12:30 PM (30m)</div>
                                                 </div>
                                             </div>
                                             <div style={{ display: 'flex', gap: '12px', position: 'relative' }}>
