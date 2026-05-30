@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Logo from '../../components/Logo'; // Footer requires this if I copy it
+import Logo from '../../components/Logo';
+import { useLegalContext } from '../../context/LegalContext';
 
 const TermsPolicy = () => {
+    const { termsData, isLoadingTerms } = useLegalContext();
     const [activeTab, setActiveTab] = useState('terms'); // 'terms' | 'privacy'
     const [activeSection, setActiveSection] = useState('intro');
 
@@ -56,7 +58,14 @@ const TermsPolicy = () => {
             flexDirection: 'column',
             fontFamily: '"Inter", sans-serif'
         }}>
-            {/* Top Action Bar */}
+            {isLoadingTerms ? (
+                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '16px' }}>
+                    <Loader2 size={40} color="#FFD700" style={{ animation: 'spin 1s linear infinite' }} />
+                    <p style={{ color: '#888' }}>Loading Policies from Database...</p>
+                </div>
+            ) : (
+                <>
+                    {/* Top Action Bar */}
             <div style={{
                 padding: '120px 40px 20px 40px', // padding top for Navbar
                 maxWidth: '1200px',
@@ -99,7 +108,7 @@ const TermsPolicy = () => {
                     Terms & Policy
                 </h1>
                 <p style={{ color: '#666', fontSize: '1rem', marginBottom: '40px' }}>
-                    Last updated: January 2026
+                    Last updated: {termsData?.lastUpdated || 'January 2026'}
                 </p>
 
                 {/* Pill Tabs */}
@@ -368,31 +377,41 @@ const TermsPolicy = () => {
                 </div>
             </div>
 
-            {/* Reused Footer from Landing Page */}
-            <footer style={{ padding: '80px 20px', borderTop: '2px solid rgba(255,255,255,0.05)', background: '#000', textAlign: 'center', marginTop: 'auto' }}>
-                <div style={{ width: '100%', maxWidth: '1200px', margin: '0 auto 40px auto', height: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
-                
-                <div style={{
-                    maxWidth: '1200px',
-                    margin: '0 auto',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '20px'
-                }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                        <Logo size={32} />
-                        <span style={{ fontSize: '1.5rem', fontWeight: '800', letterSpacing: '1px' }}>PARK MANAGER</span>
-                    </div>
-                    <p style={{ color: '#666', fontSize: '0.9rem', margin: 0 }}>India's smartest multi-floor parking management platform</p>
-                    <p style={{ color: '#444', fontSize: '0.9rem' }}>&copy; {new Date().getFullYear()} Park Manager. All rights reserved.</p>
-                    <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                        <Link to="/terms" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Terms & Policy</Link>
-                        <Link to="/security" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Security</Link>
-                        <Link to="/contact" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Contact Us</Link>
-                    </div>
-                </div>
-            </footer>
+                    {/* Reused Footer from Landing Page */}
+                    <footer style={{ padding: '80px 20px', borderTop: '2px solid rgba(255,255,255,0.05)', background: '#000', textAlign: 'center', marginTop: 'auto' }}>
+                        <div style={{ width: '100%', maxWidth: '1200px', margin: '0 auto 40px auto', height: '1px', background: 'rgba(255,255,255,0.1)' }}></div>
+                        
+                        <div style={{
+                            maxWidth: '1200px',
+                            margin: '0 auto',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            gap: '20px'
+                        }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                <Logo size={32} />
+                                <span style={{ fontSize: '1.5rem', fontWeight: '800', letterSpacing: '1px' }}>PARK MANAGER</span>
+                            </div>
+                            <p style={{ color: '#666', fontSize: '0.9rem', margin: 0 }}>India's smartest multi-floor parking management platform</p>
+                            <p style={{ color: '#444', fontSize: '0.9rem' }}>&copy; {new Date().getFullYear()} Park Manager. All rights reserved.</p>
+                            <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                                <Link to="/terms" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Terms & Policy</Link>
+                                <Link to="/security" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Security</Link>
+                                <Link to="/contact" style={{ color: '#666', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }} onMouseEnter={(e) => e.target.style.color = '#fff'} onMouseLeave={(e) => e.target.style.color = '#666'}>Contact Us</Link>
+                            </div>
+                        </div>
+                    </footer>
+                </>
+            )}
+            
+            <style>
+                {`
+                @keyframes spin {
+                    to { transform: rotate(360deg); }
+                }
+                `}
+            </style>
         </div>
     );
 };

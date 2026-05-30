@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Mail, Phone, MapPin, Clock, Wrench, Briefcase, Handshake, CheckCircle2, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, MapPin, Clock, Wrench, Briefcase, Handshake, CheckCircle2, ArrowRight, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from '../../components/Logo';
+import { useLegalContext } from '../../context/LegalContext';
 
 const ContactPage = () => {
+    const { contactInfo, isLoadingContact, submitContactForm } = useLegalContext();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -37,15 +39,20 @@ const ContactPage = () => {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (validateForm()) {
             setIsSubmitting(true);
-            // Simulate API call
-            setTimeout(() => {
+            try {
+                // Actual DB call via Context
+                await submitContactForm(formData);
                 setIsSubmitting(false);
                 setIsSubmitted(true);
-            }, 1200); // slightly longer to show loading state
+            } catch (err) {
+                console.error(err);
+                setIsSubmitting(false);
+                setErrors({ ...errors, message: 'Failed to send message. Please try again.' });
+            }
         }
     };
 
@@ -321,26 +328,35 @@ const ContactPage = () => {
 
                 {/* Right Column - Info Cards */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                    <InfoCard 
-                        icon={Mail} 
-                        title="Email Us" 
-                        lines={['hello@parkmanager.in', 'support@parkmanager.in']} 
-                    />
-                    <InfoCard 
-                        icon={Phone} 
-                        title="Call Us" 
-                        lines={['+91 79 4567 8900', 'Mon–Sat, 9AM–7PM IST']} 
-                    />
-                    <InfoCard 
-                        icon={MapPin} 
-                        title="Office" 
-                        lines={['Karnavati Business Park', 'Ahmedabad, Gujarat 380015']} 
-                    />
-                    <InfoCard 
-                        icon={Clock} 
-                        title="Response Time" 
-                        lines={['Support: Within 4 hours', 'Sales: Within 24 hours', 'Partnerships: 2–3 business days']} 
-                    />
+                    {isLoadingContact ? (
+                        <div style={{ padding: '40px', textAlign: 'center' }}>
+                            <Loader2 size={30} color="#FFD700" style={{ animation: 'spin 1s linear infinite', margin: '0 auto 16px auto' }} />
+                            <p style={{ color: '#888' }}>Loading contact details...</p>
+                        </div>
+                    ) : (
+                        <>
+                            <InfoCard 
+                                icon={Mail} 
+                                title="Email Us" 
+                                lines={contactInfo?.emails || ['hello@parkmanager.in', 'support@parkmanager.in']} 
+                            />
+                            <InfoCard 
+                                icon={Phone} 
+                                title="Call Us" 
+                                lines={contactInfo?.phones || ['+91 79 4567 8900', 'Mon–Sat, 9AM–7PM IST']} 
+                            />
+                            <InfoCard 
+                                icon={MapPin} 
+                                title="Office" 
+                                lines={contactInfo?.office || ['Karnavati Business Park', 'Ahmedabad, Gujarat 380015']} 
+                            />
+                            <InfoCard 
+                                icon={Clock} 
+                                title="Response Time" 
+                                lines={contactInfo?.responseTimes || ['Support: Within 4 hours', 'Sales: Within 24 hours']} 
+                            />
+                        </>
+                    )}
                 </div>
             </div>
 

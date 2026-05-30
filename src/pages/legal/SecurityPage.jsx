@@ -1,9 +1,11 @@
 import React from 'react';
-import { ArrowLeft, Lock, Shield, Server, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Lock, Shield, Server, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from '../../components/Logo'; // Required for footer
+import { useLegalContext } from '../../context/LegalContext';
 
 const SecurityPage = () => {
+    const { securityData, isLoadingSecurity } = useLegalContext();
     return (
         <div style={{
             background: '#0a0a0a',
@@ -13,6 +15,13 @@ const SecurityPage = () => {
             flexDirection: 'column',
             fontFamily: '"Inter", sans-serif'
         }}>
+            {isLoadingSecurity ? (
+                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '16px' }}>
+                    <Loader2 size={40} color="#FFD700" style={{ animation: 'spin 1s linear infinite' }} />
+                    <p style={{ color: '#888' }}>Loading Security Info from Database...</p>
+                </div>
+            ) : (
+                <>
             {/* Top Action Bar */}
             <div style={{
                 padding: '120px 40px 20px 40px', // padding top for Navbar
@@ -66,12 +75,12 @@ const SecurityPage = () => {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '10px',
-                    background: 'rgba(0, 230, 118, 0.1)',
-                    border: '1px solid rgba(0, 230, 118, 0.2)',
+                    background: securityData?.status === 'operational' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(245, 158, 11, 0.1)',
+                    border: securityData?.status === 'operational' ? '1px solid rgba(0, 230, 118, 0.2)' : '1px solid rgba(245, 158, 11, 0.2)',
                     padding: '8px 24px',
                     borderRadius: '50px',
                     textDecoration: 'none',
-                    color: '#00E676',
+                    color: securityData?.status === 'operational' ? '#00E676' : '#f59e0b',
                     fontSize: '0.9rem',
                     fontWeight: '600',
                     transition: 'all 0.3s',
@@ -79,18 +88,18 @@ const SecurityPage = () => {
                     zIndex: 1
                 }}
                 onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(0, 230, 118, 0.15)';
-                    e.currentTarget.style.boxShadow = '0 0 20px rgba(0, 230, 118, 0.2)';
+                    e.currentTarget.style.background = securityData?.status === 'operational' ? 'rgba(0, 230, 118, 0.15)' : 'rgba(245, 158, 11, 0.15)';
+                    e.currentTarget.style.boxShadow = securityData?.status === 'operational' ? '0 0 20px rgba(0, 230, 118, 0.2)' : '0 0 20px rgba(245, 158, 11, 0.2)';
                 }}
                 onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(0, 230, 118, 0.1)';
+                    e.currentTarget.style.background = securityData?.status === 'operational' ? 'rgba(0, 230, 118, 0.1)' : 'rgba(245, 158, 11, 0.1)';
                     e.currentTarget.style.boxShadow = 'none';
                 }}>
                     <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <div style={{ width: '8px', height: '8px', background: '#00E676', borderRadius: '50%' }}></div>
-                        <div style={{ position: 'absolute', width: '100%', height: '100%', background: '#00E676', borderRadius: '50%', animation: 'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite', opacity: 0.7 }}></div>
+                        <div style={{ width: '8px', height: '8px', background: securityData?.status === 'operational' ? '#00E676' : '#f59e0b', borderRadius: '50%' }}></div>
+                        <div style={{ position: 'absolute', width: '100%', height: '100%', background: securityData?.status === 'operational' ? '#00E676' : '#f59e0b', borderRadius: '50%', animation: 'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite', opacity: 0.7 }}></div>
                     </div>
-                    All Systems Operational
+                    {securityData?.status === 'operational' ? 'All Systems Operational' : 'Degraded Performance'}
                 </Link>
             </div>
 
@@ -151,10 +160,9 @@ const SecurityPage = () => {
                         We utilize industry-leading standards to ensure that sensitive facility data and user profiles remain completely isolated and impenetrable.
                     </p>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        <CheckListItem text="AES-256 encryption at rest for all stored data." />
-                        <CheckListItem text="TLS 1.3 encryption for all data in transit across our APIs and web applications." />
-                        <CheckListItem text="Strict Firebase security rules enforcing row-level security." />
-                        <CheckListItem text="No raw passwords stored; we utilize salted, non-reversible cryptographic hashing." />
+                        {(securityData?.dataProtection || []).map((text, i) => (
+                            <CheckListItem key={i} text={text} />
+                        ))}
                     </div>
                 </div>
 
@@ -165,10 +173,9 @@ const SecurityPage = () => {
                         Park Manager implements precise access control hierarchies, ensuring personnel only have access to what they explicitly need.
                     </p>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        <CheckListItem text="Role-based access control (Admin, Security, Valet, Operations)." />
-                        <CheckListItem text="Secure JWT session management with aggressive expiration and rotation policies." />
-                        <CheckListItem text="Immutable audit logs recording every operational and administrative action." />
-                        <CheckListItem text="Automated anomaly detection for suspicious login attempts or unusual API traffic." />
+                        {(securityData?.accessAuth || []).map((text, i) => (
+                            <CheckListItem key={i} text={text} />
+                        ))}
                     </div>
                 </div>
 
@@ -179,10 +186,9 @@ const SecurityPage = () => {
                         Our platform is built to withstand massive throughput, ensuring your barrier gates open in milliseconds, no matter the load.
                     </p>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        <CheckListItem text="Hosted natively on Google Cloud via Firebase infrastructure." />
-                        <CheckListItem text="Guaranteed 99.9% uptime Service Level Agreement (SLA)." />
-                        <CheckListItem text="Daily automated off-site backups across multiple availability zones." />
-                        <CheckListItem text="Vercel edge deployment for instantaneous front-end delivery worldwide." />
+                        {(securityData?.infrastructure || []).map((text, i) => (
+                            <CheckListItem key={i} text={text} />
+                        ))}
                     </div>
                 </div>
 
@@ -264,6 +270,8 @@ const SecurityPage = () => {
                     </div>
                 </div>
             </footer>
+            </>
+            )}
             
             <style>
                 {`
@@ -272,6 +280,9 @@ const SecurityPage = () => {
                         transform: scale(2.5);
                         opacity: 0;
                     }
+                }
+                @keyframes spin {
+                    to { transform: rotate(360deg); }
                 }
                 `}
             </style>

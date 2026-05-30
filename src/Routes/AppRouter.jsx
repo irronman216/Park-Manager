@@ -119,6 +119,14 @@ const LoadingFallback = () => (
 // ═══════════════════════════════════════════════════
 // WRAPPER COMPONENTS — Inject only necessary contexts
 // ═══════════════════════════════════════════════════
+import { LegalProvider } from '../context/LegalContext';
+
+/** Wraps Public routes with Public-specific contexts */
+const PublicContextWrapper = ({ children }) => (
+    <LegalProvider>
+        {children}
+    </LegalProvider>
+);
 
 /** Wraps User routes with User-specific contexts */
 const UserContextWrapper = ({ children }) => (
@@ -187,7 +195,11 @@ const AppRouter = () => {
                 <Route path="/operator" element={<OperatorLogin />} />
 
                 {/* ─── PUBLIC ROUTES (No contexts needed) ─── */}
-                <Route element={<PublicLayout />}>
+                <Route element={
+                    <PublicContextWrapper>
+                        <PublicLayout />
+                    </PublicContextWrapper>
+                }>
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/terms" element={<TermsPolicy />} />
