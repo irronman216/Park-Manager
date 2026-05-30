@@ -34,6 +34,7 @@ const Login = lazy(() => import('../pages/Login'));
 const OperatorLogin = lazy(() => import('../pages/OperatorLogin'));
 const TermsPolicy = lazy(() => import('../pages/legal/TermsPolicy'));
 const SecurityPage = lazy(() => import('../pages/legal/SecurityPage'));
+const ContactPage = lazy(() => import('../pages/legal/ContactPage'));
 
 // -- User Pages --
 const UserHome = lazy(() => import('../pages/user/dashboard/UserHome'));
@@ -191,6 +192,7 @@ const AppRouter = () => {
                     <Route path="/login" element={<Login />} />
                     <Route path="/terms" element={<TermsPolicy />} />
                     <Route path="/security" element={<SecurityPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
                 </Route>
 
                 {/* ─── USER ROUTES (UserProvider + FacilityProvider + VehiclesProvider + BookingsProvider) ─── */}

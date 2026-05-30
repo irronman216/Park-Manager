@@ -214,25 +214,25 @@ const SecurityPage = () => {
                     <p style={{ color: '#888', fontSize: '1.1rem', marginBottom: '32px' }}>Our team responds within 24 hours.</p>
                     <Link to="/contact" style={{
                         display: 'inline-block',
-                        background: '#e91e8c',
-                        color: '#fff',
+                        background: '#FFD700',
+                        color: '#000',
                         padding: '14px 40px',
                         borderRadius: '50px',
                         fontWeight: 'bold',
                         fontSize: '1.1rem',
                         textDecoration: 'none',
                         transition: 'all 0.3s',
-                        boxShadow: '0 4px 15px rgba(233, 30, 140, 0.3)'
+                        boxShadow: '0 4px 15px rgba(255, 215, 0, 0.3)'
                     }}
                     onMouseEnter={(e) => {
                         e.currentTarget.style.transform = 'translateY(-2px)';
-                        e.currentTarget.style.boxShadow = '0 6px 20px rgba(233, 30, 140, 0.4)';
-                        e.currentTarget.style.background = '#d81b60';
+                        e.currentTarget.style.boxShadow = '0 6px 20px rgba(255, 215, 0, 0.4)';
+                        e.currentTarget.style.background = '#eab308';
                     }}
                     onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'translateY(0)';
-                        e.currentTarget.style.boxShadow = '0 4px 15px rgba(233, 30, 140, 0.3)';
-                        e.currentTarget.style.background = '#e91e8c';
+                        e.currentTarget.style.boxShadow = '0 4px 15px rgba(255, 215, 0, 0.3)';
+                        e.currentTarget.style.background = '#FFD700';
                     }}>
                         Contact Us
                     </Link>
