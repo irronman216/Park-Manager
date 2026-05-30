@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { adminStore } from '../data/adminData';
+import { adminStore } from '../../data/adminData';
 
 const AdminContext = createContext();
 

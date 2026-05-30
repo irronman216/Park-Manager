@@ -1,7 +1,7 @@
 import React from 'react';
 import { Clock, Key, ArrowRight } from 'lucide-react';
 import SlideToAccept from './SlideToAccept';
-import { useAdmin } from '../../../../context/AdminContext'; // Use context
+import { useAdmin } from '../../../../context/ADMIN/AdminContext'; // Use context
 
 const ValetLiveQueue = () => {
     const { data, actions } = useAdmin();

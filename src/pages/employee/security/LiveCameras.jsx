@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSecurity } from '../../../context/SecurityContext';
+import { useSecurity } from '../../../context/EMPLOYEE/SECURITY/SecurityContext';
 import * as securityAPI from '../../../services/securityAPI';
 import { 
     MonitorPlay, Camera, AlertTriangle, Activity,

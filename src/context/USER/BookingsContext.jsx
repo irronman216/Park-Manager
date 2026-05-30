@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { initialBookingsData } from '../data/user/bookingsData';
+import { initialBookingsData } from '../../data/user/bookingsData';
 
 const BookingsContext = createContext();
 

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-import { useReportsLogs } from '../../../context/ReportsLogsContext';
+import { useReportsLogs } from '../../../context/ADMIN/ReportsLogsContext';
 
 const RingMetric = ({ value, max, label, color, ringColor }) => {
     const radius = 30;

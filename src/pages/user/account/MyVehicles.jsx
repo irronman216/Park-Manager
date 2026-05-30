@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CarFront, Plus, Trash2, Edit2, Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Settings, Zap, X, Loader2, ArrowRight } from 'lucide-react';
-import { useVehicles } from '../../../context/VehiclesContext';
+import { useVehicles } from '../../../context/USER/VehiclesContext';
 
 const MyVehicles = () => {
     const { vehicles, addVehicle, removeVehicle, setPrimaryVehicle, isLoading } = useVehicles();

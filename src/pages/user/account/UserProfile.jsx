@@ -5,7 +5,7 @@ import {
     Phone, User, ShieldCheck, ChevronRight, Camera, LogOut,
     Moon, Sun, Monitor, Loader2
 } from 'lucide-react';
-import { useUser } from '../../../context/UserContext';
+import { useUser } from '../../../context/USER/UserContext';
 
 const UserProfile = () => {
     const { 

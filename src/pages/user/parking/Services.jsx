@@ -22,9 +22,9 @@ import {
     XCircle,
     Crown
 } from 'lucide-react';
-import { useVehicles } from '../../../context/VehiclesContext';
-import { useBookings } from '../../../context/BookingsContext';
-import { useUser } from '../../../context/UserContext';
+import { useVehicles } from '../../../context/USER/VehiclesContext';
+import { useBookings } from '../../../context/USER/BookingsContext';
+import { useUser } from '../../../context/USER/UserContext';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { useNavigate } from 'react-router-dom';
 

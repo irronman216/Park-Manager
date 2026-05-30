@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { MOCK_VEHICLES } from '../data/user/vehiclesData';
+import { MOCK_VEHICLES } from '../../data/user/vehiclesData';
 
 const VehiclesContext = createContext();
 

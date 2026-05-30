@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useSettings, FACTORY_DEFAULTS } from '../../../context/SettingsContext';
+import { useSettings, FACTORY_DEFAULTS } from '../../../context/ADMIN/SettingsContext';
 import { useTheme } from '../../../context/ThemeContext';
 import {
     Settings as SettingsIcon,

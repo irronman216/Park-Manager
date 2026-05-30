@@ -2,8 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Users, Search, Filter, Plus, Mail, Phone, Shield, DollarSign, Clock, TrendingUp, Briefcase, FileText, CheckCircle, Download, Award, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, PieChart, Pie } from 'recharts';
 import { formatCurrency } from '../../../utils/formatCurrency';
-import { useAdmin } from '../../../context/AdminContext';
-import { useStaff } from '../../../context/StaffContext';
+import { useAdmin } from '../../../context/ADMIN/AdminContext';
+import { useStaff } from '../../../context/ADMIN/StaffContext';
 
 // DATABASE INTEGRATION SCHEMA:
 // @table staff_members (id, full_name, role_id, status, salary, etc.)

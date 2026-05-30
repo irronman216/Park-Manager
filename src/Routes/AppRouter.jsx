@@ -6,17 +6,17 @@ import UnderConstruction from '../components/UnderConstruction';
 // ═══════════════════════════════════════════════════
 // CONTEXT PROVIDERS — Loaded per role group
 // ═══════════════════════════════════════════════════
-import { UserProvider } from '../context/UserContext';
+import { UserProvider } from '../context/USER/UserContext';
 import { FacilityProvider } from '../context/FacilityContext';
-import { VehiclesProvider } from '../context/VehiclesContext';
-import { BookingsProvider } from '../context/BookingsContext';
-import { AdminProvider } from '../context/AdminContext';
-import { EmployeeServiceHubProvider } from '../context/EmployeeServiceHUB';
-import { SettingsProvider } from '../context/SettingsContext';
-import { TicketsProvider } from '../context/TicketsContext';
-import { StaffProvider } from '../context/StaffContext';
-import { OperationsProvider } from '../context/OperationsContext';
-import { ValetProvider } from '../context/ValetContext';
+import { VehiclesProvider } from '../context/USER/VehiclesContext';
+import { BookingsProvider } from '../context/USER/BookingsContext';
+import { AdminProvider } from '../context/ADMIN/AdminContext';
+import { EmployeeServiceHubProvider } from '../context/EMPLOYEE/EmployeeServiceHUB';
+import { SettingsProvider } from '../context/ADMIN/SettingsContext';
+import { TicketsProvider } from '../context/EMPLOYEE/OPERATIONS/TicketsContext';
+import { StaffProvider } from '../context/ADMIN/StaffContext';
+import { OperationsProvider } from '../context/EMPLOYEE/OPERATIONS/OperationsContext';
+import { ValetProvider } from '../context/EMPLOYEE/VALET/ValetContext';
 
 // ═══════════════════════════════════════════════════
 // LAZY-LOADED PAGES — Only loaded when the route is hit
@@ -158,7 +158,7 @@ const AdminContextWrapper = ({ children }) => (
     </AdminProvider>
 );
 
-import { SecurityProvider } from '../context/SecurityContext';
+import { SecurityProvider } from '../context/EMPLOYEE/SECURITY/SecurityContext';
 
 /** Wraps Employee routes with Employee-specific contexts */
 const EmployeeContextWrapper = ({ children }) => (

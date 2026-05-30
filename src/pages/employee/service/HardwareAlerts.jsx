@@ -6,7 +6,7 @@ import {
     ArrowRight, Terminal, X,
     Loader2, MapPin, Clock, Filter, Cpu, Play
 } from 'lucide-react';
-import { useEmployeeServiceHub } from '../../../context/EmployeeServiceHUB';
+import { useEmployeeServiceHub } from '../../../context/EMPLOYEE/EmployeeServiceHUB';
 
 const HardwareAlerts = () => {
     const { stats, faults, isLoading, resolveFault } = useEmployeeServiceHub();

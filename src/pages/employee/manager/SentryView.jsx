@@ -8,8 +8,8 @@ import {
     ChevronRight, Info, AlertCircle, X,
     Car, Flame, Box, Trash2, ArrowRight, Layers
 } from 'lucide-react';
-import { useAdmin } from '../../../context/AdminContext';
-import { useSentry } from '../../../context/SentryContext';
+import { useAdmin } from '../../../context/ADMIN/AdminContext';
+import { useSentry } from '../../../context/EMPLOYEE/SECURITY/SentryContext';
 
 const activeStaffCount = (roster) => roster?.filter(s => s.status !== 'Offline').length || 0;
 

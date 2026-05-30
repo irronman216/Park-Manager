@@ -4,8 +4,8 @@ import {
     Navigation, MessageSquare, ChevronUp, UserPlus, Clock4, Coffee, Repeat, Search,
     Filter, ArrowRight, MoreHorizontal, Check, Plus, X, Inbox, Bell, Moon
 } from 'lucide-react';
-import { useAdmin } from '../../../context/AdminContext';
-import { useStaff } from '../../../context/StaffContext';
+import { useAdmin } from '../../../context/ADMIN/AdminContext';
+import { useStaff } from '../../../context/ADMIN/StaffContext';
 
 const ShiftRoster = () => {
     const { data: stats, actions } = useAdmin();

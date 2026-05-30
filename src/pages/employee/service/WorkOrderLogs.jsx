@@ -7,7 +7,7 @@ import {
     Droplets, Zap, Wrench, AlertCircle,
     Loader2
 } from 'lucide-react';
-import { useEmployeeServiceHub } from '../../../context/EmployeeServiceHUB';
+import { useEmployeeServiceHub } from '../../../context/EMPLOYEE/EmployeeServiceHUB';
 
 const WorkOrderLogs = () => {
     const { logs, isLoading } = useEmployeeServiceHub();

@@ -24,9 +24,9 @@ import { generateFloorData, getAvailableSlotsCount } from '../../../utils/mockDa
 import { fetchUserData, isNewUser } from '../../../Routes/user';
 import { UserData } from '../userData/userData';
 import { useFacility } from '../../../context/FacilityContext';
-import { useVehicles } from '../../../context/VehiclesContext';
-import { useBookings } from '../../../context/BookingsContext';
-import { useUser } from '../../../context/UserContext';
+import { useVehicles } from '../../../context/USER/VehiclesContext';
+import { useBookings } from '../../../context/USER/BookingsContext';
+import { useUser } from '../../../context/USER/UserContext';
 
 const UserHome = () => {
     const navigate = useNavigate();

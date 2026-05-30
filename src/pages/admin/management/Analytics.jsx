@@ -9,7 +9,7 @@ import {
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell, Legend
 } from 'recharts';
-import { useAdmin } from '../../../context/AdminContext'; // Using Context
+import { useAdmin } from '../../../context/ADMIN/AdminContext'; // Using Context
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const Analytics = () => {

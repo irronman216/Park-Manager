@@ -10,7 +10,7 @@ import {
     AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell
 } from 'recharts';
-import { useUser } from '../../../context/UserContext';
+import { useUser } from '../../../context/USER/UserContext';
 
 const Wallet = () => {
     const { 

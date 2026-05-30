@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-import { useSafety } from '../../../context/SafetyContext';
+import { useSafety } from '../../../context/EMPLOYEE/SECURITY/SafetyContext';
 
 // Circular gauge SVG
 const ComplianceRing = ({ val, size = 160 }) => {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useBookings } from '../../../context/BookingsContext';
+import { useBookings } from '../../../context/USER/BookingsContext';
 import DigitalTwin from '../components/live-session/DigitalTwin';
 import ActionDock from '../components/live-session/ActionDock';
 import LiveFeed from '../components/live-session/LiveFeed';

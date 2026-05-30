@@ -22,8 +22,8 @@ import {
     Plus,
     Check
 } from 'lucide-react';
-import { useVehicles } from '../context/VehiclesContext';
-import { useUser } from '../context/UserContext';
+import { useVehicles } from '../context/USER/VehiclesContext';
+import { useUser } from '../context/USER/UserContext';
 import { useFacility } from '../context/FacilityContext';
 import { FLOORS } from '../config/constants';
 import { generateFloorData, getAvailableSlotsCount } from '../utils/mockData';

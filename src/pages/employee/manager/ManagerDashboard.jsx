@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { useAdmin } from '../../../context/AdminContext';
+import { useAdmin } from '../../../context/ADMIN/AdminContext';
 import { 
     Users, AlertTriangle, Package, CheckCircle, XCircle, Clock, 
     TrendingUp, Briefcase, ShieldAlert, Wrench, Navigation, 
@@ -20,13 +20,13 @@ import BroadcastCenter from './BroadcastCenter';
 import ShiftRoster from './ShiftRoster';
 import StaffPerformance from './StaffPerformance';
 import ReportsLogs from './ReportsLogs';
-import { ReportsLogsProvider } from '../../../context/ReportsLogsContext';
-import { BroadcastProvider } from '../../../context/BroadcastContext';
-import { IncidentProvider } from '../../../context/IncidentContext';
-import { InventoryProvider } from '../../../context/InventoryContext';
-import { SafetyProvider } from '../../../context/SafetyContext';
-import { SentryProvider } from '../../../context/SentryContext';
-import { StaffProvider } from '../../../context/StaffContext';
+import { ReportsLogsProvider } from '../../../context/ADMIN/ReportsLogsContext';
+import { BroadcastProvider } from '../../../context/ADMIN/BroadcastContext';
+import { IncidentProvider } from '../../../context/EMPLOYEE/SECURITY/IncidentContext';
+import { InventoryProvider } from '../../../context/ADMIN/InventoryContext';
+import { SafetyProvider } from '../../../context/EMPLOYEE/SECURITY/SafetyContext';
+import { SentryProvider } from '../../../context/EMPLOYEE/SECURITY/SentryContext';
+import { StaffProvider } from '../../../context/ADMIN/StaffContext';
 import { RaiseIncidentModal, ReassignStaffModal, BroadcastModal } from './ManagerModals';
 
 const ManagerDashboard = () => {

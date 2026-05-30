@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { initialUserData } from '../data/user/userData';
+import { initialUserData } from '../../data/user/userData';
 
 const UserContext = createContext();
 

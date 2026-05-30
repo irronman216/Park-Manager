@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Search, Filter, Calendar, History, FileText, Loader2, Sparkles } from 'lucide-react';
-import { useBookings } from '../../../context/BookingsContext';
-import { useUser } from '../../../context/UserContext';
+import { useBookings } from '../../../context/USER/BookingsContext';
+import { useUser } from '../../../context/USER/UserContext';
 import ActiveTicketCard from '../components/ActiveTicketCard';
 import UpcomingBookingCard from '../components/UpcomingBookingCard';
 import PastBookingRow from '../components/PastBookingRow';

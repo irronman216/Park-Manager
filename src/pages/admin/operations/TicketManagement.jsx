@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, FileText, CheckCircle, RefreshCw, XCircle, CreditCard, Download, Car, Bike, Zap, ArrowUp, ArrowDown, Copy, ChevronRight, AlertTriangle, BatteryCharging, FileOutput } from 'lucide-react';
 import { PRICING } from '../../../config/constants';
-import { useTickets } from '../../../context/TicketsContext';
+import { useTickets } from '../../../context/EMPLOYEE/OPERATIONS/TicketsContext';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const TicketManagement = () => {

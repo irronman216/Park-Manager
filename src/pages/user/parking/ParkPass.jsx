@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Crown, Check, X, Shield, Zap, Sparkles, Navigation, Clock, ChevronDown, Plus, Minus, MessageCircle, XCircle, Calendar, Wallet, CheckCircle2, Banknote, Smartphone, CheckCircle, Loader2, CreditCard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useUser } from '../../../context/UserContext';
+import { useUser } from '../../../context/USER/UserContext';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const ParkPass = () => {

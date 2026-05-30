@@ -5,8 +5,8 @@ import {
     ChevronDown, ChevronUp, Check, X, ShoppingCart,
     BarChart3, Zap, Search, Filter
 } from 'lucide-react';
-import { useAdmin } from '../../../context/AdminContext';
-import { useInventory } from '../../../context/InventoryContext';
+import { useAdmin } from '../../../context/ADMIN/AdminContext';
+import { useInventory } from '../../../context/ADMIN/InventoryContext';
 
 const C = { 
     magenta: '#E91E63', 

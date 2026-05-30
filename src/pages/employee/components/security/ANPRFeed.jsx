@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useAdmin } from '../../../../context/AdminContext'; // Use context
+import { useAdmin } from '../../../../context/ADMIN/AdminContext'; // Use context
 import { Camera, AlertTriangle, ShieldCheck, Car } from 'lucide-react';
 
 const ANPRFeed = () => {

@@ -6,8 +6,8 @@ import {
     Flag, UserPlus, Calendar, BarChart2, ShieldAlert, Check, ChevronDown,
     FileText, User, MessageCircle, AlertCircle
 } from 'lucide-react';
-import { useAdmin } from '../../../context/AdminContext';
-import { useStaff } from '../../../context/StaffContext';
+import { useAdmin } from '../../../context/ADMIN/AdminContext';
+import { useStaff } from '../../../context/ADMIN/StaffContext';
 
 const StaffPerformance = () => {
     const { data: globalData, actions } = useAdmin();

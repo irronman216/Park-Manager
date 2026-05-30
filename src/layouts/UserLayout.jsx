@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import UserSidebar from '../components/UserSidebar';
-import { useUser } from '../context/UserContext';
+import { useUser } from '../context/USER/UserContext';
 import { useFacility } from '../context/FacilityContext';
-import { useVehicles } from '../context/VehiclesContext';
+import { useVehicles } from '../context/USER/VehiclesContext';
 
 const UserLayout = () => {
     const { vehicles } = useVehicles();

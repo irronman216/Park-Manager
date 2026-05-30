@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { IndianRupee, TrendingUp, TrendingDown, PieChart, Activity, Download, FileText, Zap, Users, AlertCircle, CreditCard, Smartphone, Banknote } from 'lucide-react';
-import { useAdmin } from '../../../context/AdminContext'; // Use context
+import { useAdmin } from '../../../context/ADMIN/AdminContext'; // Use context
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const Financials = () => {

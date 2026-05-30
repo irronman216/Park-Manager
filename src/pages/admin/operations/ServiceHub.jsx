@@ -4,8 +4,8 @@ import { FLOORS, WASH_AREAS } from '../../../config/constants';
 import ValetHub from './ValetHub';
 import Financials from '../management/Financials';
 import Maintenance from './Maintenance';
-import { useAdmin } from '../../../context/AdminContext'; // Synced Store
-import { useOperations } from '../../../context/OperationsContext';
+import { useAdmin } from '../../../context/ADMIN/AdminContext'; // Synced Store
+import { useOperations } from '../../../context/EMPLOYEE/OPERATIONS/OperationsContext';
 
 // DATABASE INTEGRATION SCHEMA:
 // @table service_orders (id, vehicle_plate, service_type, status, timestamp)

@@ -5,7 +5,7 @@ import {
     X, Download, ArrowRight, UserPlus, ImageIcon, Check, History, Zap, ChevronRight
 } from 'lucide-react';
 
-import { useIncident } from '../../../context/IncidentContext';
+import { useIncident } from '../../../context/EMPLOYEE/SECURITY/IncidentContext';
 
 export default function IncidentCommand() {
     const { incidents } = useIncident();

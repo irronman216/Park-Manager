@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAdmin } from '../../../../context/AdminContext'; // Use context
+import { useAdmin } from '../../../../context/ADMIN/AdminContext'; // Use context
 
 const SentryFloorMap = () => {
     const { data: storeState } = useAdmin();

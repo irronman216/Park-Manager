@@ -24,10 +24,10 @@ import { useNavigate } from 'react-router-dom';
 import { FLOORS } from '../../../config/constants';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { generateFloorData } from '../../../utils/mockData';
-import { useBookings } from '../../../context/BookingsContext';
+import { useBookings } from '../../../context/USER/BookingsContext';
 import { useFacility } from '../../../context/FacilityContext';
-import { useVehicles } from '../../../context/VehiclesContext';
-import { useUser } from '../../../context/UserContext';
+import { useVehicles } from '../../../context/USER/VehiclesContext';
+import { useUser } from '../../../context/USER/UserContext';
 
 const FindParking = () => {
     const navigate = useNavigate();

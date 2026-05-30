@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { FLOORS } from '../../../config/constants';
-import { useOperations } from '../../../context/OperationsContext';
+import { useOperations } from '../../../context/EMPLOYEE/OPERATIONS/OperationsContext';
 
 // DATABASE INTEGRATION SCHEMA:
 // @table gate_logs (id, gate_id, action, timestamp, staff_id)
